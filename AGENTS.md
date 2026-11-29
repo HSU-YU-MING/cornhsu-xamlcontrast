@@ -1,0 +1,840 @@
+# XamlContrast 開發指南
+
+靜態 XAML 對比度稽核工具（.NET 10、CLI + GitHub Action + NuGet 套件
+`Cornhsu.XamlContrast`）：不啟動 App，直接讀 XAML 原始碼，把「這段文字實際疊在什麼顏色上」
+算出來，低於 WCAG AA 就讓 CI 紅燈。使用者文件在 [README.md](README.md)／
+[README.zh-Hant.md](README.zh-Hant.md)，設計全貌在 `XamlContrast專案規畫書.md`，
+對外貢獻規則在 [CONTRIBUTING.md](CONTRIBUTING.md)——**這份是開發慣例**。
+
+發版流程（推 tag、Trusted Publishing、CHANGELOG、作品集同步）是四個 NuGet 套件共用的，
+寫在全域 skill `nuget-packages`（`~/.claude/skills/nuget-packages/SKILL.md`）。
+下面只寫**這個 repo 特有**的部分。
+
+## 指令
+
+```bash
+dotnet build XamlContrast.slnx -c Release
+dotnet test  XamlContrast.slnx -c Release          # 2026-11-25 實跑（Windows）：1446 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
+dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
+
+# 示範專案（刻意做壞的，exit 1 才是對的）
+dotnet run --project src/XamlContrast.Cli -c Release -- samples/demo
+```
+
+守門腳本兩支（下一節是重點）：
+
+```powershell
+powershell -File .\scripts\verify-baselines.ps1      # 三個真實 App 的快照回歸（只有本機能跑）
+powershell -File .\scripts\verify-readme-sample.ps1  # README 示範輸出比對（CI 也跑）
+```
+
+兩支都吃 `-Update`：確認新行為才是對的之後，一鍵重貼／重凍，然後**人工看 git diff 再 commit**。
+⚠ `verify-baselines.ps1` 紅燈時**不要為了變綠就跑 `-Update`**：先逐項說明每個差異是哪個 commit 造成的，
+給維護者看過、同意之後才重凍（1.0 的那份說明在 `docs/歸檔/XamlContrast-快照變動說明.md`）。
+
+## 守門機制：這個 repo 是四個套件裡做得最完整的，其他 repo 要抄的樣板
+
+工具本身的立場是「稽核工具最糟的失敗不是漏報，是給人虛假的信心」。這條規矩對工具自己
+也成立——**文件與快照一樣會謊報健康**，所以守門也得自動化。目前有三層，形狀一致：
+
+| 層 | 檔案 | 誰跑 | 擋什麼 |
+|---|---|---|---|
+| demo 自我把關 | `.github/workflows/ci.yml` + `samples/demo` | CI（`ci.yml`／`release.yml` 各一份） | 守門員本身失效：退出碼不是 1，或 `jq` 驗的計數（fail 3／豁免 1／壓掉 1）變動 |
+| README 示範輸出 | `scripts/verify-readme-sample.ps1` | CI（Linux 上以 pwsh 跑）＋本機 | 文件裡貼的輸出跟實跑對不上 |
+| 三專案快照回歸 | `scripts/verify-baselines.ps1` + `baselines/*.json` + `baselines/*.project.txt`（對象指紋） | **只有維護者本機**，發版前 | 稽核行為在真實專案上悄悄變了；指紋負責分辨「工具變了」還是「被稽核的 App 自己改了」 |
+| 十三個公開專案語料 | `scripts/verify-corpus.ps1` + `baselines/corpus/`（清單釘 commit＋逐筆摘要） | **只有維護者本機**（要網路、約 52 MB clone），動到色盤偵測／解析規則時 | 自家四個專案測不到的形狀：控制項函式庫、WinUI、ThemeDictionaries、建置時產生的主題檔 |
+
+### 為什麼要有這一套
+
+`verify-readme-sample.ps1` 是被真的踩出來的：0.5 換掉色盤那行、0.6 加了覆蓋率那行之後，
+README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的字串已經不是 README 上寫的，
+覆蓋率那行根本不存在。改輸出格式的時候沒有人會想到 README，所以人工比對一定會漏。
+解法不是「記得改」，是讓 CI 自己跑一次再比對。
+
+`verify-corpus.ps1`（1.5 加的）是第三種，而且它的理由跟上面兩支同一個形狀：**1.4 那輪公開專案的逐筆比對
+做完之後，結果只留在 CHANGELOG 的散文裡，下一次改規則沒有任何東西會紅。** 「改完記得手動跑一輪外部比對」
+不是機制。現在語料清單釘住每個專案的 commit、摘要凍住每一筆 finding 與 unresolved 的位置，所以
+「紅燈 = 工具自己變了」是可以成立的推論。它當場就付出了代價也證明了價值：1.5 的隱含樣式改動靠它抓到
+三個假警報來源（巢狀 Resources 外洩到整個檔、行內樣式被當成隱含樣式、模板畫底看不到時配到祖先的底），
+三個都是自家四專案一筆都測不到的形狀。
+
+`verify-baselines.ps1` 是另一種：規則 13 之後原型（PowerShell）退役，C# 成為權威實作，
+期望值改成**C# 自己產的快照**——比對的是「這次跑」與「上次凍結」，不是「跟正確答案比」。
+比對項目是 summary 的全部計數器 + 每筆 fail 的 `file:line` + 退出碼。
+
+### 抄的時候要抄什麼
+
+1. **腳本放 `scripts/`、由 CI 呼叫**，不要塞進 workflow 的 inline script——本機跑得到才有人用。
+2. **一定要有 `-Update`。** 沒有逃生口的守門員會讓人想把它關掉；有了 `-Update`，
+   「行為刻意變了」的成本從「手動重貼十八行」降到「跑一次、看 diff」。
+   這是這套設計能活下來的關鍵，不是附加功能。
+3. **`-Update` 不自動 commit。** 兩支腳本結尾都印「檢視 git diff 後 commit」——
+   自動 commit 會讓「刻意變更」與「回歸」再次分不出來，等於把守門員繞過去。
+4. **比對前正規化，但只放寬排版。** `verify-readme-sample.ps1` 拿掉空行、連續空白收成一個，
+   所以為了版面收窄欄寬沒關係；**多一行、少一行、字不一樣、數字不一樣一律紅燈**。
+5. **失敗訊息要指出下一步**，不是只說「不一致」。
+
+## 版本與發版（本 repo 特有）
+
+- **`src/XamlContrast.Cli/XamlContrast.Cli.csproj` 的 `<Version>` 固定 `0.0.0-dev`，不要動。**
+  這格曾經寫死 `0.5.1`，而 tag 已經走到 v0.6.0——CI 發到 NuGet 的沒事（`release.yml` 用
+  `-p:Version=` 從 tag 覆寫），但**從原始碼 build 出來的執行檔自稱 0.5.1，連它蓋在 JSON
+  報告上的 `toolVersion` 也是錯的**。整格刪掉更糟：退回 MSBuild 預設的 `1.0.0`，
+  等於對外宣告介面已凍結。**tag 是唯一真相源，發版不要手動改版本欄位。**
+- **1.0.0（2026-10-23）起介面凍結**，直接從 0.6.1 跳到 1.0（沒有 0.7.0）。凍結宣告與 1.x 演進規則寫在
+  `CHANGELOG.md` 的 1.0.0 一節，`CONTRIBUTING.md`「Interfaces and versions」是對外的摘要。
+  **凍結的是語法，不是稽核語意**（審查 1.0 A2：舊版宣告把兩者混在一起，還凍住了一個會誤判的啟發法）。九個面：
+  CLI 旗標（含 `--`）、退出碼（含判定順序）、JSON 報告（schemaVersion 6 + `docs/report.schema.json`）、Action inputs、
+  config 檔（含預設值）、baseline 檔的格式（schemaVersion、keyVersion、欄位、`file|element|fg|bg` 的鍵）、
+  SARIF 的 `wcag-contrast` 規則與等級對應、壓抑註解語法、稽核範圍的**硬規則**（`*.xaml`、bin／obj、`*.cs` 只找 C# 色盤、
+  config 只讀 root）。**不凍結**：找到哪些配對、配到什麼底、測試／範例路徑判準、unresolved 的分類、鍵裡的文字
+  （element 標籤、合成底的描述）—— 這些改了是 minor，鍵的寫法變了就遞增 `Baseline.KeyVersion`。
+  - **1.x 只增**：新旗標／input／config 屬性／JSON 欄位／SARIF 規則／開放集的新值 = minor。
+    開放集：unresolved 原因、paletteMode、failOn、theme；封閉集：category、symmetry、baseline。
+    改名、刪除、**改預設**、收緊驗證 = 2.0（改預設比 Parity 的範本嚴，刻意的：預設值決定 gate 本身，不在 minor 改；
+    稽核語意的改進仍可能讓 build 變紅，會寫在 Upgrading）。
+  - 第 9 面凍的是**預設行為**：opt-in 的範圍擴充（`--config`、額外排除路徑、`.axaml`）= minor；改內建範圍 = 2.0。
+    console 與 Markdown 的輸出屬 presentation、不凍結，機器讀取請用 JSON。
+  - **`--push`（實驗性）不在凍結面內**（`--push` 不送匿名統計，`--stats-preview` 與它並用是用法錯誤），直到 Parity.Server 儀表板公開上線：`--push`／`--server`／`--commit`／`--branch`、
+    `XAMLCONTRAST_SERVER`／`XAMLCONTRAST_TOKEN`、push 模式的退出碼（0 送出、2 其他一切）與伺服器協定
+    （`POST {server}/api/runs`、`X-Parity-*` 標頭、201 回應的形狀）都可以在 minor 改。上線後併入凍結（旗標進第 1 面、退出碼進第 2 面），
+    CHANGELOG、README 兩份、SECURITY、CONTRIBUTING 的「實驗性」字樣一起拿掉。比照 Parity 的 `parity push`（伺服器上線前不凍結）。
+    - 用旗標不用 `push` 子指令：`xamlcontrast push` 今天是「稽核名叫 push 的目錄」，子指令會打破第 1 面。
+    - **不加 Action input**：input 一加就凍結（第 4 面）。README 教使用者在 action 之後自己接一步
+      `xamlcontrast --push "$RUNNER_TEMP/xamlcontrast-report.json"`。⚠ 那一步靠 `action.yml` 的兩件事：Install 那步把
+      `~/.dotnet/tools` 寫進 `GITHUB_PATH`、Run audit 的 `--json` 落點固定在 `$RUNNER_TEMP/xamlcontrast-report.json`。
+      改了任何一個，README 的那一步就安靜失效。
+    - 協定跟 Parity repo 的伺服器端一起定，**不要單方面改**（伺服器照這個形狀實作，`CliPushTests` 釘住線上的樣子）。
+  - **1.11 的新增（凍結面，minor）**：unresolved 原因多兩個 `content-style-trigger`、`bound-content`
+    （開放集，第 3 面；協定不認得的值送 `other`）。CLI 旗標、JSON 欄位、Action input、config 都沒動，
+    `schemaVersion` 維持 6、**`Baseline.KeyVersion` 維持 2**（這一版只讓某些配對改走 unresolved，一筆鍵的
+    寫法都沒動）。⚠ 改的是**哪些組評得出來**：原本的 fail／ok 可能變成 unresolved，開 `--baseline` 的人
+    會看到一批「已還債」—— 那不是修好了，是工具不再宣稱知道它。Upgrading 有寫。
+  - **1.10 的新增（凍結面，minor）**：unresolved 原因多一個 `inherited-foreground`（開放集，第 3 面；協定不認得的值送 `other`）。
+    CLI 旗標、JSON 欄位、Action input、config 都沒動，`schemaVersion` 維持 6。
+    ⚠ **`Baseline.KeyVersion` 維持 2**（刻意的）：字串內容那條規則換掉的是 `fg` 的**值**，不是鍵的寫法 ——
+    同 1.8 的 `State.ElementFg`（也換了 fg 的值、也沒遞增）。受影響的那幾筆的鍵確實會變，所以開 `--baseline` 的人
+    會看到「新增」＋「已還債」各一批，Upgrading 有寫要他們逐筆看過再 `--write-baseline` 重寫。
+    判準是「產生鍵的**方式**變了嗎」，不是「有沒有任何一筆的鍵變了」—— 後者等於每個稽核語意的改進都要遞增一次。
+  - **1.6 的新增（凍結面，minor）**：unresolved 原因多一個 `template-painted`（開放集，第 3 面；協定不認得的值送 `other`）。
+    **`Baseline.KeyVersion` 1 → 2**：隱含樣式改走鏈路徑（`element` 多 `⊕Style[implicit …]/base`）＋帶模板的控制項
+    改配模板裡那一層（`bg` 的值變了），兩件都動到鍵的寫法。凍的是 baseline 檔的**格式**、不是鍵的寫法，所以是 minor。
+    ⚠ Parity 儀表板手刻的那份鍵要一起改（見下面「baseline 的鍵」；`ContrastCompare.KeyVersionOf` 的邊界，2026-11-16 已改）。
+    CLI 旗標、JSON 欄位、Action input、config 都沒動。
+    這一版一口氣做掉 ROADMAP 上剩的四條模板／隱含樣式盲區，所以**稽核語意動得比一般 minor 多**：
+    13 筆 unresolved 的原因從 `template-painted` 換成 `bound-or-gradient`（那一層解開之後，真正卡住的是字色的 Binding）。
+    unresolved 的鍵是 `file|reason|value`，原因換了等於一筆新增加一筆消失 —— 開 `failOnNewUnresolved` 的人要重寫 baseline。
+    ⚠ **鍵的寫法沒有因此再變一次**：`KeyVersion` 維持 2（刻意的，見「誰畫在這段內容底下」最後那條 offChain 的點名決定）。
+  - **1.3 的新增（凍結面，minor）**：`--fail-on-new-unresolved`（第 1 面）、`summary.failOnNewUnresolved`／`unresolvedSites[].baseline`
+    （第 3 面）、config 的 `failOnNewUnresolved`（第 5 面）、baseline 檔的頂層 `unresolved` 段（第 6 面；舊版不認得的頂層欄位一律忽略，
+    所以 1.3 寫的檔 1.2 照讀）。**不加 Action input**（一加就凍結），Action 使用者寫在 config。unresolved 段的鍵 = `file|reason|value`，
+    原因標籤的拼法或 value 的寫法變了就遞增 `Baseline.KeyVersion`（跟 fail／warn 的鍵同一個版本號）。
+  - **1.1 的新增（凍結面，minor）**：`--html`、`--stats-preview`（第 1 面）、`findings[].colors`（第 3 面）、Action input `share-stats`
+    （第 4 面）、config 的 `stats.share`／`stats.projectId`（第 5 面）。HTML 的**版面**跟 console、Markdown 一樣是 presentation、不凍結。
+    **匿名統計送出去的 JSON 不是凍結面**：它的真相源是 `D:\擴充功能\nuget\stats-collector\PROTOCOL.md`，跟收集站與 Parity 一起演進
+    （改欄位先改協定、收集站先上線，工具才能送新欄位 —— 收集站多一個欄位就整筆拒收）。
+  - **1.1.0 已發佈（2026-10-28）**：發版前研究倫理對「預設打開」的確認已取得、收集站 stats.cornhsu.com 已上線、
+    說明頁上的 stats@cornhsu.com 收得到信（`D:/擴充功能/nuget/stats-collector/docs/歸檔/統計功能規劃.md`）。
+    預設送不送是**一個常數** `Stats.ShareByDefault`（`src/XamlContrast.Cli/Stats.cs`）：審查要求主動同意就改成 `false` ——
+    之後只有使用者明確說好（`*_SHARE_STATS` 是 1／true／yes／on，或 `"stats": { "share": true }`）才送；config 的 `stats.share`
+    不寫與 Action 的 `share-stats: 'true'` 本來就是「不表態」，預設值不必跟著改。協定說的「第一次在終端機詢問」那時才做，
+    README 兩份、CHANGELOG 的提示、SECURITY 的「預設送」字樣一起改。
+    發版之後才改成預設不送：凍結規則沒寫到「只會送得更少」的預設變更，要不要算 2.0 由維護者決定（建議在 1.1.0 的 CHANGELOG 先講明）。
+  - 對外的說法（README 兩份、SECURITY、CONTRIBUTING、RELEASING）一律是「語法凍結；稽核語意與 baseline 鍵的寫法可以在 minor 改變，
+    Upgrading 會說明，keyVersion 遞增時舊 baseline 被拒並提示重寫」。⚠ 不要寫成「1.x 升級不會打壞任何東西」。
+  - SARIF 的等級表示嚴重度、不表示 gate（預設 gate warn 時 warn 讓 CI 失敗，SARIF 裡照樣是 warning）；
+    跟著 gate 走的是 Action 的行內註記。
+  - **JSON 新增欄位不遞增 `schemaVersion`**（`Report.JsonSchemaVersion`，凍結在 6；消費端必須忽略未知欄位）。
+    但 `docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表要跟著加，測試會擋。
+    破壞性改變才遞增，而且只在 major。⚠ 0.x 是「形狀變了就遞增」，1.x 不是。
+  - **稽核語意的改進（計數會動）是 minor，不是 patch**，CHANGELOG 開頭要有 Upgrading 說明實測影響；
+    baseline 的鍵會動的話要明講、叫使用者重跑 `--write-baseline`。
+  - README 兩份引用移動式 `@v1`，1.x 發版**不必**改 README 的版號。每發一個 1.x 把 `v1` 前移
+    （`git tag -f v1 v1.x.y && git push -f origin v1`，見 `RELEASING.md`）；`release.yml` 只認三段式 tag，
+    前移 `v1` 不會觸發發版。
+  - `action.yml` 在 `version` 留空時裝 `"[1.*,2.0.0)"`（上界不能省：光寫 `"1.*"`，NuGet 上沒有穩定 1.x 時會裝到 2.0.0）。
+    發 2.0.0 時要改成 `"[2.*,3.0.0)"`
+    （`ActionContractTests.TheFloatingMajorIsTheLatestReleasesMajor` 會在 CHANGELOG 頂端變成 2.x 時紅）。
+  - `release.yml` 會核對 CHANGELOG 最上面的版號 = tag，不一致不發。
+- `release.yml` 的 `NuGet/login` **已釘 commit SHA**
+  （`8d196754b4036150537f80ac539e15c2f1028841` = v1.2.0），2026-08-25 的安全硬化，
+  **不要改回 `@v1`**。上游出新版要更新時，四個 repo 一起換新 SHA。
+  ⚠ dependabot 有開 `github-actions` 更新，它送的 PR 會直接換 SHA——合併前確認那顆
+  SHA 真的對應到上游的某個 release tag。
+- `ci.yml` 已明確宣告 `permissions: contents: read`（2026-08-14），**這是六個 repo 的基準寫法**，
+  不要因為加了新 step 就整個拿掉；真的需要寫入權限就在該 job 上加最小的那一項
+  （`release.yml` 就是這樣：job 層 `contents: write` + `id-token: write`）。
+- 相依掃描 2026-08-26 實掃：**0 漏洞**（`dotnet list ... package --vulnerable --include-transitive`）。
+  相依只有 `Microsoft.SourceLink.GitHub` 與測試端的 xunit／coverlet。
+
+## 刻意的設計取捨
+
+這些不是「還沒做」，是想清楚之後決定不做的。改之前先確認你不是在推翻結論。
+
+- **不猜。** `{Binding}` / `{TemplateBinding}` / 漸層的顏色只有執行期才知道，一律計入
+  `unresolved` 並點名位置，**永不推測**。拿誠實的不確定去換一個看起來很篤定的數字，
+  是這個工具唯一不能做的事。
+- **靜默退化等於謊報健康。** 所以 `Program.cs` 的退出碼有三道「結果不可信」的保險（exit 3）：
+  0 組配對、色盤退化（`--strict-palette`）、覆蓋率低於下限（預設 50%）；之後才是 gate（exit 1）。
+  豁免、壓抑、跳過、解析失敗全部有計數器且一律印出來。
+  **「更乾淨的報告」不是改進**——把沒看過的東西藏起來的報告是更糟的報告。
+- **對稱不是設計意圖的證據。** 舊版把「深淺兩邊都低而且差不多」判成「刻意低對比」藏起來，
+  在 CelFlow 與 Kindling 上實證是錯的：兩邊一樣糟就只是兩邊都糟。
+  分級（絕對對比）與對稱（跨主題）是兩個獨立問題，見 `Grader.cs`。
+  對稱只在 fail/warn 上計算——合格的配對沒有問題要救。
+- **規則來自實查。** 十七條解析規則沒有一條是在白板上想出來的，每一條都有一個真實專案
+  證明它缺了。新增規則要附上證據（CONTRIBUTING 對外也是這樣寫）。
+- **原型已凍結。** `prototype/XamlContrastTree.ps1` 與 `prototype/baseline-*.txt` 是
+  v0.1.0 的歷史規格，**不是正確答案**，不要拿它當驗收來源（`baselines/*.json` 才是）。
+- **不做 npm 包裝**（2026-07-31 決定）：使用者是 XAML/.NET 開發者，人人都有 dotnet，
+  `dotnet tool install` 不構成採用門檻。受眾論證不成立就不付那條發佈管線的維護成本。
+- **`XamlContrast.Core` 不獨立發套件**，除非 Parity 的 WPF adapter 真的動工或出現第二個
+  消費者。沒有消費者的公開 API 只是提前凍結自己的重構自由。
+
+## 地雷（改了會安靜壞掉的地方）
+
+### 退出碼契約與檢查順序
+
+`0`／`1`／`2`／`3` 是對使用者的契約（1.0 凍結）：0 通過、1 低於 gate、2 用法／設定／輸入檔錯誤、3 結果不可信。
+**輸出寫檔失敗必須落在契約內**（2）——之前是裸 `File.WriteAllText`，目錄不存在就噴 .NET 堆疊、exit 127。
+
+判定順序（先中先回；`Program.cs` 的旗標解析與 `DecideExit()`）：
+
+| # | 條件 | 退出碼 |
+|---|---|---|
+| 1 | 旗標錯誤（未知旗標、缺值、值以 `-` 開頭、`--fail-on`／`--min-coverage` 不合法、`--baseline` 與 `--write-baseline` 並用、`--fail-on-new-unresolved` 沒有 `--baseline`、缺 root） | 2 |
+| 2 | root 不存在 | 2 |
+| 3 | config 錯誤（JSON、型別、範圍、未知屬性、`largeText > normalText`、`layout` 兩邊都宣告、`null`）；連檔案清單都拿不到 | 2 |
+| 4 | `rootBackground` 在色盤裡解析不出顏色 | 2 |
+| 5 | `--baseline` 檔不存在或不合法（**稽核之前**就驗：缺 `schemaVersion`、版本不認得、缺欄位；`unresolved` 段有就一樣嚴）；打開了 `failOnNewUnresolved` 而檔案沒有 `unresolved` 段（1.3 之前寫的） | 2 |
+| 6 | 稽核時讀不到專案 | 2 |
+| 7 | 0 組配對 | 3 |
+| 8 | `--strict-palette`（或 config）且色盤退化 | 3 |
+| 9 | 覆蓋率（`CoveragePercent`，四捨五入到一位）< 下限 | 3 |
+| 10 | `--write-baseline` | 0（檔案在判定之後寫；寫不出去 → 2） |
+| 11 | `--baseline`：有新增或惡化（只看目前 gate 擋的）；打開 `--fail-on-new-unresolved`／`failOnNewUnresolved`（1.3）時，unresolved 比 baseline 多也算 | 1，否則 0 |
+| 12 | fail > 0 | 1 |
+| 13 | gate 是 warn（預設）且 warn > 0 | 1 |
+| 14 | 其餘 | 0 |
+| 15 | 判定之後寫 `--json`／`--sarif`／baseline／`--md`／`--html`，任何一個寫不出去 | 2 |
+| 16 | 全部寫完之後送匿名統計（`Stats.AfterAudit`）—— **不改退出碼**，送不出去最多多花 3 秒 | 同 11–14 |
+
+JSON 的 `exitCode` 記的是判定（0／1／3）；第 15 列的 2 發生時，JSON 已經寫出去了，統計不送（只有 0／1／3 才送）。
+
+**`--push`（實驗性）不走這張表**：旗標解析完就分流（帶了任何稽核輸入 → 2），之後只有 0（送出）與 2（其他一切）。
+不借用 1／3 —— 那是稽核的判定，上傳失敗長得像「有違規」的話，CI 分不出來。
+
+⚠ **`--strict-palette` 與覆蓋率下限必須留在模式分支（`--baseline` / `--write-baseline`）
+之前。** 這兩個檢查原本擺在 `DecideExit()` 尾端，而 baseline 兩個分支都會直接 return，
+於是永遠走不到——偏偏 `--baseline` 正是 README 推薦給既有專案的導入路徑。
+實測過的失效鏈：主題檔被搬走 → 色盤偵測退化 → 配對全變 unresolved → 從 findings 消失 →
+ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把債還清了。
+**弄壞主題檔看起來像修好了所有問題。**
+
+### 數值與字串解析
+
+- **WPF 的 `FontSize` 是 DIP（1/96 吋）不是 point（1/72 吋），換算要 ×0.75。**
+  18pt = 24px、14pt = 18.67px。少這一步會把 18px 的字當大字級放過。
+  `Auditor.cs` 有三處在算（樹走訪、Style 鏈逐狀態、`WalkStyles`），改要一起改；三處都經 `ParseFontSize`，
+  它照 WPF 的 FontSizeConverter 認單位（px、in = 96、cm = 96/2.54、pt = 96/72）—— `FontSize="18pt"` 是 24 DIP、大字級。
+- **所有數值屬性一律 `InvariantCulture`**（`Auditor.ParseDouble`）。否則德語系 locale 的
+  CI 上 `Opacity="0.5"` 會靜默解析失敗。
+- **`BoldWeight()` 是錨定的整字匹配。** 舊版用子字串（`"Bold"` 命中 `"SemiBold"`），
+  把 600 也放寬到 3:1，會漏掉 3.0~4.5 之間真正不合格的文字。SemiBold/DemiBold 是 600，不算粗體。
+- **色碼一律經 `ColorResolver.NormalizeHex` 正規化成 7（`#RRGGBB`）或 9（`#AARRGGBB`）碼**：
+  WPF 的 `#RGB`／`#ARGB` 逐位展開，其他長度、非十六進位字元不收（`#GGGGGG` 收下之後
+  `Wcag.Luminance` 的 `Convert.ToInt32` 會直接崩潰）。正則寫的是 `{6,8}`／`\w+`，七位數的打字錯誤會被吃下來，
+  而 `Wcag.Luminance` 只讀前六位——等於默默猜前半段再回報一個很篤定的對比值。讀不懂就不收，讓它走
+  UnknownKey 的計數喊出來。具名色表是 WPF 的 140 色（由 `KnownColor` 的網頁色產生，排除系統色與 RebeccaPurple）。
+- **合併式色盤裡「讀不懂」≠「沒定義」**：某一側有定義但值讀不懂（打字錯誤、`Color="{Binding}"`、
+  讀不懂的 `Opacity`），不能走「缺的一側退回另一側」—— 那會拿另一個主題的值編出比值。
+  `PaletteDetector.InvalidValue` 佔住那一側，整個鍵剔除並在偵測描述點名。
+- **色盤檔的正則掃描前先剔除 `<!-- -->`**（`ReadXamlWithoutComments`）：註解掉的舊定義會蓋掉現役值。
+
+### 色盤偵測
+
+- **`<Style.Resources>` 與模板裡的 brush 不是色票**（1.11，`PaletteDetector.MaskScopedResources`）：
+  那是區域資源，只有「用到那個樣式的地方」看得到。色盤是**正則掃原始文字**的，所以結構判斷靠遮罩：
+  掃之前把 `<Style>` 與任何 `…Template` 的整個子樹換成空白（同註解那一步，`ReadXamlWithoutComments`）。
+  ⚠ 不遮的話只放樣式的字典會變成「色盤來源」—— 檔數與鍵數虛胖（而那正是挑色盤的判準）、不算進
+  `summary.files`，值不是色票時還印「!! 1 key(s) dropped —— 色票讀壞了」，對著一個根本不是色票的東西喊。
+  野外實測：NETworkManager 五個 `Resources/Styles/*Styles.xaml` 各有一個 `MahApps.Brushes.*` 在
+  `<Style.Resources>` 裡（`files` 163 → 168，色盤 291 鍵不變）。
+  ⚠ **畫面檔自己的區域層刻意不遮**（`maskScoped: false`，只有 `LocalOverrides` 與 `MergedXamlPalette` 的
+  screen 分支）：寫在 `<Button.Resources>`（哪怕在 DataTemplate 深處）的 brush 執行期真的蓋過全域，
+  而那一層本來就只有那個檔看得到。遮掉的話 MaterialDesign 的 `DataGrids.xaml` 三顆按鈕會從本地的 Orange
+  退回全域主題色 —— 3 筆 warn 變 3 筆 fail，而那個顏色那三顆按鈕根本沒用到。兩種都不精確（本地層是整個檔、
+  不是子樹），收斂到子樹是獨立的一件事（ROADMAP）。
+  ⚠ 不成對的開始標籤一律遮到檔尾：寧可少收色票（退化會喊 exit 3），不要把區域資源收進全域色盤。
+- **`Color="Transparent"` 是色票**（1.11，`PaletteDetector.TransparentValue` = `#00FFFFFF`）：透明就是 alpha 0，
+  而十六進位的 `#00FFFFFF` 色盤本來就收 —— 具名那個寫法是唯一的例外（具名色表刻意沒有 Transparent，
+  `LiteralColor` 跟著排除它），於是鍵被剔除、列進「讀不懂」的名單，用到它的地方記 `unknown-palette-key`。
+  ⚠ **「讀得懂但剔除」比「讀不懂」更糟**：那句警告會讓人去找一個不存在的打字錯誤，而真正的影響是整批配對消失。
+  野外代價量過（2026-11-25）：Playnite 的 `ControlBackgroundBrush`（Desktop 預設主題就是 `Color="Transparent"`）
+  一個鍵 219 處，解開之後 +45 組配對。⚠ 解開一層底之後**走得到後面每一個觸發態**，所以 unresolved 可能
+  大幅增加、覆蓋率反而下降（MahApps 5.5% → 3.9%，`template-painted` 205 → 769）—— 那是「一筆藏十幾處」
+  變成「十幾筆各自點名」，不是回歸。17 個專案一筆 fail／warn 都沒變。
+- **檔名的 dark／light 提示只看「專案內相對路徑」。** 看完整路徑的話，專案放在
+  `D:\dark-projects\` 底下會讓所有候選都染上 dark 提示、配對整個失效。
+- **一律 `Path.GetFullPath` 正規化分隔線。** `GetDirectoryName` 回傳反斜線，
+  但 `EnumerateFiles` 沿用呼叫端傳入的 root 寫法（可能是正斜線）；混用會讓 `StartsWith`
+  永遠不成立 → 每個檔都被當共用區 → **應用程式作用域靜默退化成全域色盤**。
+- **合併式色盤是三段式：主題檔先進（各佔自己那側），中性檔只補洞。**
+  第一版 brush 表照檔案順序 `TryAdd`（Color 表做對了、brush 表忘了），ScreenToGif 的
+  `Other/` 字典序排在前面，中性檔搶走主題檔的值，深色欄拿到白底、報出 1.23:1 的假 fail。
+  另一版把字面值 brush 一律當「深淺同值」收，`Dark.xaml` 排在 `Light.xaml` 前 →
+  **456 筆 findings 全部 dark==light，淺色欄整欄是編造的**。
+  ⚠ 這兩個回歸四個驗證專案都抓不到（它們的配對走 Color 引用那條路）。動這塊要加測試。
+- **「當色盤來源」與「不算進 files」是兩件事**（`PaletteDetector.IsResourceDictionaryFile`）：
+  只有根元素是 `ResourceDictionary` 的色盤檔不算畫面檔，但**照樣走樹、照樣跑 `WalkStyles`**——
+  元素端的鏈路徑看到「字與底同源」就略過、交給定義處，定義處沒人走的話那組配對就從報告與所有計數器消失；
+  字典裡的 DataTemplate 也一樣。比對排除清單時兩邊都 `GetFullPath`。
+- **畫面檔的區域定義只是那個畫面的**：畫面檔（Window／UserControl…）的區域定義不進全域的 Color／brush 表；
+  字典沒定義、只有畫面定義的鍵記在 `Palette.LocalOnly`（照樣算進偵測），稽核時 `Auditor.VisibleIn` 只讓定義它的畫面看得到。
+  在那個畫面裡由 `LocalOverrides` 蓋過全域：字面值兩欄同值、`Color` 引用對「畫面的 Color ∪ 全域 Color 表」逐側解析
+  （`Palette.DarkColors`／`LightColors`）；讀不懂 → `Palette.RuntimeKeys`（bound-or-gradient），找不到 Color →
+  `Palette.MissingRefs`（unknown-palette-key，點名 Color）。⚠ 補全域的洞也是猜：只在 Badge.xaml 定義的鍵，Main.xaml 執行期查不到。
+- **主題提示有兩套，不能混用**：
+  - 色盤分組（`PaletteDetector.GroupHint`）要**寬鬆**：嚴格提示認得就用，否則退回 v0.6.1 的整條路徑子字串。
+    ⚠ 分組也用整詞判定時，`darktheme.xaml`、`Dark2.xaml`、`深色Dark.xaml` 的兩個主題全變成中性、色盤塌成單一主題、
+    淺色 fail 整欄消失，而且不算退化。檔名完全看不出主題、≥ 3 個鍵在不同字典裡值不同 → 判成退化並點名。
+  - 只評單欄（`PaletteDetection.ThemeFileSides`）要**嚴**：檔名或最後一段目錄有「完整的詞」dark／light
+    （`ThemeHint`，Highlight、Starlight/ 不算）**而且定義了色票**，或另一個主題的對應檔存在（`CounterpartExists`，
+    此時寬鬆提示也算）。⚠ 認錯會藏 fail：兩個主題共用的 `Styles/DarkButton.xaml` 只評深色，淺色 fail 消失。
+  那些檔用單一主題視圖評（對稱標 single-theme；`Finding.Theme` 記是哪個主題，另一個主題的比值經 `Finding.RatioIn` 是 null ——
+  ⚠ `RatioDark`／`RatioLight` 內部兩欄都填那個主題的值，對外輸出一律走 `RatioIn`，不然會印出不存在的主題的比值）；`StyleIndex.Build(sideOf)` 讓同 key 的 Style 在使用處依主題
+  各自解析，兩個主題解析到不同的鏈時各評各的（`@dark`／`@light`），只有一個主題解析得到時另一側記 unknown-palette-key。
+  拿 Dark 的 Style 配淺色色票是執行期不存在的組合。另一側記的原因是 `unknown-style-key`（1.2；之前是 unknown-palette-key，
+  還混進 `summary.unknownKeys`）。**BasedOn 也一樣**（1.2）：鏈上的基底「這個主題找不到、另一個主題找得到」時那一側不評
+  （`StyleIndex.Merged.MissingBase`、`Auditor.OnlyInOtherTheme`）—— 之前缺基底的鏈照樣評，字配到祖先的底，是編出來的比值。
+  兩個主題都找不到的基底（函式庫樣式）照舊略過那一層，不然用函式庫的專案覆蓋率會整片掉。
+  ⚠ **「行內 Style BasedOn 只在深色定義的 K、自己一個顏色都不設」（只加 Margin、只放管 Visibility 的 DataTrigger）也走這條**：
+  1.1 對淺色那一側什麼都不記（深色在定義處評、淺色沒有配對也沒有 unresolved —— 靜默消失），1.2 起記 unknown-style-key。
+  ZeroCel 1.1.0 → 1.8.0 的 unresolved +204 而配對數不動（2026-11-18 查過，兩版裝起來對最小重現逐筆比過）就是這個形狀：
+  **刻意的收緊，不是回歸**（1.2.0 的 Upgrading 有寫，`StyleChainTests.InlineStyleBasedOn…SetsNoColour` 釘住）。
+  沒有設定可以宣告「這個主題檔的 Style 是共用的」—— 放在 `Styles/DarkTheme.xaml` 的 Style 就是深色的；
+  Style 真的共用（淺色字典只蓋 brush）的專案，出口是把 Style 搬到檔名沒有 dark／light 的字典。
+  C#／單一主題模式不建這張表——Kindling 的 `DarkTheme.xaml`
+  是 C# 色盤的靜態複本，兩個主題共用。
+- **WinUI／UWP 的 ThemeDictionaries（1.4，`PaletteDetector.ThemeDictionarySections`）**：同一個檔裡依 x:Key 分主題，
+  不靠檔名。`Dark`（缺就用 `Default`）進深色側、`Light`（缺就用 `Default`）進淺色側，`HighContrast…` 不評；
+  ThemeDictionaries 以外的部分照舊依檔名分組。字典檔與 App.xaml 在 `MergedXamlPalette` 拆；畫面檔自己的 ThemeDictionaries
+  在 `LocalOverrides` 拆（只在那個畫面看得到）。⚠ 第一版畫面檔不拆，整份一起解、同鍵先出現的贏 —— 深色欄拿到 Default 那一份，
+  比值是編的（WinUI Gallery 的 XamlResourcesPage 實跑抓到；那頁深淺剛好互換、比值相同，光看數字看不出錯）。
+  只有一個主題定義的區域鍵，另一個主題記讀不懂，不拿另一個主題的值補。`{ThemeResource K}`
+  在五個地方跟 Dynamic／StaticResource 並列（ColorResolver、PaletteDetector、StyleIndex、Auditor 的 Style 鍵、IconFonts），
+  新增解析資源引用的地方要一起認。⚠ 四個驗證專案都是 WPF，測不到這條；動它要靠 `ThemeDictionaryTests`。
+- **WinUI 的框架預設主題色（1.4，`WinUiTheme.cs` + 內嵌的 `WinUiTheme.json`）**：只在專案用到 `{ThemeResource` 時補（WPF 的
+  Wpf.Ui 借用同名鍵、值不一定一樣），當最底層 —— 專案定義的鍵、讀不懂而剔除的鍵、區域鍵、MissingRefs 一律優先。
+  資料**不是手抄**：`WinUiThemeTests.Regenerate` 拿 microsoft-ui-xaml 的 `Common_themeresources_any.xaml`（先）與
+  `generic.xaml`（後）跑工具自己的 `MergedXamlPalette` 產生；重產：sparse checkout 那兩個檔，設
+  `XAMLCONTRAST_WINUI_SOURCE`（checkout 目錄）與 `XAMLCONTRAST_WINUI_COMMIT`（完整 SHA）跑那條測試，看 git diff 再 commit。
+  brush 引用 `SystemAccentColor…` 的鍵放 `runtime`（使用者的強調色，執行期才知道），不給值。高對比不評。
+  授權：MIT，`THIRD-PARTY-NOTICES.md` 由 Directory.Build.props 打進套件 —— 換來源或加資料時要一起改。
+  WinUI Gallery（2026-11-10，`6de91fe`）實測：配對 49 → 59、unknown-palette-key 172 → 90，原本的 finding 比值與分類都不變。
+  剩下的大宗：頁面底色來自視窗（no-ancestor-background；靜態不可知，請使用者設 rootBackground）。
+- **三個主題函式庫的內建色票（1.5，`LibraryThemes.cs` + 內嵌的 `WpfUiTheme.json`／`MaterialDesignTheme.json`／`HandyControlTheme.json`）**：跟 WinUI 那條同一個形狀、同一份資料結構
+  （`WinUiTheme.Data`、`WinUiTheme.Augment` 共用），差別只在**觸發條件**：只在專案引用 `Wpf.Ui` 時補
+  （`ThemeLibraries.DetectInProject`），不是看 `{ThemeResource`。
+  ⚠ 野外數字（2026-11-15，都在語料裡）：WPF-UI（Bloxstrap 111 → 37 個查不到的鍵）、MaterialDesign
+  （VisualHFT 配對 33 → 83、覆蓋率 17.7% → 44.6%、44 筆真 fail）、HandyControl（MaaAssistantArknights
+  配對 80 → 101、查不到的鍵 48 → 13）。
+  ⚠ **一個專案可以同時用兩個函式庫**（MAA 就是）：`DetectInProject` 回傳**全部**，而且兩份表同名但值不同的鍵
+  一律不補（執行期看合併順序，不知道哪份贏）；只有一份表定義的鍵沒有歧義，照補。
+  補色票與覆蓋率提示**讀同一份**（`PaletteDetection.Libraries`）—— 之前各自偵測一次，色盤補了 MaterialDesign
+  的 155 個鍵、提示卻說「你用的是 HandyControl」。MaterialDesign 那張表一定要收**舊鍵名**
+  （`MaterialDesignPaper`／`MaterialDesignBody`，v5 改名前的寫法）—— VisualHFT 的 50 筆查不到的鍵有 49 筆是它，
+  少了那一份整張表對真實 App 幾乎沒作用。
+  ⚠ **MahApps 刻意沒有表**：它的主題檔是建置時產生的（`Theme.Template.xaml`／`Theme.Base.Template.xaml`，
+  1077 個鍵、112 個 `{{佔位符}}`），repo 裡沒有任何一份帶具體色值的主題檔，值還跟 App 合併了哪個強調色有關 ——
+  補它就是猜。`MahAppsHasNoTableOnPurpose` 把這個決定釘住，以免哪天有人「順手補齊」。
+  ⚠ 專案自己沒有色盤時，色盤那一行要整句改寫（`LibraryThemes.Note`）：接在後面會印出
+  「no palette found …; + 124 brush(es)」這種自相矛盾的句子（v2rayN 實測）。`paletteDegraded` 維持 true。⚠ 兩邊鍵名大量重疊、值不一樣 ——
+  絕對不要把 WinUI 的表拿給 WPF-UI 專案用或反過來，`AProjectThatDoesNotUseWpfUiGetsNothing` 釘住這條。
+  重產：sparse checkout `src/Wpf.Ui/Resources/Theme/{Dark,Light}.xaml`，設 `XAMLCONTRAST_WPFUI_SOURCE`／
+  `XAMLCONTRAST_WPFUI_COMMIT` 跑 `WpfUiThemeTests.Regenerate`，看 git diff 再 commit（同 WinUI）。
+  高對比的 `HC*.xaml` 不收；強調色來的 27 個鍵進 runtime、不給值。授權 MIT，`THIRD-PARTY-NOTICES.md` 要有。
+  ⚠ **補進來的鍵要記進 `PaletteDetection.FrameworkKeys`**：覆蓋率提示會說「你的主題檔有這個鍵」，
+  而那個鍵是工具補的時候那句話是假的（Bloxstrap 一個鍵都沒自己定義）。
+- **別名與 brush 裡的 Color 鍵（1.4）**：`<StaticResource x:Key ResourceKey>` 收進 `Palette.Aliases`（依主題分側），
+  在偵測最後、WinUI 預設色補進來之後才解（`ResolveAliases`，可以串；找不到 → MissingRefs，點名指向的鍵）。
+  `CollectAliases` 另外收一次：只放別名、沒有 brush 的字典，合併式色盤會放棄，別名不能跟著丟。畫面的區域別名在 `LocalOverridesOf`。
+  brush 裡的 Color 鍵：`ColorResolver` 找不到 brush 鍵時查 `DarkColors`／`LightColors`；⚠ `Auditor.SideView`
+  要把 Color 表也收成那一側，不然單一主題視圖會拿到另一個主題的 Color。
+- **外部專案回歸現在是腳本**（1.5）：`scripts/verify-corpus.ps1` + `baselines/corpus/`，十三個公開專案釘住 commit、
+  逐筆凍結。語料的組成要有意識地維護：五個控制項函式庫 ＋ 四個自己寫主題的 App ＋ WinUI Gallery
+  ＋ 四個「從 NuGet 裝主題庫」的 App（NETworkManager 9.4%、QuickLook 1.8%、v2rayN 0%、Bloxstrap 0% 覆蓋率 ——
+  這一類原本一個樣本都沒有，而它正是覆蓋率提示與 rootBackground 逃生口的目標族群，1.4.2 的 ThemeMode 提示 bug 就在這條線上）。
+- **外部專案回歸（2026-11-10，手動那一輪的紀錄）**：八個公開 WPF 專案（2026-08-10 實查那批）＋ WinUI Gallery，1.3.0 對 1.4 逐筆比對，
+  沒有任何既有 finding 消失或改變；新增的 fail 抽查兩筆（MaterialDesign 卡片上的工具列字 1.55:1、wpfui 淺藍底白字 2.63:1）
+  都對得上原始碼的色值。做法：sparse clone 只拿 `*.xaml`、新舊兩版各跑 `--json`、逐筆比 findings 與 unresolvedSites。
+  ⚠ `verify-baselines.ps1` 只守三個自家專案（第四格 ZeroCel 2026-11-15 移除，專案已不在本機）—— 動到色盤偵測或解析規則時跑 `verify-corpus.ps1`（1.5 起那一輪
+  外部比對有腳本了，不必再手動重做）。
+- **Application 含子類別**（`PaletteDetector.RootKindOf`）：根元素名稱以 Application 結尾（Prism 的 `PrismApplication`），
+  或根元素底下有 `<…Application.Resources>`。只認 `Application` 的話，Prism 的 App.xaml 被當成畫面、全域鍵全變成區域鍵。
+- **元素 Opacity 是群組**（`Auditor.Backdrop`／`OpacityGroup`）：WPF 的 Opacity 把整棵子樹畫成一層再疊。
+  底畫在變淡的那一層裡時，底跟字一起變淡（白底上 Opacity 0.5 的黑 Border 裡的白字是 3.95:1，不是 5.32）。
+  底在群組外面時與 `EffectiveForeground` 逐位相同；變淡的一層底下沒有底 → translucent-uncomposited。
+- **多 App 作用域**：外層 App 的子樹要扣掉內層 App 的目錄；不屬於任何 App 的檔案沒有共用區色盤時
+  用空色盤，不是退回全域（全域是各 App 合併，等於借用某個 App 的值）。
+- **半透明字色疊到底上評分**（`Auditor.EffectiveForeground`，三條路徑同一套）：`#AARRGGBB`、帶 Opacity 的色票、
+  只有一個主題半透明的色票都以各自的 alpha（乘上元素 Opacity）合成到已解析的底上。舊設計一律歸 skipped，
+  而 skipped 不進覆蓋率分母——Opacity 0.2 的白字疊黑底（1.66:1）整組不在報告裡、覆蓋率照樣 100%。
+  完全透明、Opacity 0 才是合法跳過（排在底的判斷前面：看不見的字不管底是什麼都看不見）；底沒解析出來照舊進 unresolved。
+  Style 定義處遇到透明／半透明的**底**：有元素以 `Style=` 用到的（`StyleIndex.IsUsedByAnElement`，含 BasedOn 基底）與行內
+  Style 交給使用處評、不另外計；使用處評不到的（隱含樣式、只從 code-behind／ItemContainerStyle 套用或沒用到的）記
+  unresolved（translucent-uncomposited），不是 skipped——記 skipped 等於整組消失，兩邊都記則同一組算兩次。
+- **圖示字型是圖形，不是裝飾**（1.2，`IconFonts.cs`、`Auditor.ApplyIconFont`）：用圖示字型的文字元素 isText = false、門檻固定 3:1
+  （WCAG 1.4.11，不跟 config 的 thresholds 走）。⚠ 不要歸成 decorative —— `NeedFor` 對非文字元素給 0（不設門檻），
+  1.2:1 的圖示會整個消失。字型順序：本地 > Style（含觸發 Setter）> 繼承；進模板（`*Template`）就重設成不知道。
+  後備清單要**每一個**都是圖示字型才算；Binding、找不到的資源、資源裡再引用資源都當文字（往嚴格那邊錯）。
+- **元素分類用「後綴比對」不是全名相等**（`Auditor.IsNonTextElement`）：MahApps 的
+  `MetroProgressBar` 對不上 `ProgressBar`，進度條填色會被當文字用 4.5 要求。
+  兩邊都中時取最長的後綴（名字愈長愈具體）。
+
+### 隱含樣式（1.5，`StyleIndex` 的 `InResources`／`ScopeOf`／`Agree`／`ImplicitRecord` + `Auditor.Walk`）
+
+1.4 之前只補「檔案根元素的背景」一格；1.5 起每個元素的底與字色都查隱含樣式。四個地雷全是實測踩出來的，
+**三個來自公開語料（自家四專案一筆都測不到）**：
+
+- **「沒有 x:Key」≠「隱含樣式」**（`InResources`）：行內樣式（`<TextBlock.Style><Style TargetType=…>`）、
+  指派給屬性的樣式（`ItemContainerStyle`、`DataGridTextColumn.ElementStyle`、`Setter.Value` 裡的）都沒有 key，
+  但它們只管被指派的那一個元素／那一欄。只有**放在資源集合裡**（`<ResourceDictionary>` 底下或 `<X.Resources>` 裡）
+  的才是隱含樣式。⚠ 少這一條：MaterialDesign 的 Clock 模板裡時鐘讀數的行內樣式（FontSize 66、
+  字色是 `Primary.Foreground`、本來疊在紫色標頭上）被當成全域隱含樣式，整個 repo 的 TextBlock 都被套上
+  「66 級的深色字」→ 一口氣 214 筆假 fail。
+- **`<Style.Resources>` 是第三種作用範圍**（1.5 後半，`Record.ScopedImplicit`／`Merged.ScopedImplicit`／
+  `Auditor._scopedStyles`）：它不是「某個子樹的行號區間」，是「用了這個 Style 的地方」—— 跨檔，所以得由鏈帶著走。
+  推進 `_scopedStyles` 的時機是**走子元素之前**（它管內容，不管套了樣式的那個元素自己），查找順序是
+  最內層的 scoped → 檔案／全域（WPF 的資源查找方向）。⚠ 這個洞是工具自己的輸出逼出來的：Kindling 照 WPF
+  的標準手法（在 AccentBtn 的 Style.Resources 裡把字色蓋回白色）修好之後，工具還是報 fail，逼得那邊得在
+  元素上再明寫一次字色 —— **守門員看不懂正確的修法，就是在逼人寫多餘的程式碼**。
+- **作用範圍是子樹，不是整個檔**（`ScopeOf`，用行號區間；索引與稽核各自載一份 XDocument，比不了祖先關係）：
+  巢狀 `<X.Resources>` 裡的只管那個元素的子樹，最內層優先（`ImplicitRecord` 取最窄的範圍）。
+  ⚠ 少這一條：QuillNest 標籤膠囊模板深處 `ContentPresenter.Resources` 裡的隱含 TextBlock 樣式（白字，
+  底是 `{Binding ColorHex}`）套到同一個檔案裡毫不相干的工具列文字上 → 三筆「白字配白卡片」的假 fail。
+  **字典檔也要套這條**（PopupBox 模板裡的那個 Button 隱含樣式）。
+- **多個互相競爭的全域隱含樣式 = 不知道**（`Agree`）：同一個型別有好幾個全域隱含樣式時（MaterialDesign 的
+  Button 就有兩份 Defaults ＋ ToolBar ＋ Snackbar…），執行期看的是合併字典的順序 —— 靜態不可知，所以
+  候選內容不一致就不套用，**不是挑第一個**。深／淺兩份主題字典各宣告一個寫法相同的（`Foreground="{DynamicResource Fg0}"`）
+  不算歧義：色票鍵本身會依主題解析。
+- **帶模板的隱含樣式，底不是它自己給的就不評**（`Auditor` 裡 `implicitChain is { HasTemplate: true }` 那一段）：
+  這種控制項的字畫在模板裡某一層上，那一層靜態看不到。⚠ 少這一條：HandyControl 的
+  `<hc:Shield Color="#1182c3"/>` 白字其實在藍色徽章上，配祖先的白底報出 1:1 的假 fail。
+  底由隱含樣式自己給（含 `Background="Transparent"` 穿透到祖先）時照評 —— MaterialDesign 的扁平按鈕就是那條路。
+- **`{TemplateBinding Background}` 不是「一個看不懂的顏色」**：它的意思是「控制項自己的 Background」，
+  沒設就是實質上沒有底 → 往祖先穿透。⚠ 當成未解析的話，ScreenToGif 的 Editor.xaml 有 163 處原本評得出來的
+  配對變成 unresolved —— 看起來「更誠實」，實際上是把算得出來的答案丟掉。
+- **1.6 起走 `GradeChain` 的逐狀態路徑**（觸發態也評得到），代價就是上面那條預言的：`element` 從 `TextBlock`
+  變成 `TextBlock⊕Style[implicit TextBlock]/base`，`Baseline.KeyVersion` 1 → 2。
+  ⚠ **只有 `Auditor.AffectsColour` 為真的隱含樣式走這條**：只設 Margin／FontSize 的不走，否則每一筆 finding
+  的 `element` 都掛上 ⊕Style[implicit …]，白白動掉一批鍵（而且那個標籤沒有任何資訊）。
+  ⚠ 兩個主題各解析到不同的隱含樣式時各評一側（`implicitSame`，@dark／@light）；**只有一側有**的時候兩側都不走
+  鏈路徑 —— 「這個主題沒有隱含樣式」＝控制項預設值，本工具不模擬，拿另一側的字色填就是編造。
+- 定義處與使用處**不能同時記**：隱含樣式的基礎 Setter 現在在使用處評得到，所以 `WalkStyles` 的
+  translucent-uncomposited 那一段多一個條件 `_styles.AppliesToSomeElement(ttName)` —— 專案裡真的有那個型別的元素
+  才算「使用處評得到」；一個都沒有的話執行期套不到它，那一組不存在，照舊記 unresolved。
+
+### 字串內容的字色由隱含樣式決定（1.10／1.11，`StyleIndex` 的 `ContentTextType`／`ContentTextStyle`／`AppImplicitChain`／`ResolveAppScope` + `Auditor.StringContentForeground`）
+
+外部回報（2026-11-25，ZeroCel 前端用 1.8.3 整理）：工具說 757 組全過，真 App 裡淺色主題的紫色主要鈕是
+黑字疊紫底 2.66。原因不是算錯 —— 是工具拿一個**畫不上去的顏色**在評分。
+
+`Content` 是字串時 ContentPresenter 自己產生一顆 TextBlock 來畫它，而套得到那顆 TextBlock 的隱含樣式，
+它的 `Foreground` Setter 是「設在元素上」的值，**贏過從宿主繼承來的**。所以 Style（或它的觸發器）上
+宣告的 `Foreground="White"` 在畫面上完全沒有作用。Kindling 的 `DarkTheme.xaml` 自己在 `AccentBtn` 上方
+用 7 行註解寫了這條規則 —— 而同一個檔的 `DarkBtn` 按下態就踩在上面（13 筆真 fail，1.9 全報 ok）。
+
+- **`Application` 作用域才算，不是「全域」**（`ResolveAppScope`）。模板產生的元素查隱含樣式時**跳過視覺樹**，
+  所以同一份 `<Style TargetType="TextBlock">` 放在 `Window.Resources` 對按鈕的文字沒有作用。
+  作用域是追 App.xaml 的 `MergedDictionaries` 算出來的（相對路徑、`/Asm;component/…`、`pack://application:,,,`，
+  遞移；先照「相對於引用它的那個檔」解，再退回尾段比對）。
+  ⚠ 這個分別是必要的，不是潔癖：`_implicitGlobal` 收的是「根元素是 ResourceDictionary 或 Application 的檔、
+  而且整個檔的範圍」—— 裡面混著只被某個 Window 合併的字典。拿它當 App 層會對那種專案換掉一個其實沒被換掉的字色。
+  追不到的（C# 在執行期 `MergedDictionaries.Add` 的主題字典）維持 1.9 的答案 —— 盲區留著，不拿猜的去填。
+  ⚠ 這也是為什麼 17 個公開專案**一列都沒變**：五個控制項函式庫根本沒有 App.xaml，而語料裡的 App 沒有
+  「App 合併的隱含文字樣式 ＋ 用在看得見的模板的字串內容上」這個組合。**不要因為語料沒變就以為這條路是死碼**
+  （1.8 的教訓）：repro 與 Kindling 的 14 筆證明它跑得到，`StringContentTests` 釘住。
+- **`RecognizesAccessKey="True"` 的 ContentPresenter 產生 `AccessText`、不是 `TextBlock`**（`GeneratedTextType`）。
+  隱含 `TextBlock` 樣式對它沒有作用，隱含 `AccessText` 樣式才有。語料 259 處這樣寫 ——
+  不分這一刀就會對整批按鈕換掉一個沒被換掉的字色。
+- **`fgSrc` 刻意不動，只換值**（`Auditor` 兩個評分處）。`fgSrc` 管的是 `SameSource`：字與底同源的那一組由
+  定義處（`WalkStyles`）評、使用處讓掉。換了來源那一組會在兩邊各算一次；維持原樣則**配對數與歸屬完全不動**，
+  動的只有 `fg` 的值（這也是 `KeyVersion` 維持 2 的理由）。
+- **定義處不猜「內容八成是字串」，去問索引**（`_stringContentKeys`／`_stringContentTypes`／`HasStringContentUser`）：
+  有元素以這個 Style（或這個型別的隱含樣式）畫字面字串才換。`BasedOn` 的閉包要跟著走（行內 Style 的基底也在畫它）。
+- **看得懂正確的修法**：`ContentPresenter` 自己的 `Resources`（ZeroCel 的修法）與 `<Style.Resources>`
+  （Kindling 的修法，WPF 的標準答案）離那顆 TextBlock 更近，所以贏。
+  ⚠ 少了這一條，工具會對著**已經修好**的程式碼報 fail —— 1.5 的 Kindling 教訓：守門員看不懂正確的修法，
+  就是在逼人寫多餘的程式碼。
+- **只有字面字串才換值**（`StyleIndex.HasStringContent`：`Content`／`Header` 屬性、文字節點、屬性元素寫法）。
+  `Content="{Binding Label}"` 執行期多半也是字串，但靜態分不出「字串」與「一整棵子樹」——
+  猜錯的方向是**把元素寫的字色蓋掉**，那會編造。1.10 這一格維持 1.9 的答案（宿主宣告的字色），
+  1.11 起改記 `bound-content`（見下一條）—— 兩邊都不猜，但「拿畫不上去的字色回報過關」比「不知道」更糟。
+- **那條鏈自己的觸發器也會設字色 ⇒ 不評分**（1.11，`content-style-trigger`）：哪個狀態在執行期成立靜態
+  不可知（條件多半是 Binding）。⚠ 這是「看得懂正確的修法」的另一半：ZeroCel 照 1.10 的建議修好（`DataTrigger`
+  把字色翻成白色、畫出來 6.93），而只讀觸發**前**那個 Setter 的話，工具對**已經修好**的程式碼照舊報同樣 8 筆
+  fail。⚠ **停用態不算**（`st.Disabled`）：那是 WCAG 1.4.3 豁免的狀態，基礎狀態的字色照舊是正常狀態的答案。
+- **內容是 markup extension ⇒ 不評分**（1.11，`bound-content`、`StyleIndex.MarkupContent`）：
+  `{Binding}`／`{x:Static res:Strings.Go}`／`{DynamicResource K}`。1.10 這一格維持「宿主宣告的字色」，
+  而那正是畫不上去的那一個 —— **謊報健康**：多語言專案每一句話都是 `{x:Static res:Strings.…}`，
+  ZeroCel 11-19 把字搬進資源檔之後，同一種病 1.10 只抓到少數寫死在標記裡的。
+  ⚠ 往「字串」猜會往另一邊錯（蓋掉元素真的宣告的字色），所以兩邊都不猜。
+  ⚠ **只在字色真的會被換掉時記**（`content.Fg != fgV`）：隱含樣式的字色跟宿主一樣時沒有不確定，照舊評分 ——
+  少這一條，每一個 `Content="{Binding}"` 都會變成雜訊。
+  ⚠ **記在 SameSource／停用態之後**（元素端）、停用態之後（定義處）：排在前面的話，讓給定義處的那些與
+  停用態會在兩邊各記一次。
+  ⚠ 定義處（`WalkStyles`）用 `_markupContentKeys`／`_markupContentTypes` 問索引，而且**只在沒有任何字面字串
+  使用處時**才算：有字面字串的話那個答案是確定的（換值），定義處一筆報不出兩種答案。
+- **宿主自己宣告 `ContentTemplate` ⇒ 整條規則不適用**（1.11，`StyleIndex.HasContentTemplate`）：
+  內容由那份 DataTemplate 畫，ContentPresenter 不產生 TextBlock。⚠ 這一格 1.10 漏了，所以
+  `<Button ContentTemplate="…" Content="literal"/>` 的字色會被換成一個沒換掉的值。索引（兩張表）與
+  元素端、定義處三處都要判（`ContentTemplateProps` 也查 `chain.Props`：Style 的 Setter 設的也算）。
+- **只在看得到那個機制時動手**：`chain.ContentTextType` 非 null（這個 Style 自己的模板裡真的有放內容的位置）。
+  框架的預設模板、元素自己帶的模板都不算。⚠ 不要拿 `TemplateLayers` 當條件 —— 那一格只收「模板裡找得到
+  畫底的祖先」的位置，而「整份模板只有一個 ContentPresenter、底靠宿主的 Setter 給」（透明按鈕）時它是空的。
+
+### 字色是繼承來的（1.10，`UnresolvedReason.InheritedForeground` + `Auditor.IsLeafText`／`NoForegroundAnywhere`）
+
+同一份回報的第二種：ToggleButton 模板裡的 TextBlock 自帶一個只設 `Text` 的 Style ⇒ 隱含樣式不套、自己沒寫
+字色 ⇒ 繼承沒套樣式的切換鈕的系統預設（近黑），深色主題下 1.21:1。1.9 之前這一組**靜默消失**：
+0 配對、0 unresolved、覆蓋率照樣 100% —— 正是這個工具存在的理由那一類失敗。
+
+- **不拿黑色去填。** `SystemColors.ControlText` 只在「上面沒有任何一層給字色」而且「沒有函式庫提供那個控制項的
+  預設樣式」時才是對的，而這兩件事分不出來 —— `ThemeLibraries.DetectInProject` 只認 Wpf.Ui／MaterialDesign／
+  HandyControl，**MahApps 刻意沒有表**，所以 MahApps 專案（語料的 NETworkManager）會被填成黑字 → 假 fail。
+  要評得出來得有繼承模型（ROADMAP），1.10 做的是「至少點名」。
+- **只收「有自己的 Style」的文字元素**（`chain` 或 `chainLight` 非 null，而且整條鏈連觸發器都沒設 Foreground）。
+  元素**沒有** Style 時隱含樣式還有機會給字色；「連隱含樣式也沒有」是另一個量級（語料 7351 處），同樣要繼承模型。
+- **只收「Foreground 就是它自己的文字」的元素**（`LeafTextEls`，後綴比對）：Button／CheckBox 不算 ——
+  它們的 Foreground 是給內容繼承的，而內容自己會被走到（收了就是同一段文字算兩次）。
+- **點名「元素 ⊕ 那個樣式」**（`TextBlock⊕Style[inline]`）：要去修的是那個樣式。unresolved 的鍵是
+  `file|reason|value`，所以一個檔裡不同的樣式是不同的鍵。⚠ 改這個寫法要遞增 `Baseline.KeyVersion`。
+- **量出來的代價（2026-11-25）**：17 個公開專案 +1436 筆、14/17 有變，**0 筆 finding 變動**；
+  QuillNest +12、Kindling +1。覆蓋率跟著掉（GeekDesk 9.1% → 4.7% 最多），所以本來貼著 `--min-coverage`
+  的專案可能變 exit 3。⚠ 這跟 VSM 那三次被否決的量測**不是同一件事**：VSM 的理由是「那些位置本來就在
+  `stateColors` 裡誠實列著，換成更吵的信號不是改進」，而這 1436 處**本來什麼都沒有**。
+  形狀在語料裡也不是孤例：QuickLook 的 `ViewerPanel.xaml:202` 跟回報的寫法一字不差。
+
+### 模板裡哪一層畫底（1.6，`StyleIndex.ContentLayers`／`TemplateLayer` + `Auditor.TemplateChoices`／`TemplateLayerValue`）
+
+1.5 只看模板根（`TemplateRootBg`），根沒設底就讓字配**祖先**。1.6 把「模板裡放宿主內容的位置」找出來，
+對著它在模板裡最近一層畫底的祖先評。五個地雷全是語料量出來的：
+
+- **這一步排在「宿主自己的 Background」之後**，不能往前挪。模板分層是推論，元素寫的 `Background` 是事實。
+  ⚠ 實測（MaterialDesign 的 MenusAndToolBars）：挪到前面的話，
+  `<MenuItem Background="{DynamicResource SecondaryHueMidBrush}">` 的字被配到**外層選單**的 Primary 底上 ——
+  元素明寫的值被「模板某層是透明的」這個推論蓋掉。
+- **只收「在模板裡找得到畫底的祖先」的位置**，找不到的不收（所以這一格是純加法）。
+  ⚠ MaterialDesign 的按鈕模板把底畫在 `<Border Background="{TemplateBinding Background}"/>`，而它是內容
+  （`wpf:Ripple`）的**兄弟**不是祖先。當成「模板裡沒有底 → 穿透到祖先」的話，宿主的 Background Setter
+  整個被跳過，**43 筆逐筆驗過的 finding 一起消失**（含 1.4 驗過的工具列字 1.55、扁平鈕 2.63）。
+  模板裡的兄弟背板是另一塊盲區（規則 17 只管標記樹），不在 1.6 的範圍。
+- **`IsHostContentHolder` 要逐字比 `{TemplateBinding Content}`／`{TemplateBinding Text}`**。放寬成「任何
+  `{TemplateBinding …}`」的話，Shield 模板裡 `Text="{TemplateBinding Subject}"` 那顆 TextBlock 會被當成
+  放內容的**主要**位置，標記裡的子元素就被配到 `#555` 而不是 ContentPresenter 那一層。
+- **`{TemplateBinding P}` 回宿主身上解**（`TemplateLayerValue`）：`Background` 查不到 = 宿主沒設底 → 穿透到
+  祖先（1.5 那條規則，ScreenToGif 的 163 組靠它）；**其他屬性**查不到 = 控制項自己的預設值（函式庫寫在 C#
+  metadata 裡）→ `template-painted`，不是退回祖先。
+- **元素自己換掉 `Template`**（`Auditor.HasOwnTemplate`）→ Style 那份模板的 `ControlTemplate.Triggers` 與分層
+  在執行期都不存在。`MergeChain` 對 `BasedOn` 早就有這條，元素端 1.6 才補。⚠ 實測（Kindling）：
+  `<Button Background="Transparent">` 自帶一份只有 ContentPresenter 的模板，卻被套上 `DarkBtn` 模板裡
+  IsPressed 的白字，底又因為本地 Transparent 穿透到視窗 —— 兩筆假 fail，而且讓維護者自己的專案變紅。
+
+### 觸發態不能拿「已經被蓋掉的底」去評（1.6，`StyleIndex.State.UnknownLayer`）
+
+逐狀態路徑一直有一個會編造數值的洞：**觸發器把模板內部那一層重畫了，而那個 Setter 被丟掉**
+（規則 13 只收模板根），於是那個狀態照舊用基礎狀態的底評分。1.5 之前只有具名 Style 走這條路所以零星；
+1.6 隱含樣式也走之後一口氣爆出 100 筆假 fail。現在三種情形記 `template-painted`：
+
+- `TargetName` 指向模板內部、而且畫的是 `Background`／`Fill`／`OpacityMask`（`PaintsLayer`）。
+  ⚠ **刻意不收 `BorderBrush`／`Stroke`**：框線畫在邊上、不是字底下那一面，收了的話 MahApps 的 TextBox
+  一進焦點態就整組不評，而那一組的底其實算得出來。
+- 整個換掉 `Template` 的觸發 Setter（ScreenToGif 的 `ExtendedMenuItem` 用 `Role` 換三份模板，72 筆假 fail）。
+- ⚠ **只在「這個狀態自己沒給底」時才記**。狀態自己設了 `Background` 就照評：那個值至少是這個狀態的。
+  不分這一刀的話 ScreenToGif 連同 76 筆算得出來的 ok 一起被丟掉。
+- **巢狀 Style 裡的觸發器整個不收**（`otherStyle`）：`ItemContainerStyle`、`DataGridTextColumn.ElementStyle`、
+  `<Style.Resources>` 裡的那些是**別的元素**的狀態。⚠ ScreenToGif 的 `ListView` 本來被套上 `ListViewItem`
+  的 hover／選取底色，報出 ListView 根本沒有的配對。那些 Style 自己會被 `WalkStyles` 走到，不是靜默丟掉。
+- **`IsDisabledTrigger` 的值比對不分大小寫**（1.6）：XAML 的布林轉換器收 `"false"` 也收 `"False"`，
+  舊版逐字比 `"False"` → 寫小寫的停用態被當成普通狀態評分，報出 WCAG 1.4.3 明文豁免的灰字
+  （ScreenToGif 2.14:1、MaterialDesign 16 處）。**這條同時修掉具名 Style 的同一個毛病。**
+
+### 轉換器的固定顏色（1.2，`ConverterIndex.cs`、config 的 `converters.constantBrushes`，預設關）
+
+- **預設關是凍結規則，不是保守**：讀 `*.cs` 找轉換器是擴大稽核範圍（第 9 面），改成預設開要等 2.0。關的時候 `_converters` 是 null，
+  `ResolveColour` 等於 `ColorResolver.Resolve`，行為與 1.1 完全相同（測試釘住）。
+- **不猜**：`Convert` 的每一條回傳路徑都要是固定 Brush 字面值；任何一條不是，整個轉換器照舊 bound-or-gradient。條件不評估 ——
+  每個候選各評一次（一個狀態一組，跟觸發態一樣）。C# 是文字分析（`Mask` 先遮掉註解與字串內容），看不懂的寫法一律「不是固定的」。
+- **候選色怎麼評**：`Resolved` 照舊是 Other，另外帶 `Candidates` 與畫上去時底下那一層（`PaintedOver`／`PaintedInGroup`）。
+  評分處（`BackdropVariants`）在底的結構裡找它，把每個候選畫回那一層再 `Screen` —— 半透明、Transparent、Opacity 群組、兩個主題都走原本的算法。
+  會丟資訊的地方拿掉候選（`Lost`）：半透明的東西疊在它上面（`PaintOver` 只留下看不懂的那一層）、兩個主題的底不同（`BothThemes`）。
+- **字與底都來自轉換器 → 不展開**：全部組合裡有執行期不存在的（同一個 Binding 的 on 字配 off 底），報出來就是編造。
+  字色的候選只在底是「一個解得出來的不透明顏色」時展開，否則照舊記字色看不懂（一筆，不是每個候選一筆）。
+- 鍵：底／字寫成 `資源鍵→欄位名`（`ActiveBrush→On`），欄位名而不是色碼 —— C# 裡調暗顏色，鍵不變、worst 抓得到惡化。
+- `summary.converterPairs`（含在 pairs 裡）讓「覆蓋率變高」說得出是哪裡來的。
+
+### 非文字對比（1.4，WCAG 1.4.11，config 的 `nonText.uiComponents`，預設關）
+
+- **預設關是凍結規則**：多評一類配對是擴大稽核範圍（第 9 面），改預設要等 2.0。關的時候 `GradeUiComponent` 根本不呼叫，
+  四個驗證專案與八個公開專案的文字 finding 一筆都不動（2026-11-10 實跑：開與關的文字 finding 完全相同）。
+- **只動新路徑，不動文字路徑**：StyleIndex 新加的 `TemplateRootBorder`、`FocusStroke`、`State.Nested`、`GetImplicitChain` 只給這個檢查用。
+  已知文字路徑也有同樣的毛病（觸發器從整個 Style 的所有後代收，含 `ItemContainerStyle` 與巢狀模板；`tmplEl` 可能是巢狀 Style 的模板），
+  但改它會動到既有計數 —— 要修就當成獨立的稽核語意改進（minor + Upgrading）。
+- **實跑抓到、已修的三個形狀**（別改回去）：(1) CelFlow 的 ComboBox「選取態」其實是下拉項目（`ItemContainerStyle`）的觸發器 → `State.Nested` 不評；
+  (2) wpfui 的 RadioButton 把 `Background` 設成強調色、模板只拿它畫圓點，根是 `Transparent` → 模板根寫死的顏色勝過 Setter；
+  (3) 焦點框 `Margin` 是負的（畫在控制項外面）→ 對著周圍的底，不是控制項的底。
+- **不評 hover／pressed**：WCAG 1.4.11 的 Understanding 不要求這兩個狀態看得出來。條件名去掉型別前綴再比（`UIElement.IsMouseOver`）。
+- 範圍外（README 有寫）：按鈕、三樣顏色都沒寫的控制項（系統主題）、WinUI 的 VisualStateManager。
+
+### 誰畫在這段內容底下（1.6 後半，`StyleIndex.BackdropChain`／`Panels` + `State.LayerPaints`）
+
+上一節那兩格只往**祖先**找，而觸發器重畫模板內部那一層時整個狀態不評。
+這一節把兩件事併成一條鏈：由內而外列出「畫在這個內容位置底下」的那些層，到第一個真的畫了底的為止。
+兩條盲區共用這一個機制，所以一起做（ROADMAP 上的最後兩條）。
+
+- **疊層判定只有一份（`Panels`）**：哪些容器會疊（Grid 同格子／Canvas／自訂 `*Panel` 判 Unknown）、
+  `Grid` 的格子、撐不撐滿那一格、`Rectangle` 讀 `Fill`、`Styleish` 不是視覺樹 —— 標記樹的規則 17
+  與模板裡這條路共用。⚠ **不要為了方便在 StyleIndex 裡再抄一份**：漂開的話同一段 XAML 寫在畫面裡
+  與寫在模板裡會得到不同的答案，而且沒有任何測試會紅。`StyleIndex.Build` 為此收 `ToolConfig`
+  （config 宣告的 `layout` 在模板裡也要生效）。
+- **順序是「兄弟先、容器的底後」**：容器的 `Background` 畫在它所有子元素的下面。反過來的話
+  兄弟背板永遠拿不到。排在內容**後面**的兄弟不收 —— 那是蓋在字上面。
+- **`Bg` 可以是 null**：那是「這一疊上沒有人畫底」（穿透到祖先）。宣告曾經是非 null、註解卻寫
+  「null = 沒有一層畫底」，現在對上了。
+- **名字只收「真的會被重畫」的**（`CreateRecord` 先掃一遍 `repainted`）：沒有任何觸發器碰模板內部的
+  Style（絕大多數）`Name`／`Above` 一律 null，那條路就是單純的分層、鍵與數字不受影響。
+  這一條是刻意的風險控制。
+- **重畫的層與原本那一層的關係要分清**：重畫的在原本那一層**上面**（`Above`）→ 半透明要疊在原本那一層上；
+  重畫的就是那一層本身（`Name`）→ 底下是什麼由鏈外決定（祖先）。⚠ 實測 ScreenToGif 的 `AwareTabItem`：
+  `ContentBorder` 的底是 `{TemplateBinding Background}`（宿主沒設 → 透明）、模板根 `Panel` 是 `Transparent`，
+  所以 `#90FFFFFF` 正確地疊到視窗的 Level3 上，8.23/20.29。
+- **不透明的重畫層不需要底下那一層**：`Paint` 遇到不透明的顏色會忽略底，所以底下讀不懂也不影響。
+  少這一條會讓「底是 Binding、重畫是純色」整組變成 unresolved（本機測試抓到）。
+- ⚠ **`TemplateChoices` 的條件是 `st.UnknownLayer`，不是「LayerPaints 有東西」**：`OpacityMask`、
+  整個換掉 `Template`、另一份模板畫的那三種都讓那一層不可知，而它們不會留下可查的底。用後者當條件的話
+  那三種會拿基礎狀態的底評分 —— 正好是 1.6 修掉的那個編造（本機測試抓到）。
+- ⚠ **重畫那一層的 `Src` 要留 `"tmpl"`**，不能用那個 Setter 的 Style Id：定義處（`WalkStyles`）看不到模板
+  內部那一層，掛上 Style Id 會讓同源判定把整組讓給定義處，而定義處也不評 —— 那一組在哪裡都消失
+  （本機測試抓到）。規則 13 的「TargetName=模板根」不一樣，它等同設在宿主上，定義處真的評得到。
+- **重畫的目標一個內容位置都沾不到 → 不要丟掉整組**（1.8，`StyleIndex.ContentChainNames`／`State.LayerTouched`／
+  `State.UnknownBeyondLayers` + `Auditor` 的 `repaintOffContent`）：1.6 的「這個狀態重畫了看不到的那一層 → 整組不評」
+  切得太寬。wpfui 的 CheckBox 勾選態重畫 `ControlBorderIconPresenter`（`BulletDecorator.Bullet` 裡那顆方塊），
+  跟放文字的 `ContentPresenter` 是不同分支，整個勾選態卻被丟掉。現在索引記下「哪些具名元素在某個內容位置底下
+  那一疊上」，重畫的目標一個都不在上面時照舊評分。
+  - ⚠ **只有名字指得出來的重畫能放行**：`UnknownBeyondLayers`（整個換掉 Template、視覺由另一份模板畫）沒有可查的
+    目標；`ownTemplate`（元素自己帶模板）時 Style 那份模板的分層執行期不存在；`TemplateLayers` 是空的時候根本
+    沒有鏈可以比。三種都維持不知道。
+  - ⚠ **`LayerTouched` 要收 `PaintsLayer` 的全部（含 OpacityMask），不是只收 `IsBackdropProp`**：問的是
+    「它在不在字底下」，不是「它畫成什麼顏色」。
+  - ⚠ **撐不滿那一格的同格子兄弟（強調色條）也要記進 `ContentChainNames`**：`BackdropChain` 不把它當背板，
+    但觸發器重畫它時它在不在字底下靜態分不出來 —— 不記就會被判成無關而放行，那就是編造。
+    `ContentChainNames` 收多了只會讓更多狀態維持「不知道」，收少了才會編造。
+  - ⚠ **`State` 有三個複製點**（`CreateRecord`、`merged.States.Add`、`byCond`），新欄位三個都要抄。
+    第一版漏了中間那個，`LayerTouched` 永遠是空的 → 整條路是死碼，而語料顯示「零變化」，看起來像
+    「野外不存在這種形狀」。**語料說沒變化時，先寫一個針對性測試確認那條路跑得到。**
+- **狀態換掉模板內部某個具名元素的字色**（1.8，`State.ElementFg`／`ElementFgSrc`、`TemplateLayer.ContentNames`、
+  `Auditor` 的 `Expand`）：1.8 之前這種 Setter 直接丟掉 —— 狀態只有它就整個略過（盲區），同時改了宿主底的
+  就拿**基礎狀態的字色**去配（**編造**）。語料 489 個，逐筆驗過四個形狀（Flow Launcher 的 RepeatButton
+  按下態 14.94:1 ok → 2.27:1 真 fail）。
+  - ⚠ **只有那個名字正好是模板裡「放內容的位置」時才生效**（`ContentNames`）：指到圖示、說明文字那種
+    自己帶字色的元素不是宿主的文字。
+  - ⚠ **定義處（`WalkStyles`）也要套**，不然它照舊用基礎字色評出那一筆編造的 —— 元素端會因為同源判定
+    （字與底都出自同一個 Style 節點）讓給定義處，兩邊不一致就等於沒修。只在「整條鏈上只有一個這樣的字色」
+    時在定義處套用，好幾個位置各換各的時交給使用處逐層評。
+  - ⚠ **展開是按層分組的**（`Expand`）：同一個狀態下不同的放內容位置可能有不同的字色，那是兩組配對。
+    沒有這種 Setter 的狀態（絕大多數）展開後就是原本那一組，走的程式碼完全相同。
+- **逐層判定要用「這一層自己那一疊」，不是整份記錄的 union**（1.8，`TemplateLayer.ChainNames`）：
+  那一格狀態層守門問的是記錄層的問題，union 是對的；`TemplateChoices` 逐層判定時 union 太寬 ——
+  WinUI 風格的模板把圖示、勾勾、文字放同一個 Grid，union 會讓每一層都判成「可能被動到」。
+  收緊後分得出「在另一個格子」（照舊評）與「同一格但撐不滿」（仍然不評）。
+  實測 MaterialDesign 多出 10 筆真 fail（`Validation.HasError` 同時換 `Graphic` 的 Fill 與
+  `contentPresenter` 的 Foreground，紅字疊深色卡片 1.76:1），配對 +10、unresolved −10。
+- **看不見的東西不是底**（1.8，`Panels.IsHidden`）：`Visibility="Collapsed"`／`"Hidden"`。
+  在這之前工具**完全沒看過 `Visibility`**，收起來的 `<Border Background="…"/>` 照樣被當成字的底
+  （語料 105 個這種元素；Playnite 的選單把收起來的 hover 高亮當成選單文字的底）。
+  ⚠ 只認寫死的值，`{Binding}` 照舊當成看得見（往嚴格那邊錯）。判定放 `Panels`，兩條路共用。
+- ⚠ **「哪一層被狀態打開了」做過一輪，量出來不划算（2026-11-16），不要再做一次。**
+  `State.LayerShown` ＋ 候選層那套：野外形狀不缺（1715 個 `TargetName`+`Visibility`、831 個 `Opacity`），
+  但 **+0 組配對、+0 筆 finding、+111 筆 unresolved**。中途看到的 +134 配對／42 finding 是假的 ——
+  打開的是箭頭、勾勾這種不是底的東西，只是讓同一組配對再被算一次。細節在 ROADMAP。
+- ⚠ **VSM 評分：三次量測都說不要接。** 1.8 補掉了前兩個前置條件（具名元素的字色、逐層判定），
+  補完再翻譯一次 VSM：**959 筆新 unresolved、0 組新配對**、Flow Launcher 覆蓋率 29.8% → 14.8%。
+  逐筆看過，那些 unresolved 落在真的元素上，不是空轉 —— 卡住的是第三個原因：**非顏色的動畫也會換掉字的底**
+  （HandyControl 的 Calendar 用 `DoubleAnimation` 打開 `Opacity="0"` 的 Rectangle）。
+  要先能說出「哪一層被打開了」。**`stateColors` 已經是誠實的信號，把它換成更吵的信號不是改進。**
+- **版面未知的容器兩條路要給同一個答案**（1.8）：`BackdropChain` 原本只認 `Layout.Overlap`，把自訂 `*Panel`
+  整個跳過、落到祖先；標記樹的規則 17 則記 `over-sibling-content`。⚠ 這正是 `Panels` 被抽出來要防的事
+  —— 抽了共用的判定，但**呼叫端對 `Unknown` 的處理各寫各的**，一樣會漂開。
+- **一疊兄弟被放棄時名字照樣要收進 `ContentChainNames`**（1.8）：放棄的理由就是「可能蓋在字底下、只是算不出來」。
+  少了這一條，「重畫碰不到內容就放行」會把 HandyControl Calendar 那種
+  （`Opacity="0"` 的 Rectangle 被狀態打開）判成無關。
+- **模板裡的 Image 兄弟 → `over-sibling-content`**（1.8）：跟標記樹的規則 17(b) 同一個答案。
+  ⚠ 記號是 `ColorResolver.SiblingContentMark`（控制字元開頭）**不是 `<Image>`**：`<Tag>` 早就是 `XamlBrush`
+  給「元素寫法、讀不懂的 brush」的寫法（`<LinearGradientBrush>`、`<VisualBrush>`），第一版用它當記號，
+  那些**字色**整批被分類成「底是一張圖」，合成時拿到 null 直接崩潰（GeekDesk 實測）。
+- **帶命名空間前綴的資源引用**（1.8）：`{ui:ThemeResource K}`（WPF-UI）。元素寫法的正則本來就有 `(?:\w+:)?`，
+  markup extension 的四個沒有 —— 不認的話整個專案的底與字色全變成「執行期才知道」（Bloxstrap 0 組配對、
+  exit 3）。四個正則（Auditor／ColorResolver／StyleIndex／PaletteDetector）＋ `IconFonts` 的字串比對要一起改。
+- ⚠ **`offChain` 的 `Raw` 留 null，讓它點名字色**（1.6 狀態層守門的寫法）。改成點名那一層的原始寫法
+  （多半是 `{TemplateBinding Background}`）看起來精確，其實沒資訊，而且 unresolved 的鍵是
+  `file|reason|value` —— 換個寫法就得再遞增 `Baseline.KeyVersion`，叫使用者重寫兩次 baseline。
+  實測差別：MahApps 有 40 筆只是標籤變動，修掉之後語料的差異只剩真正有新資訊的那些。
+- **還沒做的（新明文化，不是 bug）**：重畫的 `TargetName` 不在那一疊上（別的分支、或撐不滿那一格，
+  靜態分不出來）、重畫的值是漸層／Binding、半透明的重畫層而它蓋住的那一層讀不懂、模板裡的 `Image` 兄弟
+  與帶 `Opacity` 的兄弟（兩種維持 1.6 的答案 —— 前者標記樹有 `over-sibling-content`、模板裡還沒有計數器，
+  後者要疊合而這一步回傳的是原始寫法）。
+
+### baseline 的鍵
+
+`Baseline.KeyOf` 是 `file|element|fg|bg`，**刻意不含行號**——行號隨編輯漂移，含進去每次
+重排版都會「假性新增」。相對地必須存 `Count`（同鍵處數變多 = 惡化）與 `Worst`
+（鍵不變但色盤值被調暗 = 惡化）。少任何一欄都會有一整類惡化靜默放行 —— 所以 1.0 起缺欄位是 exit 2，不再補 0。
+`paid off` 數的是**處數**不是鍵數，要跟 `knownDebt` 同單位。
+1.0 起 baseline 收「低於 AA」的每一組（fail＋warn），不論寫出時的 gate；比對時只擋目前 gate 擋的那些
+（`--fail-on fail` 下 warn 不判新增或惡化）。檔頭有 `"schemaVersion": 1`；0.x 的檔沒有，一律拒絕並叫人重寫
+—— 照讀的話既有的 warn 全部會變成 NEW。
+**`keyVersion`（`Baseline.KeyVersion`，缺省視為 1）**：鍵的文字（`element` 的標籤、`fg` 的寫法、`bg` 的合成描述）屬稽核語意，
+1.x 的 minor 可以改 —— **改了產生鍵的方式就要遞增 `KeyVersion`**，舊檔會被拒絕並叫人重寫，不然使用者會看到一整排假的 NEW。
+⚠ **Parity 的儀表板照這個鍵與 `Compare` 的比法手刻了一份**（Parity repo 的 `ContrastCompare`，「跟上次比」用；2026-10-28）：
+伺服器不引用這裡的組件，JSON 報告裡也沒有 keyVersion。遞增 `KeyVersion` 或改 `Compare` 的判定時，那邊要一起改，
+不然儀表板上跨版本的兩筆 run 會冒出一排假的「新增」與「修好」（那邊只在兩筆的 toolVersion 不同時提醒）。
+
+### `--push`（實驗性，`Push.cs`）
+
+- **空字串一律當沒設**（`Push.Env`）：push 事件的 `GITHUB_HEAD_REF` 是空字串，用 `??` 接的話分支會送 `""`、
+  永遠退不到 `GITHUB_REF_NAME`。`--server`／`--commit`／`--branch` 的空值也是用法錯誤。
+- **伺服器回的文字是不可信的輸入**：錯誤訊息、專案名、網址印出來一律經 `Report.ConsoleSafe`，job summary 那行也是 ——
+  跟稽核的 console 輸出同一條規矩（審查 1.0 最終驗證 S2）。push 不在 Action 的 `::stop-commands::` 裡面，只有這一道。
+- **不跟轉址**（`AllowAutoRedirect = false`）：跟了的話 POST 變 GET、本文丟掉、.NET 拿掉 Authorization，
+  使用者只看到莫名的 401／405；token 也只該送到使用者指名的伺服器。
+- **標頭只帶可見 ASCII**：中文分支名 .NET 直接拒送（整次推送失敗），所以那一欄不送、stderr 說明。
+- 本文是檔案原樣（只拿掉 BOM），不重新序列化；schemaVersion 比對 `Report.JsonSchemaVersion`，不寫死 6。
+- 測試的環境變數只設在子行程（`Cli.RunEnv`）：CI 的 runner 自己帶著 `GITHUB_SHA`、`GITHUB_STEP_SUMMARY`，
+  測試行程的環境變數又是平行測試共用的。stub 用 `TcpListener`（`HttpListener` 在 Windows 走 http.sys，非管理員綁不上 127.0.0.1）。
+
+### HTML 報告（`Report.Html.cs`）
+
+- **裡面的文字全部不可信，而且會從 CI 的 artifact 直接在瀏覽器打開**：一律經 `Report.H`（控制字元、U+2028／2029 與 Cf 類格式字元
+  —— 雙向覆寫 U+202E 能讓檔名倒著顯示 —— 換成看得見的 `\uXXXX`，再跳脫 `& < > " '`）；掃描內容**不進任何屬性**，
+  `style` 只放 `Report.CssHex` 驗過的 `#RRGGBB`。CSP（`default-src 'none'; style-src 'unsafe-inline'`）是第二道。
+  `HtmlReportTests` 用標籤與屬性的白名單驗整份輸出 —— 加新標籤或屬性要一起加進白名單，不是放寬檢查。
+- `Card` 的兩欄是 **HTML**（呼叫端跳脫），標題與說明是純文字。來自掃描內容的標籤先經 `H`。
+- 色塊就是 `Finding.ColorsIn` —— 跟 JSON 的 `colors` 同一份；函式庫呼叫端自己建、沒有顏色的 finding 不畫色塊、比值照印。
+- ⚠ 寫測試時 `Assert.DoesNotContain(string, string)` 預設是文化比較，**格式字元（U+202E）會被忽略、恆為「找到」** —— 要加 `StringComparison.Ordinal`。
+
+### 匿名使用統計（`Stats.cs`、Core 的 `UsageStats.cs`）
+
+協定是 `D:\擴充功能\nuget\stats-collector\PROTOCOL.md`，**不要單方面改**；收集站的 `src/validate.ts` 是實際驗的那一份（多一個欄位就整筆拒收）。
+
+- **研究資料的保護（測試）**：`Cli.Start` 對每個子行程預設 `DO_NOT_TRACK=1`；要測統計的測試在 env 裡明確給 `DO_NOT_TRACK`（null = 拿掉）。
+  `CliStatsTests` 的收集站是 127.0.0.1 的 stub（`CORNHSU_STATS_URL`），另外把 `HTTP(S)_PROXY`（大小寫都設）指到第二個 stub、
+  `NO_PROXY` 只放行 127.0.0.1 —— 哪條路徑出錯往外送也只會落到它（`TheEgressGuardCatchesEveryNonLoopbackRequest` 證明這張網接得住）。
+  兩個 workflow 在最上層設 `DO_NOT_TRACK: '1'`（`WorkflowsTurnStatisticsOffForTheMaintainersOwnRuns` 守著）—— release 用真的版號跑測試與 demo。
+- **標記檔在 Windows 測不了**：`Environment.SpecialFolder.ApplicationData` 在 Windows 走 Shell API，**不吃 `APPDATA`／`USERPROFILE` 環境變數**
+  （2026-10-26 實測），測試寫下去就是開發者真的設定目錄。所以本機說明＋標記檔只在 Linux 測（`XDG_CONFIG_HOME` 指到暫存目錄），
+  其他統計測試一律 `CI=true`（CI 模式不讀不寫標記）。
+- **開發版是 `0.0.0-` 開頭的任何版本**（`UsageStats.DevVersionPrefix`；協定 2026-10-26 從「只有 `0.0.0-dev`」放寬）：原始碼的 `0.0.0-dev`、
+  CI pack-smoke 的 `0.0.0-ci`、`nuget-packages` skill 乾跑的 `0.0.0-local.*` 都不送。⚠ `RELEASING.md` 的本機預覽版（`1.1.0-rc.1`）**不是**
+  開發版 —— 拿它跑稽核會送出真的統計，要自己設 `DO_NOT_TRACK=1`。子行程只測得到這次建置的版本，其他版本字串由
+  `DevelopmentVersionsNeverSendWithoutAStatsUrl` 直接餵 `UsageStats.Decide`；子行程那條（`DevBuildFact`）在真版號的建置上略過。
+- 開關的值比對**不 Trim、不寬鬆**（`" true"`、`ture` 都是不送）：協定要「寫錯往不送那邊錯」。`DO_NOT_TRACK` 只有 `0`／`false` 不算。
+- 傳輸：`SocketsHttpHandler` 的 `ActivityHeadersPropagator = null`（不然有 listener 時會帶 traceparent）、`UseCookies = false`、
+  `AllowAutoRedirect = false`；`HttpClient` 預設不帶 User-Agent。**全部例外都吞**（`catch (Exception)`）是刻意的 —— 統計失敗絕不能改退出碼。
+- 預覽印的就是送出去的位元組：`NewLine = "\n"` 固定（`WriteIndented` 預設用 `Environment.NewLine`，兩個平台會不一樣）。
+  說明的 raw string 在 CRLF checkout 下帶 `\r\n`，印之前正規化。
+- job summary：送了的那一行由 CLI 寫（只有它知道到底送了沒 —— DO_NOT_TRACK、設定檔也關得掉），`share-stats: false` 那一行由 action.yml 寫。
+- Action 的 `share-stats: false` 在 Run audit 的 script 裡 `export`，**不寫進 step 的 `env:`** —— step 的 env 會蓋掉呼叫端 workflow／job 層的
+  同名變數，`true` 時呼叫端的 `XAMLCONTRAST_SHARE_STATS=false` 就失效了。
+- `stats.projectId` 逐字檢查，不用正則的 `$`（它在結尾的換行前也成立）。
+- **1.2 的 data 多三欄**（收集站 2026-10-31 起收）：`symmetry`（fail／warn 依對稱分四類，四個鍵都送，加總 = fail + warn）、
+  `suppressedBy`（ignore 理由的第一個詞對到 `icon`／`state-only`／`watermark`／`decorative`，其他 `other`；只列 > 0，加總 = suppressed）、
+  `disabledExempt`。兩個加總都有測試釘住。理由原文只存在 `AuditResult.SuppressedReasons`（internal，記憶體裡）給
+  `UsageStats.SuppressionKind` 分類 —— **不進任何報告、不送**。一組配對歸給「壓掉它的那個註解」：樹走訪一進入被壓掉的子樹就不再看
+  裡面的註解，所以是最外層那一個；`WalkStyles` 照這個規則取（祖先優先於 Style 自己的註解）。
+
+### 守門腳本自身
+
+- **`verify-readme-sample.ps1` 靠標題錨點定位**：`## What it looks like`（英）與
+  `## 實際跑起來長這樣`（中）。**改 README 標題會讓守門員失效**——腳本會紅並明講
+  「錨點被改掉了」，看到這個訊息是去改腳本，不是去改回標題。
+- 這支**會在 Linux 的 CI 上以 pwsh 跑**，所以路徑用正斜線；讀 README 一定要
+  `-Encoding UTF8`（Windows PowerShell 預設用系統 ANSI 讀，中文版 README 會整份變亂碼）；
+  寫回去用 `UTF8Encoding($false)` 明確無 BOM（`Set-Content -Encoding utf8` 在
+  Windows PowerShell 會塞 BOM、pwsh 不會，同一支腳本兩邊跑會讓 README 無謂地變動）。
+- **先 build、再用 `--no-build` 跑示範**（2026-10-06）。直接 `dotnet run` 會順便 restore，
+  NuGet 的漏洞警告（NU19xx）就跟著 `2>&1` 混進「實際輸出」。這樣只要有新 CVE 公布，
+  跟它毫無關係的 PR 也會紅燈；而失敗訊息叫人跑 `-Update`，照做的話，警告會連同路徑一起被貼進 README。
+- `dotnet format` 是 CI 第一關。**送 PR 前跑一次 `dotnet format XamlContrast.slnx`**，
+  不然會為了縮排來回一趟。
+
+## 技術債（留帳）
+
+- **`baselines/*.json` 在 2026-10-23 依 1.0 重凍過一次（當時四份）**（schemaVersion 6，帶 `exitCode`）。
+  重凍前四份都是紅的，每一個差異都歸因到 commit（逐 commit 重播 v0.6.1 之後的 82 個 src commit），
+  寫在 `docs/歸檔/XamlContrast-快照變動說明.md`，維護者逐項看過、同意之後才跑 `-Update`。
+  其中 `celflow.json` 早在 1.0 之前就是紅的（2026-08-26 實跑：`pairs` 期望 363 實得 353），
+  原因是 CelFlow.WPF 在 2026-08-18 改過四個 XAML 檔，不是工具的回歸；這次重凍一併吸收。
+  2026-08-28 CelFlow 改名 ZeroCel，腳本已改指 `D:\應用程式\ZeroCel\frontend\ZeroCel.WPF`
+  （快照名稱沿用 `celflow.json`）；找不到專案時會紅字點名並繼續。
+  這段歷史暴露了 `verify-baselines.ps1` 的結構性弱點：**受測對象是活在 repo 外、會自己演化的
+  專案**，紅燈分不出「工具行為變了」與「被稽核的 App 改了」。
+  **1.5 做掉了那兩條修法的第二條**：`-Update` 會寫一份對象指紋（`baselines/<name>.project.txt`：
+  專案路徑、git commit、每個稽核輸入檔的 SHA-256 前 16 碼），驗收時重算再比，所以腳本現在自己說得出
+  「對象沒變 → 差異來自工具」或「對象也變了 → 這些檔案動過」。另有 `-UpdateFingerprint`（只補指紋、
+  不動快照，且只在數字一致時才寫）。第一條（把 XAML 複製進 repo 當固定素材）沒做也不打算做 ——
+  那會變成另一份要維護的複本，而公開語料（`verify-corpus.ps1`，釘住 commit）已經補上「固定素材」這個需求。
+  2026-11-15：第四格（ZeroCel）的專案已不在本機，那一格與 `baselines/celflow.json` 一併移除 ——
+  **永遠紅的守門員等於沒有守門員**。
+  **1.6 補上指紋的第二半：`tool-commit`／`tool-dirty`（凍結這份快照的工具版本）。**
+  只記受測對象時還差一步 —— 對象沒變、數字卻差了，腳本說得出「差異來自工具」，卻說不出是從哪一版開始差的。
+  2026-11-16 實際踩到：指紋顯示 Kindling 一個位元都沒改，而 `Themes/DarkTheme.xaml` 的行號整批 +2，
+  要重建一份 1.5.0 實跑才查得出那份快照是用 1.5.0 發版前的建置凍的（位移在 1.5.0 就已經是對的）。
+  現在那一行直接給 `git log <tool-commit>..HEAD -- src/`。⚠ **推論「對象沒變 → 差異來自工具」是對的，
+  但「差異來自這次的改動」不是** —— 快照可能是上一版發版前凍的。
+  ⚠ 在判定之前**不要習慣性跑 `-Update` 蓋掉**——那正是這套機制要防的事。
+- **`verify-baselines.ps1` 進不了 CI**（路徑寫死 `D:\應用程式\...`，且那三個是未發佈的
+  App）。所以它是「發版前本機關卡」而不是「每次 push 的關卡」，外部貢獻者跑不了
+  （CONTRIBUTING 已明講）。RELEASING.md 把它列為發版前提，實務上要記得它可能因上面那個
+  原因紅燈。
+- **已知盲區（明文不做，不是 bug）**：跨元素相關聯的觸發器、文字疊在兄弟圖片上、同型別有多個互相競爭的
+  全域隱含樣式、重畫的 `TargetName` 不在字底下那一疊上、模板裡的 `Image`／帶 `Opacity` 的兄弟、
+  畫在內容後面的兄弟（那是蓋住字）。1.5 處理掉兩條（VSM 狀態顏色**有計數器了**、隱含樣式**每個元素都解析**），
+  1.6 一次做掉四條（隱含樣式的**觸發態**、模板裡哪一層畫底、模板裡的**兄弟**背板、
+  觸發器重畫模板內部那一層）。收到相關 issue 時先確認是不是這幾條。
+  1.10 新增四條明文盲區（都在「字串內容」那一節）：`Content="{Binding}"`（分不出字串與子樹）、
+  框架的預設模板、C# 在執行期合併的字典、**字色純粹靠繼承的文字元素**
+  （有自己的樣式的那種記 `inherited-foreground`，連樣式都沒有的那 7351 處還沒計）。
+  1.11 把第一條從「維持宿主的字色」改成點名（`bound-content`），並且把「透明色票被當成讀不懂」整個修掉
+  （見色盤偵測那一節）。新增一條明文盲區：**畫面檔的區域 brush 作用範圍是整個檔不是子樹**
+  （MaterialDesign 的 `DataGrids.xaml` 三顆按鈕各自把 `MaterialDesign.Brush.Primary` 換成不同的顏色，
+  現在先出現的那一個贏，三筆裡兩筆是編的）。要做對得按行號區間收範圍（同隱含樣式的 `ScopeOf`），
+  而且色盤的區域層要從「每檔一份」變成「每個範圍一份」—— 在 ROADMAP，會動到計數，不夾帶在別的修正裡。
+- **觸發器條件是「App 自己的旗標」時會報出執行期不存在的組合**（明文盲區，1.0 就在，1.6 只是變多）：
+  ScreenToGif 用 `<Condition Property="DarkMode" Value="True"/>` 分深淺兩套字色，工具不知道那個屬性與主題相關，
+  於是兩個狀態各對兩欄各評一次 —— 黑字配深色底、白字配淺色底各一筆。猜屬性名就違反「不猜」，所以照報，
+  使用者用壓抑註解處理。1.5 在具名 Style 上就已經這樣（screentogif 的 baseline 本來就有 7 筆），
+  隱含樣式接上逐狀態路徑之後同一個形狀變多。
+- **C# 色盤的「第一個是深、第二個是淺」是假設**（`PaletteDetector.CsTuple`，源自 Kindling
+  的寫法）。config 的 `csharpPattern` 可以繞過，但自動偵測那條路仍寫死這個順序。
+- **`.editorconfig` 刻意不設 `end_of_line` / `charset`**：既有檔案是 CRLF，強制成 lf 會逼出
+  一次全 repo 的行尾重寫。要收斂請先加 `.gitattributes`（參考 PolyMigrate）、
+  一次性正規化，最後才打開這兩項——不要夾帶在別的變更裡。
+- `docs/論文相關/` 在 `.gitignore` 裡，是私人筆記，不是這個工具的產出。
+
+## 開工慣例
+
+- **改了稽核邏輯** → `dotnet test` + `verify-baselines.ps1`。四個專案的計數變動要能解釋，
+  解釋不了就是回歸。
+- **改了 console 輸出**（包含只是換個字）→ `verify-readme-sample.ps1`，不一致就 `-Update`
+  重貼並把 README 的 diff 一起 commit。CI 會擋，但本機先看一眼省一趟。
+- **改了 JSON 輸出的形狀** → 1.x 只能新增：`docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表
+  一起加（`schemaVersion` 不動）；改名或刪除要等 2.0。並確認 `action.yml` 裡那幾段 `jq`
+  （行內註記、SARIF 路徑改寫）還讀得到欄位（`ActionContractTests` 會驗）。
+- **改了 `action.yml`** → input 一律經 `env:` 進 run 區塊，不直接 `${{ }}` 內插；布林／列舉 input 在
+  Validate inputs 那一步驗。`ActionContractTests` 用 bash 實跑 step（dotnet／xamlcontrast 換成 stub）。
+- **新增任何「這組可以放過」的邏輯**（豁免／過濾／跳過）→ 一定要有計數器 + 回歸測試。
+  開發期間這個工具產出過八份「看起來很健康但是錯的」報告，每一份現在都是一個測試。
+  問自己：這條新邏輯有沒有可能讓一個真實問題從報告裡消失？
+- **收尾**：動了功能面 → 兩份 README 都要同步（中英版曾經一份寫十七條規則、
+  另一份只列十三條）；重大決策記進這份 CLAUDE.md、workaround 留技術債帳。
