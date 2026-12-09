@@ -65,6 +65,7 @@ public static partial class Report
         }
         foreach (var n in r.UnmatchedLayoutNames)
             Alert(sb, "Config: layout name matched no element", $"'{n}' — names are matched exactly (case-sensitive, without a namespace prefix).");
+        foreach (var f in r.NonWpfFiles) Alert(sb, "Not audited", f + " — this tool reads WPF and WinUI/UWP only.");
         foreach (var e in r.ParseErrors) Alert(sb, "Parse failed", e + " — this file is missing from the audit below.");
         foreach (var w in r.InvalidIgnores) Alert(sb, "Ignore comment not applied", w);
         if (ctx.ExitCode == 3 && CoverageHint(r) is { } hint)
@@ -208,6 +209,7 @@ public static partial class Report
             // 1.5：明文盲區。是 0 也列 —— 這份報告被當成全貌看，不列就分不出「這個專案沒有」與「工具沒算」
             ("VisualStateManager state colours (painted at runtime)", Num(r.StateColors.Count)),
             ("parse errors", Num(r.ParseErrors.Count)),
+            ("not WPF/WinUI", Num(r.NonWpfFiles.Count)),
             ("invalid ignore comments", Num(r.InvalidIgnores.Count)),
         };
         var reasons = Reasons(r).ToList();

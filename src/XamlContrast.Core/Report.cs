@@ -348,6 +348,9 @@ public static partial class Report
                 uiComponentPairs = r.UiComponentPairs,
                 parseErrors = r.ParseErrors.Count,
                 parseErrorFiles = r.ParseErrors,
+                // 與 parseErrors／parseErrorFiles 同一個樣子：計數＋清單
+                nonWpfFiles = r.NonWpfFiles.Count,
+                nonWpfFileList = r.NonWpfFiles,
                 suppressed = r.Suppressed,
                 // 1.5：VisualStateManager 的狀態顏色 —— 明文盲區的計數器。
                 // ⚠ 刻意不進 pairs／unresolved／coverage：那會讓每個用 VSM 的專案覆蓋率無聲下降
@@ -553,6 +556,17 @@ public static partial class Report
             if (r.StateColors.Count > 3)
                 SafeLine(sb, string.Create(inv, $"  … and {r.StateColors.Count - 3} more — every one is listed in the JSON report (stateColorSites)"));
         }
+        if (r.NonWpfFiles.Count > 0)
+        {
+            // 不印成 "!!"：這不是錯誤，是這支工具讀不到的框架。但一定要印 ——
+            // 不印就等於拿別的框架的檔案數去撐一份「看起來掃過了」的報告。
+            SafeLine(sb, string.Create(inv,
+                $"not audited: {r.NonWpfFiles.Count} file(s) are not WPF or WinUI/UWP — this tool reads those two only"));
+            foreach (var f in r.NonWpfFiles.Take(3))
+                SafeLine(sb, $"  {f}");
+            if (r.NonWpfFiles.Count > 3)
+                SafeLine(sb, string.Create(inv, $"  … and {r.NonWpfFiles.Count - 3} more — every one is listed in the JSON report (nonWpfFileList)"));
+        }
         foreach (var e in r.ParseErrors)
             SafeLine(sb, $"!! parse failed: {e}"); // 檔案不能從報告裡靜默消失
         if (r.Suppressed > 0)
@@ -727,6 +741,11 @@ public static partial class Report
         if (notes.Count > 0)
         {
             sb.AppendLine($"**Not evaluated:** {string.Join(" · ", notes)}");
+            sb.AppendLine();
+        }
+        foreach (var f in r.NonWpfFiles)
+        {
+            sb.AppendLine($"> **Not audited:** {Code(f, table: false)} — this tool reads WPF and WinUI/UWP only.");
             sb.AppendLine();
         }
         foreach (var e in r.ParseErrors)

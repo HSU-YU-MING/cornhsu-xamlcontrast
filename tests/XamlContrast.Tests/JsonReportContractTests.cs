@@ -45,6 +45,14 @@ public class JsonReportContractTests
             "stateColorSites[].target:Null",
             "stateColorSites[].target:String",
         ],
+        // 1.12：不是 WPF 也不是 WinUI／UWP 的檔（Avalonia、MAUI、Xamarin.Forms）—— 計數＋清單，
+        // 跟 parseErrors／parseErrorFiles 同一個樣子。這一版起那些檔不再被當成 WPF 稽核，
+        // 所以既有欄位的數字**會**動（混合專案的 pairs 變少）—— 不是純加法，CHANGELOG 有 Upgrading
+        ["1.12"] =
+        [
+            "summary.nonWpfFileList:Array",
+            "summary.nonWpfFiles:Number",
+        ],
     };
 
     /// <summary>
