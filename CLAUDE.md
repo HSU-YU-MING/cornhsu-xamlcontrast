@@ -6,6 +6,11 @@
 [README.zh-Hant.md](README.zh-Hant.md)，設計全貌在 `XamlContrast專案規畫書.md`，
 對外貢獻規則在 [CONTRIBUTING.md](CONTRIBUTING.md)——**這份是開發慣例**。
 
+**`schemas/screen.schema.json` 是別人的檔案，不要在這裡改。** 共用畫面格式的真相源在
+`cornhsu-xaml-audit`，這份是逐位元組相同的副本，`scripts/verify-shared-format.sh`（CI 會跑）
+拿上游的 main 比對，漂了就紅。要改格式就去那個 repo 改，四個消費者一起換。這支還沒有讀畫面
+資料的入口，副本先放著是為了讓漂移從第一天就被擋住 —— 等到要寫入口才抄，格式早就各自長歪了。
+
 發版流程（推 tag、Trusted Publishing、CHANGELOG、作品集同步）是四個 NuGet 套件共用的，
 寫在全域 skill `nuget-packages`（`~/.claude/skills/nuget-packages/SKILL.md`）。
 下面只寫**這個 repo 特有**的部分。
