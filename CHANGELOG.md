@@ -31,8 +31,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   indentation was wrong. One more test runs the demo in both languages, because a sweep of the source
   cannot see a CLI that forgets to pass the language on.
 
+  **On Windows the CLI sets its own output encoding.** Picking a language other than English makes it set
+  `Console.OutputEncoding` to UTF-8 without a BOM (failures are swallowed: output that looks ugly must never
+  change an exit code). Without it Windows uses the OEM code page -- 437 on GitHub's runners -- and the whole
+  Chinese report came out as `?`: the **translation was fine, it was lost on the way out**, which reads exactly
+  like a translation that was never done. Caught by the CI windows job, not locally, because this machine's
+  console happens to print Chinese. ⚠ Redirecting does not help: measured at `chcp 437` into a pipe and into a
+  file, both gave `0x3F` -- on Windows .NET encodes even redirected output with the **console** code page.
+  The English path is untouched, so the frozen demo output is byte-for-byte the same; the em dash and ✅ in the
+  English report are still mangled on such a console, which has been true since 1.0 and is not bundled in here.
+
   *簡單說：多一個 `--lang zh-Hant`，主控台、Markdown 與 HTML 講中文；JSON／SARIF／MSBuild 與用法錯誤一律英文，
   判定代號與等寬表格的欄名不翻。漏翻靠掃原始碼的測試擋，不靠人看。*
+  *Windows 的主控台還要自己設 UTF-8，不然中文整片變問號；重導向也救不了。*
 - All eight shared samples from XamlAudit are now vendored and checked for drift, and a test reads the
   expected verdict for each one out of `expectations.json`'s own `text-contrast` column instead of taking
   it from a comment. Five were missing — `pass`, `violation`, `missing` and the two `operation-*` ones —
