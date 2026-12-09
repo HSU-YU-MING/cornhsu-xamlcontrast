@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- All eight shared samples from XamlAudit are now vendored and checked for drift, and a test reads the
+  expected verdict for each one out of `expectations.json`'s own `text-contrast` column instead of taking
+  it from a comment. Five were missing — `pass`, `violation`, `missing` and the two `operation-*` ones —
+  on the grounds that nothing would run them. That stopped being true when this entry was written: all
+  five have text and none has a `colourMeasurement`, so what they exercise is the answer this tool most
+  has to hold on to — text whose colour was never measured is **not** a pass. A per-sample Fact asserts
+  its own expectations; this test asserts the shared table's, so when upstream changes the table or a
+  sample, it goes red instead of the gap sitting there quietly.
 
 - **A second entry: grade what the app actually drew.** `--screen <file>` (repeatable, one file per
   theme) reads a screen recording in the shared screen format — a JSON export another tool writes
