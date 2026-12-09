@@ -5,9 +5,9 @@
 #
 # 上游故意釘在 main 而不是某個 commit：釘住就永遠不會漂，也就永遠抓不到漂移。
 #
-# 這支工具還沒有讀畫面資料的入口，所以只比 schema。共用樣本（pass／violation／missing
-# 那三組）是給消費端跑判定用的，這裡還沒有東西可以拿它們跑，先不抄——抄了也只是放著漂。
-# 寫消費端的時候，把 XamlAudit samples/screens/ 的樣本一起抄進來並在下面加上 check。
+# 1.11.2 起這支有讀畫面資料的入口（--screen），所以顏色那兩組樣本也抄進來了：它們是格式自己的
+# 回歸資料（第 1.7 條），而且測試會真的拿它們跑判定 —— 不是只比位元組。其餘樣本（pass／violation／
+# missing、兩組 operation）這支沒有東西可以拿它們跑，先不抄：抄了也只是放著漂。
 set -euo pipefail
 
 upstream=https://raw.githubusercontent.com/HSU-YU-MING/cornhsu-xaml-audit/main
@@ -32,6 +32,9 @@ check() {
 }
 
 check schemas/screen.schema.json schemas/screen.schema.json
+for sample in expectations colours-only colours-measured; do
+  check "samples/shared-screens/$sample.json" "samples/screens/$sample.json"
+done
 
 if [ "$status" -ne 0 ]; then
   echo

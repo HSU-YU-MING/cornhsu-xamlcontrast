@@ -28,11 +28,7 @@ public static class Grader
 
             // 門檻依元素而異：一般文字 4.5、大字級 3.0、裝飾元素不設限（Need = 0）；
             // failFactor 可由 config 覆寫（改它等於改稽核標準，Report 會標明非預設）
-            f.Category =
-                f.Need <= 0 ? Category.Decorative :
-                worst >= f.Need ? Category.Ok :
-                worst < f.Need * result.Config.Thresholds.FailFactor ? Category.Fail :
-                Category.Warn;
+            f.Category = Rank(worst, f.Need, result.Config.Thresholds.FailFactor);
 
             // 對稱只在「沒過」的配對上有意義 —— 問的是「這個問題換主題救不救得回來」。
             // 合格的配對沒有問題要救，硬分類會給出 21:1 卻標 both-low（＝色票太弱）
@@ -45,4 +41,19 @@ public static class Grader
                 Symmetry.DarkFails;
         }
     }
+
+    /// <summary>
+    /// 等級（絕對對比）：門檻依元素而異 —— 一般文字 4.5、大字級 3.0、裝飾元素不設限（<paramref name="need"/> = 0）；
+    /// <paramref name="failFactor"/> 可由 config 覆寫（改它等於改稽核標準，Report 會標明非預設）。
+    ///
+    /// ⚠ 這一段**與色盤偵測無關**，所以它自己一個函式：實測入口（<c>--screen</c>）量到的是螢幕上的顏色，
+    /// 那裡沒有色盤可偵測、也沒有「另一個主題」可比，但「幾比幾算過關」必須跟靜態入口逐位相同 ——
+    /// 兩個入口各寫一次這個梯子，就是遲早會分叉的兩套稽核標準。對稱（<see cref="Symmetry"/>）留在
+    /// <see cref="Grade"/> 裡，因為它要問色盤是不是單主題。
+    /// </summary>
+    public static Category Rank(double worst, double need, double failFactor) =>
+        need <= 0 ? Category.Decorative :
+        worst >= need ? Category.Ok :
+        worst < need * failFactor ? Category.Fail :
+        Category.Warn;
 }

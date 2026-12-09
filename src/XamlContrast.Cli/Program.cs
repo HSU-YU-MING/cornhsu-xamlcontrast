@@ -26,6 +26,9 @@ string? root = null;
 var doubleDash = false;
 var msbuild = false;      // --msbuild（1.4）：另外印 MSBuild 標準診斷格式，給 Visual Studio 的錯誤清單（Report.ToMsBuild）
 var statsPreview = false; // --stats-preview：印出這次會送的匿名統計、什麼都不送（Stats.cs）
+// --screen（1.12）：讀畫面量測資料，評螢幕上實際畫出來的對比（見 Measured.cs）。可重複，一份畫面一個主題
+List<string> screenPaths = [];
+string? expectFingerprint = null;
 // --push（實驗性）：上傳既有的報告，不稽核
 string? pushPath = null;
 string? server = null;
@@ -42,6 +45,15 @@ for (var i = 0; i < args.Length; i++)
         case "--fail-on-new-unresolved": failOnNewUnresolvedFlag = true; break;
         case "--stats-preview": statsPreview = true; break;
         case "--msbuild": msbuild = true; break;
+        // 可重複：同一個畫面的深色與淺色各一份。路徑必填、不得以 - 開頭（同 --json）
+        case "--screen":
+            if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--screen needs a file path"); return 2; }
+            screenPaths.Add(args[++i]);
+            break;
+        case "--expect-fingerprint":
+            if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--expect-fingerprint needs a file path"); return 2; }
+            expectFingerprint = args[++i];
+            break;
         case "--min-coverage":
             if (i + 1 >= args.Length ||
                 !double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float,
@@ -137,6 +149,7 @@ if (pushPath is not null)
         (strictPalette, "--strict-palette"), (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"),
         (showOk, "--show-ok"), (showUnresolved, "--show-unresolved"),
         (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
+        (screenPaths.Count > 0, "--screen"), (expectFingerprint is not null, "--expect-fingerprint"),
     }.Where(x => x.Given).Select(x => x.Name).ToArray();
     if (auditInputs.Length > 0)
     {
@@ -151,6 +164,56 @@ if ((server, commit, branch) is not (null, null, null))
     Console.Error.WriteLine($"{(server is not null ? "--server" : commit is not null ? "--commit" : "--branch")} " +
                             "only works with --push <report.json> (experimental)");
     return 2;
+}
+
+// 畫面量測入口（1.12）。⚠ 這個入口的輸出面刻意很小：只有 console 與退出碼。
+// 報告格式（JSON／SARIF／Markdown／HTML）與 baseline 都是凍結面，而量測結果的形狀跟靜態報告不一樣
+// （沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）—— 硬塞進去只有兩條路：拿假的欄位填（開工指令 3
+// 明文禁止），或是把凍結的形狀分叉。兩個都比「這一段還沒做」糟。並用這些旗標一律是用法錯誤，不是默默忽略。
+if (expectFingerprint is not null && screenPaths.Count == 0)
+{
+    Console.Error.WriteLine("--expect-fingerprint only works with --screen <file>");
+    return 2;
+}
+if (screenPaths.Count > 0)
+{
+    var notHere = new (bool Given, string Name)[]
+    {
+        (root is not null, $"the project root '{root}'"), (doubleDash && root is null, "--"),
+        (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"), (mdPath is not null, "--md"), (htmlPath is not null, "--html"),
+        (baselinePath is not null, "--baseline"), (writeBaselinePath is not null, "--write-baseline"),
+        (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"), (strictPalette, "--strict-palette"),
+        (showUnresolved, "--show-unresolved"), (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
+    }.Where(x => x.Given).Select(x => x.Name).ToArray();
+    if (notHere.Length > 0)
+    {
+        Say(Console.Error, $"--screen audits measured screen data, not a project — drop {string.Join(", ", notHere)} " +
+                           "(the measured entry writes console output and an exit code; see docs)");
+        return 2;
+    }
+    // 指紋是必填的：少了它，數字變了就說不出是工具改了還是被稽核的 App 改了（開工指令 1）
+    if (expectFingerprint is null)
+    {
+        Console.Error.WriteLine("--screen needs --expect-fingerprint <file>: supply the expected fingerprint " +
+                                "independently from the build and the exporter, or a changed number cannot be " +
+                                "attributed to the tool or to the app");
+        return 2;
+    }
+    if (screenPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != screenPaths.Count)
+    {
+        Console.Error.WriteLine("--screen was given the same file twice");
+        return 2;
+    }
+    ToolConfig screenConfig;
+    try { screenConfig = ToolConfig.Load(Environment.CurrentDirectory); }
+    catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidDataException)
+    {
+        Say(Console.Error, e.Message);
+        return 2;
+    }
+    return Measured.Run(screenPaths, expectFingerprint, screenConfig,
+        minCoverage ?? screenConfig.MinCoverage,
+        (failOnFlag ?? screenConfig.FailOn) == "warn", showOk);
 }
 
 // 兩個 baseline 模式並用沒有意義（寫出新的已知債，同時又跟舊的比？）—— 0.x 是 --write-baseline 勝、--baseline 被靜默忽略
@@ -495,6 +558,8 @@ static void PrintUsage(TextWriter w)
 
         usage: xamlcontrast <project-root> [options]
                xamlcontrast [options] -- <project-root>     (a root that starts with '-')
+               xamlcontrast --screen <screen.json> --expect-fingerprint <fp.json>
+                                                            (grade what the app actually drew)
                xamlcontrast --push <report.json> [push options]   (experimental)
 
         options:
@@ -527,6 +592,20 @@ static void PrintUsage(TextWriter w)
                                    whether they would be sent, to stderr; sends nothing
           --version                print the tool version
           -h, --help               print this help
+
+        measured screens (a second entry; this tool never starts your app):
+          --screen <path>          grade a screen recording in the shared screen format: the
+                                   composited foreground and background another tool measured
+                                   while the app was running. Repeatable, one file per theme.
+                                   Takes --config, --fail-on, --min-coverage and --show-ok;
+                                   the report flags and both baseline modes are a usage error
+                                   (their shape is frozen and the measured result does not
+                                   share it — console output and an exit code for now)
+          --expect-fingerprint <path>
+                                   required with --screen: the expected app commit, exporter
+                                   version and input hashes. Supply it independently of the
+                                   build and the exporter, or a changed number cannot be
+                                   attributed to the tool or to the app
 
         anonymous usage statistics (on by default): after an audit, one request with counts
         and ratio ranges only (no names, paths or colours) goes to https://stats.cornhsu.com/

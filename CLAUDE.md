@@ -8,8 +8,14 @@
 
 **`schemas/screen.schema.json` 是別人的檔案，不要在這裡改。** 共用畫面格式的真相源在
 `cornhsu-xaml-audit`，這份是逐位元組相同的副本，`scripts/verify-shared-format.sh`（CI 會跑）
-拿上游的 main 比對，漂了就紅。要改格式就去那個 repo 改，四個消費者一起換。這支還沒有讀畫面
-資料的入口，副本先放著是為了讓漂移從第一天就被擋住 —— 等到要寫入口才抄，格式早就各自長歪了。
+拿上游的 main 比對，漂了就紅。要改格式就去那個 repo 改，四個消費者一起換。
+`samples/shared-screens/*.json`（三份）也是上游抄來的，同一支腳本盯著 —— 而且**測試真的拿它們
+跑判定**，不是只比位元組，所以格式改了而這支沒跟上，`MeasuredColourTests` 會紅。
+**`samples/shared-screens/expected-fingerprint.json` 不是抄來的**（上游的 `samples/screens/` 沒有這個檔），
+所以沒有漂移把關盯著它，由 `TheCommittedFingerprintMatchesTheSamples` 守著它跟樣本對得上。
+
+**1.12 起這支有第二個入口**：`--screen`（讀畫面量測資料，見下面「畫面量測入口」那一節）。
+綱要那份副本在這之前就放著了，為的是讓漂移從第一天就被擋住 —— 等到要寫入口才抄，格式早就各自長歪了。
 
 發版流程（推 tag、Trusted Publishing、CHANGELOG、作品集同步）是四個 NuGet 套件共用的，
 寫在全域 skill `nuget-packages`（`~/.claude/skills/nuget-packages/SKILL.md`）。
@@ -24,6 +30,11 @@ dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直�
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
 dotnet run --project src/XamlContrast.Cli -c Release -- samples/demo
+
+# 畫面量測入口（1.12）。樣本裡有一組真的不合格，exit 1 才是對的
+dotnet run --project src/XamlContrast.Cli -c Release -- \
+  --screen samples/shared-screens/colours-measured.json \
+  --expect-fingerprint samples/shared-screens/expected-fingerprint.json
 ```
 
 守門腳本兩支（下一節是重點）：
@@ -31,6 +42,7 @@ dotnet run --project src/XamlContrast.Cli -c Release -- samples/demo
 ```powershell
 powershell -File .\scripts\verify-baselines.ps1      # 三個真實 App 的快照回歸（只有本機能跑）
 powershell -File .\scripts\verify-readme-sample.ps1  # README 示範輸出比對（CI 也跑）
+powershell -File .\scripts\verify-screen-sample.ps1  # 畫面入口的示範輸出比對（CI 也跑）
 ```
 
 兩支都吃 `-Update`：確認新行為才是對的之後，一鍵重貼／重凍，然後**人工看 git diff 再 commit**。
@@ -46,6 +58,7 @@ powershell -File .\scripts\verify-readme-sample.ps1  # README 示範輸出比對
 |---|---|---|---|
 | demo 自我把關 | `.github/workflows/ci.yml` + `samples/demo` | CI（`ci.yml`／`release.yml` 各一份） | 守門員本身失效：退出碼不是 1，或 `jq` 驗的計數（fail 3／豁免 1／壓掉 1）變動 |
 | README 示範輸出 | `scripts/verify-readme-sample.ps1` | CI（Linux 上以 pwsh 跑）＋本機 | 文件裡貼的輸出跟實跑對不上 |
+| 畫面入口示範輸出 | `scripts/verify-screen-sample.ps1` | 同上 | 同上，但守的是 `--screen` 那一段（1.12）。測試裡也有斷言，那是挑字串比；這支凍整段，所以「多一行、少一行、順序換了」才擋得到 |
 | 三專案快照回歸 | `scripts/verify-baselines.ps1` + `baselines/*.json` + `baselines/*.project.txt`（對象指紋） | **只有維護者本機**，發版前 | 稽核行為在真實專案上悄悄變了；指紋負責分辨「工具變了」還是「被稽核的 App 自己改了」 |
 | 十三個公開專案語料 | `scripts/verify-corpus.ps1` + `baselines/corpus/`（清單釘 commit＋逐筆摘要） | **只有維護者本機**（要網路、約 52 MB clone），動到色盤偵測／解析規則時 | 自家四個專案測不到的形狀：控制項函式庫、WinUI、ThemeDictionaries、建置時產生的主題檔 |
 
@@ -229,12 +242,64 @@ JSON 的 `exitCode` 記的是判定（0／1／3）；第 15 列的 2 發生時�
 **`--push`（實驗性）不走這張表**：旗標解析完就分流（帶了任何稽核輸入 → 2），之後只有 0（送出）與 2（其他一切）。
 不借用 1／3 —— 那是稽核的判定，上傳失敗長得像「有違規」的話，CI 分不出來。
 
+**`--screen`（1.12）走同一份契約與同一個順序**，只是檢查的東西不一樣：旗標解析完分流（帶了靜態稽核的輸入 → 2）
+→ 讀不了／JSON 壞了／版本不認得／已知欄位不合法 → 2 → 指紋對不上 → 3 → 0 組評出 → 3 → 覆蓋率低於下限 → 3
+→ gate 擋的 → 1 → 0。⚠ **不要因為「實測資料沒有 baseline」就把順序調掉**（開工指令 1.2）。
+
 ⚠ **`--strict-palette` 與覆蓋率下限必須留在模式分支（`--baseline` / `--write-baseline`）
 之前。** 這兩個檢查原本擺在 `DecideExit()` 尾端，而 baseline 兩個分支都會直接 return，
 於是永遠走不到——偏偏 `--baseline` 正是 README 推薦給既有專案的導入路徑。
 實測過的失效鏈：主題檔被搬走 → 色盤偵測退化 → 配對全變 unresolved → 從 findings 消失 →
 ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把債還清了。
 **弄壞主題檔看起來像修好了所有問題。**
+
+### 畫面量測入口（1.12，`src/XamlContrast.Core/Measured/` + `src/XamlContrast.Cli/Measured.cs`）
+
+靜態入口讀的是樣式**宣告**的顏色，這個入口讀的是別人量到的**畫出來的**顏色。存在的理由是一份外部回報
+（ZeroCel，2026-11-25）：這支工具說 757 組全過，真 App 裡是黑字疊紫底 2.66 —— 工具沒算錯，
+它是拿一個**畫不上去的顏色**在評分。
+
+- **輸出面刻意很小：只有 console 與退出碼。** `--json`／`--sarif`／`--md`／`--html`／`--baseline`／
+  `--write-baseline`／專案路徑與它並用一律 exit 2，**不是默默忽略**（默默忽略等於交出一份空的報告還 exit 0）。
+  那些是凍結面（`schemaVersion` 6），而量測結果的形狀跟靜態報告不一樣：沒有 XAML 的 file／line、沒有色盤、
+  沒有深淺兩欄。拿假的欄位填（開工指令 3 明文禁止）或把凍結的形狀分叉，兩個都比「這一段還沒做」糟。
+  ⚠ 要做報告那一段的時候，`Finding` 不是出口：它的 `File`／`Line` 指的是 XAML 的位置。
+- **`--expect-fingerprint` 是必填的。** 少了它，數字變了就說不出是工具改了還是被稽核的 App 改了，
+  exit 3 也就不再代表任何事。指紋比的是**正規化之後**的 JSON（只是排版不同不算不一樣）。
+- **舊的那對欄位（`foreground`／`background`，格式 1.4）刻意一組都不評**，記 `uncomposited-colours`。
+  那對欄位接受帶 alpha 的八位寫法，而格式裡**沒有任何欄位**說得出「這個值合成過了沒有」—— 合成兩次
+  跟不合成都會算出一個看起來正常、實際是錯的比值，而那件事必須是必填欄位、不是靠猜（開工指令 2.1）。
+  `colourMeasurement` 有 `composited`，所以只評那一段。
+  ⚠ **這跟上游 XamlAudit 的 `samples/screens/expectations.json` 現在對不上**：那張表寫
+  `colours-only.json → text-contrast: pass`，而這支對那個樣本是 0 組評出、exit 3（`missing-measurement`）。
+  那張表是格式 1.4 時代寫的，那時還沒有帶旗標的那一段 —— **要改的是那張表**（上游一張、兩個消費者的副本各一張），
+  不是這條規則。寫消費端就是為了把這種事逼出來。
+- **採集失敗不是一條獨立的、永遠開火的 exit 3**，它計進覆蓋率的分母、由覆蓋率下限那道門決定。
+  實測三個真 App（Cornea 4/20、Kindling 19/99、QuillNest 282/350 沒評出比值）說得很清楚：一筆就 exit 3
+  的閘門會天天紅，然後被關掉（憲法第 4 條）。⚠ **這跟 XamlA11y 的 `recording` 入口不一樣**（那邊採集失敗
+  直接不可信），差別在**單位**：那邊是情境裡版本控制的那張節點清單（少一個就是真的沒收到），
+  這邊是畫面上的每一段字。兩邊各自記在自己的文件裡，不要為了「一致」把其中一邊改成另一邊。
+- **字級沒量到時，判準是「兩個門檻對過不過 gate 是不是同一個答案」，不是「等級一不一樣」。**
+  WCAG 的大字級豁免只差在門檻（4.5 vs 3.0），而預設 gate（warn）底下 fail 與 warn 都會讓 CI 紅 ——
+  所以 2.81:1 那種「一般文字算 fail、大字級算 warn」的組照樣評得出來，報的是較嚴那個等級，
+  而且那一行印「font size not measured」。真的分歧的是 3.0~4.5 那一段（大字級合格、一般文字不合格），
+  往哪邊錯都是錯 → `threshold-needs-font-size`。`--fail-on fail` 底下分歧的範圍會變大，那是對的。
+- **分級走 `Grader.Rank`，不要在這裡再寫一次那個梯子。** 兩個入口各寫一次，就是遲早會分叉的兩套稽核標準
+  （開工指令 2.2 明文要求抽出來共用）。`Symmetry` 刻意不填：那是封閉集，而 `DarkFails`／`LightFails`
+  假設主題只有深淺兩種，格式的 `combination.theme` 是自由字串。量到幾個主題記在 `MeasuredPair.Themes`。
+- **跨主題合併的條件很嚴**（`ScreenKey`：平台、語言、情境、控制項狀態、翻譯模式、尺寸、縮放全部對得上）。
+  放寬一點就會把不同情境、不同縮放的量測混成一組，然後說「這個畫面兩個主題都量過了」。只量到一個主題時
+  保留那一側的判定並標記 `OneThemeOnly` —— 不要因為只有深色就當作兩個主題都測了。
+- **`ScreenSchema.cs` 是 XamlA11y 那份驗證器的改寫副本**（手寫的，只實作 `$ref`／`const`／`enum`／
+  `oneOf`／`anyOf`／`required`／`properties`／`type`／`minItems`／`minLength`／`pattern`／`minimum`／
+  `exclusiveMinimum`／`maximum` 與布林 `false`）。⚠ **沒實作的關鍵字是靜默跳過的**：`allOf`／`if`／`then`／
+  `not` 寫進綱要不會報錯，只是不生效 —— 格式要加那些的時候，兩份驗證器都要跟著加。兩支工具都拿共用樣本
+  跑判定，所以漂開會有一邊紅。
+- **綱要是內嵌資源**（`XamlContrast.Core.screen.schema.json`，csproj 的 `EmbeddedResource`）。
+  讀不到的話每一格驗證都會「通過」—— `InvalidKnownFieldsAreAnInputError` 與 `AMeasuredColourMustCarryItsFlags`
+  是那份資源真的被讀到的證據。
+- **`MeasuredGap` 是開放集**（同靜態入口的 unresolved 原因），每一種都有計數器而且一律印出來。
+  「更乾淨的報告」不是改進 —— 把沒看過的東西藏起來的報告是更糟的報告。
 
 ### 數值與字串解析
 

@@ -296,4 +296,86 @@ public class CliExitDecisionTests
         Assert.Equal(1, summary.GetProperty("disabledExempt").GetInt32());
         Assert.Equal(1, summary.GetProperty("suppressed").GetInt32());
     }
+
+    // ── 畫面量測入口（--screen，1.12）：同一份退出碼契約 ──
+
+    private static string Fingerprint(Fixture fx)
+    {
+        var screen = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Repo.PathOf("samples/shared-screens/colours-measured.json")));
+        var path = Path.Combine(fx.Root, "fingerprint.json");
+        File.WriteAllText(path, screen.RootElement.GetProperty("fingerprint").GetRawText());
+        return path;
+    }
+
+    [Fact] // 共用樣本裡那一組真的不合格（#9A9A9A 疊白底）→ exit 1。
+           // XamlAudit 的 expectations.json 對這個樣本的 text-contrast 預期就是 rule-violation
+    public void TheMeasuredSampleFailsTheGate()
+    {
+        using var fx = new Fixture();
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", Fingerprint(fx));
+        Assert.True(r.Exit == 1, r.ToString());
+        Assert.Contains("!! FAIL cancel", r.Out);
+        Assert.Contains("#9A9A9A on #FFFFFF", r.Out);
+        Assert.Contains("font size not measured", r.Out);
+    }
+
+    [Fact] // 一組都沒評出來就「達標」無意義 —— 空掃綠燈就是謊報健康（同靜態入口的第一道保險）
+    public void GradingNothingIsNotAPass()
+    {
+        using var fx = new Fixture();
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-only.json"),
+            "--expect-fingerprint", Fingerprint(fx));
+        Assert.True(r.Exit == 3, r.ToString());
+        Assert.Contains("exit 3: graded 0 pairs", r.Out);
+        Assert.Contains("uncomposited-colours", r.Out);
+    }
+
+    [Fact] // 覆蓋率下限：讀不到的佔太多就不可信（--fail-on fail 底下門檻的不確定會多擋一組）
+    public void TheCoverageFloorAppliesToMeasuredData()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+        var screen = Repo.PathOf("samples/shared-screens/colours-measured.json");
+
+        var low = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--fail-on", "fail");
+        Assert.True(low.Exit == 3, low.ToString());
+        Assert.Contains("below the 50% floor", low.Out);
+        Assert.Contains("threshold-needs-font-size", low.Out);
+
+        // --min-coverage 0 是逃生口，然後才看 gate（那個 gate 底下沒有 fail 了）
+        var anyway = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint,
+            "--fail-on", "fail", "--min-coverage", "0");
+        Assert.True(anyway.Exit == 0, anyway.ToString());
+    }
+
+    [Fact] // 指紋對不上 → 不可信，而且不是「有違規」：CI 上這兩件事的處置不同
+    public void AFingerprintMismatchIsNotTrustworthy()
+    {
+        using var fx = new Fixture();
+        var path = Path.Combine(fx.Root, "other.json");
+        var screen = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Repo.PathOf("samples/shared-screens/colours-measured.json")));
+        var fingerprint = System.Text.Json.Nodes.JsonNode.Parse(
+            screen.RootElement.GetProperty("fingerprint").GetRawText())!;
+        fingerprint["appCommit"] = new string('b', 40);
+        File.WriteAllText(path, fingerprint.ToJsonString());
+
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", path);
+        Assert.True(r.Exit == 3, r.ToString());
+        Assert.Contains("does not match the expected fingerprint", r.Out);
+    }
+
+    [Fact] // JSON 壞了、版本不認得、已知欄位不合法 → 輸入檔錯誤（2），不是判定
+    public void BrokenScreenDataIsAnInputError()
+    {
+        using var fx = new Fixture();
+        var path = Path.Combine(fx.Root, "broken.json");
+        File.WriteAllText(path, "{ not json");
+        var r = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint(fx));
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("could not read the screen data", r.Out);
+    }
 }

@@ -1,0 +1,336 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using XamlContrast.Core;
+using XamlContrast.Core.Measured;
+
+namespace XamlContrast.Tests;
+
+/// <summary>
+/// 畫面量測入口（--screen）。這裡量的是**螢幕上實際畫出來的顏色**，而靜態入口讀的是樣式宣告的顏色 ——
+/// 兩者的落差就是這個入口存在的理由：ZeroCel 2026-11-25 回報過一個畫面，這支工具說 757 組全過，
+/// 真 App 裡是黑字疊紫底 2.66。工具沒算錯，它是拿一個畫不上去的顏色在評分。
+///
+/// 樣本不是這裡捏的：`samples/shared-screens/` 是 XamlAudit 的樣本抄過來的（第 1.7 條說那是格式自己的
+/// 回歸資料），`scripts/verify-shared-format.sh` 盯著它們跟上游逐位元組相同。**這些測試真的拿它們跑判定** ——
+/// 不是只比位元組，所以格式改了而這支工具沒跟上，這裡會紅。
+/// </summary>
+public class MeasuredColourTests
+{
+    private static string SharedDir { get; } = Path.Combine(RepoRoot(), "samples", "shared-screens");
+
+    private static string Sample(string name) => Path.Combine(SharedDir, name + ".json");
+
+    private static string RepoRoot()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !Directory.Exists(Path.Combine(dir, "samples", "shared-screens")))
+            dir = Path.GetDirectoryName(dir);
+        return dir ?? throw new DirectoryNotFoundException("samples/shared-screens");
+    }
+
+    private static JsonObject Read(string name) =>
+        JsonNode.Parse(File.ReadAllText(Sample(name)))!.AsObject();
+
+    private static ScreenRecording Load(JsonObject screen, string path = "screen.json")
+    {
+        using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(screen.ToJsonString()));
+        return ScreenRecording.Read(input, path);
+    }
+
+    private static MeasuredResult Audit(JsonObject screen, bool gateWarn = true, ToolConfig? config = null) =>
+        MeasuredAudit.Run([Load(screen)], config ?? new ToolConfig(), gateWarn);
+
+    // ── 格式自己的回歸資料跑出來的判定 ──
+
+    /// <summary>
+    /// `colours-measured.json`（第 1.10 條的樣本）：四個控制項，一組過、一組不合格、兩組讀不到。
+    /// XamlAudit 的 `samples/screens/expectations.json` 說這個樣本對 `text-contrast` 的預期是
+    /// **rule-violation** —— 這條測試就是那句話對這支工具成立的證據。
+    /// </summary>
+    [Fact]
+    public void TheMeasuredSampleHasOneRealViolation()
+    {
+        var result = Audit(Read("colours-measured"));
+
+        Assert.Equal(2, result.Graded);
+        Assert.Equal(1, result.CountOf(Category.Fail));
+        Assert.Equal(1, result.CountOf(Category.Ok));
+
+        var bad = Assert.Single(result.Pairs, p => p.Category == Category.Fail);
+        Assert.Equal("cancel", bad.ControlId);
+        Assert.Equal("#9A9A9A", bad.Colors.Fg);
+        Assert.Equal("#FFFFFF", bad.Colors.Bg);
+        // 比值是 Wcag.Contrast 算的（四捨五入到小數兩位），跟靜態入口逐位相同
+        Assert.Equal(Wcag.Contrast("#9A9A9A", "#FFFFFF"), bad.Worst);
+        Assert.True(bad.Worst < 4.5);
+
+        Assert.Equal("light", bad.WorstTheme);
+        Assert.True(bad.OneThemeOnly, "一份畫面資料只有一個主題：不能當成兩個主題都量過了");
+        Assert.False(bad.SizeMeasured, "這個樣本沒有 controls[].text，所以字級沒量到");
+    }
+
+    /// <summary>
+    /// 讀不到的兩種各記自己的原因、各有計數器，而且**不會變成通過**。
+    /// 「更乾淨的報告」不是改進 —— 把沒看過的東西藏起來的報告是更糟的報告。
+    /// </summary>
+    [Fact]
+    public void WhatCouldNotBeMeasuredIsCountedByReason()
+    {
+        var result = Audit(Read("colours-measured"));
+
+        Assert.Equal(2, result.Gaps);
+        Assert.Equal(new Dictionary<MeasuredGap, int>
+        {
+            [MeasuredGap.BackgroundNotUniform] = 1,
+            [MeasuredGap.ColourReadFailed] = 1,
+        }, result.GapsBy);
+        Assert.Equal("hero", Assert.Single(result.GapSites, s => s.Reason == MeasuredGap.BackgroundNotUniform).ControlId);
+        Assert.Equal("legend", Assert.Single(result.GapSites, s => s.Reason == MeasuredGap.ColourReadFailed).ControlId);
+
+        // 評出比值的 2 組佔看到的 4 個控制項
+        Assert.Equal(50.0, result.CoveragePercent);
+    }
+
+    /// <summary>
+    /// `colours-only.json` 用的是第 1.4 條那對舊欄位（`foreground`／`background`）。
+    /// **刻意一組都不評**：那對欄位接受帶 alpha 的八位寫法，而格式裡沒有任何欄位說得出
+    /// 「這個值合成過了沒有」。合成兩次跟不合成都會算出一個看起來正常、實際是錯的比值，
+    /// 而「合成過了沒有」必須是必填欄位、不是靠猜（開工指令 2.1）。`colourMeasurement` 有
+    /// `composited`，所以走那一段才評。
+    ///
+    /// ⚠ 這跟 XamlAudit 的 `expectations.json` 原本寫的 `text-contrast: pass` 不一樣 ——
+    /// 那張表是格式 1.4 時代寫的，那時還沒有帶旗標的那一段。改的是那張表（本輪一起改成
+    /// `missing-measurement`），不是這條規則：拿一個不知道合成過沒有的值算出比值再說「通過」，
+    /// 正是這支工具唯一不能做的事。
+    /// </summary>
+    [Fact]
+    public void TheOldColourFieldsAreNeverGraded()
+    {
+        var result = Audit(Read("colours-only"));
+
+        Assert.Equal(0, result.Graded);
+        Assert.Empty(result.Pairs);
+        Assert.Equal(2, result.Gaps);
+        Assert.All(result.GapSites, s => Assert.Equal(MeasuredGap.UncompositedColours, s.Reason));
+        Assert.Equal(0.0, result.CoveragePercent);
+    }
+
+    // ── 門檻：字級沒量到的時候能不能評 ──
+
+    /// <summary>
+    /// 字級沒量到時，判準是「兩個門檻對**過不過 gate** 是不是同一個答案」，不是「等級一不一樣」。
+    /// 2.81:1 在一般文字是 fail、在大字級是 warn，而預設 gate（warn）底下兩者都讓 CI 紅 ——
+    /// 結論是確定的，所以評得出來。
+    /// </summary>
+    [Fact]
+    public void AnUnmeasuredFontSizeStillGradesWhenBothThresholdsGateTheSameWay()
+    {
+        var warn = Audit(Read("colours-measured"));
+        Assert.Contains(warn.Pairs, p => p.ControlId == "cancel" && p.Category == Category.Fail);
+        Assert.DoesNotContain(warn.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize);
+
+        // --fail-on fail 底下 fail 與 warn 的處置不同了，所以同一組變成「門檻會改變結論」→ 不評
+        var strict = Audit(Read("colours-measured"), gateWarn: false);
+        Assert.DoesNotContain(strict.Pairs, p => p.ControlId == "cancel");
+        Assert.Equal("cancel", Assert.Single(strict.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize).ControlId);
+    }
+
+    /// <summary>
+    /// 3.0~4.5 那一段是真的分歧：大字級合格、一般文字不合格。往哪邊錯都是錯，所以不猜 ——
+    /// 連預設 gate 底下也不評。
+    /// </summary>
+    [Fact]
+    public void TheBandBetweenTheTwoThresholdsIsNeverGuessed()
+    {
+        var screen = Read("colours-measured");
+        // #767676 疊白底 ≈ 4.54 落在 4.5 以上（過）；#8A8A8A ≈ 3.4 落在兩個門檻之間
+        Colour(screen, "cancel", "#8A8A8A", "#FFFFFF");
+        Assert.InRange(Wcag.Contrast("#8A8A8A", "#FFFFFF"), 3.0, 4.5);
+
+        var result = Audit(screen);
+        Assert.DoesNotContain(result.Pairs, p => p.ControlId == "cancel");
+        Assert.Equal("cancel", Assert.Single(result.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize).ControlId);
+    }
+
+    /// <summary>
+    /// 字級量到了就知道門檻。WPF 的 FontSize 是裝置獨立像素（1/96 吋）不是 point（1/72 吋），
+    /// 換算要 ×0.75：18pt = 24 DIP。少這一步會把 18 DIP 的字當大字級放過（同 Auditor 的三處）。
+    /// </summary>
+    [Theory]
+    [InlineData(24.0, 400, 3.0)]   // 18pt，大字級
+    [InlineData(18.0, 400, 4.5)]   // 13.5pt，不是大字級 —— 少了 ×0.75 這一格會變成 3.0
+    [InlineData(18.67, 700, 3.0)]  // 14pt 粗體，大字級
+    [InlineData(18.67, 600, 4.5)]  // SemiBold 是 600，不算粗體
+    public void AMeasuredFontSizePicksTheThreshold(double sizeDip, int weight, double expectedNeed)
+    {
+        var screen = Read("colours-measured");
+        Text(screen, "cancel", sizeDip, weight);
+
+        var pair = Assert.Single(Audit(screen).Pairs, p => p.ControlId == "cancel");
+        Assert.True(pair.SizeMeasured);
+        Assert.Equal(expectedNeed, pair.Need);
+    }
+
+    // ── 跨主題合併 ──
+
+    /// <summary>
+    /// 合併的條件**很嚴**：主題以外全部對得上才算同一個東西的兩個主題，而且取最差的那一側。
+    /// 放寬一點就會把不同情境、不同縮放的量測混成一組，然後說「這個畫面兩個主題都量過了」。
+    /// </summary>
+    [Fact]
+    public void TwoThemesOfTheSameScreenMergeAndTakeTheWorstSide()
+    {
+        var light = Read("colours-measured");
+        var dark = Read("colours-measured");
+        dark["combination"]!["theme"] = "dark";
+        Colour(dark, "save", "#444444", "#000000");   // 深色那側差得多
+
+        var result = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true);
+
+        var save = Assert.Single(result.Pairs, p => p.ControlId == "save");
+        Assert.Equal(["dark", "light"], save.Themes);
+        Assert.False(save.OneThemeOnly);
+        Assert.Equal("dark", save.WorstTheme);
+        Assert.Equal(Wcag.Contrast("#444444", "#000000"), save.Worst);
+    }
+
+    /// <summary>情境不同就不是同一個畫面的兩個主題 —— 各自保留單側判定並標記覆蓋不完整。</summary>
+    [Fact]
+    public void ADifferentScenarioNeverMergesAcrossThemes()
+    {
+        var light = Read("colours-measured");
+        var other = Read("colours-measured");
+        other["combination"]!["theme"] = "dark";
+        other["combination"]!["scenario"] = "settings";
+
+        var result = MeasuredAudit.Run([Load(light, "a.json"), Load(other, "b.json")], new ToolConfig(), true);
+
+        Assert.Equal(2, result.Pairs.Count(p => p.ControlId == "save"));
+        Assert.All(result.Pairs, p => Assert.True(p.OneThemeOnly));
+    }
+
+    // ── 指紋與輸入檔錯誤 ──
+
+    /// <summary>指紋逐位元組比，但比的是正規化之後的 JSON —— 只是排版不同不算不一樣。</summary>
+    [Fact]
+    public void TheFingerprintIgnoresFormattingButNotValues()
+    {
+        var screen = Read("colours-measured");
+        var same = JsonNode.Parse(JsonSerializer.Serialize(screen["fingerprint"],
+            new JsonSerializerOptions { WriteIndented = true }))!;
+        using var pretty = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(same.ToJsonString()));
+        Assert.True(Load(screen).Fingerprint.Matches(ScreenRecording.ReadFingerprint(pretty)));
+
+        screen["fingerprint"]!["appCommit"] = new string('b', 40);
+        using var changed = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(screen["fingerprint"]!.ToJsonString()));
+        Assert.False(Load(Read("colours-measured")).Fingerprint.Matches(ScreenRecording.ReadFingerprint(changed)));
+    }
+
+    /// <summary>
+    /// README 的示範與 CI 那一步餵的是 repo 裡那份指紋檔。它不是從上游抄來的（上游的
+    /// `samples/screens/` 沒有這個檔），所以沒有漂移把關盯著它 —— 它跟樣本對不上的時候，
+    /// 示範會變成「指紋不符、exit 3」，而那看起來像工具壞了。
+    /// </summary>
+    [Theory]
+    [InlineData("colours-measured")]
+    [InlineData("colours-only")]
+    public void TheCommittedFingerprintMatchesTheSamples(string sample)
+    {
+        using var file = File.OpenRead(Sample("expected-fingerprint"));
+        Assert.True(Load(Read(sample)).Fingerprint.Matches(ScreenRecording.ReadFingerprint(file)));
+    }
+
+    /// <summary>
+    /// 格式驗證真的跑在這條路上：已知欄位不合法就是輸入檔錯誤，不是「有違規」。
+    /// ⚠ 這條同時是「驗證器讀得到內嵌的那份綱要」的證據 —— 讀不到的話下面每一格都會通過。
+    /// </summary>
+    [Theory]
+    [InlineData("screenFormatVersion", 2)]
+    [InlineData("runId", "")]
+    public void InvalidKnownFieldsAreAnInputError(string field, object value)
+    {
+        var screen = Read("colours-measured");
+        screen[field] = JsonValue.Create(value);
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>
+    /// 一個控制項至少要有一段量測（格式用 control 的 anyOf 擋，第 1.9 條）。
+    /// 這條測試是那個關鍵字真的被讀到的證據。
+    /// </summary>
+    [Fact]
+    public void AControlWithNoMeasurementAtAllIsAnInputError()
+    {
+        var screen = Read("colours-measured");
+        screen["controls"]![0]!.AsObject().Remove("colourMeasurement");
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>量到的那一段必須帶著「合成過了」與「背景來自隱去文字的那一張」兩個旗標（格式的 const）。
+    /// 少任何一個就不是這一段 —— 擋在格式，不是靠讀取端自律。</summary>
+    [Theory]
+    [InlineData("composited")]
+    [InlineData("backgroundFromTextHiddenCapture")]
+    public void AMeasuredColourMustCarryItsFlags(string flag)
+    {
+        var screen = Read("colours-measured");
+        screen["controls"]![0]!["colourMeasurement"]!.AsObject().Remove(flag);
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>讀不到的那三種狀態**不准**帶顏色值（格式用 oneOf 的 false 擋）。
+    /// 帶了就是半套資料，而半套資料最後會變成一個編出來的比值。</summary>
+    [Fact]
+    public void AnUnreadColourMustNotCarryValues()
+    {
+        var screen = Read("colours-measured");
+        var hero = screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == "hero")!["colourMeasurement"]!.AsObject();
+        Assert.Equal("backgroundNotUniform", (string?)hero["state"]);
+        hero["foreground"] = "#202020";
+        hero["background"] = "#FFFFFF";
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    // ── 門檻設定與靜態入口共用 ──
+
+    /// <summary>
+    /// 門檻走 config，跟靜態入口同一組值、同一個梯子（`Grader.Rank`）。兩個入口各寫一次那個梯子，
+    /// 就是遲早會分叉的兩套稽核標準。
+    /// </summary>
+    [Fact]
+    public void TheThresholdsComeFromTheSameConfigAsTheStaticEntry()
+    {
+        var screen = Read("colours-measured");
+        Text(screen, "save", 14.0, 400);
+        Colour(screen, "save", "#777777", "#FFFFFF");   // ≈ 4.48，預設 4.5 不過
+
+        Assert.Equal(Category.Warn, Assert.Single(Audit(screen).Pairs, p => p.ControlId == "save").Category);
+
+        var relaxed = new ToolConfig { Thresholds = new ToolConfig.ThresholdSection { NormalText = 4.0 } };
+        Assert.Equal(Category.Ok, Assert.Single(Audit(screen, config: relaxed).Pairs, p => p.ControlId == "save").Category);
+    }
+
+    private static void Colour(JsonObject screen, string id, string fg, string bg)
+    {
+        var ink = screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!["colourMeasurement"]!.AsObject();
+        ink["foreground"] = fg;
+        ink["background"] = bg;
+    }
+
+    private static void Text(JsonObject screen, string id, double sizeDip, int weight)
+    {
+        screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!.AsObject()["text"] = new JsonObject
+        {
+            ["text"] = "Cancel",
+            ["fontFamily"] = "Segoe UI",
+            ["fontSize"] = sizeDip,
+            ["fontWeight"] = weight,
+            ["resolvedFontRuns"] = new JsonArray(new JsonObject { ["family"] = "Segoe UI", ["utf16Length"] = 6 }),
+            ["requiredWidth"] = 40.0,
+            ["actualWidth"] = 46.0,
+            ["actualHeight"] = 15.0,
+            ["lineCount"] = 1,
+            ["clipped"] = false,
+        };
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "appCommit": "1111111111111111111111111111111111111111",
+  "exporterVersion": "fixture.1",
+  "inputs": [
+    {
+      "path": "Views/Preferences.xaml",
+      "sha256": "66be56f24db1fe0a"
+    },
+    {
+      "path": "Resources/Strings.de.resx",
+      "sha256": "792a778b8ba6ce3e"
+    }
+  ],
+  "tools": {
+    "XamlContrast": {
+      "version": "fixture.1",
+      "dirty": false
+    },
+    "XamlKeys": {
+      "version": "fixture.1",
+      "dirty": false
+    },
+    "XamlFit": {
+      "version": "fixture.1",
+      "dirty": false
+    },
+    "XamlA11y": {
+      "version": "fixture.1",
+      "dirty": false
+    }
+  }
+}
