@@ -2,12 +2,12 @@
 # 旁邊那份快照是對這個版本的專案凍結的。驗收時重算一次再比：對象沒變 → 差異來自工具本身；
 # 對象也變了 → 先看下面哪些檔案動過（快照紅燈曾經兩個月都是 App 自己改了，不是工具回歸）。
 project: D:\應用程式\QuillNest\QuillNest
-frozen: 2026-11-25
-tool-commit: 718dadec7d15dc3c161943a625a1c11e0105ec8d
-tool-dirty: 15
+frozen: 2026-12-09
+tool-commit: 897504506e62d08b65d1c46763f67e1c8a56e640
+tool-dirty: 1
 git-repo: D:/應用程式/QuillNest
 git-commit: 40afa01fe41894620ef98bdd40a2ff6c3fd7afc2
-git-dirty: 1
+git-dirty: 3
 inputs: 147
 # sha256(前 16 碼)  專案內相對路徑
 97E8046D68CB8013  App.xaml
