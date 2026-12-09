@@ -26,8 +26,9 @@ internal static class Measured
     /// 兩邊各自記在自己的文件裡，不要為了「一致」把其中一邊改成另一邊。
     /// </summary>
     internal static int Run(IReadOnlyList<string> paths, string fingerprintPath, string expectationsPath,
-        ToolConfig config, double minCoverage, bool gateWarn, bool showOk)
+        ToolConfig config, double minCoverage, bool gateWarn, bool showOk, Lang? lang = null)
     {
+        var L = lang ?? Lang.En;
         ScreenFingerprint expected;
         Expectations list;
         var screens = new List<ScreenRecording>();
@@ -97,7 +98,7 @@ internal static class Measured
         }
 
         var result = MeasuredAudit.Run(screens, config, gateWarn);
-        Print(result, list, showOk);
+        Print(result, list, showOk, L);
         return Decide(result, minCoverage, gateWarn);
     }
 
@@ -122,23 +123,23 @@ internal static class Measured
         return gateWarn && result.CountOf(Category.Warn) > 0 ? 1 : 0;
     }
 
-    private static void Print(MeasuredResult result, Expectations list, bool showOk)
+    private static void Print(MeasuredResult result, Expectations list, bool showOk, Lang L)
     {
         // ⚠ 清單裡沒有 requiredControls 的時候一定要說出來。缺那一段不是輸入錯誤（上游沒有綱要，
         //   也沒宣告它必填），但缺著就沒有任何東西在擋「匯出端少交控制項」。不說的話，使用者會
         //   以為上面那道門有在守。⚠ 不要改成 exit 3：清單沒寫那一段的專案會天天紅，然後把這個
         //   入口關掉（憲法第 4 條，同覆蓋率那條的理由）。
         Console.WriteLine(list.NamesNoRequiredControls
-            ? $"scenario {Report.ConsoleSafe(list.Scenario)}: the list names no required controls, " +
-              "so nothing here checks for a short recording"
-            : $"scenario {Report.ConsoleSafe(list.Scenario)}: {list.RequiredControls.Count} required " +
-              "control(s) present in every recording");
+            ? L.Note($"scenario {Report.ConsoleSafe(list.Scenario)}: the list names no required controls, " +
+              "so nothing here checks for a short recording")
+            : L.Note($"scenario {Report.ConsoleSafe(list.Scenario)}: {list.RequiredControls.Count} required " +
+              "control(s) present in every recording"));
 
         foreach (var (scenario, themes) in result.ThemesByScreen.OrderBy(e => e.Key, StringComparer.Ordinal))
-            Console.WriteLine($"screen {Report.ConsoleSafe(scenario)}: {themes.Count} theme(s) measured " +
-                              $"({string.Join(", ", themes.Select(Report.ConsoleSafe))})");
+            Console.WriteLine(L.Note($"screen {Report.ConsoleSafe(scenario)}: {themes.Count} theme(s) measured " +
+                              $"({string.Join(", ", themes.Select(Report.ConsoleSafe))})"));
 
-        Console.WriteLine($"measured: {result.Graded} pair(s) graded, {result.Gaps} not graded");
+        Console.WriteLine(L.Note($"measured: {result.Graded} pair(s) graded, {result.Gaps} not graded"));
 
         foreach (var pair in result.Pairs
             .Where(p => showOk || p.Category is Category.Fail or Category.Warn)
@@ -151,6 +152,7 @@ internal static class Measured
                 Category.Decorative => "   deco",
                 _ => "     ok",
             };
+            // ⚠ 這一列與下面原因那一列**不翻**：等寬對齊（中文是雙寬字）而且判定／原因代號是識別字
             Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"  {label} {Report.ConsoleSafe(pair.ControlId)}  {pair.Worst:F2}:1 (needs {pair.Need:F1})  " +
                 $"{pair.Colors.Fg} on {pair.Colors.Bg}  [{Report.ConsoleSafe(pair.WorstTheme)}]" +
@@ -159,15 +161,15 @@ internal static class Measured
         }
 
         if (result.Gaps == 0) return;
-        Console.WriteLine("  not graded:");
+        Console.WriteLine(L.Note("  not graded:"));
         foreach (var (reason, count) in result.GapsBy.OrderByDescending(e => e.Value).ThenBy(e => e.Key.ToString(), StringComparer.Ordinal))
         {
             var ids = result.GapSites.Where(s => s.Reason == reason).Select(s => s.ControlId)
                 .Distinct(StringComparer.Ordinal).Take(6).Select(Report.ConsoleSafe);
             Console.WriteLine($"    {Slug(reason),-26} {count,4}  {string.Join(", ", ids)}");
         }
-        Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Graded} of {result.Graded + result.Gaps})"));
+        Console.WriteLine(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Graded} of {result.Graded + result.Gaps})")));
     }
 
     /// <summary>報告裡的原因標籤。開放集（同靜態入口的 unresolved 原因）—— 消費端要忽略不認得的值。</summary>

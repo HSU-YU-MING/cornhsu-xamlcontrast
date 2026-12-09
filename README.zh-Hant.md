@@ -589,6 +589,18 @@ WPF 專案實跑：文字的 finding 一筆都沒變，新報出低於 3:1 的�
 色塊就是 JSON 的 `colors`。來自被稽核 XAML 的文字一律跳脫，網頁的 Content-Security-Policy 禁止 script 與外部資源。
 深淺色跟著系統設定。版面跟 console、Markdown 一樣屬於呈現、不在凍結面內 —— 程式請讀 JSON。
 
+### 中文輸出
+
+`--lang zh-Hant` 會讓主控台的報告、Markdown 摘要（`--md`）與 HTML 報告（`--html`）講繁體中文。
+**`--json`、`--sarif`、`--msbuild` 的輸出不會變**，用法錯誤的訊息也不會 —— 那些是給程式讀的，
+而消費端不該需要先知道你挑了哪個語言。給一個這個版本沒有的語言代號是用法錯誤（exit 2），
+不是默默退回英文。
+
+判定代號在任何語言下都保持原樣（`both-low`、`light-fails`、`no-ancestor-background`、
+`fail`／`warn`／`ok`／`decorative`）：它們是識別字，JSON 報告裡也是同一組值。不合格配對那張
+等寬表格的欄名照舊是英文（`fg=`、`bg=`、`dark=`、`light=`、`need`）—— 那是欄位名，而中文是
+雙寬字，翻了對齊就壞了。
+
 ## 匿名使用統計
 
 1.1 起，每次稽核得出判定（exit 0、1 或 3）之後，XamlContrast 會送**一筆**很小的請求到
