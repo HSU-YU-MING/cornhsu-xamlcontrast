@@ -5,19 +5,25 @@
 #
 # 上游故意釘在 main 而不是某個 commit：釘住就永遠不會漂，也就永遠抓不到漂移。
 #
-# 1.11.2 起這支有讀畫面資料的入口（--screen），所以顏色那兩組樣本也抄進來了：它們是格式自己的
-# 回歸資料（第 1.7 條），而且測試會真的拿它們跑判定 —— 不是只比位元組。其餘樣本（pass／violation／
-# missing、兩組 operation）這支沒有東西可以拿它們跑，先不抄：抄了也只是放著漂。
+# **全部樣本都抄、都真的拿去跑判定**（第 1.7 條說那是格式自己的回歸資料）。只比位元組不夠：
+# 位元組一樣而判定變了，就是這支工具自己漂走了。要比哪幾份不寫死在下面，見那一段的說明。
+#
+# 這支的判定測試是 MeasuredColourTests，答案讀 expectations.json 的 text-contrast 那一欄。
 set -euo pipefail
 
 upstream=https://raw.githubusercontent.com/HSU-YU-MING/cornhsu-xaml-audit/main
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 status=0
+shared=samples/shared-screens
+
+fetch() {                       # fetch <上游路徑> <存到哪>
+  curl -fsSL --retry 3 --retry-delay 2 "$upstream/$1" -o "$2"
+}
 
 check() {
   local mine=$1 theirs=$2
-  if ! curl -fsSL --retry 3 --retry-delay 2 "$upstream/$theirs" -o "$temp/upstream"; then
+  if ! fetch "$theirs" "$temp/upstream"; then
     echo "抓不到上游的 $theirs"
     status=1
     return
@@ -32,8 +38,39 @@ check() {
 }
 
 check schemas/screen.schema.json schemas/screen.schema.json
-for sample in expectations colours-only colours-measured pass violation missing operation-complete operation-interrupted; do
-  check "samples/shared-screens/$sample.json" "samples/screens/$sample.json"
+check "$shared/expectations.json" samples/screens/expectations.json
+
+# 要比哪幾份樣本**不寫死在這裡**，從上游的 expectations.json 自己的鍵讀出來。
+#
+# ⚠ 為什麼不手寫清單（也不掃自己的資料夾）：上游哪天多一份樣本，手寫清單的下場是
+#   expectations.json 紅一次 → 有人把它重抄一遍 → 綠了 → 那份新樣本靜靜地不在這裡，
+#   四支工具都沒考過它，而且不會再有任何東西紅。紅燈被一個複製動作消掉，而真正該做的事
+#   （決定這支工具看到它要判什麼）沒人提醒。從上游的鍵讀，新樣本第一次跑就被點名，
+#   而且是在重抄 expectations.json 之前就點名。
+if ! fetch samples/screens/expectations.json "$temp/expectations.json"; then
+  echo "抓不到上游的 expectations.json，所以列不出要比哪幾份樣本"
+  status=1
+  samples=
+elif ! samples=$(node -e '
+  const table = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const names = Object.keys(table.samples ?? {});
+  if (names.length === 0) throw new Error("上游的 expectations.json 沒有 samples");
+  process.stdout.write(names.join(" "));
+' "$temp/expectations.json"); then
+  echo "讀不出上游的樣本清單"
+  status=1
+  samples=
+fi
+
+for sample in $samples; do
+  if [ ! -f "$shared/$sample" ]; then
+    echo "MISSING $shared/$sample"
+    echo "        上游的 expectations.json 列了這份樣本，這裡沒有。抄進來，"
+    echo "        然後決定這支工具看到它該判什麼（測試讀的是表裡那一欄）。"
+    status=1
+    continue
+  fi
+  check "$shared/$sample" "samples/screens/$sample"
 done
 
 if [ "$status" -ne 0 ]; then
