@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using XamlContrast.Core;
 
 namespace XamlContrast.Tests;
@@ -308,13 +309,16 @@ public class CliExitDecisionTests
         return path;
     }
 
+    /// <summary>上游那份情境清單的副本。`--screen` 必填，所以每個案例都要帶。</summary>
+    private static string Expect() => Repo.PathOf("samples/shared-screens/expectations.json");
+
     [Fact] // 共用樣本裡那一組真的不合格（#9A9A9A 疊白底）→ exit 1。
            // XamlAudit 的 expectations.json 對這個樣本的 text-contrast 預期就是 rule-violation
     public void TheMeasuredSampleFailsTheGate()
     {
         using var fx = new Fixture();
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
-            "--expect-fingerprint", Fingerprint(fx));
+            "--expect-fingerprint", Fingerprint(fx), "--expectations", Expect());
         Assert.True(r.Exit == 1, r.ToString());
         Assert.Contains("!! FAIL cancel", r.Out);
         Assert.Contains("#9A9A9A on #FFFFFF", r.Out);
@@ -326,7 +330,7 @@ public class CliExitDecisionTests
     {
         using var fx = new Fixture();
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-only.json"),
-            "--expect-fingerprint", Fingerprint(fx));
+            "--expect-fingerprint", Fingerprint(fx), "--expectations", Expect());
         Assert.True(r.Exit == 3, r.ToString());
         Assert.Contains("exit 3: graded 0 pairs", r.Out);
         Assert.Contains("uncomposited-colours", r.Out);
@@ -339,15 +343,65 @@ public class CliExitDecisionTests
         var fingerprint = Fingerprint(fx);
         var screen = Repo.PathOf("samples/shared-screens/colours-measured.json");
 
-        var low = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--fail-on", "fail");
+        var low = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", Expect(),
+            "--fail-on", "fail");
         Assert.True(low.Exit == 3, low.ToString());
         Assert.Contains("below the 50% floor", low.Out);
         Assert.Contains("threshold-needs-font-size", low.Out);
 
         // --min-coverage 0 是逃生口，然後才看 gate（那個 gate 底下沒有 fail 了）
-        var anyway = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint,
+        var anyway = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", Expect(),
             "--fail-on", "fail", "--min-coverage", "0");
         Assert.True(anyway.Exit == 0, anyway.ToString());
+    }
+
+    [Fact] // 情境清單：少交一個必要控制項 = exit 3，而**覆蓋率那道門抓不到它**
+    public void AShortRecordingIsNotTrustworthyEvenWhenCoverageLooksBetter()
+    {
+        // 這一條是整個情境清單存在的理由，而它的證明是：同一份短紀錄，沒有 requiredControls 時
+        // **覆蓋率反而上升**。砍掉的 hero 本來就量不到（background-not-uniform），所以分母少一個
+        // 讀不到的 -> 50% 變 66.7%，覆蓋率下限永遠不會因為紀錄變短而開火。
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+
+        var full = JsonNode.Parse(
+            File.ReadAllText(Repo.PathOf("samples/shared-screens/colours-measured.json")))!;
+        var controls = full["controls"]!.AsArray();
+        for (var i = controls.Count - 1; i >= 0; i--)
+            if ((string?)controls[i]!["id"] == "hero") controls.RemoveAt(i);
+        var shortScreen = Path.Combine(fx.Root, "short.json");
+        File.WriteAllText(shortScreen, full.ToJsonString());
+
+        // (1) 清單沒點名必要控制項 = 這個旗標加進來之前的行為。覆蓋率看起來更好，而且報告第一行要說實話。
+        var silent = Path.Combine(fx.Root, "no-required.json");
+        File.WriteAllText(silent, "{\"scenario\":\"preferences\"}");
+        var before = Cli.Run("--screen", shortScreen, "--expect-fingerprint", fingerprint,
+            "--expectations", silent);
+        Assert.Contains("66.7%", before.Out);
+        Assert.Contains("names no required controls", before.Out);
+        Assert.DoesNotContain("below the 50% floor", before.Out);
+
+        // (2) 清單點名 hero 必須在 -> exit 3，而且點名少了哪一個。
+        var strict = Path.Combine(fx.Root, "needs-hero.json");
+        File.WriteAllText(strict,
+            "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"hero\"]}");
+        var after = Cli.Run("--screen", shortScreen, "--expect-fingerprint", fingerprint,
+            "--expectations", strict);
+        Assert.True(after.Exit == 3, after.ToString());
+        Assert.Contains("is missing 1 control(s)", after.Out);
+        Assert.Contains("hero", after.Out);
+    }
+
+    [Fact] // 清單與紀錄配錯了對 = exit 2（檔案都讀得起來），不是 exit 3
+    public void AListForAnotherScenarioIsAnInputError()
+    {
+        using var fx = new Fixture();
+        var other = Path.Combine(fx.Root, "other.json");
+        File.WriteAllText(other, "{\"scenario\":\"main-window\",\"requiredControls\":[\"save\"]}");
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", Fingerprint(fx), "--expectations", other);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("is the list for main-window", r.Out);
     }
 
     [Fact] // 指紋對不上 → 不可信，而且不是「有違規」：CI 上這兩件事的處置不同
@@ -363,7 +417,7 @@ public class CliExitDecisionTests
         File.WriteAllText(path, fingerprint.ToJsonString());
 
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
-            "--expect-fingerprint", path);
+            "--expect-fingerprint", path, "--expectations", Expect());
         Assert.True(r.Exit == 3, r.ToString());
         Assert.Contains("does not match the expected fingerprint", r.Out);
     }
@@ -374,7 +428,7 @@ public class CliExitDecisionTests
         using var fx = new Fixture();
         var path = Path.Combine(fx.Root, "broken.json");
         File.WriteAllText(path, "{ not json");
-        var r = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint(fx));
+        var r = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint(fx), "--expectations", Expect());
         Assert.True(r.Exit == 2, r.ToString());
         Assert.Contains("could not read the screen data", r.Out);
     }

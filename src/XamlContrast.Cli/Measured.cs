@@ -25,15 +25,19 @@ internal static class Measured
     /// 那邊的單位是情境裡版本控制的那張節點清單（少一個就是真的沒收到），這邊的單位是畫面上的每一段字。
     /// 兩邊各自記在自己的文件裡，不要為了「一致」把其中一邊改成另一邊。
     /// </summary>
-    internal static int Run(IReadOnlyList<string> paths, string fingerprintPath, ToolConfig config,
-        double minCoverage, bool gateWarn, bool showOk)
+    internal static int Run(IReadOnlyList<string> paths, string fingerprintPath, string expectationsPath,
+        ToolConfig config, double minCoverage, bool gateWarn, bool showOk)
     {
         ScreenFingerprint expected;
+        Expectations list;
         var screens = new List<ScreenRecording>();
         try
         {
             using var fingerprint = File.OpenRead(fingerprintPath);
             expected = ScreenRecording.ReadFingerprint(fingerprint);
+
+            using var listFile = File.OpenRead(expectationsPath);
+            list = Expectations.Read(listFile, expectationsPath);
             foreach (var path in paths)
             {
                 using var input = File.OpenRead(path);
@@ -48,6 +52,26 @@ internal static class Measured
             return 2;
         }
 
+        // 清單點名的規則這個版本給不出來 —— 清單與工具版本對不上，是輸入錯誤。
+        if (list.UnsupportedRules() is { Count: > 0 } unsupported)
+        {
+            Say($"exit 2: the scenario list asks {Expectations.ToolName} for rule(s) this version does not have: " +
+                string.Join(", ", unsupported.Select(Report.ConsoleSafe)) +
+                $" (this version has {Expectations.RuleName})");
+            return 2;
+        }
+
+        // 清單與畫面資料講的不是同一個情境 —— 檔案都讀得起來，只是配錯了對（exit 2，不是 3）。
+        foreach (var screen in screens
+            .Where(s => !string.Equals(s.Combination.Scenario, list.Scenario, StringComparison.Ordinal)))
+        {
+            Say($"exit 2: {Report.ConsoleSafe(screen.Path)} records scenario " +
+                $"{Report.ConsoleSafe(screen.Combination.Scenario)}, but " +
+                $"{Report.ConsoleSafe(expectationsPath)} is the list for " +
+                Report.ConsoleSafe(list.Scenario));
+            return 2;
+        }
+
         // 指紋對不上 → 不可信。沒有這一步，說不出「這次數字變了是因為工具改了，還是因為被稽核的 App 改了」
         foreach (var screen in screens.Where(s => !s.Fingerprint.Matches(expected)))
         {
@@ -56,8 +80,24 @@ internal static class Measured
             return 3;
         }
 
+        // 必要控制項整個不在這份紀錄裡 = exit 3。
+        // ⚠ 這**不違反**上面那條「採集失敗計進覆蓋率、不獨立 exit 3」，因為單位不一樣：
+        //   那條講「某一段字的顏色量不到」（任何真實畫面都有一些，所以是比例）；
+        //   這條講「版本控制裡指名要有的控制項沒交」。兩件都放寬的話，一份只交了一個控制項的
+        //   紀錄會拿到「覆蓋率 100%、exit 0」。
+        foreach (var screen in screens)
+        {
+            var missing = list.MissingFrom(screen.Controls.Select(c => c.Id));
+            if (missing.Count == 0) continue;
+            Say($"exit 3: {Report.ConsoleSafe(screen.Path)} is missing {missing.Count} control(s) that " +
+                $"{Report.ConsoleSafe(expectationsPath)} requires: " +
+                string.Join(", ", missing.Select(Report.ConsoleSafe)) +
+                $" -- this recording does not cover the scenario, so it does not mean the screens pass");
+            return 3;
+        }
+
         var result = MeasuredAudit.Run(screens, config, gateWarn);
-        Print(result, showOk);
+        Print(result, list, showOk);
         return Decide(result, minCoverage, gateWarn);
     }
 
@@ -82,8 +122,18 @@ internal static class Measured
         return gateWarn && result.CountOf(Category.Warn) > 0 ? 1 : 0;
     }
 
-    private static void Print(MeasuredResult result, bool showOk)
+    private static void Print(MeasuredResult result, Expectations list, bool showOk)
     {
+        // ⚠ 清單裡沒有 requiredControls 的時候一定要說出來。缺那一段不是輸入錯誤（上游沒有綱要，
+        //   也沒宣告它必填），但缺著就沒有任何東西在擋「匯出端少交控制項」。不說的話，使用者會
+        //   以為上面那道門有在守。⚠ 不要改成 exit 3：清單沒寫那一段的專案會天天紅，然後把這個
+        //   入口關掉（憲法第 4 條，同覆蓋率那條的理由）。
+        Console.WriteLine(list.NamesNoRequiredControls
+            ? $"scenario {Report.ConsoleSafe(list.Scenario)}: the list names no required controls, " +
+              "so nothing here checks for a short recording"
+            : $"scenario {Report.ConsoleSafe(list.Scenario)}: {list.RequiredControls.Count} required " +
+              "control(s) present in every recording");
+
         foreach (var (scenario, themes) in result.ThemesByScreen.OrderBy(e => e.Key, StringComparer.Ordinal))
             Console.WriteLine($"screen {Report.ConsoleSafe(scenario)}: {themes.Count} theme(s) measured " +
                               $"({string.Join(", ", themes.Select(Report.ConsoleSafe))})");

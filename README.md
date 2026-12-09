@@ -272,10 +272,11 @@ it only reads the export. Give one file per theme.
 
 ```bash
 xamlcontrast --screen screen-light.json --screen screen-dark.json \
-             --expect-fingerprint fingerprint.json
+             --expect-fingerprint fingerprint.json --expectations expectations.json
 ```
 
 ```text
+scenario preferences: 1 required control(s) present in every recording
 screen preferences: 1 theme(s) measured (light)
 measured: 2 pair(s) graded, 2 not graded
   !! FAIL cancel  2.81:1 (needs 4.5)  #9A9A9A on #FFFFFF  [light]  one theme only  font size not measured
@@ -288,6 +289,16 @@ coverage: 50.0% of the controls were graded (2 of 4)
 `--expect-fingerprint` is **required**. The fingerprint names the app commit, the exporter version
 and the hash of every audited input; supply it independently of the build and the exporter. Without
 it a changed number cannot be attributed to the tool or to the app, and exit 3 stops meaning anything.
+
+`--expectations` is **required** too, and it guards something the fingerprint cannot. The recording
+comes from the exporter, and the exporter also decides how many controls to put in it; leave one out
+and this tool simply sees nothing for that control. So the controls that must be present are named in
+a version-controlled scenario list, and a recording missing one is exit 3.
+
+The coverage floor does not catch that, and not by accident: drop a control that could not be
+measured and coverage **goes up** -- measured on the sample above, 50.0% to 66.7%. A shorter
+recording can look better by that metric. If the list names no required controls at all, the first
+line of the report says so, so you can see that nothing is checking.
 
 ### What is graded, and what is not
 

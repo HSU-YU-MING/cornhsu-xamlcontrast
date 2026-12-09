@@ -19,7 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   theme) reads a screen recording in the shared screen format — a JSON export another tool writes
   while the app is running, carrying each control's **composited** foreground and background — and
   grades it through the same thresholds, the same `Grader` ladder and the same exit-code contract as
-  the static entry. `--expect-fingerprint <file>` is required with it. This tool still never starts
+  the static entry. `--expect-fingerprint <file>` and `--expectations <file>` are both required with it. This tool still never starts
   your app and never takes a screenshot; it only reads the export.
 
   This is the other half of the 1.10/1.11 report (ZeroCel's WPF front end, 2026-11-25): 757 pairs all
@@ -27,6 +27,43 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   style *declares*; this entry reads the colour that reached the screen.
 
   *簡單說：多一個入口，讀別人量到的「螢幕上真的畫出來的顏色」來評對比，門檻、分級與退出碼跟原本的入口共用。*
+
+- **`--expectations <file>`: the version-controlled scenario list, required with `--screen`.**
+  Reads `scenario`, `requiredControls` and `requiredRules.XamlContrast` from the shared format
+  (upstream sample: `samples/screens/expectations.json`).
+
+  **Why it is not optional, and why the coverage floor is not enough.** The recording comes from the
+  exporter, and the exporter also decides how many controls to put in it. Measured on 2026-12-09 with
+  the shared sample `colours-measured.json`: drop `hero` (a control that could not be measured) and
+  **coverage goes up**, 50.0% to 66.7%, exit 1 on the real failure it still found. A shorter recording
+  can look *better* by that metric, so the coverage floor is structurally incapable of catching one.
+  The fingerprint cannot either: it records the commit, the exporter and the hashes of the input
+  files, not how many controls were handed over.
+
+  - A recording missing a required control is **exit 3**, and every missing id is named.
+    ⚠ This does **not** contradict "a failed capture is counted toward coverage, not an exit 3 of its
+    own": that rule is about one text run whose colour could not be read (every real screen has some,
+    so it is a proportion); this is about a control the version-controlled list names being absent
+    from the recording entirely. Relax both and a recording carrying one control gets
+    "coverage 100%, exit 0".
+  - A list whose `scenario` does not match the recording is **exit 2**: the files are readable, they
+    were just paired wrong. So is a list that asks `requiredRules.XamlContrast` for a rule this
+    version does not have. Other tools' columns are ignored, so one table really can be shared.
+  - A list with no `requiredControls` at all is accepted (upstream has no schema for this file and
+    does not declare the field required), but **the first line of the report says so**. Deliberately
+    not exit 3 -- same reason the coverage floor is a proportion: a gate that fires every day gets
+    switched off.
+  - The `controls` policy object is deliberately **not** read. It currently defines only XamlFit
+    fields (`ellipsisAllowed`, `singleLine`); there is no field for "this text is decorative, low
+    contrast is allowed". Inventing a contrast policy out of another tool's fields would be worse
+    than not reading it, so that waits for the upstream format.
+
+  `--screen` is unreleased, so requiring a new companion flag for it is not a breaking change.
+  Only the console output changed (one new first line), gated by `scripts/verify-screen-sample.ps1`.
+  The static entry is untouched: 17 corpus projects and 3 app snapshots are identical.
+
+  *簡單說：量測入口現在要讀一份版本控制裡的清單，說明這個畫面該有哪些控制項 —— 少交一個就是 exit 3，
+  因為覆蓋率那道門抓不到（砍掉量不到的控制項，覆蓋率反而上升）。*
 
 - **Six named reasons for "not graded", each with a counter, all printed**: `background-not-uniform`,
   `runs-disagree`, `colour-read-failed`, `no-colour-measurement`, `uncomposited-colours`,

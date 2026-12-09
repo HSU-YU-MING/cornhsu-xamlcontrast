@@ -1,0 +1,121 @@
+using System.Text.Json;
+
+namespace XamlContrast.Core.Measured;
+
+/// <summary>
+/// 版本控制裡的那張情境清單（上游樣本是 <c>samples/screens/expectations.json</c>）。
+///
+/// 為什麼量測入口需要它：畫面資料是**匯出端**交出來的，而匯出端自己說它交了幾個控制項。
+/// 少交一個，這支工具只會看到「沒有那個控制項的量測」—— 也就是什麼都沒看到，
+/// 然後 0 筆 finding、0 組配對以外的一切看起來都正常。
+/// <b>讓匯出端決定要稽核什麼，漏掉一個就能讓檢查通過。</b>
+/// 所以必要控制項由版本控制中的清單指定（共用格式文件 §關卡 5），不是由被稽核的資料自己指定。
+///
+/// ⚠ **這不違反「採集失敗計進覆蓋率、不獨立 exit 3」那條規矩，因為單位不一樣。**
+/// 那條講的是「某一段字的顏色量不到」—— 任何真實畫面都有一些，所以它是比例、由覆蓋率下限那道門決定。
+/// 這裡講的是「版本控制裡指名要有的控制項**整個不在這份紀錄裡**」，那不是量不到，是沒交。
+/// 兩件事都放寬的話，一份只交了一個控制項的紀錄會拿到「覆蓋率 100%、exit 0」。
+///
+/// ⚠ 這份檔**沒有上游綱要**（`schemas/` 底下只有 `screen.schema.json`），所以欄位在這裡手驗，
+/// 不走 <see cref="ScreenSchema"/>。讀不懂就丟 <see cref="InvalidDataException"/>，
+/// 呼叫端轉成 exit 2（輸入檔錯誤）。
+///
+/// ⚠ <c>controls</c> 那一段（每個控制項的政策）這支**刻意不讀**：格式裡那個物件現在只定義了
+/// XamlFit 要的欄位（<c>ellipsisAllowed</c>、<c>singleLine</c>），沒有任何一格是講對比的
+/// —— 「這段字是裝飾性的、允許低對比嗎」在格式裡還沒有欄位可以寫。要讀就得先去上游定欄位
+/// （一張表、四份副本一起換）。拿別人的欄位硬掰一個對比政策出來，比不讀糟。
+/// </summary>
+public sealed class Expectations
+{
+    /// <summary>這支工具在 <c>requiredRules</c> 裡的名字。</summary>
+    public const string ToolName = "XamlContrast";
+
+    /// <summary>這支工具在量測入口的判定規則。<c>requiredRules</c> 要別的，就是這個版本給不出來。</summary>
+    public const string RuleName = "text-contrast";
+
+    /// <summary>這份清單是講哪一個情境的。要跟畫面資料的 <c>combination.scenario</c> 對得上。</summary>
+    public required string Scenario { get; init; }
+
+    /// <summary>必要控制項的 id。每一份畫面資料裡都要有，少一個就是這次採集不完整。</summary>
+    public required IReadOnlyList<string> RequiredControls { get; init; }
+
+    /// <summary>清單點名要這支工具跑的規則（<c>requiredRules.XamlContrast</c>）。沒有那一欄就是空的。</summary>
+    public required IReadOnlyList<string> RequiredRules { get; init; }
+
+    /// <summary>清單裡沒有有效的 <c>requiredControls</c> —— 等於沒有東西在擋「少交控制項」。</summary>
+    public required bool NamesNoRequiredControls { get; init; }
+
+    /// <summary>讀一份情境清單。</summary>
+    public static Expectations Read(Stream input, string path)
+    {
+        using var document = JsonDocument.Parse(input, new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Disallow,
+            AllowTrailingCommas = false,
+        });
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"{path}: the scenario list must be a JSON object");
+
+        if (!root.TryGetProperty("scenario", out var scenario) || scenario.ValueKind != JsonValueKind.String)
+            throw new InvalidDataException($"{path}: the scenario list needs a string 'scenario'");
+        var name = scenario.GetString()!;
+        if (name.Length == 0) throw new InvalidDataException($"{path}: 'scenario' is empty");
+
+        // ⚠ 缺這一段不是輸入錯誤 —— 上游沒有綱要，也沒宣告它必填，拒收等於拒收合法的清單。
+        //   但它缺著就沒有東西在擋「匯出端少交一個控制項」，所以要能說出這件事（見呼叫端）。
+        var hasRequired = root.TryGetProperty("requiredControls", out var required);
+        var controls = hasRequired ? ReadStrings(required, $"{path}: requiredControls") : [];
+
+        var rules = root.TryGetProperty("requiredRules", out var byTool)
+            ? ReadToolRules(byTool, path)
+            : [];
+
+        return new Expectations
+        {
+            Scenario = name,
+            RequiredControls = controls,
+            RequiredRules = rules,
+            NamesNoRequiredControls = !hasRequired || controls.Count == 0,
+        };
+    }
+
+    /// <summary>這份清單裡，<paramref name="recorded"/> 沒交出來的必要控制項（有序、去重）。</summary>
+    public IReadOnlyList<string> MissingFrom(IEnumerable<string> recorded)
+    {
+        var seen = new HashSet<string>(recorded, StringComparer.Ordinal);
+        return RequiredControls.Where(id => !seen.Contains(id)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>清單點名的規則裡，這個版本給不出來的那些。</summary>
+    public IReadOnlyList<string> UnsupportedRules() =>
+        RequiredRules.Where(r => r != RuleName).Distinct(StringComparer.Ordinal).ToList();
+
+    private static List<string> ReadStrings(JsonElement value, string where)
+    {
+        if (value.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException($"{where} must be an array of strings");
+        var list = new List<string>();
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String)
+                throw new InvalidDataException($"{where} must be an array of strings");
+            var id = item.GetString()!;
+            if (id.Length == 0) throw new InvalidDataException($"{where} has an empty entry");
+            list.Add(id);
+        }
+        return list;
+    }
+
+    private static List<string> ReadToolRules(JsonElement byTool, string path)
+    {
+        if (byTool.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"{path}: requiredRules must be a JSON object");
+
+        // ⚠ 別的工具那幾欄刻意不碰：這支讀不懂 XamlFit 的規則名，而「讀不懂就拒收」會讓
+        //   四支共用一張表變成不可能 —— 一張表加一條別支的規則，這支就整個不跑了。
+        return byTool.TryGetProperty(ToolName, out var mine)
+            ? ReadStrings(mine, $"{path}: requiredRules.{ToolName}")
+            : [];
+    }
+}

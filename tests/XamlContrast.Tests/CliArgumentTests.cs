@@ -312,6 +312,9 @@ public class CliArgumentTests
     }
 
     // ── 畫面量測入口（--screen，1.12）──
+    /// <summary>上游那份情境清單的副本。`--screen` 必填，所以每個案例都要帶。</summary>
+    private static string Expect() => Repo.PathOf("samples/shared-screens/expectations.json");
+
 
     [Fact] // 指紋是必填的：少了它，數字變了就說不出是工具改了還是被稽核的 App 改了
     public void TheMeasuredEntryNeedsAnIndependentFingerprint()
@@ -326,7 +329,7 @@ public class CliArgumentTests
     {
         var r = Cli.Run(Repo.PathOf("samples/demo"), "--expect-fingerprint", "fp.json");
         Assert.True(r.Exit == 2, r.ToString());
-        Assert.Contains("--expect-fingerprint only works with --screen", r.Err);
+        Assert.Contains("only work with --screen", r.Err);
     }
 
     [Theory] // 量測結果的形狀跟靜態報告不一樣（沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）——
@@ -358,6 +361,7 @@ public class CliArgumentTests
     [Theory] // 路徑必填、不得以 - 開頭（同 --json）：吃掉下一個旗標會變成看起來只是用法錯誤
     [InlineData("--screen")]
     [InlineData("--expect-fingerprint")]
+    [InlineData("--expectations")]
     public void TheMeasuredFlagsNeedAPath(string flag)
     {
         var r = Cli.Run(flag, "--fail-on", "warn");
@@ -369,7 +373,8 @@ public class CliArgumentTests
     public void TheSameScreenTwiceIsAUsageError()
     {
         var screen = Repo.PathOf("samples/shared-screens/colours-measured.json");
-        var r = Cli.Run("--screen", screen, "--screen", screen, "--expect-fingerprint", "fp.json");
+        var r = Cli.Run("--screen", screen, "--screen", screen, "--expect-fingerprint", "fp.json",
+            "--expectations", Expect());
         Assert.True(r.Exit == 2, r.ToString());
         Assert.Contains("the same file twice", r.Err);
     }
