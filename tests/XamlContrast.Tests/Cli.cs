@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 
 namespace XamlContrast.Tests;
@@ -45,6 +46,11 @@ internal static class Cli
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
+            // ⚠ 讀子行程的輸出一律當 UTF-8。不設的話 .NET 拿主控台的字碼頁來解碼，
+            //   而 Windows 的 runner 是 OEM 437 —— 中文整片變成 `?`，看起來像翻譯壞了。
+            //   子行程那邊也自己設了（見 Program.cs 的 OutputEncoding），兩邊都要。
+            StandardOutputEncoding = new UTF8Encoding(false),
+            StandardErrorEncoding = new UTF8Encoding(false),
         };
         if (workingDirectory is not null) psi.WorkingDirectory = workingDirectory;
         // 研究資料的保護（1.1 的匿名統計預設會送）：每一次跑 CLI 預設 DO_NOT_TRACK=1，測試永遠不送到真的收集站。

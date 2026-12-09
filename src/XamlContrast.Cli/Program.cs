@@ -148,6 +148,19 @@ for (var i = 0; i < args.Length; i++)
     }
 }
 
+// ⚠ 中文要印得出來得自己把輸出編碼設成 UTF-8。Windows 的主控台預設是 OEM 字碼頁
+//   （CI 的 runner 是 437），中文整片變成 `?` —— **翻譯沒掉，是印的時候掉的**，
+//   而且看起來像翻譯壞了。2026-12-10 在 GitHub 的 windows-latest 上實際踩到
+//   （`The_chinese_report_really_comes_out_in_chinese` 抓到的，本機主控台剛好印得出來所以本機是綠的）。
+//   只在真的挑了非英文時才動，英文那條路的輸出一個位元都不變（示範輸出的把關腳本凍著它）。
+//   ⚠ 英文報告裡的 `—`、`⚠️` 在那種主控台上照舊會變成 `?` —— 那是 1.0 就在的事，不要夾帶在這裡修。
+//   設不起來（輸出被導向、控制代碼關了）就吞掉：印得醜不能讓稽核失敗。
+if (lang != Lang.En)
+{
+    try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }
+    catch (Exception) { /* 印得醜，但不改退出碼 */ }
+}
+
 // --push 只上傳、不稽核：任何稽核的輸入都是用法錯誤。默默忽略的話，`--push r.json --fail-on fail` 看起來像
 // 「套用 gate 再上傳」，實際上什麼都沒稽核、上傳的是檔案裡原本的判定
 if (pushPath is not null)
