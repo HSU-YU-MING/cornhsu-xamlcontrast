@@ -143,6 +143,11 @@ jobs:
       - name: Unit tests
         run: dotnet test XamlContrast.slnx -c Release --no-build
 
+      # 共用畫面格式的真相源在 XamlAudit。這裡的副本要跟它逐位元組相同，不然四支工具
+      # 讀的是四種格式，而「共用」就只剩名字。上游改了、這裡沒跟著換就紅。
+      - name: Shared screen format copy matches XamlAudit
+        run: bash scripts/verify-shared-format.sh
+
       # 離線示範刻意做壞 → 預期 exit 1。這正是 CI 把關該有的行為，
       # 所以「跑出 exit 1」= 成功；跑出別的才是回歸（含 0 —— 守門員靜默放行；含 3 —— 工具根本沒看到 demo）。
       # 1.0 的退出碼變動（預設 gate warn、「結果不可信」改 exit 3）不改變 demo 的期望：它沒有 warn、覆蓋率 100%，
