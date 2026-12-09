@@ -177,6 +177,13 @@ jobs:
         shell: pwsh
         run: ./scripts/verify-readme-sample.ps1
 
+      # 畫面量測入口（--screen）的示範輸出。同上一步的理由，而且示範資料就是共用格式自己的
+      # 回歸樣本（上一步已經確認它跟上游逐位元組相同）。那份樣本裡有一組真的不合格，
+      # 所以 exit 1 才是對的；腳本只看輸出、不看退出碼，整段對不上就紅
+      - name: 畫面入口示範輸出與實際一致
+        shell: pwsh
+        run: ./scripts/verify-screen-sample.ps1
+
       - name: Upload demo report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

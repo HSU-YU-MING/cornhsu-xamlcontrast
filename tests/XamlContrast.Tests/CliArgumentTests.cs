@@ -310,4 +310,67 @@ public class CliArgumentTests
         Assert.True(r.Exit == 0, r.ToString());
         Assert.DoesNotContain("config error", r.Err);
     }
+
+    // ── 畫面量測入口（--screen，1.12）──
+
+    [Fact] // 指紋是必填的：少了它，數字變了就說不出是工具改了還是被稽核的 App 改了
+    public void TheMeasuredEntryNeedsAnIndependentFingerprint()
+    {
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"));
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("--screen needs --expect-fingerprint", r.Err);
+    }
+
+    [Fact] // 反過來也要擋：只給指紋沒給畫面資料，默默忽略的話使用者以為指紋在守
+    public void TheFingerprintFlagOnItsOwnIsAUsageError()
+    {
+        var r = Cli.Run(Repo.PathOf("samples/demo"), "--expect-fingerprint", "fp.json");
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("--expect-fingerprint only works with --screen", r.Err);
+    }
+
+    [Theory] // 量測結果的形狀跟靜態報告不一樣（沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）——
+             // 那些旗標並用一律是用法錯誤，不是默默忽略（默默忽略等於交出一份空的報告還 exit 0）
+    [InlineData("--json")]
+    [InlineData("--sarif")]
+    [InlineData("--md")]
+    [InlineData("--html")]
+    [InlineData("--baseline")]
+    [InlineData("--write-baseline")]
+    public void TheMeasuredEntryRefusesTheFrozenReportFlags(string flag)
+    {
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", "fp.json", flag, "out.json");
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("--screen audits measured screen data, not a project", r.Err);
+        Assert.Contains(flag, r.Err);
+    }
+
+    [Fact] // 靜態的專案路徑也不能一起給：一次只稽核一種輸入
+    public void TheMeasuredEntryRefusesAProjectRoot()
+    {
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", "fp.json", Repo.PathOf("samples/demo"));
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("not a project", r.Err);
+    }
+
+    [Theory] // 路徑必填、不得以 - 開頭（同 --json）：吃掉下一個旗標會變成看起來只是用法錯誤
+    [InlineData("--screen")]
+    [InlineData("--expect-fingerprint")]
+    public void TheMeasuredFlagsNeedAPath(string flag)
+    {
+        var r = Cli.Run(flag, "--fail-on", "warn");
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains($"{flag} needs a file path", r.Err);
+    }
+
+    [Fact] // 同一份給兩次：合併邏輯會把它當兩個主題（其實是同一個），所以擋
+    public void TheSameScreenTwiceIsAUsageError()
+    {
+        var screen = Repo.PathOf("samples/shared-screens/colours-measured.json");
+        var r = Cli.Run("--screen", screen, "--screen", screen, "--expect-fingerprint", "fp.json");
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("the same file twice", r.Err);
+    }
 }

@@ -193,6 +193,64 @@ ControlTemplate 子樹、Style setter 配對、觸發態、死 setter 過濾、�
 若你的 App 建在主題函式庫上（MahApps、HandyControl、MaterialDesign⋯），通常色盤找得到、
 但**視窗底色找不到** —— 用 `rootBackground` 一行宣告即可，工具在覆蓋率不足時會主動提示。
 
+## 稽核 App 真的畫出來的顏色
+
+靜態分析讀的是樣式**宣告**的顏色，而那個顏色有時候根本畫不到螢幕上。有人用 1.8.3 稽核他的
+WPF 前端：757 組全過；真 App 裡那顆主要按鈕是黑字疊紫底，2.66。工具沒算錯 —— 它是拿一個
+**畫不上去的顏色**在評分。1.10 與 1.11 做掉了那份回報背後的兩條規則，這裡是另外一半：
+把別人真的在螢幕上量到的顏色拿來評。
+
+`--screen <file>` 讀一份[共用畫面格式](schemas/screen.schema.json)的畫面資料 ——
+那是另一支工具在 App 跑著的時候寫出來的 JSON，裡面是每個控制項**合成後**的字色與底色。
+**這支工具不會啟動你的 App，也不會截圖**，只讀匯出的資料。一個主題給一份檔案。
+
+```bash
+xamlcontrast --screen screen-light.json --screen screen-dark.json \
+             --expect-fingerprint fingerprint.json
+```
+
+```text
+screen preferences: 1 theme(s) measured (light)
+measured: 2 pair(s) graded, 2 not graded
+  !! FAIL cancel  2.81:1 (needs 4.5)  #9A9A9A on #FFFFFF  [light]  one theme only  font size not measured
+  not graded:
+    background-not-uniform        1  hero
+    colour-read-failed            1  legend
+coverage: 50.0% of the controls were graded (2 of 4)
+```
+
+`--expect-fingerprint` 是**必填**的。指紋記的是 App 的 commit、匯出端的版本、每個被稽核的輸入檔
+的雜湊；請跟建置與匯出端**各自獨立**地提供它。少了它，數字變了就說不出是工具改了還是 App 改了，
+exit 3 也就不再代表任何事。
+
+### 哪些評、哪些不評
+
+**只有** `colourMeasurement` 而且 `state` 是 `measured` 的才評 —— 那一段帶著 `composited: true`，
+並且說明背景取自隱去文字的那一張截圖。其餘一律各記自己的原因、一律印出來：
+
+| 沒評出比值 | 為什麼 |
+|---|---|
+| `background-not-uniform` | 字底下是漸層或圖片 —— 沒有一個背景色可以寫 |
+| `runs-disagree` | 同一個控制項裡的字量到不同的值；挑一組就是替你做判斷 |
+| `colour-read-failed` | 採集失敗，沒有量到答案 |
+| `no-colour-measurement` | 這個匯出端不量顏色。整段不在**不等於**採集失敗 |
+| `uncomposited-colours` | 只有格式裡較早的那對 `foreground`／`background`。那對欄位接受帶 alpha 的八位寫法，而格式裡沒有任何欄位說得出「這個值合成過了沒有」—— 合成兩次跟不合成都會算出一個看起來正常、實際是錯的比值 |
+| `threshold-needs-font-size` | 字級沒量到，而大字級與一般文字兩個門檻對「這一組過不過 gate」給出不同的答案。3.0~4.5 那一段正是往哪邊錯都是錯的地方 |
+
+最後那一條比看起來窄：預設 gate（`warn`）底下 2.81:1 無論適用哪個門檻都會被擋，所以照樣評得出來。
+匯出端把格式的 `text` 那一段一起匯出，這一格就空了。
+
+退出碼跟靜態入口是同一份契約（0 通過、1 低於 gate、2 輸入檔錯誤、3 結果不可信），覆蓋率下限也是：
+採集失敗是讓覆蓋率下降，不是一筆就各自逼出 exit 3。三個真 App 實測下來分別有 20 之 4、99 之 19、
+350 之 282 評不出比值 —— 一筆就開火的閘門會天天紅，然後被關掉。
+
+### 還沒做：報告與 baseline
+
+這個入口只有 console 輸出與退出碼。`--json`、`--sarif`、`--md`、`--html`、`--baseline`、
+`--write-baseline` 並用一律 exit 2，**不是默默忽略**。那些是凍結面（`schemaVersion` 6），
+而量測結果的形狀跟靜態報告不一樣：沒有 XAML 的檔名與行號、沒有色盤、沒有深淺兩欄。
+拿假的欄位填，或者把凍結的形狀分叉，兩個都比「這一段還沒做」糟。
+
 ## 進 CI
 
 ```bash

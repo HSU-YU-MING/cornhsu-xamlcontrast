@@ -3,6 +3,53 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **A second entry: grade what the app actually drew.** `--screen <file>` (repeatable, one file per
+  theme) reads a screen recording in the shared screen format — a JSON export another tool writes
+  while the app is running, carrying each control's **composited** foreground and background — and
+  grades it through the same thresholds, the same `Grader` ladder and the same exit-code contract as
+  the static entry. `--expect-fingerprint <file>` is required with it. This tool still never starts
+  your app and never takes a screenshot; it only reads the export.
+
+  This is the other half of the 1.10/1.11 report (ZeroCel's WPF front end, 2026-11-25): 757 pairs all
+  passing, while the running app showed black on purple at 2.66:1. Static analysis reads the colour a
+  style *declares*; this entry reads the colour that reached the screen.
+
+  *簡單說：多一個入口，讀別人量到的「螢幕上真的畫出來的顏色」來評對比，門檻、分級與退出碼跟原本的入口共用。*
+
+- **Six named reasons for "not graded", each with a counter, all printed**: `background-not-uniform`,
+  `runs-disagree`, `colour-read-failed`, `no-colour-measurement`, `uncomposited-colours`,
+  `threshold-needs-font-size` (an **open set** — consumers must ignore values they do not know).
+  Two of them are the ones worth arguing about:
+  - `uncomposited-colours`: the format's older `foreground`/`background` pair is **deliberately not
+    graded**. Those fields accept eight-digit values with alpha, and nothing in the format says whether
+    a value was composited — compositing twice and not compositing at all both produce a plausible,
+    wrong ratio. Grading only `colourMeasurement`, which carries `composited: true`, is the whole point.
+  - `threshold-needs-font-size`: when the font size was not measured, the pair is graded only if the
+    large-text and normal-text thresholds agree on whether it clears the active gate. Under the default
+    gate that still grades 2.81:1; the 3.0–4.5 band is where guessing either way is wrong.
+
+- **Public: `Grader.Rank(worst, need, failFactor)`.** The category ladder, extracted so the static entry
+  and the measured entry cannot drift into two audit standards. Behaviour unchanged.
+
+### Unchanged on purpose
+
+- **No JSON, SARIF, Markdown, HTML or baseline for the measured entry** — passing those flags with
+  `--screen` is exit 2, not a silent ignore. Those are frozen surfaces (`schemaVersion` 6) whose shape
+  the measured result does not share: no XAML file or line, no palette, no dark/light column. Filling
+  them with placeholders, or forking the frozen shape, would both be worse than saying "not yet".
+- **`schemaVersion` stays 6, `Baseline.KeyVersion` stays 2.** The static entry's reports, baselines,
+  counts and exit codes are untouched — the three real-app snapshots do not move. Nothing in the nine
+  frozen surfaces changed; new flags are additive (surface 1), and the new reasons are an open set.
+- **Capture failures are not a gate of their own.** They lower coverage, and the coverage floor decides.
+  Across three real apps 4 of 20, 19 of 99 and 282 of 350 controls could not be graded; a gate that
+  fires on one of those fires every day and is then switched off. ⚠ This differs from XamlA11y's
+  `recording` entry, where a capture failure alone means the result can't be trusted — there the unit is
+  a version-controlled list of expected nodes, here it is every run of text on screen.
+
 ## 1.11.1 — 2026-11-25
 
 ### Changed

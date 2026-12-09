@@ -257,6 +257,70 @@ If your app is built on a theme library (MahApps, HandyControl, MaterialDesign�
 is usually found fine but the window background isn't — see
 [`rootBackground`](#json-output) below; the tool tells you this when it happens.
 
+## Auditing what the app actually drew
+
+Static analysis reads the colour a style *declares*. Sometimes that colour never reaches the screen.
+A reporter audited their WPF front end with 1.8.3: 757 pairs, all passing. In the running app the
+accent button was black text on purple — 2.66:1. The tool had not miscalculated; it was grading a
+colour that **could not be drawn**. 1.10 and 1.11 closed the two rules behind that report. This is
+the other half: grade what a test actually measured on screen.
+
+`--screen <file>` reads a screen recording in the [shared screen format](schemas/screen.schema.json)
+— a JSON file another tool writes while the app is running, carrying each control's composited
+foreground and background. **XamlContrast never starts your app, and never takes a screenshot**;
+it only reads the export. Give one file per theme.
+
+```bash
+xamlcontrast --screen screen-light.json --screen screen-dark.json \
+             --expect-fingerprint fingerprint.json
+```
+
+```text
+screen preferences: 1 theme(s) measured (light)
+measured: 2 pair(s) graded, 2 not graded
+  !! FAIL cancel  2.81:1 (needs 4.5)  #9A9A9A on #FFFFFF  [light]  one theme only  font size not measured
+  not graded:
+    background-not-uniform        1  hero
+    colour-read-failed            1  legend
+coverage: 50.0% of the controls were graded (2 of 4)
+```
+
+`--expect-fingerprint` is **required**. The fingerprint names the app commit, the exporter version
+and the hash of every audited input; supply it independently of the build and the exporter. Without
+it a changed number cannot be attributed to the tool or to the app, and exit 3 stops meaning anything.
+
+### What is graded, and what is not
+
+Only a `colourMeasurement` section whose `state` is `measured` is graded — it carries `composited: true`
+and says the background came from a text-hidden capture. Everything else is counted, by reason, and
+printed:
+
+| not graded | why |
+|---|---|
+| `background-not-uniform` | a gradient or an image under the text — there is no one background colour to report |
+| `runs-disagree` | the runs inside one control measured differently; picking one would be deciding for you |
+| `colour-read-failed` | the capture did not produce an answer |
+| `no-colour-measurement` | this exporter does not measure colours. A missing section is **not** a failed capture |
+| `uncomposited-colours` | only the format's older `foreground`/`background` pair. Those accept eight-digit values with alpha, and nothing in the format says whether a value was composited — compositing twice and not compositing at all both produce a plausible, wrong ratio |
+| `threshold-needs-font-size` | the font size was not measured and the large-text and normal-text thresholds disagree about whether this pair clears the gate. The 3.0–4.5 band is exactly where guessing either way is wrong |
+
+The last one is narrower than it sounds: under the default gate (`warn`) a 2.81:1 pair is blocked
+whichever threshold applies, so it is graded. Export the format's `text` section and nothing lands here.
+
+The exit codes are the same contract as the static entry (0 pass, 1 below the gate, 2 input error,
+3 result can't be trusted), and so is the coverage floor: capture failures lower coverage rather than
+each forcing exit 3 on its own. Measured across three real apps, 4 of 20, 19 of 99 and 282 of 350
+controls could not be graded — a gate that fires on one of those would fire every day and then be
+switched off.
+
+### Not yet: reports and baselines
+
+This entry writes console output and an exit code. `--json`, `--sarif`, `--md`, `--html`,
+`--baseline` and `--write-baseline` are refused with exit 2 rather than silently ignored. Those are
+frozen surfaces (`schemaVersion` 6) whose shape the measured result does not share: it has no XAML
+file or line, no palette, no dark/light column. Filling those fields with placeholders, or forking
+the frozen shape, would both be worse than saying "not yet".
+
 ## CI
 
 ```bash

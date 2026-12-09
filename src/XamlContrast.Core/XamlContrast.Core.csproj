@@ -11,6 +11,13 @@
     <InternalsVisibleTo Include="XamlContrast.Tests" />
   </ItemGroup>
 
+  <!-- 共用畫面格式（XamlAudit 才是真相源，這份是逐位元組相同的副本，scripts/verify-shared-format.sh 守著）。
+       畫面資料入口的讀取端拿它驗輸入，所以要內嵌進組件：驗證器讀的必須是跟著這次建置出貨的那一份，
+       不是執行時某個資料夾裡的檔案。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../schemas/screen.schema.json" LogicalName="XamlContrast.Core.screen.schema.json" />
+  </ItemGroup>
+
   <!-- WinUI 的框架預設主題色(1.4)。由 microsoft/microsoft-ui-xaml 產生(MIT,見 THIRD-PARTY-NOTICES.md),產生方式見 WinUiThemeTests -->
   <ItemGroup>
     <EmbeddedResource Include="WinUiTheme.json" LogicalName="XamlContrast.Core.WinUiTheme.json" />
