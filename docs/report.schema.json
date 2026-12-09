@@ -11,7 +11,7 @@
     "exitCode": { "type": ["integer", "null"], "enum": [0, 1, 3, null], "description": "The audit verdict: 0 pass, 1 pairs below the gate, 3 the result cannot be trusted. An output-file error afterwards still exits 2. Null outside the CLI." },
     "summary": {
       "type": "object",
-      "required": ["paletteMode", "paletteDegraded", "paletteDetail", "paletteKeys", "singleTheme", "configLoaded", "thresholds", "failOn", "minCoverage", "strictPalette", "failOnNewUnresolved", "files", "pairs", "coverage", "unresolved", "unresolvedBy", "unknownKeys", "skipped", "deadForeground", "disabledExempt", "parseErrors", "parseErrorFiles", "suppressed", "invalidIgnoreCount", "invalidIgnores", "counts", "converterPairs", "uiComponentPairs", "stateColors"],
+      "required": ["paletteMode", "paletteDegraded", "paletteDetail", "paletteKeys", "singleTheme", "configLoaded", "thresholds", "failOn", "minCoverage", "strictPalette", "failOnNewUnresolved", "files", "pairs", "coverage", "unresolved", "unresolvedBy", "unknownKeys", "skipped", "deadForeground", "disabledExempt", "parseErrors", "parseErrorFiles", "nonWpfFiles", "nonWpfFileList", "suppressed", "invalidIgnoreCount", "invalidIgnores", "counts", "converterPairs", "uiComponentPairs", "stateColors"],
       "properties": {
         "paletteMode": { "type": "string", "description": "Which palette detection path ran. An open set: a 1.x release may add a value (a new detection path), so consumers must accept values they do not know. Current values: `pair`, `csharp`, `single`, `none`." },
         "paletteDegraded": { "type": "boolean", "description": "Palette detection degraded: no palette found (hard-coded colours only) or the themes could not be told apart. --strict-palette turns this into exit 3. false when the config chose mode none." },
@@ -45,6 +45,8 @@
         "uiComponentPairs": { "type": "integer", "minimum": 0, "description": "From 1.4: pairs graded by the non-text contrast check for UI components (config `nonText.uiComponents`, off by default; 0 when off). Included in `pairs`." },
         "parseErrors": { "type": "integer", "minimum": 0 },
         "parseErrorFiles": { "type": "array", "items": { "type": "string" } },
+        "nonWpfFiles": { "type": "integer", "minimum": 0, "description": "From 1.12: XAML files that are not WPF and not WinUI/UWP (Avalonia, .NET MAUI, Xamarin.Forms), identified by the root element's namespace. This tool reads WPF and WinUI/UWP only, so they are NOT audited and contribute nothing to `files`, `pairs`, `unresolved` or `coverage`. Before 1.12 they were audited as if they were WPF, with no mention anywhere in the report. A project that is entirely one of those dialects now resolves 0 pairs and exits 3." },
+        "nonWpfFileList": { "type": "array", "items": { "type": "string" }, "description": "One `path: dialect` entry per file counted in `nonWpfFiles`." },
         "suppressed": { "type": "integer", "minimum": 0 },
         "stateColors": { "type": "integer", "minimum": 0, "description": "From 1.5: VisualStateManager state colours found and deliberately not audited (state storyboards and VisualState setters paint at runtime). A disclosed blind spot, not a finding: NOT part of `pairs`, `unresolved` or `coverage`, so it moves no existing number and no gate. Every site is listed in `stateColorSites`." },
         "invalidIgnoreCount": { "type": "integer", "minimum": 0 },

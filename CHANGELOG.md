@@ -43,15 +43,75 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 - **Public: `Grader.Rank(worst, need, failFactor)`.** The category ladder, extracted so the static entry
   and the measured entry cannot drift into two audit standards. Behaviour unchanged.
 
+### Changed
+
+- **XAML that is not WPF and not WinUI/UWP is no longer audited as if it were WPF — it is named.**
+  Avalonia, .NET MAUI and Xamarin.Forms files are identified by the root element's namespace,
+  skipped, and listed: `not audited: N file(s) are not WPF or WinUI/UWP` on the console, one
+  `path: dialect` line each, plus `summary.nonWpfFiles` and `summary.nonWpfFileList` in the JSON
+  report, an entry in the Markdown and HTML reports, and a counter in the HTML summary row.
+
+  Found by running the tool on an Avalonia `MainWindow.xaml` (2026-12-09): it walked the file as
+  WPF, reported one fail and exited 1, and **nothing in the report mentioned Avalonia**. The
+  contrast arithmetic on literal hex is framework-independent, so that particular number happened
+  to be right — but Avalonia's resource themes, default palette and selector syntax are a different
+  system, those sites would be wrong, and the user had no way to know the tool had read the wrong
+  framework. A project that is entirely one of these dialects used to get a confident exit 1; it now
+  resolves 0 pairs and exits 3, which is what "nothing was audited" has always meant here.
+
+  The other three tools in the set already did this — XamlFit's pit 45 is the same bug found the
+  same way (WinUI-Gallery counted as WPF, reporting a 99.2% resolution rate where every number was
+  wrong). This was the last of the four.
+
+  ⚠ **This narrows the default audit scope, so it is a judgement call about the freeze, not an
+  obvious minor.** Surface 9 freezes the *hard* rules of audit scope (the `*.xaml` glob, bin/obj,
+  `*.cs` for C# palettes, config read from root) and says changing the built-in scope is 2.0; but
+  the freeze declaration also lists *which pairs get found* as explicitly **not** frozen, i.e. a
+  minor with an Upgrading note. The glob and the exclusions are untouched — what changed is a
+  content judgement about a file the tool still reads, which is audit semantics. Filed as minor on
+  that reading. **If the maintainer reads surface 9 the other way, this waits for 2.0.**
+
+  ⚠ **Palette detection is deliberately not behind this door** (a documented blind spot, not an
+  oversight): `PaletteDetector` runs before the audit loop, so in a mixed project an Avalonia
+  resource dictionary still feeds keys into the WPF palette. A project that is entirely Avalonia is
+  unaffected (0 pairs, exit 3). Fixing it is its own change — it moves the palette key count and the
+  detection description, and must not be smuggled in here.
+
+  *簡單說：Avalonia／MAUI／Xamarin.Forms 的 XAML 以前被當成 WPF 稽核，而且報告裡一個字都沒提；*
+  *現在不稽核、但會點名。整個專案都是那些方言的話，退出碼從「1，有違規」變成「3，什麼都沒稽核，*
+  *這個結果不代表通過」。*
+
+### Upgrading
+
+- **A mixed project loses the findings that came from its non-WPF files.** Measured cost: **zero**
+  across all 20 projects in the regression set — the 17 public projects of `verify-corpus.ps1`
+  (every finding and unresolved site identical, WinUI Gallery included, which is the evidence that
+  WinUI is not being misclassified) and the three real-app snapshots of `verify-baselines.ps1`
+  (object fingerprints unchanged too). None of the 20 has a non-WPF `.xaml` file.
+
+  ⚠ So the corpus proves nothing about this path, and "the corpus did not move" is exactly the
+  signal that misled a 1.8 change into shipping dead code. `DialectTests` covers it directly:
+  three dialects named and not audited, WPF still audited, WinUI still audited (it shares WPF's
+  default namespace, so misclassifying it would make whole files vanish from the audit — the one
+  real risk in this rule, and it errs toward falsely reporting health), and a mixed project auditing
+  the WPF half while naming the rest.
+
+- **If you keep Avalonia or MAUI XAML in a repo you audit with this tool, your pair count drops and
+  your coverage changes.** Regenerate your baseline with `--write-baseline`. `Baseline.KeyVersion`
+  stays 2: no key's spelling changed, those pairs simply no longer exist.
 ### Unchanged on purpose
 
 - **No JSON, SARIF, Markdown, HTML or baseline for the measured entry** — passing those flags with
   `--screen` is exit 2, not a silent ignore. Those are frozen surfaces (`schemaVersion` 6) whose shape
   the measured result does not share: no XAML file or line, no palette, no dark/light column. Filling
   them with placeholders, or forking the frozen shape, would both be worse than saying "not yet".
-- **`schemaVersion` stays 6, `Baseline.KeyVersion` stays 2.** The static entry's reports, baselines,
-  counts and exit codes are untouched — the three real-app snapshots do not move. Nothing in the nine
-  frozen surfaces changed; new flags are additive (surface 1), and the new reasons are an open set.
+- **`schemaVersion` stays 6, `Baseline.KeyVersion` stays 2.** New JSON fields do not increment it
+  (consumers must ignore fields they do not know) and no key's spelling changed. The measured entry
+  leaves the static entry's reports, baselines, counts and exit codes untouched, and the three real-app
+  snapshots do not move. New flags are additive (surface 1) and the new reasons are an open set.
+  ⚠ The dialect change above is the one thing in this release that **can** move a static count — only
+  for a project holding non-WPF `.xaml`, and it moved nothing across the 20 regression projects. See
+  Upgrading.
 - **Capture failures are not a gate of their own.** They lower coverage, and the coverage floor decides.
   Across three real apps 4 of 20, 19 of 99 and 282 of 350 controls could not be graded; a gate that
   fires on one of those fires every day and is then switched off. ⚠ This differs from XamlA11y's

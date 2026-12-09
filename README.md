@@ -926,6 +926,14 @@ Honest list — full blind-spot table with per-case evidence in the
   many there are. What the control looks like in that state is only knowable at runtime; the base state is
   graded as usual. `Opacity` animations are not counted (focus and shadow fades would bury the signal).
   Measured: WinUI Gallery 44 sites, wpfui 18, HandyControl 15, Playnite 8 — and 0 in all four maintainer apps
+- **XAML that is not WPF and not WinUI/UWP is not audited, and is named.** Avalonia, .NET MAUI and
+  Xamarin.Forms files are identified by the root element's namespace, skipped, and listed
+  (`summary.nonWpfFiles` and `summary.nonWpfFileList` in `report.json`; one line each on the
+  console and in the Markdown and HTML reports). Until 1.12 they were walked as WPF with no mention
+  anywhere in the report: the contrast arithmetic on literal hex is framework-independent, so those
+  numbers could be right by accident, while anything involving resource themes, default palettes or
+  selector syntax was wrong with no way to tell. A project that is entirely one of those dialects
+  resolves 0 pairs and exits 3
 - `Binding` / `TemplateBinding` colors are reported as *unresolved*, never guessed —
   guessing would trade honest uncertainty for false confidence
 

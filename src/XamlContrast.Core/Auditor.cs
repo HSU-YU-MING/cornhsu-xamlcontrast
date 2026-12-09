@@ -83,6 +83,21 @@ public sealed partial class Auditor
     private readonly List<Finding> _findings = new();
     private readonly List<string> _parseErrors = new();
     private readonly List<string> _invalidIgnores = new();
+    /// <summary>不是 WPF 也不是 WinUI／UWP 的 XAML（Avalonia、MAUI、Xamarin.Forms）：沒有稽核，但要點名。
+    ///
+    /// ⚠ 2026-12-09 實跑查出來的：一份 Avalonia 的 MainWindow.xaml，這支工具照 WPF 走完、報出 1 筆 fail、
+    ///   exit 1，而且整份報告沒有一個字提到那是 Avalonia。十六進位色碼的對比算法本身不分框架，所以
+    ///   那一筆數字剛好是對的 —— 但 Avalonia 的資源主題、預設色票、選擇器語法都是另一套，那些位置
+    ///   會算錯，而使用者沒有任何線索知道工具讀錯了框架。**憲法第 2 條：「工具沒看到」與「看到了
+    ///   沒問題」必須分得開。** 四件套的另外三支早就這樣做了（XamlFit 的坑 45：WinUI-Gallery 被當成
+    ///   WPF 在算，還報出「可解析率 99.2%」），這支是最後一支。
+    ///
+    /// ⚠ **色盤偵測不在這道門後面**（明文盲區，不是忘了）：<see cref="PaletteDetector"/> 在這個迴圈
+    ///   之前就跑完了，所以混合專案裡 Avalonia 的資源字典還是會把鍵餵進 WPF 的色盤。整份都是
+    ///   Avalonia 的專案不受影響（0 組配對 → exit 3）。要補的話是 PaletteDetector 自己的一件事，
+    ///   會動到色盤的鍵數與偵測描述，不要夾帶在這條裡。
+    /// </summary>
+    private readonly List<string> _nonWpf = new();
     private readonly Dictionary<string, int> _suppressedReasons = new(StringComparer.Ordinal);
     private int _pairs, _unresolved, _skipped, _deadFg, _suppressed, _disabled, _translucentOverNothing, _converterPairs, _uiComponentPairs;
     /// <summary>轉換器的固定顏色（config 的 converters.constantBrushes；沒打開是 null —— 行為與 1.1 完全相同）。</summary>
@@ -367,6 +382,15 @@ public sealed partial class Auditor
             }
             if (doc.Root is not null)
             {
+                // 不是 WPF／WinUI 的方言：不稽核、點名（見 _nonWpf 的說明）。
+                // 擺在最前面 —— 底下每一段（ThemeMode、色盤、走樹、WalkStyles、CountStateColors）
+                // 讀的都是 WPF 的語意，先走掉哪一段都是拿別的框架的標記去餵它。
+                if (Dialect.NotOurs(doc.Root) is { } otherDialect)
+                {
+                    auditor._nonWpf.Add($"{name}: {otherDialect}");
+                    continue;
+                }
+
                 // WPF 自己的 Fluent 主題(.NET 9+ 的 ThemeMode):色票在框架裡,不在這個 repo 的 XAML 裡。
                 // 記下來只為了讓覆蓋率提示講對話 —— 不然它會把人送去找第三方主題庫的 brush 鍵,
                 // 而這種專案根本沒有那個鍵(Cornea 實例:5 個 XAML、0 組配對,提示叫他設 MahApps 的鍵)。
@@ -417,6 +441,7 @@ public sealed partial class Auditor
             DeadForeground = auditor._deadFg,
             DisabledExempt = auditor._disabled,
             ParseErrors = auditor._parseErrors,
+            NonWpfFiles = auditor._nonWpf,
             Suppressed = auditor._suppressed,
             SuppressedReasons = auditor._suppressedReasons,
             ConverterPairs = auditor._converterPairs,

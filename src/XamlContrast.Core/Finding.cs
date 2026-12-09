@@ -199,6 +199,10 @@ public sealed class AuditResult
     public required int DisabledExempt { get; init; }
     /// <summary>XAML 解析失敗的檔案（檔名: 錯誤）。解析失敗不能讓檔案靜默消失。</summary>
     public required List<string> ParseErrors { get; init; }
+    /// <summary>不是 WPF 也不是 WinUI／UWP 的 XAML（`檔名: 方言`）—— 沒有稽核。
+    /// 跟 <see cref="ParseErrors"/> 同一個理由：檔案不能從報告裡靜默消失，而「沒看」與「看了沒問題」
+    /// 不是同一件事。整份專案都是別的框架時配對數是 0，由 exit 3 那道門接住。</summary>
+    public List<string> NonWpfFiles { get; init; } = new();
     /// <summary>ignore 註解壓掉的數量 —— 壓掉不進 findings，但一定要計數</summary>
     public int Suppressed { get; init; }
     /// <summary>壓掉的配對依「壓掉它的那個註解」的理由原文計數（總和 = <see cref="Suppressed"/>；requireReason 關掉、

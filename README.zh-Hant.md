@@ -735,6 +735,11 @@ sibling 背景已解析 `Grid` 格子裡「佔滿格子的兄弟」(純色直接
 文字疊兄弟 Image 誠實歸 `over-sibling-content`;版面無法得知的自訂 `*Panel`、衍生命名的 `*Canvas`／`*Grid` 裡,
 可能是背板的兄弟之後的字也歸 `over-sibling-content`(`InkCanvas` 與 `Canvas` 一樣疊層;
 在 config 的 `layout` 宣告那個容器是 `overlap` 或 `sideBySide` 就不必猜)——
+**不是 WPF 也不是 WinUI／UWP 的 XAML 不稽核,但會點名**:Avalonia、.NET MAUI、Xamarin.Forms 依根元素的
+命名空間認出來,跳過並列出(`report.json` 的 `summary.nonWpfFiles` 與 `summary.nonWpfFileList`,console、
+Markdown、HTML 各一行)。1.12 之前它們被當成 WPF 走完,而且報告裡一個字都沒提 —— 十六進位色碼的對比算法
+本身不分框架,所以那些數字可能剛好是對的,但凡是碰到資源主題、預設色票、選擇器語法的位置都是錯的,
+而且看不出來。整個專案都是那些方言時,配對數 0、exit 3。
 但部分覆蓋的兄弟(含 `Canvas` 裡的一切,Canvas 不撐滿子元素)、
 藏在背板元素**裡面**的圖片仍看不到;Binding 來的顏色標「無法解析」而不猜 ——
 猜了就是拿誠實的不確定去換錯誤的信心。
