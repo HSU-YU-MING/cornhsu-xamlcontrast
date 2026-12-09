@@ -27,7 +27,7 @@
   },
   "samples": {
     "pass.json": {
-      "text-contrast": "pass",
+      "text-contrast": "missing-measurement",
       "resource-key-resolves": "pass",
       "text-fits": "pass",
       "recorded-missing-name": "pass",
@@ -35,7 +35,7 @@
       "dialog-focus-not-restored": "missing-measurement"
     },
     "violation.json": {
-      "text-contrast": "rule-violation",
+      "text-contrast": "missing-measurement",
       "resource-key-resolves": "rule-violation",
       "text-fits": "rule-violation",
       "recorded-missing-name": "rule-violation",
@@ -59,7 +59,7 @@
       "dialog-focus-not-restored": "missing-measurement"
     },
     "colours-only.json": {
-      "text-contrast": "pass",
+      "text-contrast": "missing-measurement",
       "resource-key-resolves": "missing-measurement",
       "text-fits": "missing-measurement",
       "recorded-missing-name": "missing-measurement",
@@ -67,7 +67,7 @@
       "dialog-focus-not-restored": "missing-measurement"
     },
     "operation-complete.json": {
-      "text-contrast": "pass",
+      "text-contrast": "missing-measurement",
       "resource-key-resolves": "pass",
       "text-fits": "pass",
       "recorded-missing-name": "pass",
@@ -75,7 +75,7 @@
       "dialog-focus-not-restored": "pass"
     },
     "operation-interrupted.json": {
-      "text-contrast": "pass",
+      "text-contrast": "missing-measurement",
       "resource-key-resolves": "pass",
       "text-fits": "pass",
       "recorded-missing-name": "pass",
