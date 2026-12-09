@@ -206,10 +206,11 @@ WPF 前端：757 組全過；真 App 裡那顆主要按鈕是黑字疊紫底，2
 
 ```bash
 xamlcontrast --screen screen-light.json --screen screen-dark.json \
-             --expect-fingerprint fingerprint.json
+             --expect-fingerprint fingerprint.json --expectations expectations.json
 ```
 
 ```text
+scenario preferences: 1 required control(s) present in every recording
 screen preferences: 1 theme(s) measured (light)
 measured: 2 pair(s) graded, 2 not graded
   !! FAIL cancel  2.81:1 (needs 4.5)  #9A9A9A on #FFFFFF  [light]  one theme only  font size not measured
@@ -218,6 +219,14 @@ measured: 2 pair(s) graded, 2 not graded
     colour-read-failed            1  legend
 coverage: 50.0% of the controls were graded (2 of 4)
 ```
+
+`--expectations` 同樣是**必填**的，而它守的是指紋守不到的那件事。畫面資料是匯出端交的，
+而交幾個控制項也是匯出端決定的；少交一個，這支工具就只是看不到那個控制項的任何東西。
+所以「哪些控制項一定要在」寫在版本控制裡的情境清單，紀錄少一個就是 exit 3。
+
+覆蓋率那道門抓不到這件事，而且不是巧合：砍掉一個**本來就量不到**的控制項，覆蓋率反而**上升**
+—— 拿上面那個樣本實量過，50.0% 變 66.7%。紀錄變短，那個數字看起來更好。清單裡完全沒有點名
+必要控制項時，報告第一行會說出來，讓你看得到「沒有東西在檢查」。
 
 `--expect-fingerprint` 是**必填**的。指紋記的是 App 的 commit、匯出端的版本、每個被稽核的輸入檔
 的雜湊；請跟建置與匯出端**各自獨立**地提供它。少了它，數字變了就說不出是工具改了還是 App 改了，

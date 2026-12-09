@@ -24,6 +24,7 @@ $repo = Split-Path $PSScriptRoot -Parent
 $cli = Join-Path $repo 'src/XamlContrast.Cli'
 $screen = Join-Path $repo 'samples/shared-screens/colours-measured.json'
 $fingerprint = Join-Path $repo 'samples/shared-screens/expected-fingerprint.json'
+$list = Join-Path $repo 'samples/shared-screens/expectations.json'
 
 $targets = @(
     @{ File = 'README.md';         Heading = '## Auditing what the app actually drew' }
@@ -42,7 +43,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 # 樣本裡有一組真的不合格，exit 1 才是正確行為；這裡只取輸出，不看退出碼
 $actual = & dotnet run --project $cli -c Release --no-build -- `
-    --screen $screen --expect-fingerprint $fingerprint 2>&1 | ForEach-Object { "$_" }
+    --screen $screen --expect-fingerprint $fingerprint --expectations $list 2>&1 | ForEach-Object { "$_" }
 if (-not $actual -or $actual.Count -lt 4) {
     Write-Host "跑不出示範輸出 —— 先確認 dotnet build 過得去" -ForegroundColor Red
     exit 1

@@ -29,6 +29,7 @@ var statsPreview = false; // --stats-preview：印出這次會送的匿名統計
 // --screen（1.12）：讀畫面量測資料，評螢幕上實際畫出來的對比（見 Measured.cs）。可重複，一份畫面一個主題
 List<string> screenPaths = [];
 string? expectFingerprint = null;
+string? expectationsPath = null;
 // --push（實驗性）：上傳既有的報告，不稽核
 string? pushPath = null;
 string? server = null;
@@ -53,6 +54,10 @@ for (var i = 0; i < args.Length; i++)
         case "--expect-fingerprint":
             if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--expect-fingerprint needs a file path"); return 2; }
             expectFingerprint = args[++i];
+            break;
+        case "--expectations":
+            if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--expectations needs a file path"); return 2; }
+            expectationsPath = args[++i];
             break;
         case "--min-coverage":
             if (i + 1 >= args.Length ||
@@ -150,6 +155,7 @@ if (pushPath is not null)
         (showOk, "--show-ok"), (showUnresolved, "--show-unresolved"),
         (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
         (screenPaths.Count > 0, "--screen"), (expectFingerprint is not null, "--expect-fingerprint"),
+        (expectationsPath is not null, "--expectations"),
     }.Where(x => x.Given).Select(x => x.Name).ToArray();
     if (auditInputs.Length > 0)
     {
@@ -170,9 +176,9 @@ if ((server, commit, branch) is not (null, null, null))
 // 報告格式（JSON／SARIF／Markdown／HTML）與 baseline 都是凍結面，而量測結果的形狀跟靜態報告不一樣
 // （沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）—— 硬塞進去只有兩條路：拿假的欄位填（開工指令 3
 // 明文禁止），或是把凍結的形狀分叉。兩個都比「這一段還沒做」糟。並用這些旗標一律是用法錯誤，不是默默忽略。
-if (expectFingerprint is not null && screenPaths.Count == 0)
+if ((expectFingerprint is not null || expectationsPath is not null) && screenPaths.Count == 0)
 {
-    Console.Error.WriteLine("--expect-fingerprint only works with --screen <file>");
+    Console.Error.WriteLine("--expect-fingerprint and --expectations only work with --screen <file>");
     return 2;
 }
 if (screenPaths.Count > 0)
@@ -199,6 +205,15 @@ if (screenPaths.Count > 0)
                                 "attributed to the tool or to the app");
         return 2;
     }
+    // 情境清單也是必填的：少了它，匯出端少交一個控制項就是這支什麼都沒看到 -> 0 筆 finding。
+    // 必要控制項必須由版本控制裡的清單指定，不是由被稽核的資料自己指定（開工指令的關卡 5）。
+    if (expectationsPath is null)
+    {
+        Console.Error.WriteLine("--screen needs --expectations <file>: the version-controlled scenario list " +
+                                "says which controls every recording must contain, because the exporter " +
+                                "also decides how many it hands over");
+        return 2;
+    }
     if (screenPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != screenPaths.Count)
     {
         Console.Error.WriteLine("--screen was given the same file twice");
@@ -211,7 +226,7 @@ if (screenPaths.Count > 0)
         Say(Console.Error, e.Message);
         return 2;
     }
-    return Measured.Run(screenPaths, expectFingerprint, screenConfig,
+    return Measured.Run(screenPaths, expectFingerprint, expectationsPath, screenConfig,
         minCoverage ?? screenConfig.MinCoverage,
         (failOnFlag ?? screenConfig.FailOn) == "warn", showOk);
 }
@@ -558,7 +573,7 @@ static void PrintUsage(TextWriter w)
 
         usage: xamlcontrast <project-root> [options]
                xamlcontrast [options] -- <project-root>     (a root that starts with '-')
-               xamlcontrast --screen <screen.json> --expect-fingerprint <fp.json>
+               xamlcontrast --screen <screen.json> --expect-fingerprint <fp.json> --expectations <list.json>
                                                             (grade what the app actually drew)
                xamlcontrast --push <report.json> [push options]   (experimental)
 
@@ -606,6 +621,10 @@ static void PrintUsage(TextWriter w)
                                    version and input hashes. Supply it independently of the
                                    build and the exporter, or a changed number cannot be
                                    attributed to the tool or to the app
+          --expectations <path>    required with --screen: the version-controlled scenario list.
+                                   Which scenario this is, and which controls every recording
+                                   must contain -- a recording that is missing one is exit 3,
+                                   because the exporter also decides how many it hands over
 
         anonymous usage statistics (on by default): after an audit, one request with counts
         and ratio ranges only (no names, paths or colours) goes to https://stats.cornhsu.com/
