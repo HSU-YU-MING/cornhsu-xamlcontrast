@@ -41,6 +41,48 @@ public class MeasuredColourTests
         MeasuredAudit.Run([Load(screen)], config ?? new ToolConfig(), gateWarn);
 
     // ── 格式自己的回歸資料跑出來的判定 ──
+    /// <summary>
+    /// 八個共用樣本，答案一律讀 <c>expectations.json</c> 的 <c>text-contrast</c> 那一欄。
+    ///
+    /// 上面那幾條 Fact 把每個樣本判出來的細節釘得很緊，但它們的預期是**我寫的**，表只出現在註解裡 ——
+    /// 註解不會紅。這一條反過來：預期從那張表讀出來，所以上游改了表（或改了樣本），這裡就會紅。
+    /// 那張表是四支工具共同的答案，誰單方面漂走都要有人知道。
+    ///
+    /// ⚠ 五個樣本本來沒抄進來（只抄了 expectations、colours-only、colours-measured），理由是
+    ///   「沒有東西會拿它們跑判定，抄了只會放著漂」。那個理由在這個入口寫完之後就不成立了：
+    ///   `pass`、`violation`、`missing`、`operation-*` 這五個都有文字、**都沒有 colourMeasurement**，
+    ///   而「有字、沒量到顏色」要出來的答案正是這支工具最該守住的那一個 —— 不是通過，是沒量到。
+    /// </summary>
+    [Theory]
+    [InlineData("colours-measured")]
+    [InlineData("colours-only")]
+    [InlineData("pass")]
+    [InlineData("violation")]
+    [InlineData("missing")]
+    [InlineData("operation-complete")]
+    [InlineData("operation-interrupted")]
+    public void EverySharedSampleMatchesTheTablesTextContrastVerdict(string sample)
+    {
+        var want = Read("expectations")["samples"]![sample + ".json"]!["text-contrast"]!.GetValue<string>();
+        var result = Audit(Read(sample));
+
+        switch (want)
+        {
+            case "pass":
+                Assert.True(result.Graded > 0, $"{sample}：表說通過，但一組都沒評到 —— 那是沒量到，不是通過");
+                Assert.Equal(0, result.CountOf(Category.Fail));
+                break;
+            case "rule-violation":
+                Assert.True(result.CountOf(Category.Fail) > 0, $"{sample}：表說有違規，工具沒報");
+                break;
+            case "missing-measurement":
+                Assert.Equal(0, result.Graded);
+                break;
+            default:
+                Assert.Fail($"{sample} 的 text-contrast 寫了這支工具不認得的預期：{want}");
+                break;
+        }
+    }
 
     /// <summary>
     /// `colours-measured.json`（第 1.10 條的樣本）：四個控制項，一組過、一組不合格、兩組讀不到。
