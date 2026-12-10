@@ -1,0 +1,42 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: avsamples
+repo: https://github.com/AvaloniaUI/Avalonia.Samples
+commit: 21ec7b0a2393b3f1057f62397fd2dc229b7fedb4
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 7
+single-theme: False
+files: 67
+pairs: 0
+coverage: 0
+unresolved: 9
+skipped: 0
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 0
+warn: 0
+ok: 0
+decorative: 0
+unresolved-by.avalonia-selector: 2
+unresolved-by.bound-or-gradient: 3
+unresolved-by.no-ancestor-background: 4
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+# U  原因  檔案:行  值
+U  avalonia-selector  src/Avalonia.Samples/CompleteApps/SimpleToDoList/Views/MainWindow.axaml:43  Button
+U  avalonia-selector  src/Avalonia.Samples/CompleteApps/SimpleToDoList/Views/MainWindow.axaml:59  Button
+U  bound-or-gradient  src/Avalonia.Samples/CompleteApps/AdvancedToDoList/AdvancedToDoList/App.axaml:37  {Binding Color, Converter={x:Static converters:BrushConverters.ColorToForegroundBrushConverter}}
+U  bound-or-gradient  src/Avalonia.Samples/CustomControls/SnowflakesControlSample/Views/MainView.axaml:38  <LinearGradientBrush>
+U  bound-or-gradient  src/Avalonia.Samples/MVVM/ValueConversionSample/Views/MainWindow.axaml:78  {Binding $parent[TextBox].Text, Converter={x:Static conv:FuncValueConverters.StringToBrushConverter}}
+U  no-ancestor-background  src/Avalonia.Samples/DataTemplates/IDataTemplateSample/Views/MainWindow.axaml:24  Red
+U  no-ancestor-background  src/Avalonia.Samples/DataTemplates/IDataTemplateSample/Views/MainWindow.axaml:31  Blue
+U  no-ancestor-background  src/Avalonia.Samples/DataTemplates/IDataTemplateSample/Views/MainWindow.axaml:38  Red
+U  no-ancestor-background  src/Avalonia.Samples/DataTemplates/IDataTemplateSample/Views/MainWindow.axaml:45  Blue

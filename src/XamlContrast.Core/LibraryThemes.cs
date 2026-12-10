@@ -67,9 +67,9 @@ internal static class LibraryThemes
     /// 只補**兩邊值一致**的鍵。同名而值不同的，執行期看合併字典的順序 —— 靜態不可知，所以不猜。
     /// 挑其中一個來填是最糟的做法：數字看起來一樣合理，但有一半的機率是編的。
     /// </summary>
-    internal static void Apply(string root, PaletteDetection d)
+    internal static void Apply(string root, DialectScope scope, PaletteDetection d)
     {
-        var libraries = ThemeLibraries.DetectInProject(root);
+        var libraries = ThemeLibraries.DetectInProject(root, scope);
         d.Libraries = libraries;
         var tables = libraries.Where(Has).Select(l => (Library: l, Data: Of(l))).ToList();
         if (tables.Count == 0) return;
@@ -101,7 +101,7 @@ internal static class LibraryThemes
         // 補之前先記下「這些值是工具給的，不是專案自己的」—— 覆蓋率提示要據此說對話
         foreach (var k in data.Entries.Keys.Where(k => !d.Palette.Entries.ContainsKey(k))) d.FrameworkKeys.Add(k);
         var added = WinUiTheme.Augment(d.Palette, d.DroppedKeys, data);
-        foreach (var scope in d.Scopes ?? []) WinUiTheme.Augment(scope.Palette, d.DroppedKeys, data);
+        foreach (var sc in d.Scopes ?? []) WinUiTheme.Augment(sc.Palette, d.DroppedKeys, data);
         if (added == 0) return;
         var what = tables.Count == 1
             ? All.First(t => t.Library == tables[0].Library).What

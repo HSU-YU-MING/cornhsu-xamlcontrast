@@ -351,7 +351,7 @@ public class IgnoreAndBaselineTests
             """);
         fx.File(ToolConfig.FileName, """{ "ignore": { "requireReason": false } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(1, r.Suppressed);
         Assert.Empty(r.InvalidIgnores);
     }

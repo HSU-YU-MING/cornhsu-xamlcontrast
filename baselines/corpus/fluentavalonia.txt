@@ -1,0 +1,334 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: fluentavalonia
+repo: https://github.com/amwx/FluentAvalonia
+commit: e6def96e6281b79cb859e7984c7807e911e90878
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 1177
+single-theme: False
+files: 187
+pairs: 26
+coverage: 9.5
+unresolved: 249
+skipped: 5
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 3
+warn: 0
+ok: 23
+decorative: 0
+unresolved-by.avalonia-selector: 4
+unresolved-by.bound-or-gradient: 8
+unresolved-by.in-style-template: 5
+unresolved-by.template-painted: 89
+unresolved-by.translucent-uncomposited: 96
+unresolved-by.unknown-palette-key: 47
+unknown-keys.AccentAcrylicBackgroundFillColorBaseBrush: 1
+unknown-keys.AccentAcrylicBackgroundFillColorDefaultBrush: 1
+unknown-keys.AccentControlElevationBorderBrush: 1
+unknown-keys.AccentFillColorDefaultBrush: 6
+unknown-keys.AccentFillColorSecondaryBrush: 5
+unknown-keys.AccentFillColorSelectedTextBackgroundBrush: 1
+unknown-keys.AccentFillColorTertiaryBrush: 6
+unknown-keys.AccentTextFillColorDefaultBrush: 2
+unknown-keys.AccentTextFillColorPrimaryBrush: 6
+unknown-keys.AccentTextFillColorSecondaryBrush: 3
+unknown-keys.AccentTextFillColorTertiaryBrush: 2
+unknown-keys.CardBackgroundTertiaryBrush: 1
+unknown-keys.CircleElevationBorderBrush: 1
+unknown-keys.ControlElevationBorderBrush: 1
+unknown-keys.ControlFillColorQuarternaryBrush: 1
+unknown-keys.MicaBackgroundFillColorBaseAltBrush: 1
+unknown-keys.MicaBackgroundFillColorBaseBrush: 1
+unknown-keys.SolidBackgroundFillColorBaseAltBrush: 1
+unknown-keys.SystemAccentColor: 2
+unknown-keys.SystemControlForegroundBaseHighBrush: 1
+unknown-keys.SystemFillColorAttentionBrush: 1
+unknown-keys.TextControlElevationBorderBrush: 1
+unknown-keys.TextControlElevationBorderFocusedBrush: 1
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  fail  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:67  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorSolidNeutralBrush}  2.71/5.55  dark-fails
+F  fail  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:110  ColorTile  {DynamicResource TextOnAccentFillColorPrimaryBrush} on {TextOnAccentFillColorSelectedTextBrush}  21.00/1.00  light-fails
+F  fail  src/FluentAvalonia/Styling/ControlThemes/FAControls/InfoBarStyles.axaml:21  FAInfoBar  Red on #483D8B  2.27/2.27  both-low
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:141  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {LayerOnMicaBaseAltFillColorTertiaryBrush}  13.97/16.53  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:174  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorBaseBrush}  16.29/15.68  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:184  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorSecondaryBrush}  17.04/15.15  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:189  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorTertiaryBrush}  14.74/16.53  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:194  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorQuarternaryBrush}  13.97/17.22  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:200  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorQuarternaryBrush}  13.97/17.22  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:206  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SolidBackgroundFillColorQuarternaryBrush}  13.97/17.22  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:261  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {AcrylicBackgroundFillColorBaseBrush}  16.29/15.15  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:267  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {AcrylicBackgroundFillColorDefaultBrush}  13.97/16.53  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:194  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {ControlOnImageFillColorSecondaryBrush}  17.40/15.68  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:200  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {ControlOnImageFillColorTertiaryBrush}  18.58/14.75  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:18  ColorTile  {DynamicResource TextOnAccentFillColorPrimaryBrush} on {SystemFillColorSuccessBrush}  10.35/5.44  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:23  ColorTile  {DynamicResource TextOnAccentFillColorPrimaryBrush} on {SystemFillColorCautionBrush}  15.91/5.25  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:28  ColorTile  {DynamicResource TextOnAccentFillColorPrimaryBrush} on {SystemFillColorCriticalBrush}  10.34/5.66  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:36  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorSuccessBackgroundBrush}  11.31/15.32  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:42  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorCautionBackgroundBrush}  11.92/15.82  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:47  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorCriticalBackgroundBrush}  13.43/14.93  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:87  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorSolidNeutralBackgroundBrush}  13.58/15.68  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:95  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {SystemFillColorSolidAttentionBackgroundBrush}  13.58/16.25  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:124  ColorTile  {DynamicResource TextFillColorPrimaryBrush} on {CardStrokeColorDefaultSolidBrush}  17.04/14.75  
+F  ok  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:91  ColorTile  {DynamicResource TextFillColorPrimary} on {TextOnAccentFillColorPrimaryBrush}  21.00/17.22  
+F  ok  src/FluentAvalonia/Styling/ControlThemes/FAControls/TaskDialog/TaskDialogStyles.axaml:262  Style[(anonymous)]/base  {DynamicResource TaskDialogProgressBarErrorColor} on {TaskDialogProgressBarErrorBackgroundColor}  6.61/4.79  
+F  ok  src/FluentAvalonia/Styling/ControlThemes/FAControls/TaskDialog/TaskDialogStyles.axaml:267  Style[(anonymous)]/base  {DynamicResource TaskDialogProgressBarSuspendColor} on {TaskDialogProgressBarSuspendBackgroundColor}  9.03/4.77  
+# U  原因  檔案:行  值
+U  avalonia-selector  samples/FAControlsGallery/Pages/CoreControlPages/ViewControlsPage.axaml:16  Rectangle
+U  avalonia-selector  samples/FAControlsGallery/Pages/FAControlsPages/AppWindowPage.axaml:169  Rectangle
+U  avalonia-selector  samples/FAControlsGallery/Pages/SettingsPage.axaml:222  Rectangle
+U  avalonia-selector  src/FluentAvalonia/Styling/ControlThemes/FAControls/NumberBoxStyles.axaml:19  Rectangle
+U  bound-or-gradient  samples/FAControlsGallery/Pages/CoreControlPages/MiscControlsPage.axaml:42  <RadialGradientBrush>
+U  bound-or-gradient  samples/FAControlsGallery/Views/MainAppSplashContent.axaml:10  <LinearGradientBrush>
+U  bound-or-gradient  samples/FAControlsGallery/Views/MainAppSplashContent.axaml:18  <LinearGradientBrush>
+U  bound-or-gradient  samples/FAControlsGallery/Views/MainAppSplashContent.axaml:26  <LinearGradientBrush>
+U  bound-or-gradient  samples/FAControlsGallery/Views/MainAppSplashContent.axaml:35  <RadialGradientBrush>
+U  bound-or-gradient  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ScrollViewerStyles.axaml:8  <RadialGradientBrush>
+U  bound-or-gradient  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:147  {TemplateBinding Foreground}
+U  bound-or-gradient  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:178  {TemplateBinding Background}
+U  in-style-template  samples/FAControlsGallery/Pages/SettingsPage.axaml:197  {DynamicResource SystemAccentColor}
+U  in-style-template  samples/FAControlsGallery/Styling/ControlsPageBaseStyles.axaml:118  {DynamicResource AccentTextFillColorPrimaryBrush}
+U  in-style-template  samples/FAControlsGallery/Styling/ControlsPageBaseStyles.axaml:124  {DynamicResource TextFillColorTertiaryBrush}
+U  in-style-template  samples/FAControlsGallery/Styling/ControlsPageBaseStyles.axaml:275  {DynamicResource AccentTextFillColorPrimaryBrush}
+U  in-style-template  samples/FAControlsGallery/Styling/ControlsPageBaseStyles.axaml:281  {DynamicResource TextFillColorTertiaryBrush}
+U  template-painted  samples/FAControlsGallery/Pages/CoreControlPages/MiscControlsPage.axaml:67  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/CoreControlPages/ViewControlsPage.axaml:21  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:115  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:135  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:146  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:151  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:24  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:29  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:48  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:79  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:85  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:101  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:118  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:123  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:142  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:148  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:15  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:154  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:160  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:188  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:206  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:21  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:237  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:27  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:40  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:46  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:51  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:66  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:70  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:75  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:80  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:86  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:61  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:74  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:81  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:101  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:119  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:140  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:145  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:165  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:170  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:194  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:222  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:227  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:62  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:68  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:76  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:82  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:88  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:94  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:102  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:14  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:20  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:25  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:30  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:35  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:68  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:85  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:97  DesignColorSection.Tiles
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TypographyPage.axaml:59  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/DesignPages/TypographyPage.axaml:64  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/FAControlsOverviewPage.axaml:128  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/FAControlsPages/IconsPage.axaml:333  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/FAControlsPages/ItemsRepeaterPage.axaml:47  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/FAControlsPages/ItemsRepeaterPage.axaml:57  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/HomePage.axaml:112  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/HomePage.axaml:164  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage5.axaml:26  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage5.axaml:27  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage6.axaml:24  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage6.axaml:25  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage6.axaml:27  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SamplePageAssets/NVSamplePage6.axaml:28  Ellipse
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:105  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:112  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:118  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:124  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:131  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:137  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:143  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:268  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:294  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:36  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:57  TextBlock
+U  template-painted  samples/FAControlsGallery/Pages/SettingsPage.axaml:61  TextBlock
+U  template-painted  src/FluentAvalonia/Styling/ControlThemes/BasicControls/TabControlStyles.axaml:10  TextBlock
+U  template-painted  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:192  TextBlock
+U  template-painted  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:117  ContentControl
+U  template-painted  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:128  ContentPresenter
+U  translucent-uncomposited  samples/FAControlsGallery/Styling/ControlsPageBaseStyles.axaml:62  Transparent
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:102  {DynamicResource AccentButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:147  {DynamicResource SubtleFillColorSecondaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:152  {DynamicResource SubtleFillColorTertiaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:157  {DynamicResource SubtleFillColorDisabledBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:58  {DynamicResource ButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:66  {DynamicResource ButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:74  {DynamicResource ButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarDatePickerStyles.axaml:101  {DynamicResource CalendarDatePickerBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarDatePickerStyles.axaml:112  {DynamicResource CalendarDatePickerBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarDatePickerStyles.axaml:123  {DynamicResource CalendarDatePickerBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:379  {DynamicResource CalendarViewNavigationButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:409  {DynamicResource CalendarViewNavigationButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:414  {DynamicResource CalendarViewNavigationButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:424  {DynamicResource CalendarViewNavigationButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:436  {DynamicResource CalendarViewNavigationButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/CalendarStyles.axaml:441  {DynamicResource CalendarViewNavigationButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ColorPicker/ColorView.axaml:133  {DynamicResource ToggleButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ColorPicker/ColorView.axaml:139  {DynamicResource ToggleButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:122  {DynamicResource DateTimePickerFlyoutButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:128  {DynamicResource DateTimePickerFlyoutButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:226  {DynamicResource DatePickerButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:234  {DynamicResource DatePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:242  {DynamicResource DatePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:73  {DynamicResource LoopingSelectorItemBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:77  {DynamicResource LoopingSelectorItemBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/DatePickerStyles.axaml:85  Transparent
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/HyperlinkButtonStyles.axaml:59  {DynamicResource HyperlinkButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/Page/TabbedPageStyles.axaml:132  {DynamicResource TabbedPageTabItemHeaderBackgroundSelected}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/PipsPagerStyles.axaml:170  {DynamicResource PipsPagerSelectionIndicatorBackgroundSelected}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/PipsPagerStyles.axaml:92  {DynamicResource PipsPagerNavigationButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:121  {DynamicResource SubtleFillColorSecondaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:128  {DynamicResource SubtleFillColorTertiaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:135  {DynamicResource SubtleFillColorDisabledBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:59  {DynamicResource RepeatButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:67  {DynamicResource RepeatButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/RepeatButtonStyles.axaml:75  {DynamicResource RepeatButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:106  {DynamicResource SplitButtonBackgroundCheckedDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:50  {DynamicResource SplitButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:58  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:66  {DynamicResource SplitButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:74  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/TabStripStyles.axaml:86  Transparent
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/TimePickerStyles.axaml:36  {DynamicResource TimePickerButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/TimePickerStyles.axaml:44  {DynamicResource TimePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/TimePickerStyles.axaml:52  {DynamicResource TimePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:101  {DynamicResource ToggleButtonBackgroundCheckedDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:109  {DynamicResource ToggleButtonBackgroundIndeterminate}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:116  {DynamicResource ToggleButtonBackgroundIndeterminatePointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:122  {DynamicResource ToggleButtonBackgroundIndeterminatePressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:128  {DynamicResource ToggleButtonBackgroundIndeterminateDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:174  {DynamicResource SubtleFillColorTertiaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:179  {DynamicResource SubtleFillColorDisabledBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:201  {DynamicResource SubtleFillColorDisabledBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:219  {DynamicResource SubtleFillColorTertiaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:224  {DynamicResource SubtleFillColorDisabledBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:54  {DynamicResource ToggleButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:62  {DynamicResource ToggleButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:70  {DynamicResource ToggleButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:50  {DynamicResource BreadcrumbBarBackgroundBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:56  {DynamicResource BreadcrumbBarBackgroundBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:76  {DynamicResource BreadcrumbBarBackgroundBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/BreadcrumbBar/BreadcrumbBarItemStyles.axaml:82  Transparent
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarFlyoutCommandBarStyles.axaml:69  {DynamicResource CommandBarFlyoutAppBarButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarFlyoutCommandBarStyles.axaml:73  {DynamicResource CommandBarFlyoutAppBarButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarFlyoutCommandBarStyles.axaml:77  {DynamicResource CommandBarFlyoutAppBarButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarStyles.axaml:71  {DynamicResource AppBarButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarStyles.axaml:76  {DynamicResource AppBarButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/CommandBar/CommandBarStyles.axaml:81  {DynamicResource AppBarButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/NavigationView/NavigationViewSharedStyles.axaml:210  {DynamicResource NavigationViewItemBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/NavigationView/NavigationViewSharedStyles.axaml:215  {DynamicResource NavigationViewItemBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/NavigationView/NavigationViewSharedStyles.axaml:220  {DynamicResource NavigationViewItemBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/NumberBoxStyles.axaml:65  {DynamicResource SubtleFillColorSecondaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/NumberBoxStyles.axaml:70  {DynamicResource SubtleFillColorTertiaryBrush}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/PickerFlyoutPresenterStyles.axaml:39  {DynamicResource PickerFlyoutPresenterAcceptDismissBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:291  {DynamicResource TabViewItemHeaderPointerOverCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:310  {DynamicResource TabViewItemHeaderPressedCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:347  {DynamicResource TabViewItemHeaderSelectedCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:373  {DynamicResource TabViewItemHeaderDisabledCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:423  {DynamicResource TabViewItemHeaderPointerOverCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:439  {DynamicResource TabViewItemHeaderPressedCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:456  {DynamicResource TabViewItemHeaderSelectedCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:476  {DynamicResource TabViewItemHeaderPointerOverCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:492  {DynamicResource TabViewItemHeaderPressedCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:51  {DynamicResource TabViewItemHeaderCloseButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:510  {DynamicResource TabViewItemHeaderDisabledCloseButtonBackground}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:56  {DynamicResource TabViewItemHeaderCloseButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewListViewStyles.axaml:50  {DynamicResource TabViewScrollButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewListViewStyles.axaml:55  {DynamicResource TabViewScrollButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewListViewStyles.axaml:60  {DynamicResource TabViewScrollButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewStyles.axaml:86  {DynamicResource TabViewButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewStyles.axaml:90  {DynamicResource TabViewButtonBackgroundPressed}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewStyles.axaml:94  {DynamicResource TabViewButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TeachingTipStyles.axaml:100  {DynamicResource TeachingTipAlternateCloseButtonBackgroundDisabled}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TeachingTipStyles.axaml:88  {DynamicResource TeachingTipAlternateCloseButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/FluentAvalonia/Styling/ControlThemes/FAControls/TeachingTipStyles.axaml:94  {DynamicResource TeachingTipAlternateCloseButtonBackgroundPressed}
+U  unknown-palette-key  samples/FAControlsGallery/Pages/CoreControlPages/ViewControlsPage.axaml:139  SystemControlForegroundBaseHighBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:179  SolidBackgroundFillColorBaseAltBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:230  MicaBackgroundFillColorBaseBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:237  MicaBackgroundFillColorBaseAltBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:291  AccentAcrylicBackgroundFillColorBaseBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:297  AccentAcrylicBackgroundFillColorDefaultBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/BackgroundColorsPage.axaml:34  CardBackgroundTertiaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:222  AccentFillColorDefaultBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:227  AccentFillColorSecondaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:232  AccentFillColorTertiaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:245  AccentFillColorSelectedTextBackgroundBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/FillColorsPage.axaml:33  ControlFillColorQuarternaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/SignalColorsPage.axaml:55  SystemFillColorAttentionBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:16  ControlElevationBorderBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:23  CircleElevationBorderBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:30  TextControlElevationBorderBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:37  TextControlElevationBorderFocusedBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/StrokeColorsPage.axaml:44  AccentControlElevationBorderBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:47  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:53  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:58  AccentTextFillColorSecondaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TextColorsPage.axaml:63  AccentTextFillColorTertiaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TypographyPage.axaml:103  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TypographyPage.axaml:93  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/DesignPages/TypographyPage.axaml:98  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  samples/FAControlsGallery/Pages/FAControlsPages/ItemsRepeaterPage.axaml:17  SystemAccentColor
+U  unknown-palette-key  samples/FAControlsGallery/Pages/FAControlsPages/ItemsRepeaterPage.axaml:26  SystemAccentColor
+U  unknown-palette-key  samples/FAControlsGallery/Views/MainView.axaml:60  AccentTextFillColorPrimaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:84  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:90  AccentFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ButtonStyles.axaml:96  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ColorPicker/ColorView.axaml:146  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ColorPicker/ColorView.axaml:152  AccentFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ColorPicker/ColorView.axaml:158  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/HyperlinkButtonStyles.axaml:49  AccentTextFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/HyperlinkButtonStyles.axaml:54  AccentTextFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:115  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:83  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:90  AccentFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/SplitButtonStyles.axaml:98  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:185  AccentTextFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:191  AccentTextFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:196  AccentTextFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:78  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:86  AccentFillColorSecondaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/BasicControls/ToggleButtonStyles.axaml:94  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/FluentAvalonia/Styling/ControlThemes/FAControls/TabView/TabViewItemStyles.axaml:70  AccentFillColorDefaultBrush

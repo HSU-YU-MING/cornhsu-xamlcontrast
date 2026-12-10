@@ -46,7 +46,7 @@ internal sealed partial class ConverterIndex
     /// <summary>所有分析過的轉換器類別（測試與除錯用）。</summary>
     public IReadOnlyDictionary<string, ConverterInfo> Classes => _byName;
 
-    public static ConverterIndex Build(string root)
+    public static ConverterIndex Build(string root, DialectScope scope)
     {
         var idx = new ConverterIndex();
         foreach (var f in PaletteDetector.EnumerateFiles(root, "*.cs"))
@@ -64,7 +64,7 @@ internal sealed partial class ConverterIndex
         }
         if (idx._byName.Count == 0) return idx;
 
-        foreach (var f in PaletteDetector.EnumerateFiles(root, "*.xaml"))
+        foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             XDocument doc;
             try { doc = XDocument.Load(f); }

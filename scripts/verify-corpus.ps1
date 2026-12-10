@@ -25,7 +25,7 @@
 
 .PARAMETER CorpusDir
   clone 放哪裡。預設 $HOME/.xamlcontrast-corpus，或環境變數 XAMLCONTRAST_CORPUS。
-  只 sparse checkout *.xaml。
+  只 sparse checkout *.xaml 跟 *.axaml。
 
 .PARAMETER Only
   只跑其中幾個（除錯用），例如 -Only wpfui,winuigallery。
@@ -101,8 +101,13 @@ function Sync-Clone {
         # Playnite／ILSpy 這種專案一個就幾百 MB，而我們只讀 XAML
         Invoke-Git @('config', 'extensions.partialClone', 'origin') $dir
         Invoke-Git @('config', 'remote.origin.partialclonefilter', 'blob:none') $dir
-        Invoke-Git @('sparse-checkout', 'set', '--no-cone', '*.xaml') $dir
     }
+    # 兩種副檔名都要：*.axaml 是 Avalonia 自己的，只收 *.xaml 的話一份真正的
+    # Avalonia 專案會退成「files 0」—— 跟「掃描根目錄打錯了」長得一模一樣。
+    # ⚠ 摆在 init 的守衛**外面**，所以是每次都重設：舊 clone 的 sparse 設定停在只有
+    #   *.xaml 那一版，寫在守衛裡面的話它永遠不會被更新 —— 而那會讓新加的
+    #   Avalonia 專案在這台機器上安靜地空跑（無法重现的綠燈）。
+    Invoke-Git @('sparse-checkout', 'set', '--no-cone', '*.xaml', '*.axaml') $dir
     $head = ''
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $head = "$(& git -C $dir rev-parse HEAD 2>$null | Select-Object -First 1)".Trim()

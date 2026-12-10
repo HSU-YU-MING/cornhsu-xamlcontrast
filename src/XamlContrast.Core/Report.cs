@@ -63,6 +63,7 @@ public static partial class Report
         UnresolvedReason.InheritedForeground => "inherited-foreground",
         UnresolvedReason.ContentStyleTrigger => "content-style-trigger",
         UnresolvedReason.BoundContent => "bound-content",
+        UnresolvedReason.AvaloniaSelector => "avalonia-selector",
         _ => "translucent-uncomposited",
     };
 
@@ -372,6 +373,7 @@ public static partial class Report
                 parseErrors = r.ParseErrors.Count,
                 parseErrorFiles = r.ParseErrors,
                 // 與 parseErrors／parseErrorFiles 同一個樣子：計數＋清單
+                auditedDialect = r.AuditedDialect,
                 nonWpfFiles = r.NonWpfFiles.Count,
                 nonWpfFileList = r.NonWpfFiles,
                 suppressed = r.Suppressed,
@@ -582,12 +584,17 @@ public static partial class Report
             if (r.StateColors.Count > 3)
                 SafeLine(sb, L.Note(string.Create(inv, $"  … and {r.StateColors.Count - 3} more — every one is listed in the JSON report (stateColorSites)")));
         }
+        // 稽核的不是預設那一組時一定要明講：報告裡每個數字都是用那一套語意算的。
+        // ⚠ 只在非預設時印 —— WPF 專案的主控台輸出因此一個位元都不變
+        //   （verify-readme-sample.ps1 凍著那一段，demo 的 jq 計數斷言也凍著）。
+        if (r.AuditedDialect != DialectScope.WpfGroup)
+            SafeLine(sb, L.Note($"audited dialect: {r.AuditedDialect} — every number below was computed with that dialect's semantics"));
         if (r.NonWpfFiles.Count > 0)
         {
             // 不印成 "!!"：這不是錯誤，是這支工具讀不到的框架。但一定要印 ——
             // 不印就等於拿別的框架的檔案數去撐一份「看起來掃過了」的報告。
             SafeLine(sb, L.Note(string.Create(inv,
-                $"not audited: {r.NonWpfFiles.Count} file(s) are not WPF or WinUI/UWP — this tool reads those two only")));
+                $"not audited: {r.NonWpfFiles.Count} file(s) are in a XAML dialect this run did not audit — each is listed with the dialect this tool saw")));
             foreach (var f in r.NonWpfFiles.Take(3))
                 SafeLine(sb, $"  {f}");
             if (r.NonWpfFiles.Count > 3)
@@ -779,7 +786,7 @@ public static partial class Report
         }
         foreach (var f in r.NonWpfFiles)
         {
-            sb.AppendLine(L.Note($"> **Not audited:** {Code(f, table: false)} — this tool reads WPF and WinUI/UWP only."));
+            sb.AppendLine(L.Note($"> **Not audited:** {Code(f, table: false)} — a XAML dialect this run did not audit."));
             sb.AppendLine();
         }
         foreach (var e in r.ParseErrors)

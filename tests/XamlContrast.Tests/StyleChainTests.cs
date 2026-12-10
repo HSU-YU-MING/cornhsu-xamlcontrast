@@ -1098,7 +1098,7 @@ public class StyleChainTests
             { "palette": { "mode": "pair", "darkFile": "Colors/A.xaml", "lightFile": "Colors/B.xaml" } }
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(PaletteMode.Pair, r.Detection.Mode);
         Assert.Equal(0, r.CountOf(Category.Fail));
         var a = Assert.Single(r.Findings, f => f.File == "Colors/A.xaml");

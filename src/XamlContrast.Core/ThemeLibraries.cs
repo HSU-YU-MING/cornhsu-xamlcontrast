@@ -90,10 +90,10 @@ internal static class ThemeLibraries
     /// 純文字掃描 —— 補框架預設色票時在色盤偵測階段就要知道，那時還沒有載入的 XDocument
     /// （同 <see cref="WinUiTheme.UsesThemeResource"/> 的做法）。測試素材路徑不算。
     /// </summary>
-    public static IReadOnlyList<string> DetectInProject(string root)
+    public static IReadOnlyList<string> DetectInProject(string root, DialectScope scope)
     {
         var found = new List<string>();
-        foreach (var f in PaletteDetector.EnumerateFiles(root, "*.xaml"))
+        foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             if (PaletteDetector.LooksLikeFixture(Path.GetRelativePath(root, f))) continue;
             string text;

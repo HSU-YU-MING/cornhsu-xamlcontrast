@@ -27,7 +27,7 @@ public class WinUiThemeTests
         // 順序 = 優先序：控制項函式庫（Common_themeresources）蓋過系統的 generic.xaml，跟 XamlControlsResources 的合併順序一樣
         fx.File("Themes/1-common.xaml", File.ReadAllText(Path.Combine(src, CommonFile)))
           .File("Themes/2-generic.xaml", File.ReadAllText(Path.Combine(src, GenericFile)));
-        var merged = PaletteDetector.MergedXamlPalette(fx.Root)!.Value;
+        var merged = PaletteDetector.MergedXamlPalette(fx.Root, DialectScope.Survey(fx.Root))!.Value;
 
         var entries = merged.Pal.Entries.OrderBy(e => e.Key, StringComparer.Ordinal)
             .ToDictionary(e => e.Key, e => new[] { e.Value.Dark, e.Value.Light });

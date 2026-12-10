@@ -892,14 +892,14 @@ internal sealed partial class StyleIndex
     /// 全域查找另外依主題各建一張表 —— Dark.xaml 與 Light.xaml 各定義一個 Chip 時，深色主題下只看得到
     /// Dark 的、淺色主題下只看得到 Light 的（執行期一次只載入一個主題字典）。
     /// </summary>
-    public static StyleIndex Build(string root, Func<string, ThemeSide?>? sideOf = null, ToolConfig? cfg = null)
+    public static StyleIndex Build(string root, DialectScope scope, Func<string, ThemeSide?>? sideOf = null, ToolConfig? cfg = null)
     {
         var idx = new StyleIndex { _sideOf = sideOf, _cfg = cfg ?? new ToolConfig() };
         // App 作用域的追蹤（1.10）：哪些檔是 App.xaml、每個檔合併了哪些字典 —— 迴圈結束後再從 App 往下追
         var allFiles = new List<string>();
         var appRoots = new List<string>();
         var mergedFrom = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var f in PaletteDetector.EnumerateFiles(root, "*.xaml"))
+        foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             XDocument doc;
             // SetLineInfo：隱含樣式的作用範圍用行號表示（見 Record.FromLine）

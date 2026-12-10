@@ -31,7 +31,7 @@ public class LibraryThemeTests
         // 檔名就是主題提示（Dark／Light）—— 合併式色盤靠它分側，跟它讀任何專案的兩份主題字典一樣
         fx.File("Themes/Dark.xaml", File.ReadAllText(Path.Combine(src, DarkFile)))
           .File("Themes/Light.xaml", File.ReadAllText(Path.Combine(src, LightFile)));
-        var merged = PaletteDetector.MergedXamlPalette(fx.Root)!.Value;
+        var merged = PaletteDetector.MergedXamlPalette(fx.Root, DialectScope.Survey(fx.Root))!.Value;
 
         var entries = merged.Pal.Entries.OrderBy(e => e.Key, StringComparer.Ordinal)
             .ToDictionary(e => e.Key, e => new[] { e.Value.Dark, e.Value.Light });
@@ -67,7 +67,7 @@ public class LibraryThemeTests
     /// <summary>那兩份／三份主題檔讀出來的色票表（合併式色盤的三段式：主題檔各佔一側、中性檔補洞）。</summary>
     private static (Dictionary<string, string[]> Entries, Dictionary<string, string[]> Colors) Read(Fixture fx)
     {
-        var merged = PaletteDetector.MergedXamlPalette(fx.Root)!.Value;
+        var merged = PaletteDetector.MergedXamlPalette(fx.Root, DialectScope.Survey(fx.Root))!.Value;
         // ⚠ 別名要解：MaterialDesign 的主題檔整份是 <StaticResource x:Key="A" ResourceKey="B"/>，
         //   真正的色值在它 merge 的 Internal/…BaseThemeColors.xaml 裡。不解的話那張表是空的。
         //   刻意不走 PaletteDetector.Detect —— 它會把**上一版的內嵌表**補進來，產生自我污染。

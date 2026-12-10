@@ -42,6 +42,18 @@ public sealed class ToolConfig
     /// 鍵不在偵測到的色盤裡時是設定錯誤（exit 2），不是靜默忽略。
     /// </summary>
     public string? RootBackground { get; init; }
+
+    /// <summary>
+    /// 這個專案要稽核哪一個方言：<c>"wpf"</c>（含 WinUI／UWP，預設）或 <c>"avalonia"</c>。
+    ///
+    /// <para>一個專案裡 WPF 與 Avalonia 的檔都有的時候，<see cref="DialectScope"/> 靠檔案數多寡決定
+    /// 要稽核哪一邊 —— 而那會讓結果跟著「今天哪一邊檔案多」漂：搬進一批 <c>.axaml</c> 就讓整批
+    /// WPF 的檔從稽核裡消失，報告上只有一行「not audited」。這一格是使用者的宣告，而宣告就是事實
+    /// （同 <see cref="RootBackground"/> 的角色，憲法：工具不猜）。</para>
+    ///
+    /// <para>⚠ 單一方言的專案<b>不需要設這一格</b>，設了也只會得到同一個答案。</para>
+    /// </summary>
+    public string? Dialect { get; init; }
     public IgnoreSection Ignore { get; init; } = new();
     /// <summary>匿名使用統計（1.1，協定在 stats-collector 的 PROTOCOL.md）：share 寫 false 就不送；projectId 是使用者自己決定要不要加的專案 ID。</summary>
     public StatsSection Stats { get; init; } = new();
@@ -198,6 +210,12 @@ public sealed class ToolConfig
         if (cfg.Stats is null) throw new ConfigException("stats must be an object, got null");
         if (cfg.Converters is null) throw new ConfigException("converters must be an object, got null");
         if (cfg.NonText is null) throw new ConfigException("nonText must be an object, got null");
+        // ⚠ 方言是**封閉集**，認不得的值一律 exit 2、不默默退回 wpf：退回去的話
+        //   {"dialect": "avalonai"} 會讓整個 Avalonia 專案被當成「別的方言」點名、0 組配對，
+        //   而使用者以為自己已經宣告過了（同 --lang 認不得的代號不退回英文那條）
+        if (cfg.Dialect is { } dia && !DialectNames.Contains(dia, StringComparer.OrdinalIgnoreCase))
+            throw new ConfigException(
+                $"dialect must be one of {string.Join(", ", DialectNames.Select(n => $"'{n}'"))}, got '{dia}'");
         if (cfg.Stats.ProjectId is { } projectId && ProjectIdProblem(projectId) is { } problem)
             throw new ConfigException($"stats.projectId {problem} — it is your own anonymous project ID (or leave it out)");
         RequireNames(cfg.Layout.Overlap, "layout.overlap");
@@ -285,6 +303,9 @@ public sealed class ToolConfig
         if (names.Any(string.IsNullOrWhiteSpace))
             throw new ConfigException($"{field} must not contain null or empty element names");
     }
+
+    /// <summary>config 的 <c>dialect</c> 收得的值（不分大小寫；封閉集）。</summary>
+    internal static readonly string[] DialectNames = ["wpf", "avalonia"];
 
     private static List<string> FindUnknown(string json)
     {

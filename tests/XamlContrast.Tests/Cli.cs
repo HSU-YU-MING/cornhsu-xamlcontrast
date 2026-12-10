@@ -152,6 +152,27 @@ internal static class CliProjects
         </Grid>
         """);
 
+    /// <summary>
+    /// Avalonia 的深淺兩套色盤，寫成它自己的副檔名（Bg／Fg／Dim 三鍵）。
+    /// ⚠ 一定要是**真的主題配對**（深淺兩份、鍵集相同、各 ≥ 3 個鍵）：
+    ///   色盤偵測的 minKeys 是 3，拿兩個鍵的字典做素材的話，「鍵解得出來」這種斷言
+    ///   在功能被改壞之後照樣綠 —— 因為它本來就沒解出來過。
+    /// </summary>
+    public static Fixture WithAvaloniaPalette(this Fixture fx) => fx
+        .File("Themes/DarkTheme.axaml", """
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <SolidColorBrush x:Key="Bg" Color="#111111"/>
+              <SolidColorBrush x:Key="Fg" Color="#EEEEEE"/>
+              <SolidColorBrush x:Key="Dim" Color="#2A2A2A"/>
+            </ResourceDictionary>
+            """)
+        .File("Themes/LightTheme.axaml", """
+            <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <SolidColorBrush x:Key="Bg" Color="#FAFAFA"/>
+              <SolidColorBrush x:Key="Fg" Color="#212121"/>
+              <SolidColorBrush x:Key="Dim" Color="#E8E8E8"/>
+            </ResourceDictionary>
+            """);
     /// <summary>深淺兩套色盤（Bg／Fg／Dim 三鍵）—— 色盤偵測不退化。</summary>
     public static Fixture WithPalette(this Fixture fx) => fx
         .File("Themes/DarkTheme.xaml", """

@@ -747,20 +747,39 @@ xamlcontrast --rules      # 框架那一節就在裡面，跟「它在檢查什�
 
 | | |
 |---|---|
-| **讀** | WPF、WinUI／UWP |
-| **找到、點名、不稽核** | Avalonia、.NET MAUI、Xamarin.Forms |
+| **讀** | WPF、WinUI／UWP、Avalonia |
+| **找到、點名、不稽核** | .NET MAUI、Xamarin.Forms |
 
 `.xaml` 與 `.axaml` 都會掃。`.axaml` 是 Avalonia 的慣用副檔名 —— 從來不看它的工具會對一個
-Avalonia 專案說「files 0」，而那句話跟「你把掃描根目錄打錯了」長得一模一樣。一份 `.axaml`
-一律不稽核，連命名空間認不出來的時候也不稽核。
+Avalonia 專案說「files 0」，而那句話跟「你把掃描根目錄打錯了」長得一模一樣。
+
+**一次只稽核一種方言，而且報告會說是哪一種。** 檔案多的那一種就是這次稽核的方言，平手歸 WPF；
+其他方言的檔逐一點名，所以「沒稽核」永遠不會長得像「稽核過、沒問題」。混合專案猜錯的時候，
+在設定檔寫 `"dialect": "wpf"` 或 `"avalonia"` 自己指定。報告裡每一個數字都是用那一套語意算的，
+這也是為什麼不把兩種混在一次跑裡。
 
 對比的算法本身不分框架：一組十六進位色碼在哪裡算都一樣。不能移植的是它周圍的一切 ——
-Avalonia 的主題變體、內建色票與選擇器語法都是另一套，而一次悄悄拿 WPF 那一套去跑的稽核
+Avalonia 的選擇器樣式與 `ControlTheme` 是另一套，而一次悄悄拿 WPF 那一套去跑的稽核
 會把那些位置算錯，而且沒有任何東西會告訴你。
 
-**Avalonia 是剩下最便宜的一格**：它要的是 Fluent 與 Simple 的色票，形狀跟內建的 WinUI 與
-WPF-UI 那兩份一樣，再把 `ThemeVariant` 對上現在的深／淺兩欄。**.NET MAUI** 要先解
-`AppThemeBinding`（跟 `ThemeDictionaries` 是完全不同的機制），不然深／淺在那裡還沒有意義。
+**Avalonia 支援到哪裡、到哪裡就停。** `<Style Selector="…">` 讀得到，含 `^` 嵌套、`Classes`
+與 `ControlTheme`。選擇器畫的到底是什麼算不出來的時候 —— 好幾條選擇器的值不一致、選擇器讀不懂、
+畫在模板裡面、或者那份 `ControlTheme` 是靠名字引用而不是靠型別 —— 那一組記成未解析，不評分。
+**絕對不會算到祖先的底上**：那樣會對一個執行期不存在的顏色給出一個很篤定的比值。
+偽類（`:pointerover`）刻意不算進「不可知」：那些是狀態，不是基礎外觀。
+
+Avalonia 的**控制項函式庫**解析覆蓋率會很低，這是正常的 —— 它的顏色大半住在 `ControlTheme`
+與模板裡。那跟 WPF 的控制項函式庫是同一個形狀（MahApps 解析 3.9%、QuickLook 1.8%），
+不是 Avalonia 這條路壞掉。
+
+Avalonia 內建的 Fluent 與 Simple 色票**刻意不收**，這是量出來的決定、不是缺口。拿六個 Avalonia
+專案逐鍵對過之後，那張表在**五個第三方專案上合計只補得到 2 個鍵**（SukiUI 與 Ursa 是一個都沒有），
+而阻擋最多位置的那個鍵指向 `SystemAccentColor` —— 主題檔從頭到尾沒定義它，因為那是作業系統給的，
+所以就算收了表它照樣沒有值。Avalonia 專案的覆蓋率卡在 `ControlTheme` 與模板的結構，不是內建色票。
+那兩套主題有定義、而你的專案沒有的鍵會記成 `unknown-palette-key`。
+
+**.NET MAUI** 要先解 `AppThemeBinding`（跟 `ThemeDictionaries` 是完全不同的機制），
+不然深／淺在那裡還沒有意義。
 
 ## 已知限制
 
@@ -830,7 +849,7 @@ sibling 背景已解析 `Grid` 格子裡「佔滿格子的兄弟」(純色直接
 文字疊兄弟 Image 誠實歸 `over-sibling-content`;版面無法得知的自訂 `*Panel`、衍生命名的 `*Canvas`／`*Grid` 裡,
 可能是背板的兄弟之後的字也歸 `over-sibling-content`(`InkCanvas` 與 `Canvas` 一樣疊層;
 在 config 的 `layout` 宣告那個容器是 `overlap` 或 `sideBySide` 就不必猜)——
-**不是 WPF 也不是 WinUI／UWP 的 XAML 不稽核,但會點名**:Avalonia、.NET MAUI、Xamarin.Forms 依根元素的
+**不在這次稽核那個方言裡的 XAML 不稽核,但會點名**:.NET MAUI、Xamarin.Forms 依根元素的
 命名空間認出來,跳過並列出(`report.json` 的 `summary.nonWpfFiles` 與 `summary.nonWpfFileList`,console、
 Markdown、HTML 各一行)。1.12 之前它們被當成 WPF 走完,而且報告裡一個字都沒提 —— 十六進位色碼的對比算法
 本身不分框架,所以那些數字可能剛好是對的,但凡是碰到資源主題、預設色票、選擇器語法的位置都是錯的,

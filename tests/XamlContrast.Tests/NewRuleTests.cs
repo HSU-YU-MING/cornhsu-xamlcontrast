@@ -883,7 +883,7 @@ public class NewRuleTests
             </Grid>
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Empty(r.UnresolvedSites);
         Assert.Equal(ratio, Assert.Single(r.Findings).RatioDark);
     }
@@ -978,7 +978,7 @@ public class NewRuleTests
             """);
         fx.File("Views/Main.xaml", """<Grid Background="#FFFFFF"><TextBlock Foreground="#000000" Text="x"/></Grid>""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Empty(r.UnmatchedLayoutNames);
         Assert.Equal(1, r.UnresolvedBy[UnresolvedReason.InStyleTemplate]);
     }
@@ -995,7 +995,7 @@ public class NewRuleTests
             </Grid>
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(["cardgrid", "Toolbar2"], r.UnmatchedLayoutNames);
         var console = Report.ToConsole(r);
         Assert.Contains("!! config: layout name 'cardgrid' matched no element", console);

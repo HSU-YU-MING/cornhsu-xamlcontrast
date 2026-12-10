@@ -6,35 +6,103 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
-- **`.axaml` is scanned.** It is Avalonia's own file extension, and this tool reads WPF and
-  WinUI/UWP — so scanning it is not about auditing it, it is about **being able to see it**.
-  Before, a real Avalonia project was `files 0` with no mention of the `.axaml` files sitting
-  right there, and that reads exactly like *you pointed me at the wrong folder*. Those files now
-  go down the path added in 1.12: found, named, not audited, exit 3 if that is all there is.
+- **Avalonia is audited, not just named.** 1.12 found Avalonia files, named them and skipped them;
+  1.13 reads them. Measured on SukiUI (219 files): 1.12 resolved **0 colour pairs and exited 3** —
+  the palette could not read a single key, because every one of its theme dictionaries is `.axaml`.
+  **What that cell was missing was never a colour table; it was that the palette never opened the
+  dictionary.** The roadmap entry that called built-in palettes "the cheapest one left" was wrong,
+  and measuring it is what showed that.
 
-  An `.axaml` file is never audited, not even when its namespace is unrecognised. The palette, the
-  named-`Style` index and the converter index are all built from `*.xaml`; measuring a file that
-  is not in that world against those indexes produces a coverage figure that means nothing.
-  Guessing *it is probably WPF* is the option that computes a wrong answer and says nothing.
+  **One dialect is audited per run, and the report says which** (`summary.auditedDialect`, and a
+  console line on non-WPF runs). The dialect with more files wins; a tie goes to WPF, which preserves
+  1.12's answer for every existing project. Files in the other dialect are still listed one by one,
+  so "not audited" never reads as "audited and fine". A mixed project can declare it: `"dialect"`
+  in the config file, `"wpf"` or `"avalonia"`.
 
-  **Nothing else changed.** The palette, named-`Style`, converter and theme-library indexes still
-  enumerate `*.xaml` only — deliberately, because they all read WPF semantics. The blind spot the
-  1.12 code comment wrote down (in a mixed project, Avalonia `.xaml` dictionaries still feed the
-  WPF palette) is **still there and still documented**: fixing it changes palette key counts and
-  the detection description, so it is `PaletteDetector`'s own change, not something to smuggle in
-  here. A test pins that a WPF project's numbers do not move.
+  The decision is computed **once for the whole project** (`DialectScope`) and handed to every index,
+  so the palette, the named-`Style` index, the converter index and the theme-library index all see
+  the same set of files. Deciding per file would let them disagree about what the project is — the
+  kind of mismatch nothing would ever go red for.
 
+  **Avalonia's selector styles are read** (`<Style Selector="…">`: `^` nesting, `Classes`,
+  `ControlTheme`), and the bar there is **honesty, not reach**. The false alarm that drove it:
+  SukiUI's `TextBox.axaml:96` has `Foreground="White"` inside `<Button Classes="Rounded Flat">`,
+  and `Button.axaml:330`'s `<Style Selector="^.Flat">` paints that button with the accent colour.
+  Without reading selector styles the button looks like it has no background, the white text is
+  matched against the **grandparent**, and the tool reports a confident `light-fails` 1.03:1.
+  Both ratios check out by hand — **the arithmetic was right; the backdrop was invented.**
+  Where the painted value cannot be determined (selectors disagree, the selector cannot be read, it
+  paints inside a template, or the `ControlTheme` is reached by name rather than by type) the pair
+  is reported unresolved and **the walk stops** — it is never attributed to an ancestor.
+  Pseudo-classes (`:pointerover`) are deliberately not unknowns: 1124 of 2066 surveyed selectors
+  carry one, and treating states as unknowns would make nearly every control unresolved, which is
+  how a gate that always fires gets switched off.
+
+  **Upgrading.** An Avalonia project's numbers change completely, and some of them go **down**:
+  SukiUI goes from 201 pairs / 32 fails / exit 1 to **95 pairs / exit 3**, with **no new finding of
+  any kind** — the difference is withdrawn claims, not discovered ones (the same shape as 1.11's
+  `bound-content`). Spot-checked by hand: `CardsView.axaml:88`'s `TextBlock` sits directly inside
+  `<suki:GlassCard>`, so the old answer's "background = the window's `{SukiStrongBackground}`" was
+  simply false. Low coverage on an Avalonia **control library** is the expected shape, not a
+  regression — the WPF control libraries in the corpus resolve 3.9% (MahApps) and 1.8% (QuickLook).
+  Avalonia's built-in Fluent and Simple palettes are **not** bundled yet, so keys only those themes
+  define read as `unknown-palette-key`.
+
+  **WPF output is unchanged, byte for byte**, and that was the hard condition on this version rather
+  than an afterthought: 20 projects (17 corpus + 3 snapshots) are identical finding by finding,
+  WinUI Gallery included. Three corpus entries' numbers did move, all three verified and all three
+  because `*.axaml` is now checked out: **ILSpy has migrated to Avalonia** (1.12 saw 22 of its 477
+  files and resolved nothing, exit 3; now 57 files, 16 pairs, exit 0), **v2rayN** ships both
+  front-ends so the Avalonia half wins the count and the WPF half is named, and **HandyControl**
+  moved only `files` (332 → 477, its in-repo Avalonia port becoming visible) with every pair and
+  fail identical.
+
+- **New unresolved reason `avalonia-selector`** (open set, freeze face 3; consumers that do not know
+  it send `other`). `/template/` ambiguity deliberately reuses the **existing** `template-painted`
+  instead of a second new name: 60 of SukiUI's 109 ambiguous positions are `GlassCard`, whose every
+  variant paints `/template/ Border.GlassCardBorderPartCard`, and folding those into a new reason
+  would make a blind spot that has had a name since 1.6 look like something this version introduced.
+
+- **New config property `dialect`** (`"wpf"` | `"avalonia"`, freeze face 5) and **new JSON field
+  `summary.auditedDialect`** (freeze face 3; `schemaVersion` stays 6, since 1.x only adds).
+  Without that field an Avalonia project's report and a WPF project's report look identical.
+
+- **Six Avalonia projects join the corpus** (`baselines/corpus/`), pinned to the same commits
+  XamlKeys uses: the framework itself, Avalonia.Samples, SukiUI, Semi.Avalonia, FluentAvalonia and
+  Ursa. The 17 existing entries prove **nothing** about this path, and "the corpus did not move" is
+  exactly the signal that let a dead code path ship in 1.8. `verify-corpus.ps1` now sparse-checks
+  out both extensions, and it re-sets that pattern on every run — written inside the clone-init
+  guard it would never reach an existing clone, and the new entries would have passed by scanning
+  nothing.
+
+  ⚠ **That pattern list had been out of step since 1.12**, which added `*.axaml` to `AuditPatterns`
+  while the corpus still checked out `*.xaml` only — so the clones held no `.axaml` at all and the
+  corpus reported “identical, finding by finding” for a change it structurally could not see. Adding
+  the pattern is what surfaced ILSpy’s migration. Same signal as the dead code path that shipped in
+  1.8, so the signal cannot be used to tell the two apart: **when what the tool reads changes, the
+  corpus patterns change with it, and the run afterwards has to show a difference.**
+
+- **Avalonia’s built-in Fluent and Simple palettes are deliberately NOT bundled**, the same way MahApps
+  has no table. This reverses the roadmap entry that called them “the cheapest one left” — the second
+  time measurement overturned that entry in this version. Checked key by key, the built-in themes’ 1206
+  `x:Key`s against what six corpus projects cannot resolve: SukiUI **0 of 25**, Ursa **0 of 21**,
+  FluentAvalonia 1 of 23, Semi.Avalonia 1 of 2, Avalonia.Samples 0 of 0, and Avalonia’s own repo 15 of
+  21. **Two keys across all five third-party projects** — SukiUI’s 25 are its demo’s own illustration
+  keys (`CamAluH`, `SkAxle`, `FnBlurDisc`), which no table of Avalonia’s would hold.
+
+  And the one key that blocks the most positions, `SystemControlHighlightAccentBrush` (107), resolves to
+  `{DynamicResource SystemAccentColor}` — which the theme files never define, because the operating
+  system supplies the user’s accent colour. By this tool’s existing rule it would land in the `runtime`
+  bucket with no value, so **those 107 positions stay unresolved with the table in place**. Net of
+  accent-derived keys, roughly 20 positions would resolve, nearly all inside the framework’s own
+  repository. What limits an Avalonia project is `ControlTheme` and template structure, not the palette.
+  `AvaloniaBuiltInPalettesAreNotBundledOnPurpose` pins the behaviour, so adding a table later goes red.
 - **`--rules` now says which frameworks it reads**, in the same place it says what it checks:
-  `WPF, WinUI/UWP` under *reads*, and `Avalonia, .NET MAUI, Xamarin.Forms` under *found, named,
-  not audited*. The contrast maths is framework-independent, so a hex colour would compute the same
-  anywhere; what is not portable is everything around it — Avalonia's theme variants, built-in
-  palettes and selector syntax are another system, and a run that quietly used WPF's would get
-  those positions wrong with nothing to tell you so.
+  `WPF, WinUI/UWP, Avalonia` under *reads*, `.NET MAUI, Xamarin.Forms` under *found, named, not
+  audited*. It also states the one-dialect-per-run rule, what Avalonia support does and does not
+  reach, and that **.NET MAUI** needs `AppThemeBinding` first — a different mechanism from
+  `ThemeDictionaries` — before dark and light mean anything there.
 
-  The section also records what each one would actually take: **Avalonia** is the cheapest left —
-  its Fluent and Simple palettes in the same shape as the bundled WinUI and WPF-UI ones, plus
-  `ThemeVariant` mapped onto the dark and light columns. **.NET MAUI** needs `AppThemeBinding`
-  first, a different mechanism from `ThemeDictionaries`, before dark and light mean anything there.
 - **`--rules`: print what this tool checks, without auditing anything.** The last of the four tools'
   CLI differences; all four can now be asked what they look for in one line.
 

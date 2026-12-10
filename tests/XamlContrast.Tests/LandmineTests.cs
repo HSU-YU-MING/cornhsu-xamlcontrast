@@ -360,7 +360,7 @@ public class LandmineTests
               <Color x:Key="Typo">#FF0000A</Color>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.True(d.Palette.Entries.ContainsKey("Fg"));
         Assert.False(d.Palette.Entries.ContainsKey("Typo"));
     }
@@ -375,7 +375,7 @@ public class LandmineTests
             ("Accent", "#42A5F5", "#1D6FC4"),
             ("Typo", "#FF0000A", "#FFFFFF"),
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.CSharp, d.Mode);
         Assert.Equal(3, d.Palette.Count);
         Assert.False(d.Palette.Entries.ContainsKey("Typo"));
@@ -412,7 +412,7 @@ public class LandmineTests
             </ResourceDictionary>
             """);
         Assert.Contains(neutralIsDark ? "light" : "dark", fx.Root); // 前提：專案所在路徑真的帶著提示字樣
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.Equal(("#111111", "#FAFAFA"), d.Palette.Entries["BackgroundBrush"]);
         Assert.Equal(("#EEEEEE", "#212121"), d.Palette.Entries["TextBrush"]);
@@ -446,7 +446,7 @@ public class LandmineTests
               <SolidColorBrush x:Key="Surface" Color="#FAFAFA"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#EEEEEE", "#212121"), d.Palette.Entries["Text"]);   // 不是子 App 的 #123456
         Assert.Equal(("#654321", "#654321"), d.Palette.Entries["Sub.One"]); // 中性檔補洞仍有效
         Assert.Contains("conflicting values", d.Description);               // 同鍵不同值要明講
@@ -468,7 +468,7 @@ public class LandmineTests
             """);
         fx.File(ToolConfig.FileName, config);
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(expected, Assert.Single(r.Findings).Category);
     }
 
@@ -516,9 +516,9 @@ public class LandmineTests
             """);
         var fwd = fx.Root.Replace(Path.DirectorySeparatorChar, '/');
         Assert.Contains('/', fwd); // 前提：root 真的是正斜線寫法
-        var det = PaletteDetector.Detect(fwd);
+        var det = PaletteDetector.Detect(fwd, DialectScope.Survey(fwd));
         Assert.Contains("2 application scope(s) resolved separately", det.Description);
-        var r = Auditor.Run(fwd, det);
+        var r = Auditor.Run(fwd, DialectScope.Survey(fwd), det);
         Assert.Equal(Wcag.Contrast("#EEEEEE", "#111111"), Assert.Single(r.Findings, f => f.File == "MainApp/Main.xaml").RatioDark);
         Assert.Equal(Wcag.Contrast("#212121", "#FAFAFA"), Assert.Single(r.Findings, f => f.File == "Tools/SubApp/Main.xaml").RatioDark);
     }
@@ -578,7 +578,7 @@ public class LandmineTests
             </UserControl>
             """);
         var fwd = fx.Root.Replace(Path.DirectorySeparatorChar, '/'); // 照 CLI 的傳法
-        var r = Auditor.Run(fwd, PaletteDetector.Detect(fwd));
+        var r = Auditor.Run(fwd, DialectScope.Survey(fwd), PaletteDetector.Detect(fwd, DialectScope.Survey(fwd)));
         var shared = Assert.Single(r.Findings, f => f.File == "Shared/Control.xaml");
         Assert.Equal(21.0, shared.RatioDark);
         var site = Assert.Single(r.UnresolvedSites);

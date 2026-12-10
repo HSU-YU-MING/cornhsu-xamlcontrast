@@ -483,7 +483,7 @@ public class ParseRuleTests
               <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#FFFFFF", "#FFFFFF"), d.Palette.Entries["Bg"]);
         Assert.Equal(("#000080", "#000080"), d.Palette.Entries["Fg"]);
         Assert.Equal(("#008080", "#008080"), d.Palette.Entries["Accent"]);
@@ -551,7 +551,7 @@ public class ParseRuleTests
               <SolidColorBrush x:Key="Accent" Color="{x:Static Colors.Teal}"/>
             </ResourceDictionary>
             """); // 色盤門檻是 3 個鍵
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#000080", "#000080"), d.Palette.Entries["Fg"]);
         Assert.Equal(("#FFFFFF", "#FFFFFF"), d.Palette.Entries["Bg"]);
         Assert.Equal(("#008080", "#008080"), d.Palette.Entries["Accent"]);

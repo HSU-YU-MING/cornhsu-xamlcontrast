@@ -152,7 +152,7 @@ public class MarkdownInjectionTests
         fx.File("Main.xaml", """<Grid Background="#FFFFFF"><TextBlock Foreground="#111111" Text="x"/></Grid>""");
         var cfg = ToolConfig.Load(fx.Root);
 
-        var md = Report.ToMarkdown(Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg), 0);
+        var md = Report.ToMarkdown(Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg), 0);
 
         Assert.Contains("matched no element", md);
         Assert.Contains(name, md);
@@ -189,7 +189,7 @@ public class MarkdownInjectionTests
         fx.File("Main.xaml", """<Grid Background="#FFFFFF"><TextBlock Foreground="#111111" Text="x"/></Grid>""");
         var cfg = ToolConfig.Load(fx.Root);
 
-        var md = Report.ToMarkdown(Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg), 0);
+        var md = Report.ToMarkdown(Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg), 0);
 
         Assert.Contains("layout name `A|B` matched no element", md);
     }

@@ -1,0 +1,152 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: semi-avalonia
+repo: https://github.com/irihitech/Semi.Avalonia
+commit: ec2ac0f9562cf16ae6bfbb948773df9893739f44
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 905
+single-theme: False
+files: 329
+pairs: 53
+coverage: 46.1
+unresolved: 62
+skipped: 0
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 31
+warn: 9
+ok: 13
+decorative: 0
+unresolved-by.avalonia-selector: 9
+unresolved-by.bound-or-gradient: 3
+unresolved-by.no-ancestor-background: 2
+unresolved-by.translucent-uncomposited: 40
+unresolved-by.unknown-palette-key: 8
+unknown-keys.SemiColorAIGeneral: 7
+unknown-keys.SystemControlHighlightAccentBrush: 1
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  fail  src/Semi.Avalonia.ColorPicker/Controls/ColorView.axaml:143  Style[(anonymous)]/base  {DynamicResource ColorViewRadioButtonCheckedForeground} on {ColorViewRadioButtonCheckedBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:206  Style[(anonymous)]/base  {DynamicResource ButtonSolidPrimaryPressedForeground} on {ButtonSolidPrimaryPressedBackground}  1.52/7.58  dark-fails
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:213  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:222  Style[(anonymous)]/base  {DynamicResource ButtonSolidPrimaryPressedForeground} on {ButtonSolidPrimaryPressedBackground}  1.52/7.58  dark-fails
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:229  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSecondaryBackground}  2.32/3.21  both-low
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:259  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSuccessBackground}  2.24/2.72  both-low
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:274  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidWarningBackground}  1.84/2.42  both-low
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:289  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidDangerBackground}  2.73/3.73  both-low
+F  fail  src/Semi.Avalonia/Controls/Button.axaml:337  Style[(anonymous)]/base  {DynamicResource ButtonSolidDisabledForeground} on {ButtonSolidDisabledBackground}  2.87/2.09  both-low
+F  fail  src/Semi.Avalonia/Controls/Label.axaml:418  Style[(anonymous)]/base  {DynamicResource LabelTagColorfulGhostForeground} on {LabelTagColorfulGhostBackground}  2.87/4.23  both-low
+F  fail  src/Semi.Avalonia/Controls/Label.axaml:423  Style[(anonymous)]/base  {DynamicResource LabelTagColorfulSolidForeground} on {LabelTagColorfulSolidBackground}  2.87/4.23  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:150  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:239  Style[(anonymous)]/base  {DynamicResource ButtonSolidDisabledForeground} on {ButtonSolidDisabledBackground}  2.87/2.09  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:249  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:267  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:277  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSecondaryBackground}  2.32/3.21  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:297  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSuccessBackground}  2.24/2.72  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:307  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidWarningBackground}  1.84/2.42  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:317  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidDangerBackground}  2.73/3.73  both-low
+F  fail  src/Semi.Avalonia/Controls/SplitButton.axaml:328  Style[(anonymous)]/base  {DynamicResource ButtonSolidDisabledForeground} on {ButtonSolidDisabledBackground}  2.87/2.09  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:104  Style[(anonymous)]/base  {DynamicResource ButtonSolidPrimaryPressedForeground} on {ButtonSolidPrimaryPressedBackground}  1.52/7.58  dark-fails
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:111  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSecondaryBackground}  2.32/3.21  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:141  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidSuccessBackground}  2.24/2.72  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:156  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidWarningBackground}  1.84/2.42  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:171  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidDangerBackground}  2.73/3.73  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:219  Style[(anonymous)]/base  {DynamicResource ButtonSolidDisabledForeground} on {ButtonSolidDisabledBackground}  2.87/2.09  both-low
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:73  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:88  Style[(anonymous)]/base  {DynamicResource ButtonSolidPrimaryPressedForeground} on {ButtonSolidPrimaryPressedBackground}  1.52/7.58  dark-fails
+F  fail  src/Semi.Avalonia/Controls/ToggleButton.axaml:95  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidPrimaryBackground}  2.47/5.00  dark-fails
+F  fail  src/Semi.Avalonia/Controls/WindowDrawnDecorations.axaml:149  Style[(anonymous)]/base  {DynamicResource CaptionButtonCloseForeground} on {CaptionButtonClosePointeroverBackground}  2.09/5.12  dark-fails
+F  fail  src/Semi.Avalonia/Controls/WindowDrawnDecorations.axaml:153  Style[(anonymous)]/base  {DynamicResource CaptionButtonCloseForeground} on {CaptionButtonClosePressedBackground}  1.60/7.00  dark-fails
+F  ok  demo/Semi.Avalonia.Demo/Pages/DrawerPageDemo.axaml:92  TextBlock  {DynamicResource SemiColorPrimary} on {DrawerPageBackground}  7.30/5.00  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:165  TextBlock  {DynamicResource WindowTextColor} on {WindowColor}  16.29/16.29  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:174  TextBlock  {DynamicResource WindowTextColor} on {WindowColor}  16.29/16.29  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:183  TextBlock  {DynamicResource HotlightColor} on {WindowColor}  11.50/11.50  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:193  TextBlock  {DynamicResource GrayTextColor} on {WindowColor}  6.69/6.69  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:202  TextBlock  {DynamicResource HighlightTextColor} on {HighlightColor}  7.89/7.89  
+F  ok  demo/Semi.Avalonia.Demo/Pages/HighContrastDemo.axaml:225  TextBlock  {DynamicResource ButtonTextColor} on {ButtonFaceColor}  16.29/16.29  
+F  ok  demo/Semi.Avalonia.Demo/Pages/PipsPagerDemo.axaml:32  TextBlock  #1C1F23 on #EAF5FF  14.97/14.97  
+F  ok  demo/Semi.Avalonia.Demo/Pages/PipsPagerDemo.axaml:39  TextBlock  #1C1F23 on #F9F9F9  15.71/15.71  
+F  ok  demo/Semi.Avalonia.Demo/Pages/PipsPagerDemo.axaml:46  TextBlock  #1C1F23 on #FFF8EA  15.65/15.65  
+F  ok  demo/Semi.Avalonia.Demo/Pages/PipsPagerDemo.axaml:53  TextBlock  #1C1F23 on #FEF2ED  15.07/15.07  
+F  ok  demo/Semi.Avalonia.Demo/Pages/PipsPagerDemo.axaml:60  TextBlock  #1C1F23 on #F0F5FF  15.13/15.13  
+F  ok  src/Semi.Avalonia/Controls/Label.axaml:407  Style[(anonymous)]/base  {DynamicResource LabelTagSolidWhiteForeground} on {LabelTagSolidWhiteBackground}  7.52/16.54  
+F  warn  src/Semi.Avalonia/Controls/Button.axaml:244  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidTertiaryBackground}  3.35/5.00  dark-fails
+F  warn  src/Semi.Avalonia/Controls/Calendar.axaml:171  Style[(anonymous)]/base  {DynamicResource CalendarItemCalendarButtonSelectedForeground} on {CalendarItemCalendarButtonSelectedBackground}  3.93/5.00  both-low
+F  warn  src/Semi.Avalonia/Controls/Calendar.axaml:238  Style[(anonymous)]/base  {DynamicResource CalendarItemCalendarDayButtonSelectedForeground} on {CalendarItemCalendarDayButtonSelectedBackground}  3.93/5.00  both-low
+F  warn  src/Semi.Avalonia/Controls/Label.axaml:353  Style[(anonymous)]/base  {DynamicResource LabelTagSolidForeground} on {LabelTagSolidGreyBackground}  3.35/5.00  dark-fails
+F  warn  src/Semi.Avalonia/Controls/Label.axaml:413  Style[(anonymous)]/base  {DynamicResource LabelTagColorfulLightForeground} on {LabelTagColorfulLightBackground}  4.76/3.73  both-low
+F  warn  src/Semi.Avalonia/Controls/ListBox.axaml:283  Style[(anonymous)]/base  {DynamicResource RadioButtonButtonCheckedForeground} on {RadioButtonButtonCheckedBackground}  3.93/5.00  both-low
+F  warn  src/Semi.Avalonia/Controls/RadioButton.axaml:185  Style[(anonymous)]/base  {DynamicResource RadioButtonButtonCheckedForeground} on {RadioButtonButtonCheckedBackground}  3.93/5.00  both-low
+F  warn  src/Semi.Avalonia/Controls/SplitButton.axaml:287  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidTertiaryBackground}  3.35/5.00  dark-fails
+F  warn  src/Semi.Avalonia/Controls/ToggleButton.axaml:126  Style[(anonymous)]/base  {DynamicResource ButtonSolidForeground} on {ButtonSolidTertiaryBackground}  3.35/5.00  dark-fails
+# U  原因  檔案:行  值
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/ContentPageDemo.axaml:13  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/IconDemo.axaml:65  Button
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/PathIconDemo.axaml:29  PathIcon
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/ScrollViewerDemo.axaml:23  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/ScrollViewerDemo.axaml:24  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/ScrollViewerDemo.axaml:25  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/ScrollViewerDemo.axaml:26  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Pages/TabbedPageDemo.axaml:13  ScrollViewer
+U  avalonia-selector  demo/Semi.Avalonia.Demo/Views/MainView.axaml:85  ScrollViewer
+U  bound-or-gradient  demo/Semi.Avalonia.Demo/Pages/Overview.axaml:72  {Binding #color.Color, Converter={StaticResource ColorToBrushConverter}, Mode=TwoWay}
+U  bound-or-gradient  demo/Semi.Avalonia.Demo/Pages/PaletteDemo.axaml:68  {Binding TextBrush}
+U  bound-or-gradient  demo/Semi.Avalonia.Demo/Pages/PaletteDemo.axaml:92  {Binding TextBrush}
+U  no-ancestor-background  src/Semi.Avalonia.ColorPicker/Controls/ColorPicker.axaml:478  {DynamicResource TextBlockDefaultForeground}
+U  no-ancestor-background  src/Semi.Avalonia/Controls/TableView.axaml:98  {DynamicResource TableViewLineBrush}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Button.axaml:377  {DynamicResource ButtonOutlineBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Button.axaml:392  {DynamicResource ButtonBorderlessBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Calendar.axaml:233  {DynamicResource CalendarItemCalendarDayButtonTodayBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ComboBox.axaml:322  {DynamicResource ComboBoxItemPointeroverBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ComboBox.axaml:327  {DynamicResource ComboBoxItemFocusBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ComboBox.axaml:336  {DynamicResource ComboBoxItemPressedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/DateTimePickerShared.axaml:94  {DynamicResource DateTimePickerFlyoutButtonPointeroverBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/DateTimePickerShared.axaml:99  {DynamicResource DateTimePickerFlyoutButtonPressedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:133  {DynamicResource TextBlockCodeBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:215  {DynamicResource LabelTagLightGreyBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:219  {DynamicResource LabelTagLightRedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:223  {DynamicResource LabelTagLightPinkBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:227  {DynamicResource LabelTagLightPurpleBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:231  {DynamicResource LabelTagLightVioletBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:235  {DynamicResource LabelTagLightIndigoBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:239  {DynamicResource LabelTagLightBlueBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:243  {DynamicResource LabelTagLightLightBlueBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:247  {DynamicResource LabelTagLightCyanBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:251  {DynamicResource LabelTagLightTealBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:255  {DynamicResource LabelTagLightGreenBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:259  {DynamicResource LabelTagLightLightGreenBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:263  {DynamicResource LabelTagLightLimeBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:267  {DynamicResource LabelTagLightYellowBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:271  {DynamicResource LabelTagLightAmberBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:275  {DynamicResource LabelTagLightOrangeBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:279  {DynamicResource LabelTagLightGreyBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/Label.axaml:284  Transparent
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ListBox.axaml:517  {DynamicResource RadioButtonCardCheckedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ListBox.axaml:65  {DynamicResource ListBoxItemDisabledBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ListBox.axaml:74  {DynamicResource ListBoxItemPointeroverBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ListBox.axaml:80  {DynamicResource ListBoxItemPressedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ListBox.axaml:86  {DynamicResource ListBoxItemSelectedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/RadioButton.axaml:412  {DynamicResource RadioButtonCardCheckedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/SplitButton.axaml:116  {DynamicResource ButtonDefaultBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/SplitButton.axaml:234  {DynamicResource ButtonDefaultBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/SplitButton.axaml:357  {DynamicResource ButtonOutlineBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/SplitButton.axaml:372  Transparent
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/TabStrip.axaml:200  {DynamicResource TabItemButtonHeaderSelectedBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/Controls/ToggleButton.axaml:265  {DynamicResource ButtonOutlineBackground}
+U  translucent-uncomposited  src/Semi.Avalonia/DeprecateThemes.axaml:133  {DynamicResource ButtonBorderlessBackground}
+U  unknown-palette-key  demo/Semi.Avalonia.Demo/Pages/CarouselPageDemo.axaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  src/Semi.Avalonia/Controls/Button.axaml:306  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/Button.axaml:321  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/Label.axaml:427  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/Label.axaml:430  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/Label.axaml:435  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/ToggleButton.axaml:188  SemiColorAIGeneral
+U  unknown-palette-key  src/Semi.Avalonia/Controls/ToggleButton.axaml:203  SemiColorAIGeneral

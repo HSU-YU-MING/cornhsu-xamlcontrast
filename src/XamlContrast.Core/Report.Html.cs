@@ -67,7 +67,7 @@ public static partial class Report
         }
         foreach (var n in r.UnmatchedLayoutNames)
             Alert(sb, L.Note("Config: layout name matched no element"), $"'{n}' — names are matched exactly (case-sensitive, without a namespace prefix).");
-        foreach (var f in r.NonWpfFiles) Alert(sb, L.Note("Not audited"), f + " — this tool reads WPF and WinUI/UWP only.");
+        foreach (var f in r.NonWpfFiles) Alert(sb, L.Note("Not audited"), f + " — a XAML dialect this run did not audit.");
         foreach (var e in r.ParseErrors) Alert(sb, L.Note("Parse failed"), e + " — this file is missing from the audit below.");
         foreach (var w in r.InvalidIgnores) Alert(sb, L.Note("Ignore comment not applied"), w);
         if (ctx.ExitCode == 3 && CoverageHint(r) is { } hint)

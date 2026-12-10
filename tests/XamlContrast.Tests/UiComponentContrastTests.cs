@@ -14,7 +14,7 @@ public class UiComponentContrastTests
     private static AuditResult Run(Fixture fx, string? config = On)
     {
         if (config is not null) fx.File(ToolConfig.FileName, config);
-        return Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root), ToolConfig.Load(fx.Root));
+        return Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root)), ToolConfig.Load(fx.Root));
     }
 
     private static List<Finding> Components(AuditResult r) => [.. r.Findings.Where(f => f.Component is not null)];

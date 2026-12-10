@@ -53,7 +53,7 @@ public class NotEvaluatedVisibilityTests
             </Grid>
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        return Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        return Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
     }
 
     [Fact]

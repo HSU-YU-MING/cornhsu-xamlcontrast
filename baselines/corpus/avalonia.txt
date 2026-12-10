@@ -1,0 +1,1453 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: avalonia
+repo: https://github.com/AvaloniaUI/Avalonia
+commit: 8035f14fd356beb7d7e7d8243dc8ce98dfc27551
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 951
+single-theme: False
+files: 563
+pairs: 421
+coverage: 30.2
+unresolved: 974
+skipped: 13
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 89
+warn: 45
+ok: 261
+decorative: 26
+unresolved-by.avalonia-selector: 516
+unresolved-by.bound-or-gradient: 95
+unresolved-by.in-style-template: 2
+unresolved-by.no-ancestor-background: 29
+unresolved-by.over-sibling-content: 87
+unresolved-by.translucent-uncomposited: 91
+unresolved-by.unknown-palette-key: 154
+unknown-keys.AccentButtonBackgroundPointerOver: 2
+unknown-keys.AccentButtonBackgroundPressed: 2
+unknown-keys.AccentFillColorDefaultBrush: 6
+unknown-keys.AccentFillColorTertiaryBrush: 2
+unknown-keys.ButtonBackgroundDisabled: 2
+unknown-keys.ButtonBackgroundPointerOver: 2
+unknown-keys.ButtonBackgroundPressed: 2
+unknown-keys.CatalogAccentForeground: 1
+unknown-keys.CatalogBaseHighColor: 6
+unknown-keys.CatalogSubtleForeground: 3
+unknown-keys.HyperlinkButtonForegroundPointerOver: 2
+unknown-keys.HyperlinkButtonForegroundPressed: 2
+unknown-keys.SplitButtonBackgroundCheckedPointerOver: 2
+unknown-keys.SplitButtonBackgroundCheckedPressed: 4
+unknown-keys.SystemAccentColor: 1
+unknown-keys.SystemControlHighlightAccentBrush: 107
+unknown-keys.SystemControlHighlightListAccentHighBrush: 1
+unknown-keys.SystemControlHighlightListAccentLowBrush: 2
+unknown-keys.SystemControlHighlightListAccentMediumBrush: 1
+unknown-keys.TabbedPageTabItemHeaderForegroundSelected: 2
+unknown-keys.ToggleButtonBackgroundCheckedPointerOver: 2
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  decorative  samples/ControlCatalog/Pages/CanvasPage.xaml:19  Ellipse  Green on #FFFF00  4.78/4.78  
+F  decorative  samples/ControlCatalog/Pages/CanvasPage.xaml:20  Path  Orange on #FFFF00  1.84/1.84  
+F  decorative  samples/ControlCatalog/Pages/CanvasPage.xaml:21  Path  OrangeRed on #FFFF00  3.20/3.20  
+F  decorative  samples/ControlCatalog/Pages/CanvasPage.xaml:34  Polygon  Violet on #FFFF00  2.16/2.16  
+F  decorative  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:452  Path  #3525CD on #FFFFFF  9.14/9.14  
+F  decorative  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:482  Path  #B84B00 on #FFFFFF  5.19/5.19  
+F  decorative  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:495  Path  #464555 on #EDEEF0  8.07/8.07  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:147  Ellipse  #22C55E on #FFFFFF  2.28/2.28  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:169  Ellipse  #137fec on #FFFFFF  3.98/3.98  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:191  Ellipse  #93C5FD on #FFFFFF  1.80/1.80  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:166  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:172  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:205  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:211  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:244  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:250  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:148  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:153  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:179  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:184  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:212  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:217  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:241  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:246  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:270  Path  #64748b on #1A1A1A  3.66/3.66  
+F  decorative  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:275  Path  #64748b on #1A1A1A  3.66/3.66  
+F  fail  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:250  TextBlock  #33FFFFFF on #221710  1.88/1.88  both-low
+F  fail  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:267  TextBlock  #33FFFFFF on #221710  1.88/1.88  both-low
+F  fail  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:284  TextBlock  #33FFFFFF on #221710  1.88/1.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:195  TextBlock  White on #C8956C  2.63/2.63  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:102  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:113  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:134  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:145  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:166  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:17  TextBlock  #FFD700 on #FFFFFF  1.40/1.40  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:189  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:192  TextBlock  #FF9800 on #FFFFFF  2.16/2.16  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:215  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:218  TextBlock  #FF9800 on #FFFFFF  2.16/2.16  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:38  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:49  TextBlock  #C0C0C0 on #FFFFFF  1.82/1.82  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:70  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:118  TextBlock  #FF9800 on #FFFFFF  2.16/2.16  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:60  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:89  TextBlock  #8BC34A on #FFFFFF  2.10/2.10  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:103  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:128  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:131  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:166  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:188  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:210  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:15  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:150  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:169  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:18  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:188  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:207  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:22  TextBlock  #4CAF50 on #FFFFFF  2.78/2.78  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:25  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:36  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:39  TextBlock  #FFC107 on #FFFFFF  1.63/1.63  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:43  TextBlock  #FFC107 on #FFFFFF  1.63/1.63  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:46  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:57  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:67  TextBlock  #90A4AE on #FFFFFF  2.59/2.59  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:129  TextBlock  White on #0DCCF2  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:136  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:14  TextBlock  #8a9ba3 on #F5F8F8  2.69/2.69  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:143  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:24  TextBlock  #0dccf2 on #FFFFFF  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:282  TextBlock  #0dccf2 on #FFFFFF  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:289  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:305  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:324  TextBlock  #0dccf2 on #FFFFFF  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:331  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:347  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:104  TextBlock  #0dccf2 on #F5F8F8  1.80/1.80  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:150  TextBlock  White on #0DCCF2  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:36  TextBlock  #0dccf2 on #FFFFFF  1.92/1.92  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:39  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:60  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:75  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:91  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:101  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:141  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:18  TextBlock  #8a9ba3 on #FFFFFF  2.88/2.88  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:143  TextBlock  #555555 on {FlixSurface}  2.47/2.47  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:145  TextBlock  #555555 on {LAvenirDark}  2.50/2.50  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:118  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:144  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:170  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:92  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:138  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:143  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:148  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:68  TextBlock  #94A3B8 on #FFFFFF  2.56/2.56  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:189  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:199  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:209  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:219  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:43  TextBlock  #ad2bee on #33AD2BEE over #2D1B4E  2.60/2.60  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:77  TextBlock  #ad2bee on #33AD2BEE over #2D1B4E  2.60/2.60  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:36  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:48  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:60  TextBlock  #7856a8 on #2D1B4E  2.68/2.68  both-low
+F  fail  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:200  TextBlock  White on #0EA5E9  2.77/2.77  both-low
+F  fail  samples/ControlCatalog/Pages/TabbedPage/TabbedPageTransitionsPage.xaml:55  TextBlock  White ×0.85 on #34C77B  1.95/1.95  both-low
+F  fail  samples/IntegrationTestApp/Pages/DragDropPage.axaml:35  TextBlock  White on #6495ED  2.97/2.97  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:109  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:56  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:71  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:78  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:84  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  fail  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:90  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeBorderHighColor}  1.94/1.66  both-low
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:139  TextBlock  #191C1E on #F8F9FB  16.26/16.26  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:150  TextBlock  #191C1E on #F8F9FB  16.26/16.26  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:152  TextBlock  #4F46E5 on #F8F9FB  5.97/5.97  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:161  TextBlock  #191C1E on #F8F9FB  16.26/16.26  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:163  TextBlock  #B84B00 on #F8F9FB  4.93/4.93  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:455  TextBlock  #191C1E on #FFFFFF  17.13/17.13  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:485  TextBlock  #B84B00 on #FFFFFF  5.19/5.19  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:498  TextBlock  #464555 on #EDEEF0  8.07/8.07  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:540  Button  #3525CD on #FFFFFF  9.14/9.14  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:71  TextBlock  White on #3525CD  9.14/9.14  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:50  TextBlock  #92400E on #FDE68A  5.69/5.69  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:64  TextBlock  #1E3A5F on #BFDBFE  8.10/8.10  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:66  TextBlock  #1E3A5F ×0.8 on #BFDBFE  4.97/4.97  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:78  TextBlock  #14532D on #BBF7D0  7.52/7.52  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:80  TextBlock  #14532D ×0.8 on #BBF7D0  4.61/4.61  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:92  TextBlock  #C7D2FE on #1E1B4B  10.72/10.72  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:94  TextBlock  #C7D2FE ×0.8 on #1E1B4B  7.30/7.30  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:251  TextBlock  White on #221710  17.53/17.53  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:253  TextBlock  #80FFFFFF on #221710  5.22/5.22  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:268  TextBlock  White on #221710  17.53/17.53  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:270  TextBlock  #80FFFFFF on #221710  5.22/5.22  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:285  TextBlock  White on #221710  17.53/17.53  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:287  TextBlock  #80FFFFFF on #221710  5.22/5.22  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:65  TextBlock  White on #DD221710 over #221710  17.53/17.53  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:70  TextBlock  #80FFFFFF on #18FFFFFF over #DD221710 over #221710  4.58/4.58  
+F  ok  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:74  TextBlock  #f47b25 on #33F47B25 over #DD221710 over #221710  4.63/4.63  
+F  ok  samples/ControlCatalog/Pages/CommandBar/CommandBarCustomizationPage.xaml:113  CommandBar  White on #0078D4  4.53/4.53  
+F  ok  samples/ControlCatalog/Pages/CommandBar/CommandBarCustomizationPage.xaml:119  CommandBar  White on #1C1C1E  17.01/17.01  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:82  TextBox  {StaticResource NavText} on {NavSearchBg} over {NavPaneBg}  14.35/14.35  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/DrawerPageFirstLookPage.xaml:43  TextBlock  White on #1976D2  4.60/4.60  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:204  TextBlock  White on {EcoDrawerBg}  15.08/15.08  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:206  TextBlock  {StaticResource EcoAccent} on {EcoDrawerBg}  5.42/5.42  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:73  TextBlock  {StaticResource EcoAccent} on {EcoDrawerBg}  5.42/5.42  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:80  TextBlock  {StaticResource EcoMuted} on {EcoDrawerBg}  5.82/5.82  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:128  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:160  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:185  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:201  TextBlock  #2E7D32 on #144CAF50 over #FFFFFF  4.78/4.78  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:211  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:227  TextBlock  #2E7D32 on #144CAF50 over #FFFFFF  4.78/4.78  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:32  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:64  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:96  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:115  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:28  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:57  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:86  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:226  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:241  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:147  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:166  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:185  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:204  TextBlock  #1A2E1C on #FFFFFF  14.47/14.47  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:114  TextBlock  #0d1f22 on {ModernBg}  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:128  TextBlock  #0d1f22 on {ModernBg}  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:142  TextBlock  #0d1f22 on {ModernBg}  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:156  TextBlock  #0d1f22 on {ModernBg}  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:73  TextBlock  #0d1f22 on {ModernBg}  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:94  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:27  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:286  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:328  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:11  TextBlock  White on #101F22  16.92/16.92  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:13  TextBlock  #0dccf2 on #101F22  8.81/8.81  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:107  TextBlock  #0d1f22 on #F5F8F8  15.91/15.91  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:33  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:53  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:68  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:84  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:16  TextBlock  #0d1f22 on #FFFFFF  16.99/16.99  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:115  TextBlock  White on {FlixPrimary}  4.79/4.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:45  TextBlock  {StaticResource FlixPrimary} on {FlixSurface}  3.84/3.84  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:51  TextBlock  White on #333333  12.63/12.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:56  TextBlock  White on {FlixSurface}  18.42/18.42  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:57  TextBlock  {StaticResource FlixTextSecondary} on {FlixSurface}  8.79/8.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:117  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:118  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:144  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:145  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:148  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:151  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:166  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:167  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:170  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:173  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:188  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:189  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:192  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:195  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:79  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:80  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:98  TextBlock  #111827 on #FFFFFF  17.74/17.74  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:99  TextBlock  #64748b on #FFFFFF  4.76/4.76  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:75  TextBlock  White on {LAvenirDark}  18.67/18.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:76  TextBlock  {StaticResource LAvenirMuted} on {LAvenirDark}  7.28/7.28  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:100  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:105  TextBlock  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:108  TextBlock  White on #1A1836  17.10/17.10  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:57  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:60  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:63  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:66  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:69  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:72  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:95  TextBlock  White on #1A1836  17.10/17.10  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:96  TextBlock  #94A3B8 on #1A1836  6.67/6.67  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:117  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:120  TextBlock  #4B2BEE on #FFFFFF  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:143  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:146  TextBlock  #4B2BEE on #FFFFFF  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:169  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:172  TextBlock  #4B2BEE on #FFFFFF  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:35  TextBlock  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:50  TextBlock  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:91  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:94  TextBlock  #4B2BEE on #FFFFFF  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:100  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:104  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:107  TextBlock  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:111  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:115  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:119  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:123  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:127  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:136  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:139  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:144  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:149  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:154  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:155  TextBlock  #4B2BEE on #FFFFFF  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:176  Style[(anonymous)]/base  White on #3D22CC  9.13/9.13  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:180  Style[(anonymous)]/base  White on #3518B0  11.00/11.00  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:33  Style[(anonymous)]/base  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:67  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:77  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:80  TextBlock  White on #4B2BEE  7.29/7.29  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:96  TextBlock  #1E293B on #FFFFFF  14.63/14.63  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:163  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:169  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:175  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:200  TextBlock  #10b981 on #1A1A1A  6.86/6.86  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:202  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:208  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:214  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:239  TextBlock  #f97316 on #1A1A1A  6.21/6.21  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:241  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:247  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:253  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:46  TextBlock  White on #256AF4  4.72/4.72  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:5  Style[(anonymous)]/base  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:50  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:54  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:58  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:27  Style[(anonymous)]/base  #94a3b8 on #1E293B  5.71/5.71  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:6  Style[(anonymous)]/base  White on #256AF4  4.72/4.72  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:131  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:146  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:161  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:176  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:191  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:28  TextBlock  #256af4 on #1A1A1A  3.69/3.69  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:30  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:36  TextBlock  #10b981 on #1A1A1A  6.86/6.86  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:38  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:44  TextBlock  #f97316 on #1A1A1A  6.21/6.21  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:46  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:67  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:69  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:81  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:83  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:95  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:97  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:110  TextBlock  White on #0F172A  17.85/17.85  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:111  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:119  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:137  TextBlock  White on #0F172A  17.85/17.85  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:138  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:146  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:164  TextBlock  White on #0F172A  17.85/17.85  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:165  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:173  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:191  TextBlock  White on #0F172A  17.85/17.85  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:192  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:200  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:218  TextBlock  White on #0F172A  17.85/17.85  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:219  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:227  TextBlock  #94a3b8 on #0F172A  6.96/6.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:28  Style[(anonymous)]/base  White on #256AF4  4.72/4.72  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:144  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:145  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:150  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:155  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:161  TextBlock  White on #256AF4  4.72/4.72  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:175  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:176  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:181  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:186  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:208  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:209  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:214  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:219  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:237  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:238  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:243  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:248  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:266  TextBlock  White on #1A1A1A  17.40/17.40  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:267  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:272  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:277  TextBlock  #94a3b8 on #1A1A1A  6.79/6.79  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingAppPage.xaml:50  Style[(anonymous)]/base  {StaticResource RetroCyan} on {RetroSurface}  12.15/12.15  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingAppPage.xaml:61  Style[(anonymous)]/base  {StaticResource RetroCyan} on #3D2B6E  9.47/9.47  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingAppPage.xaml:66  Style[(anonymous)]/base  {StaticResource RetroCyan} on #1E1035  14.18/14.18  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:191  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:201  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:211  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:221  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:102  TextBlock  #00cc88 on #3300CC88 over #2D1B4E  5.23/5.23  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:123  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:127  TextBlock  #ff9900 on #33FF9900 over #2D1B4E  4.99/4.99  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:148  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:152  TextBlock  #00ffff on #3300FFFF over #2D1B4E  7.39/7.39  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:173  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:177  TextBlock  #ffff00 on #33FFFF00 over #2D1B4E  8.05/8.05  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:198  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:202  TextBlock  #00ffff on #3300FFFF over #2D1B4E  7.39/7.39  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:39  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:73  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:98  TextBlock  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:13  TextBlock  #120a1f on #FFFF00  17.96/17.96  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:134  TextBlock  #00ffff on #1A0A33  14.75/14.75  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:150  TextBlock  #ffff00 on #1A0A33  17.23/17.23  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:178  TextBlock  #00ffff on #1A0A33  14.75/14.75  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:194  TextBlock  #ffff00 on #1A0A33  17.23/17.23  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:60  TextBlock  #120a1f on #00FFFF  15.38/15.38  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:33  TextBlock  #00ffff on #2D1B4E  12.15/12.15  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:45  TextBlock  #00ffff on #2D1B4E  12.15/12.15  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:57  TextBlock  #00ffff on #2D1B4E  12.15/12.15  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:19  TextBlock  #00ffff on #120A1F  15.38/15.38  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:25  TextBox  #e0d0ff on #2D1B4E  10.62/10.62  
+F  ok  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:9  TextBlock  #ffff00 on #120A1F  17.96/17.96  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:15  TextBlock  White on #0000FF  8.59/8.59  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:18  TextBlock  White on #008000  5.14/5.14  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:24  TextBlock  White on #0000FF  8.59/8.59  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:27  TextBlock  White on #008000  5.14/5.14  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:30  TextBlock  White on #0000FF  8.59/8.59  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:33  TextBlock  White on #008000  5.14/5.14  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:36  TextBlock  White on #0000FF  8.59/8.59  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:54  TextBlock  White on #0000FF  8.59/8.59  
+F  ok  samples/ControlCatalog/Pages/RelativePanelPage.axaml:57  TextBlock  White on #008000  5.14/5.14  
+F  ok  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:134  TextBlock  White on #7C3AED  5.70/5.70  
+F  ok  samples/ControlCatalog/Pages/TabbedPage/TabbedPageTransitionsPage.xaml:48  TextBlock  White ×0.85 on #4F6EF5  3.57/3.57  
+F  ok  samples/ControlCatalog/Pages/TabbedPage/TabbedPageTransitionsPage.xaml:69  TextBlock  White ×0.85 on #B44FE8  3.34/3.34  
+F  ok  samples/ControlCatalog/Pages/TextBlockPage.xaml:125  Span  Maroon on #C0C0C0  6.02/6.02  
+F  ok  samples/IntegrationTestApp/ShowWindowTest.axaml:12  TextBlock  DarkBlue on #ADD8E6  10.01/10.01  
+F  ok  samples/RenderDemo/Pages/Transform3DPage.axaml:41  Style[(anonymous)]/base  Black on #FFFFFF  21.00/21.00  
+F  ok  samples/VirtualizationDemo/Views/ChatPageView.axaml:27  TextBlock  {DynamicResource SystemControlForegroundBaseMediumBrush} on {SystemControlBackgroundAltHighBrush}  7.37/5.74  
+F  ok  src/Avalonia.Dialogs/AboutAvaloniaDialog.xaml:63  Button  White on #8B44AC  5.97/5.97  
+F  ok  src/Avalonia.Themes.Fluent/Controls/TabControl.xaml:9  TextBlock  Black on #FAEBD7  17.93/17.93  
+F  ok  src/Avalonia.Themes.Fluent2/Controls/TabControl.axaml:9  TextBlock  Black on #FAEBD7  17.93/17.93  
+F  ok  src/Avalonia.Themes.Fluent2/Controls/WindowDrawnDecorations.axaml:49  Style[(anonymous)]/base  {DynamicResource CaptionButtonClosePressedForeground} on {CaptionButtonClosePressedBackground}  7.34/7.34  
+F  ok  src/Avalonia.Themes.Simple/Controls/SplitButton.xaml:50  Style[(anonymous)]/base  {DynamicResource ThemeForegroundColor} on {ThemeControlMidColor}  5.99/19.26  
+F  warn  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:127  TextBlock  #777587 on #F8F9FB  4.26/4.26  both-low
+F  warn  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:141  TextBlock  #777587 on #F8F9FB  4.26/4.26  both-low
+F  warn  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:458  TextBlock  #777587 on #FFFFFF  4.49/4.49  both-low
+F  warn  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:76  TextBlock  #C3C0FF ×0.85 on #3525CD  4.28/4.28  both-low
+F  warn  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:52  TextBlock  #92400E ×0.8 on #FDE68A  3.85/3.85  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:122  TextBlock  #2E7D32 on #1E2E7D32 over #FFFFFF  4.39/4.39  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:154  TextBlock  #2E7D32 on #1E2E7D32 over #FFFFFF  4.39/4.39  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:26  TextBlock  #2E7D32 on #1E2E7D32 over #FFFFFF  4.39/4.39  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:58  TextBlock  #2E7D32 on #1E2E7D32 over #FFFFFF  4.39/4.39  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:81  TextBlock  #CD7F32 on #FFFFFF  3.14/3.14  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:90  TextBlock  #2E7D32 on #1E2E7D32 over #FFFFFF  4.39/4.39  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:31  TextBlock  #2196F3 on #FFFFFF  3.12/3.12  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:106  TextBlock  #2196F3 on #FFFFFF  3.12/3.12  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:60  TextBlock  #2196F3 on #FFFFFF  3.12/3.12  both-low
+F  warn  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:64  TextBlock  #2196F3 on #FFFFFF  3.12/3.12  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:18  TextBlock  #888888 on #222222  4.49/4.49  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:100  TextBlock  #137fec on #FFFFFF  3.98/3.98  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:119  TextBlock  #137fec on #FFFFFF  3.98/3.98  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:36  TextBlock  White on #137FEC  3.98/3.98  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:81  TextBlock  #137fec on #FFFFFF  3.98/3.98  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:34  Button  White on #137FEC  3.98/3.98  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:40  Button  #137fec on #DBEAFE  3.26/3.26  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:62  TextBlock  {StaticResource LAvenirPrimary} on {LAvenirDark}  2.56/2.56  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:161  TextBlock  #256af4 on #1A1A1A  3.69/3.69  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:117  TextBlock  #256af4 on #1A256AF4 over #0F172A  3.44/3.44  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:144  TextBlock  #256af4 on #1A256AF4 over #0F172A  3.44/3.44  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:171  TextBlock  #256af4 on #1A256AF4 over #0F172A  3.44/3.44  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:198  TextBlock  #256af4 on #1A256AF4 over #0F172A  3.44/3.44  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:225  TextBlock  #256af4 on #1A256AF4 over #0F172A  3.44/3.44  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:33  TextBlock  White on #FF4466  3.35/3.35  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:67  TextBlock  White on #FF4466  3.35/3.35  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:137  TextBlock  #7856a8 on #1A0A33  3.26/3.26  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:148  TextBlock  #7856a8 on #1A0A33  3.26/3.26  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:181  TextBlock  #7856a8 on #1A0A33  3.26/3.26  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:192  TextBlock  #7856a8 on #1A0A33  3.26/3.26  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:241  TextBlock  White on #FF4466  3.35/3.35  both-low
+F  warn  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:73  TextBlock  #7856a8 on #120A1F  3.39/3.39  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:12  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:21  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:39  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:48  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:51  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/RelativePanelPage.axaml:60  TextBlock  White on #FF0000  4.00/4.00  both-low
+F  warn  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:167  TextBlock  White on #EC4899  3.53/3.53  both-low
+F  warn  samples/ControlCatalog/Pages/TabbedPage/TabbedPageTransitionsPage.xaml:62  TextBlock  White ×0.85 on #FF6B35  2.43/2.43  both-low
+# U  原因  檔案:行  值
+U  avalonia-selector  samples/ControlCatalog/MainView.xaml:189  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/CanvasPage.xaml:8  Rectangle
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:100  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:102  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:108  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:110  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:116  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:118  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:324  DrawerPage
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:327  DrawerPage
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:339  DrawerPage
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:355  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:358  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:435  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:439  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:524  TextBox
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:92  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:94  ListBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:106  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:107  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:108  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:109  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:130  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:135  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:137  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:143  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:144  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:155  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:156  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:159  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:61  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:62  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:133  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:134  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:167  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:173  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:175  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:178  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:184  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:185  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:254  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:260  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:90  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:97  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:99  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/ComboBoxPage.xaml:122  ComboBox
+U  avalonia-selector  samples/ControlCatalog/Pages/ComboBoxPage.xaml:61  ComboBoxItem
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:112  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:115  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:133  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:136  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:157  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:160  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:178  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:181  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:199  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:202  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:220  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:223  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:241  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:244  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:262  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:265  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:291  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:294  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:66  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:79  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomFlyoutPage.xaml:21  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomFlyoutPage.xaml:25  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomFlyoutPage.xaml:32  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomizationPage.xaml:145  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomizationPage.xaml:146  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:100  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:107  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:109  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:121  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:123  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:130  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:132  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:144  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:146  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:153  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:155  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:167  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:169  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:176  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:178  Panel
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:69  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:98  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:10  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerCommunityView.xaml:178  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:10  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:107  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:122  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:134  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:146  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:149  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:153  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:169  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:172  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:176  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:20  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:35  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:49  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:64  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:78  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHabitsView.xaml:93  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:120  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:145  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:148  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:160  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:182  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:204  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:67  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:81  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:95  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:103  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:110  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:117  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:124  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:131  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:139  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:78  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:89  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerStatsView.xaml:96  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:112  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:126  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:140  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:154  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:67  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:91  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:101  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:110  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:114  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:12  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:151  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:171  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:183  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:206  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:218  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:241  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:253  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:263  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:266  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:294  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:296  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:298  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:300  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:302  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:336  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:338  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:340  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:342  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:344  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:50  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:67  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:84  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:148  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:28  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:58  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:73  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernProfileView.xaml:89  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:103  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:107  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:118  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:127  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:131  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:143  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:147  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:157  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:161  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:169  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:28  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:37  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:41  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:51  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:55  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:65  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:69  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:80  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/DrawerPage/ModernSettingsView.xaml:91  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/Gestures/GesturePinchRotationPage.xaml:44  Rectangle
+U  avalonia-selector  samples/ControlCatalog/Pages/Gestures/GesturePinchRotationPage.xaml:45  Rectangle
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:103  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:105  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:110  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:112  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:123  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:125  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:138  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:140  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:70  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:72  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:77  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:79  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:89  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:91  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:96  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:98  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:109  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:112  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:125  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:128  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:141  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:144  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:157  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:160  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:168  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:170  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:27  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:31  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:33  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:37  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:44  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:48  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:52  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:64  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:66  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:74  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:81  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:87  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:89  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:94  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:10  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:11  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:306  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:328  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:349  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:370  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:391  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:40  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:412  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:420  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:44  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:57  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:59  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:69  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:71  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:81  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:103  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:121  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:125  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:143  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:147  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:15  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:154  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:25  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:31  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:41  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:55  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:59  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:77  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:81  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:99  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:12  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:129  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:13  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:60  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:61  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:14  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:16  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:19  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:21  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:24  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:26  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:49  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderProfileScrollView.xaml:54  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:100  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:105  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:107  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:112  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:114  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:119  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:121  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:126  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:128  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:140  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:142  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:88  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:90  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:98  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:22  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:27  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:30  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:38  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:42  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:47  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:49  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:53  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:77  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:84  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:86  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:88  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:90  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirDishDetailView.xaml:92  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:11  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:124  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:150  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:176  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:54  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:58  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:62  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:66  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:73  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:74  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:98  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:162  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:7  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:74  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:88  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:146  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:183  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:222  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:261  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:30  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:32  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:35  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:65  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:66  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:100  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:107  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:112  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:114  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:125  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:139  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:140  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:87  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:90  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseLoginView.xaml:98  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:107  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:110  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:112  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:120  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:128  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:133  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:143  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:148  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:158  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:163  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:173  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:178  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:18  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:188  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:193  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:20  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:53  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:64  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:78  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseProfileView.xaml:92  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:244  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:93  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:94  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:11  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:129  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:130  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:140  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:171  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:190  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:196  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:204  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:223  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:233  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:252  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:262  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:28  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:281  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:41  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:44  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:51  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:54  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:61  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:64  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:71  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:74  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:81  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:84  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:91  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:98  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:101  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:103  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:110  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:117  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:123  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:130  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:136  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:143  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:149  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:156  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:162  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:169  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:175  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:52  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:56  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:60  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:86  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:89  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingFavoritesView.xaml:11  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingGamesView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:105  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:107  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:142  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:186  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:213  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:217  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:247  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:250  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:267  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:270  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:287  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:290  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:307  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:310  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:325  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:331  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:335  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:339  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:9  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:95  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:18  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingProfileView.xaml:22  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:112  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:115  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:119  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:134  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:137  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:141  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:156  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:159  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:163  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:178  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:181  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:185  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:200  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:203  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:207  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:222  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:225  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:229  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:36  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:42  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:48  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:54  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:60  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:66  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:90  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:93  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/NavigationPage/RetroGamingSearchView.xaml:97  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:128  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:130  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:136  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:139  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:142  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:151  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:160  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:169  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:178  ContentPage
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:139  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:147  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:149  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:153  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:155  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:172  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:180  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:182  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:186  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:188  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:205  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:213  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:215  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:219  PathIcon
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:221  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:240  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:245  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:251  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:256  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:262  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:267  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:320  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:328  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:333  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:338  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:360  Button
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:105  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:106  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:113  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:114  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:115  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:131  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:140  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:150  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:160  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:174  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:181  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:186  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:195  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:203  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:211  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:219  UniformGrid
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:241  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:243  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:255  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:266  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:277  ScrollViewer
+U  avalonia-selector  samples/ControlCatalog/Pages/TextBlockPage.xaml:128  Border
+U  avalonia-selector  samples/ControlCatalog/Pages/ViewboxPage.xaml:19  Border
+U  avalonia-selector  samples/RenderDemo/Pages/GeometryHitTestingPage.axaml:43  Rectangle
+U  avalonia-selector  samples/SafeAreaDemo/Views/MainView.xaml:19  Border
+U  avalonia-selector  samples/SafeAreaDemo/Views/MainView.xaml:23  Border
+U  avalonia-selector  samples/SafeAreaDemo/Views/MainView.xaml:33  Border
+U  avalonia-selector  samples/SafeAreaDemo/Views/MainView.xaml:42  Border
+U  avalonia-selector  src/Avalonia.Themes.Fluent/Controls/TableViewColumnHeader.xaml:16  Rectangle
+U  avalonia-selector  src/Avalonia.Themes.Simple/Controls/TableViewColumnHeader.xaml:16  Rectangle
+U  bound-or-gradient  samples/ControlCatalog/Pages/BackdropEffectPage.xaml:24  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/BackdropEffectPage.xaml:26  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/BackdropEffectPage.xaml:28  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CanvasPage.xaml:18  hsva(240, 83%, 73%, 90%)
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselDataBindingPage.xaml:49  {Binding Background}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselDataBindingPage.xaml:51  {Binding Accent}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:201  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:204  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:224  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:227  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:247  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:250  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:460  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:518  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:521  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:101  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:103  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:116  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:118  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:131  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:133  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:71  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:73  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:86  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:88  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:104  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:106  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:108  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:121  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:123  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:125  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:70  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:72  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:74  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:87  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:89  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:91  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:121  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:123  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:126  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:180  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:182  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:183  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:205  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:207  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:208  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:230  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:232  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:233  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:137  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:148  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:149  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:155  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:157  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:162  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:199  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:201  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:205  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:207  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:240  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:249  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:80  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:85  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/ColorPickerPage.xaml:142  {Binding $parent[ColorPicker].Color, Converter={StaticResource ToBrushConverter}}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CompositionPage.axaml:122  {Binding #LinearBrushHost.Background, Mode=OneWay}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CompositionPage.axaml:149  {Binding #RadialBrushHost.Background, Mode=OneWay}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CompositionPage.axaml:176  {Binding #ConicBrushHost.Background, Mode=OneWay}
+U  bound-or-gradient  samples/ControlCatalog/Pages/CompositionPage.axaml:95  {Binding #SolidBrushHost.Background, Mode=OneWay}
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:173  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:175  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:208  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:210  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:243  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernDiscoverView.xaml:245  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:109  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:112  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:37  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:40  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:61  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:64  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:85  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/DrawerPage/ModernMyTripsView.xaml:88  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:106  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:108  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:112  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:114  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:118  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:120  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:25  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutsView.xaml:30  <LinearGradientBrush>
+U  bound-or-gradient  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:316  <LinearGradientBrush>
+U  bound-or-gradient  samples/RenderDemo/Pages/BrushesPage.axaml:28  <RadialGradientBrush>
+U  bound-or-gradient  samples/RenderDemo/Pages/BrushesPage.axaml:47  <VisualBrush>
+U  bound-or-gradient  samples/RenderDemo/Pages/BrushesPage.axaml:8  <LinearGradientBrush>
+U  bound-or-gradient  samples/RenderDemo/Pages/GeometryHitTestingPage.axaml:33  {x:Null}
+U  in-style-template  samples/ControlCatalog/Pages/PipsPager/PipsPagerCustomTemplatesPage.xaml:166  Black
+U  in-style-template  src/Avalonia.Themes.Simple/Controls/CalendarDatePicker.xaml:59  {DynamicResource ThemeBorderHighBrush}
+U  no-ancestor-background  samples/ControlCatalog/Pages/NavigationPage/LAvenirProfileView.xaml:17  #1E293B
+U  no-ancestor-background  samples/ControlCatalog/Pages/NavigationPage/LAvenirProfileView.xaml:20  #94A3B8
+U  no-ancestor-background  samples/ControlCatalog/Pages/NavigationPage/RetroGamingFavoritesView.xaml:15  #7856a8
+U  no-ancestor-background  samples/ControlCatalog/Pages/NavigationPage/RetroGamingFavoritesView.xaml:19  #7856a8
+U  no-ancestor-background  samples/ControlCatalog/Pages/OpenGl/GlPageKnobs.xaml:20  #C000C0
+U  no-ancestor-background  samples/ControlCatalog/Pages/OpenGl/GlPageKnobs.xaml:21  #00C090
+U  no-ancestor-background  samples/ControlCatalog/Pages/OpenGl/GlPageKnobs.xaml:22  #90C000
+U  no-ancestor-background  samples/ControlCatalog/Pages/OpenGl/GlPageKnobs.xaml:23  #C09000
+U  no-ancestor-background  samples/ControlCatalog/Pages/OpenGl/GlPageKnobs.xaml:24  #00C090
+U  no-ancestor-background  samples/Generators.Sandbox/Controls/SignUpView.xaml:22  Green
+U  no-ancestor-background  samples/Generators.Sandbox/Controls/SignUpView.xaml:32  Red
+U  no-ancestor-background  samples/Generators.Sandbox/Controls/SignUpView.xaml:42  Red
+U  no-ancestor-background  samples/Generators.Sandbox/Controls/SignUpView.xaml:52  Red
+U  no-ancestor-background  samples/GpuInterop/GpuDemo.axaml:21  #C000C0
+U  no-ancestor-background  samples/GpuInterop/GpuDemo.axaml:22  #00C090
+U  no-ancestor-background  samples/GpuInterop/GpuDemo.axaml:23  #90C000
+U  no-ancestor-background  samples/GpuInterop/GpuDemo.axaml:24  #C09000
+U  no-ancestor-background  samples/GpuInterop/GpuDemo.axaml:25  #00C090
+U  no-ancestor-background  samples/RenderDemo/Pages/AnimationsPage.xaml:12  White
+U  no-ancestor-background  samples/RenderDemo/Pages/AnimationsPage.xaml:31  Red
+U  no-ancestor-background  samples/RenderDemo/Pages/DrawingPage.xaml:111  Blue
+U  no-ancestor-background  samples/RenderDemo/Pages/DrawingPage.xaml:118  Blue
+U  no-ancestor-background  samples/RenderDemo/Pages/DrawingPage.xaml:125  Blue
+U  no-ancestor-background  samples/RenderDemo/Pages/DrawingPage.xaml:132  Blue
+U  no-ancestor-background  samples/RenderDemo/Pages/GeometryHitTestingPage.axaml:54  #F43F5E
+U  no-ancestor-background  samples/RenderDemo/Pages/GeometryHitTestingPage.axaml:76  #66FACC15
+U  no-ancestor-background  samples/RenderDemo/Pages/TransitionsPage.xaml:12  White
+U  no-ancestor-background  samples/RenderDemo/Pages/TransitionsPage.xaml:31  Red
+U  no-ancestor-background  samples/SingleProjectSandbox/MainView.axaml:7  White
+U  over-sibling-content  samples/ControlCatalog/Pages/BackdropEffectPage.xaml:42  <Panel> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage.xaml:23  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage.xaml:32  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage.xaml:41  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselCustomizationPage.xaml:101  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselCustomizationPage.xaml:111  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselCustomizationPage.xaml:91  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:375  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:377  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:389  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:391  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:403  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:405  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:417  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:419  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGesturesPage.xaml:65  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGesturesPage.xaml:75  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGesturesPage.xaml:85  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGettingStartedPage.xaml:46  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGettingStartedPage.xaml:56  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselGettingStartedPage.xaml:66  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselTransitionsPage.xaml:69  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselTransitionsPage.xaml:79  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/CarouselPage/CarouselTransitionsPage.xaml:89  <Image>
+U  over-sibling-content  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:42  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:46  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:50  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerHomeView.xaml:55  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:196  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:20  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:221  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:246  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:271  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:296  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixDetailView.xaml:321  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:105  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:107  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:132  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:134  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:159  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:161  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:186  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:188  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:213  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:215  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:240  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:242  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:267  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:269  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:294  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:296  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:36  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:38  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:42  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:444  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:469  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:47  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:494  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:519  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:544  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:569  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:594  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixHomeView.xaml:619  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:202  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:223  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixSearchView.xaml:259  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:38  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:40  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/CurvedHeaderHomeScrollView.xaml:43  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:37  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/LAvenirMenuView.xaml:38  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:113  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:114  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:135  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:136  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:91  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseHomeView.xaml:92  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:73  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:79  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:84  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingDetailView.xaml:41  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:64  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:71  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:73  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:77  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:79  <Border> in <Panel>
+U  over-sibling-content  samples/ControlCatalog/Pages/NavigationPage/RetroGamingHomeView.xaml:83  <Border> in <Panel>
+U  translucent-uncomposited  samples/ControlCatalog/Pages/NavigationPage/LAvenirProfileView.xaml:11  #1A4B2BEE
+U  translucent-uncomposited  samples/ControlCatalog/Pages/NavigationPage/LAvenirProfileView.xaml:27  #1A4B2BEE
+U  translucent-uncomposited  samples/ControlCatalog/Pages/NavigationPage/LAvenirReservationsView.xaml:22  Transparent
+U  translucent-uncomposited  samples/ControlCatalog/Pages/NavigationPage/PulseWorkoutDetailView.xaml:5  #99101622
+U  translucent-uncomposited  src/Avalonia.Controls.ColorPicker/Themes/Fluent/ColorView.xaml:228  {DynamicResource TabItemHeaderBackgroundSelected}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/Button.xaml:89  {DynamicResource AccentButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ButtonSpinner.xaml:68  {DynamicResource RepeatButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/CheckBox.xaml:140  {DynamicResource CheckBoxBackgroundChecked}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/CheckBox.xaml:222  {DynamicResource CheckBoxBackgroundIndeterminate}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:40  {DynamicResource ComboBoxItemBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:47  {DynamicResource ComboBoxItemBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:54  {DynamicResource ComboBoxItemBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:62  {DynamicResource ComboBoxItemBackgroundSelected}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:68  {DynamicResource ComboBoxItemBackgroundSelectedDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:74  {DynamicResource ComboBoxItemBackgroundSelectedPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ComboBoxItem.xaml:80  {DynamicResource ComboBoxItemBackgroundSelectedPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/DatePicker.xaml:62  {DynamicResource DatePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/DatePicker.xaml:67  {DynamicResource DatePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/DateTimePickerShared.xaml:34  Transparent
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/DateTimePickerShared.xaml:73  {DynamicResource DateTimePickerFlyoutButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/DateTimePickerShared.xaml:79  {DynamicResource DateTimePickerFlyoutButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/HyperlinkButton.xaml:70  {DynamicResource HyperlinkButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:40  {DynamicResource SystemControlHighlightListLowBrush}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:46  {DynamicResource SystemControlHighlightListMediumBrush}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/PipsPager.xaml:44  {DynamicResource PipsPagerNavigationButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/PipsPager.xaml:50  {DynamicResource PipsPagerNavigationButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/PipsPager.xaml:56  {DynamicResource PipsPagerNavigationButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/RepeatButton.xaml:39  {DynamicResource RepeatButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/RepeatButton.xaml:49  {DynamicResource RepeatButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/RepeatButton.xaml:55  {DynamicResource RepeatButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:63  {DynamicResource SplitButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:69  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:75  {DynamicResource SplitButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:81  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TabItem.xaml:83  {DynamicResource TabItemHeaderBackgroundSelected}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TabStripItem.xaml:80  {DynamicResource TabItemHeaderBackgroundSelected}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TextBox.xaml:57  {DynamicResource TextControlButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TextBox.xaml:63  {DynamicResource TextControlButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TextBox.xaml:89  {DynamicResource TextControlButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TimePicker.xaml:61  {DynamicResource TimePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/TimePicker.xaml:66  {DynamicResource TimePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:116  {DynamicResource ToggleButtonBackgroundCheckedDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:49  {DynamicResource ToggleButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:59  {DynamicResource ToggleButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:65  {DynamicResource ToggleButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:72  {DynamicResource ToggleButtonBackgroundIndeterminate}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:78  {DynamicResource ToggleButtonBackgroundIndeterminatePointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:84  {DynamicResource ToggleButtonBackgroundIndeterminatePressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:90  {DynamicResource ToggleButtonBackgroundIndeterminateDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:143  {DynamicResource AccentButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/CalendarItem.axaml:50  {DynamicResource SubtleFillColorSecondary}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/CalendarItem.axaml:55  {DynamicResource SubtleFillColorTertiary}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/CheckBox.axaml:300  {DynamicResource CheckBoxBackgroundChecked}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/CheckBox.axaml:382  {DynamicResource CheckBoxBackgroundIndeterminate}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/DatePicker.axaml:126  {DynamicResource DatePickerButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/DatePicker.axaml:132  {DynamicResource DatePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/DatePicker.axaml:138  {DynamicResource DatePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/DateTimePickerShared.axaml:26  Transparent
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/HyperlinkButton.axaml:106  {DynamicResource HyperlinkButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:101  {DynamicResource ListBoxItemBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:107  {DynamicResource ListBoxItemBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:115  {DynamicResource ListBoxItemBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:130  {DynamicResource ListBoxItemBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:136  {DynamicResource ListBoxItemBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ListBoxItem.axaml:142  {DynamicResource ListBoxItemBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/PipsPager.axaml:56  {DynamicResource PipsPagerNavigationButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/PipsPager.axaml:62  {DynamicResource PipsPagerNavigationButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/PipsPager.axaml:69  {DynamicResource PipsPagerNavigationButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/RepeatButton.axaml:84  {DynamicResource RepeatButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/RepeatButton.axaml:90  {DynamicResource RepeatButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/RepeatButton.axaml:96  {DynamicResource RepeatButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:130  {DynamicResource SplitButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:135  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:144  {DynamicResource SplitButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:149  {DynamicResource SplitButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:174  {DynamicResource SplitButtonBackgroundCheckedDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TextBox.axaml:147  {DynamicResource TextControlButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TextBox.axaml:153  {DynamicResource TextControlButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TextBox.axaml:179  {DynamicResource TextControlButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TimePicker.axaml:106  {DynamicResource TimePickerButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TimePicker.axaml:112  {DynamicResource TimePickerButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/TimePicker.axaml:118  {DynamicResource TimePickerButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:133  {DynamicResource ToggleButtonBackgroundPointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:139  {DynamicResource ToggleButtonBackgroundPressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:145  {DynamicResource ToggleButtonBackgroundDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:152  {DynamicResource ToggleButtonBackgroundIndeterminate}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:158  {DynamicResource ToggleButtonBackgroundIndeterminatePointerOver}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:164  {DynamicResource ToggleButtonBackgroundIndeterminatePressed}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:170  {DynamicResource ToggleButtonBackgroundIndeterminateDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:198  {DynamicResource ToggleButtonBackgroundCheckedDisabled}
+U  translucent-uncomposited  src/Avalonia.Themes.Simple/Controls/DateTimePickerShared.xaml:41  Transparent
+U  unknown-palette-key  samples/ControlCatalog/Controls/SectionControl.axaml:29  CatalogAccentForeground
+U  unknown-palette-key  samples/ControlCatalog/Controls/SectionControl.axaml:38  CatalogSubtleForeground
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CareCompanionAppPage.xaml:62  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselCustomizationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselDataBindingPage.xaml:8  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselGalleryAppPage.xaml:24  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselGesturesPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselGettingStartedPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselMultiItemPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageCustomizationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageDataTemplatePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageEventsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageFirstLookPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageGesturePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageSelectionPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselPageTransitionsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselTransitionsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselVerticalPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/SanctuaryMainPage.xaml:31  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/SanctuaryShowcasePage.xaml:35  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ComboBoxPage.xaml:56  SystemAccentColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarCustomizationPage.xaml:13  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarDynamicOverflowPage.xaml:17  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarEventsPage.xaml:15  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarFirstLookPage.xaml:18  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarKeyboardPage.xaml:15  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarOverflowPage.xaml:15  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/CommandBar/CommandBarTogglePage.xaml:14  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPageCommandBarPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPageCustomizationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPageEventsPage.xaml:8  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPageFirstLookPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPagePerformancePage.xaml:45  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPagePerformancePage.xaml:59  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPagePerformancePage.xaml:72  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPagePerformancePage.xaml:82  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPagePerformancePage.xaml:92  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/ContentPage/ContentPageSafeAreaPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/ControlsGalleryAppPage.xaml:20  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageBreakpointPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCompactPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomFlyoutPage.xaml:230  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageCustomizationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageEventsPage.xaml:58  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageEventsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageFirstLookPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageNavigationPage.xaml:52  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageNavigationPage.xaml:53  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageNavigationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:100  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:116  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:128  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:138  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:28  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPagePerformancePage.xaml:29  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageRtlPage.xaml:47  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageRtlPage.xaml:48  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageRtlPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageTransitionsPage.xaml:61  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageTransitionsPage.xaml:62  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/DrawerPageTransitionsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/EcoTrackerAppPage.xaml:17  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/DrawerPage/ModernAppPage.xaml:21  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/Gestures/GesturePinchRotationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/Gestures/GesturePinchZoomPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/Gestures/GesturePullPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/Gestures/GestureSwipePage.xaml:112  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/Gestures/GestureSwipePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/AvaloniaFlixAppPage.xaml:16  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/LAvenirAppPage.xaml:18  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageAppearancePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageBackButtonPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageCurvedHeaderPage.xaml:9  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageEventsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageFirstLookPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageGesturePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageInteractiveHeaderPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageModalPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageModalTransitionsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageMvvmPage.xaml:9  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPagePassDataPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageScrollAwarePage.xaml:22  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageStackPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/NavigationPageToolbarPage.xaml:15  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/PulseAppPage.xaml:8  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/NavigationPage/RetroGamingAppPage.xaml:18  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerCarouselPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerCustomButtonThemesPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerCustomColorsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerCustomTemplatesPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerEventsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerGettingStartedPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PipsPager/PipsPagerLargeCollectionPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/PointersPage.xaml:45  CatalogSubtleForeground
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:100  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:101  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:102  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:103  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:104  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/SplitViewPage.xaml:88  CatalogBaseHighColor
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCollectionPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomTabBarPage.xaml:8  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageCustomizationPage.xaml:20  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageDataTemplatePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageDisabledTabsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageEventsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFabPage.xaml:39  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFirstLookPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageFluidNavPage.xaml:9  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageGesturePage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageKeyboardPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPagePlacementPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageProgrammaticPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageTransitionsPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageWithDrawerPage.xaml:16  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageWithDrawerPage.xaml:17  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TabbedPage/TabbedPageWithNavigationPage.xaml:7  SystemControlHighlightAccentBrush
+U  unknown-palette-key  samples/ControlCatalog/Pages/TextBox/TextBoxPlaceholderPage.xaml:42  CatalogSubtleForeground
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:48  ButtonBackgroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:58  ButtonBackgroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:64  ButtonBackgroundDisabled
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:71  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:77  AccentButtonBackgroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/Button.xaml:83  AccentButtonBackgroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/HyperlinkButton.xaml:54  HyperlinkButtonForegroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/HyperlinkButton.xaml:64  HyperlinkButtonForegroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:54  SystemControlHighlightListAccentLowBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:60  SystemControlHighlightListAccentLowBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:66  SystemControlHighlightListAccentMediumBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ListBoxItem.xaml:72  SystemControlHighlightListAccentHighBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:100  SplitButtonBackgroundCheckedPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:113  SplitButtonBackgroundCheckedPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:88  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/SplitButton.xaml:94  SplitButtonBackgroundCheckedPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/TabbedPage.xaml:168  TabbedPageTabItemHeaderForegroundSelected
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:104  ToggleButtonBackgroundCheckedPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:110  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent/Controls/ToggleButton.xaml:98  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:104  ButtonBackgroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:110  ButtonBackgroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:116  ButtonBackgroundDisabled
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:125  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:131  AccentButtonBackgroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/Button.axaml:137  AccentButtonBackgroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/HyperlinkButton.axaml:100  HyperlinkButtonForegroundPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/HyperlinkButton.axaml:94  HyperlinkButtonForegroundPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:159  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:164  SplitButtonBackgroundCheckedPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:169  SplitButtonBackgroundCheckedPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/SplitButton.axaml:180  SplitButtonBackgroundCheckedPressed
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:178  AccentFillColorDefaultBrush
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:185  ToggleButtonBackgroundCheckedPointerOver
+U  unknown-palette-key  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.axaml:191  AccentFillColorTertiaryBrush
+U  unknown-palette-key  src/Avalonia.Themes.Simple/Controls/TabbedPage.xaml:165  TabbedPageTabItemHeaderForegroundSelected
