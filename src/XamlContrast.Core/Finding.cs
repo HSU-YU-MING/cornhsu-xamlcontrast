@@ -211,6 +211,10 @@ public sealed class AuditResult
     internal IReadOnlyDictionary<string, int> SuppressedReasons { get; init; } = new Dictionary<string, int>();
     /// <summary>沒附理由的 ignore（無效，不壓）—— 要警告</summary>
     public required List<string> InvalidIgnores { get; init; }
+    /// <summary>--only 給了、但專案裡沒有任何 XAML 對得到的那幾個值（空 = 都對到了）。
+    /// 空集合不是「都不報」而是輸入錯誤：路徑打錯會得到 0 筆 finding 與 exit 0，一個假通過。</summary>
+    public IReadOnlyList<string> UnmatchedOnly { get; init; } = [];
+
     /// <summary>config 的 layout 宣告了、但這次稽核走過的元素沒有一個叫這個名字的（多半是拼錯或大小寫不對）——
     /// 宣告靜默失效，要點名（審查 1.0 B8）。不是錯誤：那個容器可能只是不在這次的掃描範圍裡。</summary>
     public IReadOnlyList<string> UnmatchedLayoutNames { get; init; } = [];

@@ -422,6 +422,39 @@ marker in front of text or a commented-out element is warned about too. On a con
 and the `Style` definitions in its `Resources`. Suppressed pairs are counted in
 `summary.suppressed`; nothing disappears silently.
 
+### Narrowing the scan
+
+Three flags, aligned with the other three tools in the set:
+
+```bash
+xamlcontrast src/MyApp --exclude Legacy --exclude .Designer    # don't audit these
+xamlcontrast src/MyApp --only Views/Dialogs                    # audit only these
+xamlcontrast src/MyApp --config ci/strict.json                 # config from elsewhere
+```
+
+`--exclude <fragment>` skips XAML whose project-relative path contains the fragment (repeatable,
+case-insensitive); `"exclude": []` in the config does the same and the flag adds to it.
+`--only <file|folder>` audits only what you name (repeatable). Both can be given together.
+
+**They filter what gets audited, not what gets read.** Palette detection, the named-style index and
+the converter index still scan the whole project, so excluding `Themes/` does **not** make the
+colours it defines unresolvable — if it did, coverage would collapse quietly and you would think you
+had merely skipped a folder.
+
+Two consequences worth knowing:
+
+- A named style is graded **where it is defined**, not at each element that uses it (otherwise one
+  style would be reported once per use site). So excluding a shared styles folder means the styles in
+  it are not audited this run, even though the screens using them still are. `summary.files` shows it.
+- Filtering everything away is **exit 3**, not a pass: zero resolved pairs means the result can't be
+  trusted. An `--only` value that matches no XAML file is **exit 2** — a typo must not turn into a
+  green run with no findings.
+
+`--config <path>` reads the config from somewhere other than `<project-root>/xamlcontrast.config.json`
+— useful when CI wants a stricter gate than the one committed next to the code. A path that does not
+exist is an error, not a silent fall back to defaults: a config that quietly fails to load means you
+think you changed the standard when you didn't.
+
 ### Visual Studio Error List (MSBuild)
 
 `--msbuild` also prints every pair below AA as a standard MSBuild diagnostic, so running the CLI in your build puts

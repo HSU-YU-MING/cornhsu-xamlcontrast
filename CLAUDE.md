@@ -930,6 +930,15 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
 - **先 build、再用 `--no-build` 跑示範**（2026-10-06）。直接 `dotnet run` 會順便 restore，
   NuGet 的漏洞警告（NU19xx）就跟著 `2>&1` 混進「實際輸出」。這樣只要有新 CVE 公布，
   跟它毫無關係的 PR 也會紅燈；而失敗訊息叫人跑 `-Update`，照做的話，警告會連同路徑一起被貼進 README。
+- **色盤要「成對」而且每份至少 3 個鍵才偵測得到**（`PaletteDetector` 的 `minKeys = 3`）。
+  寫測試素材時這條會咬人：單獨一份 `ResourceDictionary`、或只有兩個鍵的一對，裡面的
+  `x:Key` 一律解不出來（`pairs = 0`、`unresolved` 往上跳）。2026-12-10 寫路徑篩選的測試時
+  踩到：用一份兩個鍵的字典當素材，「排除之後色票照舊解得出來」那條**在功能被改壞之後照樣綠**，
+  因為它本來就沒解出來過。素材要用真的主題配對（深淺兩份、鍵集相同、各 ≥ 3 個鍵）。
+- **具名 Style 的配對報在「定義處」，不是每個用到它的元素**（避免同一個 Style 被報很多次）。
+  所以 `--exclude Shared` 這種排掉共用樣式資料夾的用法，等於那裡的 Style 這次都沒被稽核 ——
+  即使用到它們的畫面還在掃。這不是 bug 而是 `--exclude` 的字面意思，但它反直覺，
+  README 與 config 文件都寫了，`CliPathFilterTests` 也釘住了。
 - `dotnet format` 是 CI 第一關。**送 PR 前跑一次 `dotnet format XamlContrast.slnx`**，
   不然會為了縮排來回一趟。
 

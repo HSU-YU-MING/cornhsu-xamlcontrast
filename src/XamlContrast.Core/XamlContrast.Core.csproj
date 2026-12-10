@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="XamlContrast.Tests" />
+    <!-- 路徑篩選的兩個旗標走 ToolConfig 的 internal 清單：那兩個不是 config 的欄位，不該出現在公開的設定面上 -->
+    <InternalsVisibleTo Include="xamlcontrast" />  <!-- CLI 的組件名是 xamlcontrast，不是專案名 -->
   </ItemGroup>
 
   <!-- 共用畫面格式（XamlAudit 才是真相源，這份是逐位元組相同的副本，scripts/verify-shared-format.sh 守著）。

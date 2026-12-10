@@ -31,6 +31,11 @@ var statsPreview = false; // --stats-preview：印出這次會送的匿名統計
 List<string> screenPaths = [];
 string? expectFingerprint = null;
 string? expectationsPath = null;
+// --config（1.12）：設定檔不在 root 旁邊時指給它。只有「指到的檔案不在」是錯誤，沒指就照舊找 root 旁邊那份
+string? configPath = null;
+// --exclude／--only（1.12）：路徑篩選，四件套對齊。可重複
+List<string> excludeFlags = [];
+List<string> onlyFlags = [];
 // --push（實驗性）：上傳既有的報告，不稽核
 string? pushPath = null;
 string? server = null;
@@ -51,6 +56,21 @@ for (var i = 0; i < args.Length; i++)
         case "--screen":
             if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--screen needs a file path"); return 2; }
             screenPaths.Add(args[++i]);
+            break;
+        case "--config":
+            if (OutputPath(args, i, "--config") is not { } cp) return 2;
+            configPath = cp; i++;
+            break;
+        // 可重複。空字串擋掉：Contains("") 恆真，一個空值會把整個專案排掉、然後報告說「0 組配對」
+        case "--exclude":
+            if (FlagValue(args, i, "--exclude", "a path fragment") is not { } exv) return 2;
+            if (exv.Length == 0) { Say(Console.Error, "--exclude needs a non-empty path fragment"); return 2; }
+            excludeFlags.Add(exv); i++;
+            break;
+        case "--only":
+            if (FlagValue(args, i, "--only", "a file or folder") is not { } onv) return 2;
+            if (onv.Length == 0) { Say(Console.Error, "--only needs a file or folder"); return 2; }
+            onlyFlags.Add(onv); i++;
             break;
         case "--expect-fingerprint":
             if (i + 1 >= args.Length || args[i + 1].StartsWith('-')) { Say(Console.Error, "--expect-fingerprint needs a file path"); return 2; }
@@ -174,6 +194,7 @@ if (pushPath is not null)
         (strictPalette, "--strict-palette"), (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"),
         (showOk, "--show-ok"), (showUnresolved, "--show-unresolved"),
         (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
+        (configPath is not null, "--config"), (excludeFlags.Count > 0, "--exclude"), (onlyFlags.Count > 0, "--only"),
         (screenPaths.Count > 0, "--screen"), (expectFingerprint is not null, "--expect-fingerprint"),
         (expectationsPath is not null, "--expectations"),
     }.Where(x => x.Given).Select(x => x.Name).ToArray();
@@ -210,6 +231,7 @@ if (screenPaths.Count > 0)
         (baselinePath is not null, "--baseline"), (writeBaselinePath is not null, "--write-baseline"),
         (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"), (strictPalette, "--strict-palette"),
         (showUnresolved, "--show-unresolved"), (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
+        (excludeFlags.Count > 0, "--exclude"), (onlyFlags.Count > 0, "--only"),
     }.Where(x => x.Given).Select(x => x.Name).ToArray();
     if (notHere.Length > 0)
     {
@@ -240,7 +262,7 @@ if (screenPaths.Count > 0)
         return 2;
     }
     ToolConfig screenConfig;
-    try { screenConfig = ToolConfig.Load(Environment.CurrentDirectory); }
+    try { screenConfig = ToolConfig.Load(Environment.CurrentDirectory, configPath); }
     catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidDataException)
     {
         Say(Console.Error, e.Message);
@@ -288,7 +310,11 @@ PaletteDetection detection;
 try
 {
     // config 是逃生口不是必經之路；寫錯要有好訊息，不能靜默忽略
-    config = ToolConfig.Load(root);
+    config = ToolConfig.Load(root, configPath);
+    // 命令列是當下的意圖：--exclude 與 config 的 exclude 取聯集（兩邊都是「不要看這些」，
+    // 沒有哪一邊該覆蓋另一邊）。--only 只有命令列給得出來
+    config.ExcludeFlag.AddRange(excludeFlags);
+    config.Only.AddRange(onlyFlags);
     detection = PaletteDetector.Detect(root, config);
 }
 catch (ConfigException ex)
@@ -368,6 +394,16 @@ try { result = Auditor.Run(root, detection, config); }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 {
     Say(Console.Error, $"cannot read the project under {root}: {ex.Message}");
+    return 2;
+}
+
+// --only 對不到任何 XAML：輸入錯誤（exit 2），擺在所有輸出之前。
+// ⚠ 不能當成「那就都不報」—— 路徑打錯會得到 0 筆 finding、exit 0，一個綠燈的假通過。
+// 退出碼契約的順序也要求用法／輸入錯誤排在三道信任檢查前面。
+if (result.UnmatchedOnly.Count > 0)
+{
+    Say(Console.Error, $"--only matched no XAML file under {root}: " +
+                       string.Join(", ", result.UnmatchedOnly.Select(o => $"'{o}'")));
     return 2;
 }
 
@@ -620,6 +656,15 @@ static void PrintUsage(TextWriter w)
                                    (path(line,1): error XC0001 / warning XC0002), so a build
                                    step puts them in the Visual Studio Error List; exit 3 adds
                                    error XC0003
+          --config <path>          read the config from here instead of <project-root>/xamlcontrast.config.json
+                                   (a path that does not exist is an error, not a fallback to defaults)
+          --exclude <fragment>     do not audit XAML whose project-relative path contains this
+                                   (repeatable, case-insensitive). The palette, named styles and
+                                   converters are still read from the WHOLE project: excluding a
+                                   theme dictionary would make the colours it defines unresolvable
+          --only <file|folder>     audit only these (repeatable); the rest of the project is still
+                                   read for palette and styles. A value that matches no XAML file
+                                   is an error, not an empty run
           --lang <en|zh-Hant>      language of the console, Markdown and HTML reports (default en).
                                    The --json / --sarif / --msbuild output and usage errors stay
                                    English: they are read by programs, not people

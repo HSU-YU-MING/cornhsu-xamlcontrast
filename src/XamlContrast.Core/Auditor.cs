@@ -360,7 +360,40 @@ public sealed partial class Auditor
         //   同一個專案的結果跟著 root 的寫法變（Action 一律傳相對路徑）
         var excluded = new HashSet<string>(detection.ExcludedFiles.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
         bool IsPaletteFile(string f) => excluded.Contains(Path.GetFullPath(f));
-        var files = all.Where(f => !IsPaletteFile(f)).ToList();
+
+        // 路徑篩選（1.12 的 --exclude／--only、config 的 exclude）。
+        // ⚠ 篩的是「走樹的清單」，不是「讀檔的清單」：色盤（PaletteDetector）、具名 Style（StyleIndex）
+        //   與轉換器索引在上面就建好了，掃的是全專案。這個順序是刻意的 —— 反過來（連索引都篩）會讓
+        //   排除一份主題字典就把它定義的顏色全部變成 unresolved，覆蓋率無聲崩掉。
+        //   這樣篩還有一個好處：配對數、unresolved、覆蓋率自然只算留下來的檔，不必在事後重算
+        //   （也算不出來 —— Pairs 是一個整數，沒有逐檔歸屬）。
+        string RelOf(string full) => Path.GetRelativePath(root, full).Replace(Path.DirectorySeparatorChar, '/');
+        var skipByFilter = new HashSet<string>(StringComparer.Ordinal);
+        var unmatchedOnly = new List<string>();
+        {
+            var excludes = auditor._cfg.Excludes.ToList();
+            var onlys = auditor._cfg.Only.Select(Given).ToList();
+            var hit = new bool[onlys.Count];
+            foreach (var f in all)
+            {
+                var rel = RelOf(f);
+                if (excludes.Any(x => rel.Contains(x, StringComparison.OrdinalIgnoreCase))) { skipByFilter.Add(f); continue; }
+                if (onlys.Count == 0) continue;
+                var any = false;
+                for (var k = 0; k < onlys.Count; k++)
+                    // 檔案本身，或那個資料夾底下。整段比對（Dialogs 不吃 DialogsOld 的檔），不分大小寫（Windows）
+                    if (string.Equals(rel, onlys[k], StringComparison.OrdinalIgnoreCase) ||
+                        rel.StartsWith(onlys[k] + "/", StringComparison.OrdinalIgnoreCase)) { hit[k] = true; any = true; }
+                if (!any) skipByFilter.Add(f);
+            }
+            // 對不到任何檔的 --only 是**輸入錯誤**，不是「那就都不報」：路徑打錯 → 0 筆 finding → exit 0，
+            // 一個綠燈的假通過。（同 UnmatchedLayoutNames 的道理，但那個只是警告 —— 它不會讓稽核範圍縮到零。）
+            for (var k = 0; k < onlys.Count; k++) if (!hit[k]) unmatchedOnly.Add(auditor._cfg.Only[k]);
+
+            // root 底下的絕對路徑也要收（--only 吃得到 shell 展開出來的完整路徑）
+            string Given(string given) => (Path.IsPathRooted(given) ? RelOf(Path.GetFullPath(given)) : given.Replace(Path.DirectorySeparatorChar, '/')).TrimEnd('/');
+        }
+        var files = all.Where(f => !IsPaletteFile(f) && !skipByFilter.Contains(f)).ToList();
 
         // 色盤檔不是畫面（不算進 files），但裡面的東西一樣要稽核：Style 在定義處檢查（鏈路徑看到「字與底出自
         // 同一個 Style 節點」就略過、交給 WalkStyles），DataTemplate／ControlTemplate 照樣走樹 —— 舊版整檔不走樹，
@@ -373,6 +406,9 @@ public sealed partial class Auditor
             // （ItemView.xaml）無法定位，baseline 的鍵還會跨資料夾互相污染。
             // 正斜線讓 baseline 跨 OS 可攜（Windows 本機寫、Linux CI 讀）。
             var name = Path.GetRelativePath(root, f).Replace('\\', '/');
+            // 被路徑篩選排掉的：連解析都不做。它不會進 ParseErrors、也不會進 NonWpfFiles ——
+            // 「沒看」就不要在報告裡占一格，更不要記成「看過了沒問題」（憲法第 2 條的兩面）
+            if (skipByFilter.Contains(f)) continue;
             try { doc = XDocument.Load(f, LoadOptions.SetLineInfo); }
             catch (Exception ex)
             {
@@ -431,6 +467,7 @@ public sealed partial class Auditor
             //   (MaaAssistantArknights 同時用 MaterialDesign 與 HandyControl,色盤補了一個、提示說另一個)
             ThemeLibraries = detection.Libraries,
             FileCount = files.Count,
+            UnmatchedOnly = unmatchedOnly,
             Findings = auditor._findings,
             Pairs = auditor._pairs,
             Unresolved = auditor._unresolved,

@@ -337,6 +337,36 @@ exit 1: 1 new unresolved pair(s) vs baseline
 幾支工具的 ignore 註解可以疊在一起，順序不拘 —— 但不能隔別的元素或文字；停在文字或被註解掉的元素前面的也會警告。標記寫在容器上時，涵蓋容器裡的
 一切 —— 元素，以及容器 `Resources` 裡的 `Style` 定義。
 
+### 縮小掃描範圍
+
+三個旗標，跟另外三支工具對齊：
+
+```bash
+xamlcontrast src/MyApp --exclude Legacy --exclude .Designer    # 這些不稽核
+xamlcontrast src/MyApp --only Views/Dialogs                    # 只稽核這些
+xamlcontrast src/MyApp --config ci/strict.json                 # 設定檔在別的地方
+```
+
+`--exclude <片段>` 跳過專案內相對路徑含有這段字的 XAML（可重複、不分大小寫）；config 的
+`"exclude": []` 做同一件事，旗標會再加上來。`--only <檔案|資料夾>` 只稽核指名的那些（可重複）。
+兩個可以一起用。
+
+**篩的是「稽核什麼」，不是「讀什麼」。** 色盤偵測、具名 Style 索引與轉換器索引照舊掃全專案，
+所以排掉 `Themes/` **不會**讓那裡定義的色票解不出來 —— 反過來做的話，覆蓋率會無聲崩掉，
+而使用者以為自己只是少看一個資料夾。
+
+兩件反直覺、但值得知道的事：
+
+- 具名 Style **在定義處**檢查，不是在每個用到它的元素上（不然同一個 Style 會被每個使用處各報一次）。
+  所以排掉放共用樣式的資料夾，等於那裡的 Style 這次都沒被稽核，即使用到它們的畫面還在掃。
+  `summary.files` 看得出來。
+- 把全部檔案篩光是 **exit 3**，不是通過：0 組解析成功的配對就是「結果不可信」。
+  `--only` 給的值對不到任何 XAML 是 **exit 2** —— 路徑打錯不可以變成一個沒有 finding 的綠燈。
+
+`--config <路徑>` 從別的地方讀設定，不是 `<專案根>/xamlcontrast.config.json` ——
+CI 想用比程式碼旁邊那份更嚴的門檻時很方便。指到的檔案不存在是錯誤，不會默默退回預設值：
+設定檔靜默載入失敗，等於你以為自己換了一套標準而其實沒有。
+
 ### Visual Studio 錯誤清單（MSBuild）
 
 加上 `--msbuild`，每一組低於 AA 的配對會另外印成 MSBuild 的標準診斷格式；在建置裡跑 CLI，它們就出現在
