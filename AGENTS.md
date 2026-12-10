@@ -975,6 +975,42 @@ SukiUI（219 個檔）在 1.12 底下是 **0 組配對、exit 3**，色盤連一
   `scope.Audited != Avalonia` 時回傳 `Empty`，20 個專案（17 語料 + 3 快照）逐筆一致驗過。
   非 WPF 的那一行（`audited dialect: …`）也**只在非 WPF 的跑裡印**，所以凍住的英文示範輸出照舊對得上。
 
+### ⚠ Avalonia 的內建色票表刻意不收（1.13 量測後的決定，不要「順手補齊」）
+
+同 MahApps 刻意沒有表。**這個決定推翻了工作清單上的原始判斷**（「最便宜的一格：缺的是 Avalonia
+的色票表」）—— 那句話在 1.13 被量測否證兩次：第一次是色盤根本沒去讀 `.axaml`（件 1 修掉的），
+第二次是這一條。
+
+2026-12-10 拿內建主題的 1206 個 `x:Key` 跟六個語料專案查不到的鍵逐一對過：
+
+| 專案 | 內建表補得到 / 查不到 |
+|---|---|
+| sukiui | **0** / 25 |
+| ursa | **0** / 21 |
+| fluentavalonia | 1 / 23 |
+| semi-avalonia | 1 / 2 |
+| avsamples | 0 / 0 |
+| avalonia（框架自己） | 15 / 21 |
+
+- **五個第三方專案合計 2 個鍵。** SukiUI 那 25 個查不到的鍵是它自己 demo 的插圖鍵
+  （`CamAluH`、`SkAxle`、`FnBlurDisc`），內建表一個都補不到。
+- ⚠ **而 avalonia 那 15 個裡最大的 `SystemControlHighlightAccentBrush`（阻擋 107 處）指向
+  `{DynamicResource SystemAccentColor}`，而主題檔從頭到尾沒有定義 `SystemAccentColor`** ——
+  那是作業系統給的使用者強調色。照這支工具既有的規則（WinUI 與三個函式庫表的 `runtime` 桶）
+  它不給值，**所以那 107 處加了表照樣解不出來**。扣掉強調色衍生的，真正會解開的大約 20 處，
+  而且幾乎全在 Avalonia 自己的 repo 裡 —— 那不是這支工具的受眾。
+- **Avalonia 的 app 卡住的不是內建色票，是 `ControlTheme` 與模板的結構**（`avalonia-selector`
+  那一桶，avalonia 那個 entry 是 516 筆）。跟 WinUI 那次不一樣：WinUI Gallery 當時是配對 49 → 59、
+  查不到的鍵 172 → 90，是真的有東西可補。
+- **成本**：兩份內嵌 JSON、`THIRD-PARTY-NOTICES.md` 的維護義務（來源換版要跟著改年份與版本）、
+  一條重產測試。換到大約 0 組配對。形狀跟記了三次「量了三次都說不要接」的 VSM 一樣。
+- `AvaloniaStyleIndexTests.AvaloniaBuiltInPalettesAreNotBundledOnPurpose` 釘住這個決定，
+  釘的是**行為**不是旗標：哪天有人補了那張表，那條測試會紅。
+- ⚠ **要重新考慮的話，先重做那份逐鍵對照、而且樣本要換**（憲法第 3 條）。現在的結論只對
+  「控制項函式庫 ＋ 框架自己 ＋ Avalonia 官方範例」這個組成成立。真正會翻盤的樣本是
+  「一般的 Avalonia 商用 App：用 `<FluentTheme/>`、只覆蓋幾個鍵、其餘全靠內建」——
+  語料裡的 `avsamples` 就是那個形狀，而它查不到的鍵是 0。
+
 ### ⚠ 語料的 sparse checkout 會讓「語料沒變」變成一句謊話（1.13 實際踩到）
 
 `verify-corpus.ps1` 用 `sparse-checkout` 只拉它要讀的檔，省下幾百 MB。**那份樣式清單必須跟

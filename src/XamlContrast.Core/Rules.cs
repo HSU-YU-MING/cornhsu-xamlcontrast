@@ -140,7 +140,10 @@ public static class Rules
         o.WriteLine("  (:pointerover) are deliberately not unknowns — they are states, not the base appearance.");
         o.WriteLine("  Expect low coverage on an Avalonia control library; that is the same shape as a WPF control");
         o.WriteLine("  library (MahApps resolves 3.9%), not a failure. Avalonia's built-in Fluent and Simple");
-        o.WriteLine("  palettes are not bundled yet, so keys only those themes define read as unknown-palette-key.");
+        o.WriteLine("  palettes are deliberately NOT bundled: measured key by key against six Avalonia projects,");
+        o.WriteLine("  such a table would supply 2 keys across all five third-party ones, and the key blocking the");
+        o.WriteLine("  most positions resolves to SystemAccentColor, which the OS supplies and the themes never");
+        o.WriteLine("  define. Keys only those themes define read as unknown-palette-key.");
         o.WriteLine("  .NET MAUI needs AppThemeBinding first — a different mechanism from ThemeDictionaries —");
         o.WriteLine("  before dark and light even mean anything there.");
         o.WriteLine();

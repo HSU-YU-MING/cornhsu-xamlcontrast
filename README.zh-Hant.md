@@ -772,9 +772,14 @@ Avalonia 的**控制項函式庫**解析覆蓋率會很低，這是正常的 —
 與模板裡。那跟 WPF 的控制項函式庫是同一個形狀（MahApps 解析 3.9%、QuickLook 1.8%），
 不是 Avalonia 這條路壞掉。
 
-Avalonia 內建的 Fluent 與 Simple 色票**還沒**收進來，所以那兩套主題有定義、而你的專案沒有的鍵
-會記成 `unknown-palette-key`。**.NET MAUI** 要先解 `AppThemeBinding`（跟 `ThemeDictionaries`
-是完全不同的機制），不然深／淺在那裡還沒有意義。
+Avalonia 內建的 Fluent 與 Simple 色票**刻意不收**，這是量出來的決定、不是缺口。拿六個 Avalonia
+專案逐鍵對過之後，那張表在**五個第三方專案上合計只補得到 2 個鍵**（SukiUI 與 Ursa 是一個都沒有），
+而阻擋最多位置的那個鍵指向 `SystemAccentColor` —— 主題檔從頭到尾沒定義它，因為那是作業系統給的，
+所以就算收了表它照樣沒有值。Avalonia 專案的覆蓋率卡在 `ControlTheme` 與模板的結構，不是內建色票。
+那兩套主題有定義、而你的專案沒有的鍵會記成 `unknown-palette-key`。
+
+**.NET MAUI** 要先解 `AppThemeBinding`（跟 `ThemeDictionaries` 是完全不同的機制），
+不然深／淺在那裡還沒有意義。
 
 ## 已知限制
 

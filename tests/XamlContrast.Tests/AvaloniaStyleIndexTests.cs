@@ -318,4 +318,40 @@ public class AvaloniaStyleIndexTests
 
         Assert.Equal("{Dim}", Assert.Single(r.Findings).Bg);
     }
+
+    [Fact] // ⚠ Avalonia 內建的 Fluent／Simple 色票表**刻意沒有收**，不是漏掉 ——
+           // 同 MahApps 刻意沒有表（LibraryThemeTests.MahAppsHasNoTableOnPurpose）。
+           //
+           // ⚠ 這個決定是量出來的，而且推翻了工作清單上的原始判斷（「最便宜的一格：缺的是色票表」）。
+           //   2026-12-10 拿六個語料專案逐鍵對過內建主題的 1206 個 x:Key，內建表補得到的鍵：
+           //     sukiui 0／25、ursa 0／21、fluentavalonia 1／23、semi-avalonia 1／2、
+           //     avalonia（框架自己）15／21、avsamples 0／0。
+           //   **五個第三方專案合計 2 個鍵**，而 SukiUI 那 25 個查不到的鍵是它自己 demo 的插圖鍵
+           //   （CamAluH、SkAxle、FnBlurDisc），內建表一個都補不到。
+           //
+           // ⚠ 而 avalonia 那 15 個裡最大的 SystemControlHighlightAccentBrush（阻擋 107 處）指向
+           //   {DynamicResource SystemAccentColor}，主題檔從頭到尾沒定義它 —— 那是作業系統給的
+           //   使用者強調色。照這支工具既有的規則（WinUiTheme／LibraryThemes 的 runtime 桶）它不給值，
+           //   **所以那 107 處加了表照樣解不出來**。扣掉強調色衍生的，真正會解開的大約 20 處，
+           //   而且幾乎全在 Avalonia 自己的 repo 裡。
+           //
+           // ⚠ Avalonia 的 app 卡住的不是內建色票，是 ControlTheme 與模板的結構
+           //   （avalonia-selector 那一桶）。收一張表要付的是兩份內嵌 JSON、THIRD-PARTY-NOTICES 的
+           //   維護義務（相依換版要跟著改）與一條重產測試 —— 換到大約 0 組配對。
+           //   形狀跟 repo 裡記了三次「量了三次都說不要接」的 VSM 一樣。
+           //
+           // 這條測試釘住的是**行為**不是旗標：哪天有人「順手補齊」那張表，這裡會紅。
+    public void AvaloniaBuiltInPalettesAreNotBundledOnPurpose()
+    {
+        var r = Run(styles: "", view: """
+            <Button Background="{DynamicResource ButtonBackgroundPointerOver}">
+              <TextBlock Foreground="{DynamicResource Fg}" Text="hi"/>
+            </Button>
+            """);
+
+        // ButtonBackgroundPointerOver 是 Avalonia Fluent 定義的鍵，這個專案沒有定義它
+        Assert.Empty(r.Findings);
+        Assert.Equal(1, r.UnresolvedBy.GetValueOrDefault(UnresolvedReason.UnknownPaletteKey));
+    }
+
 }

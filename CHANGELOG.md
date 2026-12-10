@@ -82,6 +82,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   1.8, so the signal cannot be used to tell the two apart: **when what the tool reads changes, the
   corpus patterns change with it, and the run afterwards has to show a difference.**
 
+- **Avalonia’s built-in Fluent and Simple palettes are deliberately NOT bundled**, the same way MahApps
+  has no table. This reverses the roadmap entry that called them “the cheapest one left” — the second
+  time measurement overturned that entry in this version. Checked key by key, the built-in themes’ 1206
+  `x:Key`s against what six corpus projects cannot resolve: SukiUI **0 of 25**, Ursa **0 of 21**,
+  FluentAvalonia 1 of 23, Semi.Avalonia 1 of 2, Avalonia.Samples 0 of 0, and Avalonia’s own repo 15 of
+  21. **Two keys across all five third-party projects** — SukiUI’s 25 are its demo’s own illustration
+  keys (`CamAluH`, `SkAxle`, `FnBlurDisc`), which no table of Avalonia’s would hold.
+
+  And the one key that blocks the most positions, `SystemControlHighlightAccentBrush` (107), resolves to
+  `{DynamicResource SystemAccentColor}` — which the theme files never define, because the operating
+  system supplies the user’s accent colour. By this tool’s existing rule it would land in the `runtime`
+  bucket with no value, so **those 107 positions stay unresolved with the table in place**. Net of
+  accent-derived keys, roughly 20 positions would resolve, nearly all inside the framework’s own
+  repository. What limits an Avalonia project is `ControlTheme` and template structure, not the palette.
+  `AvaloniaBuiltInPalettesAreNotBundledOnPurpose` pins the behaviour, so adding a table later goes red.
 - **`--rules` now says which frameworks it reads**, in the same place it says what it checks:
   `WPF, WinUI/UWP, Avalonia` under *reads*, `.NET MAUI, Xamarin.Forms` under *found, named, not
   audited*. It also states the one-dialect-per-run rule, what Avalonia support does and does not

@@ -944,10 +944,16 @@ Expect low resolved-pair coverage on an Avalonia **control library** — most of
 `ControlTheme` and templates. That is the same shape as a WPF control library (MahApps resolves
 3.9%, QuickLook 1.8%), not a failure specific to Avalonia.
 
-Avalonia's built-in Fluent and Simple palettes are **not** bundled yet, so keys those themes define
-and your project does not are reported as `unknown-palette-key`. **.NET MAUI** needs
-`AppThemeBinding` first — a different mechanism from `ThemeDictionaries` — before dark and light
-even mean anything there.
+Avalonia's built-in Fluent and Simple palettes are **deliberately not bundled** — this is a measured
+decision, not a gap. Checked key by key against six Avalonia projects, such a table would supply
+**2 keys across all five third-party projects** (SukiUI and Ursa: none at all), and the one key that
+blocks the most positions resolves to `SystemAccentColor`, which the themes never define because the
+operating system supplies it — so it would carry no value anyway. What limits coverage on an Avalonia
+project is `ControlTheme` and template structure, not the built-in palette. Keys those themes define
+and your project does not are reported as `unknown-palette-key`.
+
+**.NET MAUI** needs `AppThemeBinding` first — a different mechanism from `ThemeDictionaries` —
+before dark and light even mean anything there.
 
 ## Known limitations
 
