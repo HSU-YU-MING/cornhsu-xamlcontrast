@@ -194,9 +194,34 @@ public static partial class PaletteDetector
     ///   大小寫敏感則讓 Windows 上的 Bin\ 照掃。
     /// </summary>
     internal static IEnumerable<string> EnumerateFiles(string root, string pattern)
-        => Directory.EnumerateFiles(root, pattern, SearchOption.AllDirectories)
+        => EnumerateFiles(root, [pattern]);
+
+    /// <summary>
+    /// 同上，一次收好幾種萬用字元、最後一起排序。
+    ///
+    /// ⚠ **只有稽核的「走檔清單」用兩種萬用字元**（<c>*.xaml</c> 加 <c>*.axaml</c>）。色盤、具名
+    ///   Style、轉換器與主題庫索引照舊只收 <c>*.xaml</c>，而那是刻意的：那四個索引讀的全是 WPF
+    ///   的語意，把 Avalonia 的字典餵進去會改到色盤的鍵數與偵測描述。<see cref="Auditor"/> 的
+    ///   <c>_nonWpf</c> 註解把那個盲區寫成明文（混合專案裡 Avalonia 的 <c>.xaml</c> 字典還是會
+    ///   餵進色盤），並且說「要補的話是 PaletteDetector 自己的一件事，不要夾帶」—— 這裡照做。
+    ///
+    /// ⚠ 不要改成「每種萬用字元各走一趟再接起來」：排序是在最後一次做的，分兩趟會得到兩段
+    ///   各自排好的清單，而「同名定義取第一個」這類規則跟著順序走。
+    /// </summary>
+    internal static IEnumerable<string> EnumerateFiles(string root, IReadOnlyList<string> patterns)
+        => patterns
+            .SelectMany(p => Directory.EnumerateFiles(root, p, SearchOption.AllDirectories))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(f => !IsExcluded(Path.GetRelativePath(root, f)))
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 稽核要走的 XAML 檔的萬用字元。<c>.axaml</c> 收進來是為了**看得見** —— 只收 <c>*.xaml</c>
+    /// 的時候，一個真正的 Avalonia 專案在這支工具眼裡是「files 0」，而那句話跟「掃描根目錄
+    /// 打錯了」長得一模一樣。收進來之後它們走 <see cref="Dialect.NotOurs(XElement, string)"/>
+    /// 那條路：點名、不稽核。**憲法第 2 條要分開的兩件事裡，「工具沒看到」也包括「工具沒去找」。**
+    /// </summary>
+    internal static readonly string[] AuditPatterns = ["*.xaml", "*.axaml"];
 
     /// <summary>
     /// ⚠ 點開頭的目錄要一起排除，理由跟 bin／obj 不同：那底下可能放著整個專案的**複本**。

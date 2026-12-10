@@ -942,6 +942,33 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
 - `dotnet format` 是 CI 第一關。**送 PR 前跑一次 `dotnet format XamlContrast.slnx`**，
   不然會為了縮排來回一趟。
 
+### 副檔名與方言閘門
+
+掃的是 `*.xaml` **加 `*.axaml`**（`PaletteDetector.AuditPatterns`）—— 但**只有稽核的那份走檔清單**。
+
+- `.axaml` 是 Avalonia 自己的副檔名。只收 `*.xaml` 的時候，一個真正的 Avalonia 專案在這支工具眼裡是
+  「files 0」，而那句話跟「你把掃描根目錄打錯了」長得一模一樣，使用者沒辦法分辨。**憲法第 2 條要分開的
+  兩件事裡，「工具沒看到」也包括「工具沒去找」。**
+- ⚠ **色盤、具名 `Style`、轉換器與主題庫索引照舊只收 `*.xaml`，不要順手改成兩種。** 那四個讀的全是 WPF 的
+  語意，把 Avalonia 的字典餵進去會改到色盤的鍵數與偵測描述，20 個專案的零變動驗證會垮。`Auditor` 的
+  `_nonWpf` 註解把那個盲區寫成明文（混合專案裡 Avalonia 的 `.xaml` 字典還是會餵進色盤），並且說要補是
+  `PaletteDetector` 自己的一件事、不要夾帶 —— 1.12 之後那條還在，照舊不要夾帶。
+- ⚠ **一份 `.axaml` 一律不稽核，連命名空間認不出來的時候也不稽核**（`Dialect.NotOurs(root, file)`）。
+  拿一份不在 `*.xaml` 那個世界裡的檔去對那些索引，算出來的覆蓋率與 unresolved 講不出意思；猜「它其實
+  是 WPF」才是會算錯又不說的那一邊。
+- ⚠ `EnumerateFiles(root, patterns)` 收一組萬用字元、**最後一起排序**。不要改成「每種各走一趟再接起來」:
+  會得到兩段各自排好的清單，而「同名定義取第一個」這類規則跟著順序走。
+- 方言只靠**根元素的命名空間**認，副檔名只多做一件事（`.axaml` 不稽核）。WinUI 跟 WPF 共用同一個預設
+  命名空間，而這支兩種都支援，所以不需要分、也沒有猜錯的機會 —— 別把 XamlFit／XamlA11y 的鄰居投票搬進來。
+
+### `--rules` 要講它讀哪些框架
+
+使用者問一次就該知道這支讀不讀他的專案，不用去 README 找。`--rules` 的 frameworks 一節寫「讀 WPF、WinUI／UWP」、
+「找到、點名、不稽核 Avalonia、.NET MAUI、Xamarin.Forms」，並寫出理由：對比的算法本身不分框架，不能移植的是
+它周圍的一切（Avalonia 的主題變體、內建色票與選擇器語法是另一套）。同一節也記下每一格的成本 —— Avalonia
+要的是 Fluent 與 Simple 色票（形狀照內建的 `WinUiTheme.json`）加 `ThemeVariant` 對上深／淺兩欄；MAUI 要先解
+`AppThemeBinding`。**這一節跟 README 的「它讀哪些框架」要一起改**，兩邊講的是同一件事。
+
 ## 技術債（留帳）
 
 - **`baselines/*.json` 在 2026-10-23 依 1.0 重凍過一次（當時四份）**（schemaVersion 6，帶 `exitCode`）。

@@ -6,6 +6,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **`.axaml` is scanned.** It is Avalonia's own file extension, and this tool reads WPF and
+  WinUI/UWP — so scanning it is not about auditing it, it is about **being able to see it**.
+  Before, a real Avalonia project was `files 0` with no mention of the `.axaml` files sitting
+  right there, and that reads exactly like *you pointed me at the wrong folder*. Those files now
+  go down the path added in 1.12: found, named, not audited, exit 3 if that is all there is.
+
+  An `.axaml` file is never audited, not even when its namespace is unrecognised. The palette, the
+  named-`Style` index and the converter index are all built from `*.xaml`; measuring a file that
+  is not in that world against those indexes produces a coverage figure that means nothing.
+  Guessing *it is probably WPF* is the option that computes a wrong answer and says nothing.
+
+  **Nothing else changed.** The palette, named-`Style`, converter and theme-library indexes still
+  enumerate `*.xaml` only — deliberately, because they all read WPF semantics. The blind spot the
+  1.12 code comment wrote down (in a mixed project, Avalonia `.xaml` dictionaries still feed the
+  WPF palette) is **still there and still documented**: fixing it changes palette key counts and
+  the detection description, so it is `PaletteDetector`'s own change, not something to smuggle in
+  here. A test pins that a WPF project's numbers do not move.
+
+- **`--rules` now says which frameworks it reads**, in the same place it says what it checks:
+  `WPF, WinUI/UWP` under *reads*, and `Avalonia, .NET MAUI, Xamarin.Forms` under *found, named,
+  not audited*. The contrast maths is framework-independent, so a hex colour would compute the same
+  anywhere; what is not portable is everything around it — Avalonia's theme variants, built-in
+  palettes and selector syntax are another system, and a run that quietly used WPF's would get
+  those positions wrong with nothing to tell you so.
+
+  The section also records what each one would actually take: **Avalonia** is the cheapest left —
+  its Fluent and Simple palettes in the same shape as the bundled WinUI and WPF-UI ones, plus
+  `ThemeVariant` mapped onto the dark and light columns. **.NET MAUI** needs `AppThemeBinding`
+  first, a different mechanism from `ThemeDictionaries`, before dark and light mean anything there.
 - **`--rules`: print what this tool checks, without auditing anything.** The last of the four tools'
   CLI differences; all four can now be asked what they look for in one line.
 
@@ -27,8 +56,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
   13 tests, including one that walks every enum value so a new reason without a description fails the
   build, and one that asserts the criterion is not printed next to a changed threshold.
-
-### Added
 - **`--exclude <fragment>`, `--only <file|folder>` and `--config <path>`: path filtering and a config
   from elsewhere.** The last three CLI differences between the four tools in the set — XamlKeys and
   XamlA11y already had path filters, all three of the others already had `--config`. Both filters are

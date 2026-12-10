@@ -354,7 +354,7 @@ public sealed partial class Auditor
         // 讀 *.cs 找轉換器是擴大稽核範圍（凍結面第 9 面）：只在 config 打開時做
         if (auditor._cfg.Converters.ConstantBrushes) auditor._converters = ConverterIndex.Build(root);
         auditor._parseErrors.AddRange(detection.ReadErrors); // 偵測時讀不到的檔（被鎖住的 .cs 之類）一樣要喊
-        var all = PaletteDetector.EnumerateFiles(root, "*.xaml").ToList();
+        var all = PaletteDetector.EnumerateFiles(root, PaletteDetector.AuditPatterns).ToList();
         // ⚠ 兩邊都 GetFullPath 再比：config 強制模式的色盤檔是 GetFullPath 過的，EnumerateFiles 卻沿用 root 的
         //   原寫法（相對路徑、正斜線、sub/..）—— 不正規化的話排除只在 root 剛好是正規化絕對路徑時成立，
         //   同一個專案的結果跟著 root 的寫法變（Action 一律傳相對路徑）
@@ -421,7 +421,7 @@ public sealed partial class Auditor
                 // 不是 WPF／WinUI 的方言：不稽核、點名（見 _nonWpf 的說明）。
                 // 擺在最前面 —— 底下每一段（ThemeMode、色盤、走樹、WalkStyles、CountStateColors）
                 // 讀的都是 WPF 的語意，先走掉哪一段都是拿別的框架的標記去餵它。
-                if (Dialect.NotOurs(doc.Root) is { } otherDialect)
+                if (Dialect.NotOurs(doc.Root, name) is { } otherDialect)
                 {
                     auditor._nonWpf.Add($"{name}: {otherDialect}");
                     continue;

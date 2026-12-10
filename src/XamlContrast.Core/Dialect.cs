@@ -26,6 +26,20 @@ internal static class Dialect
     /// <summary>
     /// 不是這支工具讀的方言時回傳它的名字（報告裡顯示的字樣），是 WPF 或 WinUI／UWP 時回傳 null。
     /// </summary>
+    /// <summary>
+    /// 同上，但也看副檔名。
+    ///
+    /// ⚠ **<c>.axaml</c> 是 Avalonia 自己的副檔名**（它的範本產生的就是這個）。一份 <c>.axaml</c>
+    ///   一律不稽核 —— 連「命名空間認不出來」的時候也不稽核，因為這支工具的色盤、具名 Style 與
+    ///   轉換器索引都是從 <c>*.xaml</c> 建起來的，拿一份不在那個世界裡的檔案去對那些索引，
+    ///   得到的覆蓋率與 unresolved 都講不出意思。認不出命名空間時就報它的副檔名代表的框架：
+    ///   猜一個「它其實是 WPF」才是會算錯又不說的那一邊。
+    /// </summary>
+    internal static string? NotOurs(XElement root, string file) =>
+        Path.GetExtension(file).Equals(".axaml", StringComparison.OrdinalIgnoreCase)
+            ? NotOurs(root) ?? "Avalonia"
+            : NotOurs(root);
+
     internal static string? NotOurs(XElement root)
     {
         var ns = root.Name.NamespaceName;

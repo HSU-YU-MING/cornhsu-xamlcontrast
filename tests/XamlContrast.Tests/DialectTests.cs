@@ -49,6 +49,47 @@ public class DialectTests
         Assert.Empty(r.ParseErrors);
     }
 
+    [Fact] // ⚠ .axaml 是 Avalonia 的慣用副檔名。只收 *.xaml 的時候，一個真正的 Avalonia 專案
+           // 在這支工具眼裡是「files 0」—— 而那句話跟「你把掃描根目錄打錯了」長得一模一樣。
+           // 憲法第 2 條要分開的兩件事裡，「工具沒看到」也包括「工具沒去找」
+    public void AvaloniasOwnExtensionIsScannedAndNamed()
+    {
+        var r = new Fixture().WithPalette()
+            .File("Views/MainWindow.axaml", "<Window xmlns=\"https://github.com/avaloniaui\"><StackPanel Background=\"#1A1A1A\"><TextBlock Foreground=\"#3A3A3A\" Text=\"low contrast\"/></StackPanel></Window>")
+            .Run();
+
+        Assert.Equal("Views/MainWindow.axaml: Avalonia", Assert.Single(r.NonWpfFiles));
+        Assert.Equal(0, r.Pairs);
+        Assert.Empty(r.Findings);
+        Assert.Empty(r.ParseErrors);
+    }
+
+    [Fact] // ⚠ 一份 .axaml 一律不稽核，連命名空間認不出來的時候也不稽核：色盤、具名 Style 與
+           // 轉換器索引都是從 *.xaml 建起來的，拿一份不在那個世界裡的檔去對那些索引，
+           // 算出來的覆蓋率與 unresolved 講不出意思。猜「它其實是 WPF」才是會算錯又不說的那一邊
+    public void AnAxamlFileIsNeverAuditedEvenWithAnUnknownNamespace()
+    {
+        var r = new Fixture().WithPalette()
+            .File("Odd.axaml", "<Window xmlns=\"urn:something-else\"><StackPanel Background=\"#1A1A1A\"><TextBlock Foreground=\"#3A3A3A\" Text=\"low contrast\"/></StackPanel></Window>")
+            .Run();
+
+        Assert.Equal("Odd.axaml: Avalonia", Assert.Single(r.NonWpfFiles));
+        Assert.Equal(0, r.Pairs);
+    }
+
+    [Fact] // ⚠ 這一條守的是凍結面：多收一種副檔名不能動到 WPF 專案的任何一個數字。
+           // 色盤、具名 Style、轉換器與主題庫索引照舊只收 *.xaml（Auditor 的 _nonWpf 註解把
+           // 「混合專案裡 Avalonia 的 .xaml 字典還是會餵進色盤」寫成明文盲區，並說要補是
+           // PaletteDetector 自己的一件事、不要夾帶 —— 這裡照做，沒有夾帶）
+    public void AddingTheAvaloniaExtensionDoesNotChangeAWpfProject()
+    {
+        var r = Dialect("http://schemas.microsoft.com/winfx/2006/xaml/presentation").Run();
+
+        Assert.Empty(r.NonWpfFiles);
+        Assert.Equal(1, r.Pairs);
+        Assert.Single(r.Findings);
+    }
+
     [Fact] // 這條是上面那條的另一半：認錯方言 = 整個檔靜默消失，所以 WPF 要照稽核
     public void WpfIsStillAudited()
     {

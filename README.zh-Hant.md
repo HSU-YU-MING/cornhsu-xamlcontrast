@@ -739,6 +739,29 @@ ZeroCel（原 CelFlow）破 1／偏低 6、Kindling 破 1／偏低 1、QuillNest
 - **殘餘的 fail 有名有姓、不藏**：2026 年 7 月那張表中當時殘餘的每一筆都對應已記錄的假警報類（見已知限制），
   導入 CI 時由 baseline ratchet 承接。
 
+## 它讀哪些框架
+
+```bash
+xamlcontrast --rules      # 框架那一節就在裡面，跟「它在檢查什麼」放在一起
+```
+
+| | |
+|---|---|
+| **讀** | WPF、WinUI／UWP |
+| **找到、點名、不稽核** | Avalonia、.NET MAUI、Xamarin.Forms |
+
+`.xaml` 與 `.axaml` 都會掃。`.axaml` 是 Avalonia 的慣用副檔名 —— 從來不看它的工具會對一個
+Avalonia 專案說「files 0」，而那句話跟「你把掃描根目錄打錯了」長得一模一樣。一份 `.axaml`
+一律不稽核，連命名空間認不出來的時候也不稽核。
+
+對比的算法本身不分框架：一組十六進位色碼在哪裡算都一樣。不能移植的是它周圍的一切 ——
+Avalonia 的主題變體、內建色票與選擇器語法都是另一套，而一次悄悄拿 WPF 那一套去跑的稽核
+會把那些位置算錯，而且沒有任何東西會告訴你。
+
+**Avalonia 是剩下最便宜的一格**：它要的是 Fluent 與 Simple 的色票，形狀跟內建的 WinUI 與
+WPF-UI 那兩份一樣，再把 `ThemeVariant` 對上現在的深／淺兩欄。**.NET MAUI** 要先解
+`AppThemeBinding`（跟 `ThemeDictionaries` 是完全不同的機制），不然深／淺在那裡還沒有意義。
+
 ## 已知限制
 
 完整盲區表與逐案證據見[規畫書](XamlContrast專案規畫書.md)。
