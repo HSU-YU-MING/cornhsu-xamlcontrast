@@ -75,6 +75,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   guard it would never reach an existing clone, and the new entries would have passed by scanning
   nothing.
 
+  ⚠ **That pattern list had been out of step since 1.12**, which added `*.axaml` to `AuditPatterns`
+  while the corpus still checked out `*.xaml` only — so the clones held no `.axaml` at all and the
+  corpus reported “identical, finding by finding” for a change it structurally could not see. Adding
+  the pattern is what surfaced ILSpy’s migration. Same signal as the dead code path that shipped in
+  1.8, so the signal cannot be used to tell the two apart: **when what the tool reads changes, the
+  corpus patterns change with it, and the run afterwards has to show a difference.**
+
 - **`--rules` now says which frameworks it reads**, in the same place it says what it checks:
   `WPF, WinUI/UWP, Avalonia` under *reads*, `.NET MAUI, Xamarin.Forms` under *found, named, not
   audited*. It also states the one-dialect-per-run rule, what Avalonia support does and does not

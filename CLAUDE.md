@@ -975,6 +975,25 @@ SukiUI（219 個檔）在 1.12 底下是 **0 組配對、exit 3**，色盤連一
   `scope.Audited != Avalonia` 時回傳 `Empty`，20 個專案（17 語料 + 3 快照）逐筆一致驗過。
   非 WPF 的那一行（`audited dialect: …`）也**只在非 WPF 的跑裡印**，所以凍住的英文示範輸出照舊對得上。
 
+### ⚠ 語料的 sparse checkout 會讓「語料沒變」變成一句謊話（1.13 實際踩到）
+
+`verify-corpus.ps1` 用 `sparse-checkout` 只拉它要讀的檔，省下幾百 MB。**那份樣式清單必須跟
+`PaletteDetector.AuditPatterns` 同步**，不然語料會對一個它根本看不到的改動回報「逐筆一致」。
+
+1.12 的 PR 把 `*.axaml` 加進 `AuditPatterns`，而語料的 sparse 樣式還停在 `'*.xaml'` ——
+**clone 裡一個 `.axaml` 都沒有**，所以語料理所當然地全綠。那個綠燈什麼都沒驗到。
+補上 `'*.axaml'` 之後當場冒出三個既有 entry 的差異，其中 **ILSpy 早就搬到 Avalonia 了**：
+1.12 底下工具只看得到它 477 個檔裡的 22 個、解出 0 組、exit 3。
+
+- ⚠ **`sparse-checkout set` 要擺在 clone 初始化的守衛外面**，每次都重設。寫在守衛裡面的話
+  既有的 clone 永遠停在舊樣式 —— 而那會讓新加的 Avalonia entry 在這台機器上「掃 0 個檔然後綠」，
+  一個無法重現的綠燈。
+- ⚠ **改 `AuditPatterns`（或任何決定「讀哪些檔」的東西）的時候，語料的樣式要一起改**，
+  而且改完要**重跑一次完整語料**確認差異出現了。語料回綠不是結論，差異出現才是證據。
+- 這是 1.8 那條教訓的另一種形狀：那次是「語料沒變」掩護了一條死碼，這次是「語料沒變」
+  掩護了一個根本沒被執行的改動。**兩次的訊號一模一樣，所以不能靠看訊號分辨 ——
+  要去確認那條路真的被跑到。**
+
 ### Avalonia 的選擇器樣式（1.13，`AvaloniaStyles.cs` + `AvaloniaStyleIndex.cs`）
 
 Avalonia 的 `<Style Selector="…">` **不住在資源集合裡**（它們在 `<Styles>` 或 `<Control.Styles>` 底下），
