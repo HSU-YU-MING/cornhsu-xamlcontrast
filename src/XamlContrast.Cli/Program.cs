@@ -216,7 +216,7 @@ if (rules)
     //   所以在這裡設 UTF-8 不會動到任何既有輸出的位元組；設不起來就吞掉，印得醜不改退出碼。
     try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }
     catch (Exception) { /* 印得醜，但照舊 exit 0 */ }
-    Rules.Print(Console.Out, rulesConfig.Thresholds);
+    Rules.Print(Console.Out, rulesConfig.Thresholds, lang);
     return 0;
 }
 

@@ -468,9 +468,14 @@ different questions, which is why they are not one table:
 - **symmetry** — would switching theme fix it (`both-low`, `dark-fails`, `light-fails`,
   `single-theme`), printed with the warning that symmetry is **not** evidence of intent. Both themes
   being equally bad just means both are bad;
-- **unresolved** — the 12 reasons a pair can go **ungraded**, each marked `[fix]` (resolvable in your
+- **unresolved** — the 13 reasons a pair can go **ungraded**, each marked `[fix]` (resolvable in your
   project) or `[hard]` (where static analysis stops). This section gets the same room as the other
   two, because "not graded" is the thing most easily misread as "fine".
+
+`--rules --lang zh-Hant` prints the whole catalogue in Traditional Chinese. The slugs stay English,
+and so do `[fix]`/`[hard]`, the option names, the framework names and `XC0001`: those are the
+outward names `--json`, SARIF, baseline keys and CI scripts match on, and the columns are aligned
+around them.
 
 With `--config <path>` it prints that file's thresholds instead of the defaults — and if they differ,
 it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
