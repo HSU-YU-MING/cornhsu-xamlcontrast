@@ -13,6 +13,18 @@ public enum ColorKind
     Transparent,
     /// <summary>資源鍵不在色盤裡</summary>
     UnknownKey,
+    /// <summary>
+    /// Avalonia 的選擇器樣式**可能**畫了這一層，但算不出來是什麼顏色
+    /// （讀不懂選到誰、好幾條選擇器的值不一致、或畫在模板裡）。
+    /// ⚠ 這一種存在的理由就是**不可以穿透到祖先**：穿透得到的那個底在執行期不存在，
+    ///   而比值會看起來很篤定（SukiUI 的假 light-fails 1.03:1 就是這樣來的）。
+    /// </summary>
+    SelectorPainted,
+    /// <summary>
+    /// 這一層畫在控制項的**模板**裡面（Avalonia 的 <c>/template/</c> 選擇器），
+    /// 而那一層跟內容位置的關係靜態看不到 —— 同 WPF 那邊的 template-painted 盲區。
+    /// </summary>
+    TemplateLayerPainted,
     /// <summary>TemplateBinding / Binding / 漸層等 —— 執行期才知道，標為無法解析而不猜</summary>
     Other,
     /// <summary>底下墊的是同格子的兄弟「內容」元素（Image 等）—— 實際背景是一張圖，
@@ -149,6 +161,14 @@ public static partial class ColorResolver
     /// 控制字元開頭，所以不可能跟任何 XAML 寫法相撞（見 <see cref="Resolve"/> 裡那一段）。</summary>
     internal const string SiblingContentMark = "content:";
 
+    /// <summary>「這一層被 Avalonia 的選擇器樣式畫了，但算不出來是什麼」的內部記號。
+    /// 同 <see cref="SiblingContentMark"/> 用控制字元開頭，所以不可能跟任何 XAML 寫法相撞。</summary>
+    internal const string SelectorPaintedMark = "\u0002selector:";
+
+    /// <summary>「這一層畫在控制項模板裡面」的內部記號（Avalonia 的 <c>/template/</c> 選擇器）。
+    /// ⚠ 對應的是**既有的** <see cref="UnresolvedReason.TemplatePainted"/>，不是新原因。</summary>
+    internal const string TemplateLayerMark = "\u0003template:";
+
     public static Resolved? Resolve(string? value, Palette palette)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
@@ -163,6 +183,11 @@ public static partial class ColorResolver
         //   分類成「底是一張圖」，合成時拿到 null 直接崩潰（GeekDesk 的 PixelColorPickerWindow 實測）。
         if (v.StartsWith(SiblingContentMark, StringComparison.Ordinal))
             return new Resolved(ColorKind.SiblingContent, Raw: v[SiblingContentMark.Length..]);
+        // 同上，但這一層是 Avalonia 的選擇器樣式畫的、而且算不出來是什麼顏色
+        if (v.StartsWith(SelectorPaintedMark, StringComparison.Ordinal))
+            return new Resolved(ColorKind.SelectorPainted, Raw: v[SelectorPaintedMark.Length..]);
+        if (v.StartsWith(TemplateLayerMark, StringComparison.Ordinal))
+            return new Resolved(ColorKind.TemplateLayerPainted, Raw: v[TemplateLayerMark.Length..]);
         if (v.StartsWith('#') && NormalizeHex(v) is { } n)
         {
             if (n.Length == 7) return new Resolved(ColorKind.Hard, n, n);

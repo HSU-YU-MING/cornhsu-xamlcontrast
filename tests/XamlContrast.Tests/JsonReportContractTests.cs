@@ -50,6 +50,7 @@ public class JsonReportContractTests
         // 所以既有欄位的數字**會**動（混合專案的 pairs 變少）—— 不是純加法，CHANGELOG 有 Upgrading
         ["1.12"] =
         [
+            "summary.auditedDialect:String",
             "summary.nonWpfFileList:Array",
             "summary.nonWpfFiles:Number",
         ],
@@ -456,8 +457,8 @@ public class JsonReportContractTests
     {
         using var fx = hardcodedOnly ? CliProjects.Passing() : CliProjects.Passing().WithPalette();
         if (config is not null) fx.File(ToolConfig.FileName, config);
-        var detection = PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root));
-        var r = Auditor.Run(fx.Root, detection, ToolConfig.Load(fx.Root));
+        var detection = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root));
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), detection, ToolConfig.Load(fx.Root));
         var s = JsonDocument.Parse(Report.ToJson(r)).RootElement.GetProperty("summary");
         Assert.Equal(degraded, s.GetProperty("paletteDegraded").GetBoolean());
         Assert.Equal(detection.IsDegraded, degraded);
@@ -683,7 +684,7 @@ public class JsonReportContractTests
             """);
         fx.File(ToolConfig.FileName, """{ "thresholds": { "normalText": 7.0 } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         var s = JsonDocument.Parse(Report.ToJson(r)).RootElement.GetProperty("summary");
 
         Assert.Equal("pair", s.GetProperty("paletteMode").GetString());
@@ -742,7 +743,8 @@ public class JsonReportContractTests
         Assert.Equal(
             ["no-ancestor-background", "bound-or-gradient", "unknown-palette-key",
              "translucent-uncomposited", "same-brush-pair", "over-sibling-content", "in-style-template",
-             "unknown-style-key", "template-painted", "inherited-foreground", "content-style-trigger", "bound-content"],
+             "unknown-style-key", "template-painted", "inherited-foreground", "content-style-trigger", "bound-content",
+             "avalonia-selector"],
             Enum.GetValues<UnresolvedReason>().Select(Report.ReasonLabel));
     }
 

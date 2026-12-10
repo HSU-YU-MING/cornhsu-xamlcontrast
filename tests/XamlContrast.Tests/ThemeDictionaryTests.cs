@@ -46,7 +46,7 @@ public class ThemeDictionaryTests
         using var fx = new Fixture();
         fx.File("Themes/Colors.xaml", WinUiColors).File("MainPage.xaml", WinUiPage);
 
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
 
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.IsDegraded);

@@ -55,3 +55,34 @@ networkmanager | https://github.com/BornToBeRoot/NETworkManager.git | 350d81fa72
 quicklook | https://github.com/QL-Win/QuickLook | e2f19a0ba9097024cc6520dd03735abd26f425f8
 v2rayn | https://github.com/2dust/v2rayN | 2c90ed1a9438a499aaaea0b612ffd5d705970106
 bloxstrap | https://github.com/pizzaboxer/bloxstrap | 02db76006741f039b79ac7547b8054d7f3ccfc05
+
+# ⚠ 1.13 收 *.axaml 之後，上面三個**既有**entry 的數字動了，三個都查過、都是刻意的：
+#   ilspy  —— ILSpy 已經搬到 Avalonia。1.12 底下工具只看得到 477 個檔裡的 22 個、解出 0 組、
+#            exit 3（也就是「這個結果不代表這個專案」）；現在稽核 Avalonia，57 檔、16 組、exit 0。
+#            **這一格從「看不到」變成「看得到」，是這一版最直接的證據。**
+#   v2rayn —— 兩套前端都在 repo 裡（WPF 24 檔、Avalonia 53 檔），多數決選 Avalonia，WPF 那半逐一點名。
+#            新舊都是 0 組、exit 3，所以實務上沒有差；原本那 473 筆 inherited-foreground 從
+#            「unresolved」搬到「沒稽核」—— 那才是它該待的分類。要稽核 WPF 那半就設 dialect: wpf。
+#   handycontrol —— 只有 files 從 332 變 477（它 repo 裡的 Avalonia 移植版現在看得到了）。
+#            WPF 照舊是多數、**每一筆配對與 fail 逐位元組相同**。summary.files 一直都含沒稽核的檔，
+#            1.12 的 Avalonia .xaml 也是這樣算的，不是這一版新的不一致。
+#
+# ── Avalonia（1.13 加）───────────────────────────────────────────
+# 為什麼要有：1.13 之前這支把 Avalonia 的檔點名、不稽核，所以語料裡一個樣本都不需要。
+# 現在它真的會稽核 Avalonia 了，而上面十七個專案**對這條路什麼都證明不了** ——
+# 而「語料沒變」正是 1.8 那次讓一條死碼上線的訊號。
+#
+# ⚠ 這幾個凍下來的多半是 exit 3（覆蓋率低於下限）。那不是壞掉：Avalonia 的顏色大半
+#   住在 ControlTheme 與 /template/ 裡，跟 WPF 的控制項函式庫同一個形狀（MahApps 3.9%、
+#   QuickLook 1.8%、v2rayN 0%）。摘要凍的是**每一筆的位置**，所以 exit 3 的專案一樣
+#   抓得到回歸 —— 守的是「工具自己變了嗎」，不是「這個專案過不過」。
+#
+# 組成是刻意的：框架自己（內建 Fluent／Simple 色票的真相源）＋ 三個第三方主題／控制項
+# 函式庫（各自的作者）＋ 真的是 App 的那一個（配對真的解得出來的形狀）。
+# commit 跟 XamlKeys 的 docs/corpus.tsv 同一批，四件套看的是同一份語料。
+avalonia | https://github.com/AvaloniaUI/Avalonia | 8035f14fd356beb7d7e7d8243dc8ce98dfc27551
+avsamples | https://github.com/AvaloniaUI/Avalonia.Samples | 21ec7b0a2393b3f1057f62397fd2dc229b7fedb4
+sukiui | https://github.com/kikipoulet/SukiUI | a7ce56d527eda5e796daa823f324cec86a7b523b
+semi-avalonia | https://github.com/irihitech/Semi.Avalonia | ec2ac0f9562cf16ae6bfbb948773df9893739f44
+fluentavalonia | https://github.com/amwx/FluentAvalonia | e6def96e6281b79cb859e7984c7807e911e90878
+ursa | https://github.com/irihitech/Ursa.Avalonia | 68b7fbbc196f63ba6f724e2508e8decd621bb67b

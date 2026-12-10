@@ -154,7 +154,7 @@ public class ConverterTests
         return fx;
     }
 
-    private static AuditResult Run(Fixture fx) => Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root), ToolConfig.Load(fx.Root));
+    private static AuditResult Run(Fixture fx) => Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root)), ToolConfig.Load(fx.Root));
 
     private const string PenButton = """<Button Background="{Binding ActiveTool, Converter={StaticResource ActiveBrush}, ConverterParameter=Pen}" Foreground="#FFFFFF" Content="Pen"/>""";
 

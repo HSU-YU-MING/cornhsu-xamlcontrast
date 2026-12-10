@@ -104,6 +104,8 @@ public sealed partial class Auditor
     private ConverterIndex? _converters;
     private readonly HashSet<string> _walkedNames = new(StringComparer.Ordinal); // config 的 layout 宣告有沒有命中
     private StyleIndex _styles = null!;
+    /// <summary>Avalonia 的選擇器樣式（稽核 WPF 時是 <see cref="AvaloniaStyleIndex.Empty"/>，什麼都不做）。</summary>
+    private AvaloniaStyleIndex _avStyles = AvaloniaStyleIndex.Empty;
     private string _curFile = ""; // 具名 Style 查找的「同檔優先」範圍（完整路徑）
     private string? _themeMode;   // Application/Window 上的 WPF ThemeMode（第一個看到的就算）
     /// <summary>目前這個元素從祖先繼承到的 FontFamily（原始寫法；null = 沒有或不知道）。FontFamily 是繼承屬性：
@@ -345,14 +347,16 @@ public sealed partial class Auditor
         return nt is not null && (tx is null || nt.Length > tx.Length);
     }
 
-    public static AuditResult Run(string root, PaletteDetection detection, ToolConfig? config = null)
+    public static AuditResult Run(string root, DialectScope scope, PaletteDetection detection, ToolConfig? config = null)
     {
         var auditor = new Auditor(detection.Palette, config ?? new ToolConfig());
         // 具名 Style 索引含色盤／主題字典 ——「排除出 UI 掃描」不等於「排除出索引」
         // 主題字典的歸屬一併交給索引：同 key 的 Style 依主題各自解析
-        auditor._styles = StyleIndex.Build(root, detection.ThemeFileSides.Count > 0 ? detection.SideOf : null, auditor._cfg);
+        auditor._styles = StyleIndex.Build(root, scope, detection.ThemeFileSides.Count > 0 ? detection.SideOf : null, auditor._cfg);
         // 讀 *.cs 找轉換器是擴大稽核範圍（凍結面第 9 面）：只在 config 打開時做
-        if (auditor._cfg.Converters.ConstantBrushes) auditor._converters = ConverterIndex.Build(root);
+        if (auditor._cfg.Converters.ConstantBrushes) auditor._converters = ConverterIndex.Build(root, scope);
+        // Avalonia 的選擇器樣式（稽核 Avalonia 時才建）—— WPF 專案拿到 Empty，那條路一個位元都不變
+        auditor._avStyles = AvaloniaStyleIndex.Build(root, scope);
         auditor._parseErrors.AddRange(detection.ReadErrors); // 偵測時讀不到的檔（被鎖住的 .cs 之類）一樣要喊
         var all = PaletteDetector.EnumerateFiles(root, PaletteDetector.AuditPatterns).ToList();
         // ⚠ 兩邊都 GetFullPath 再比：config 強制模式的色盤檔是 GetFullPath 過的，EnumerateFiles 卻沿用 root 的
@@ -409,6 +413,17 @@ public sealed partial class Auditor
             // 被路徑篩選排掉的：連解析都不做。它不會進 ParseErrors、也不會進 NonWpfFiles ——
             // 「沒看」就不要在報告裡占一格，更不要記成「看過了沒問題」（憲法第 2 條的兩面）
             if (skipByFilter.Contains(f)) continue;
+            // 不是這次稽核的方言：不稽核、點名（見 _nonWpf 的說明與 DialectScope）。
+            // ⚠ 擺在**解析之前** —— 底下每一段（ThemeMode、色盤、走樹、WalkStyles、CountStateColors）
+            //   讀的都是這次稽核那個方言的語意，先走掉哪一段都是拿別的框架的標記去餵它。
+            // ⚠ 判定在 DialectScope 裡**一次算完整個專案**，不是逐檔各自判：色盤與四個索引
+            //   在這個迴圈之前就建好了，它們要跟這裡看到的是同一份答案。1.12 逐檔判的時候
+            //   那四個索引根本沒走到閘門，於是 Avalonia 專案自己的色票鍵一個都進不了色盤。
+            if (!scope.Includes(f))
+            {
+                auditor._nonWpf.Add($"{name}: {scope.Others[Path.GetFullPath(f)]}");
+                continue;
+            }
             try { doc = XDocument.Load(f, LoadOptions.SetLineInfo); }
             catch (Exception ex)
             {
@@ -418,15 +433,6 @@ public sealed partial class Auditor
             }
             if (doc.Root is not null)
             {
-                // 不是 WPF／WinUI 的方言：不稽核、點名（見 _nonWpf 的說明）。
-                // 擺在最前面 —— 底下每一段（ThemeMode、色盤、走樹、WalkStyles、CountStateColors）
-                // 讀的都是 WPF 的語意，先走掉哪一段都是拿別的框架的標記去餵它。
-                if (Dialect.NotOurs(doc.Root, name) is { } otherDialect)
-                {
-                    auditor._nonWpf.Add($"{name}: {otherDialect}");
-                    continue;
-                }
-
                 // WPF 自己的 Fluent 主題(.NET 9+ 的 ThemeMode):色票在框架裡,不在這個 repo 的 XAML 裡。
                 // 記下來只為了讓覆蓋率提示講對話 —— 不然它會把人送去找第三方主題庫的 brush 鍵,
                 // 而這種專案根本沒有那個鍵(Cornea 實例:5 個 XAML、0 組配對,提示叫他設 MahApps 的鍵)。
@@ -479,6 +485,7 @@ public sealed partial class Auditor
             DisabledExempt = auditor._disabled,
             ParseErrors = auditor._parseErrors,
             NonWpfFiles = auditor._nonWpf,
+            AuditedDialect = scope.AuditedName,
             Suppressed = auditor._suppressed,
             SuppressedReasons = auditor._suppressedReasons,
             ConverterPairs = auditor._converterPairs,
@@ -609,6 +616,9 @@ public sealed partial class Auditor
             ColorKind.UnknownKey => UnresolvedReason.UnknownPaletteKey,
             ColorKind.Alpha => UnresolvedReason.TranslucentUncomposited,
             ColorKind.SiblingContent => UnresolvedReason.OverSiblingContent,
+            ColorKind.SelectorPainted => UnresolvedReason.AvaloniaSelector,
+            // ⚠ 用既有那個原因，不要另立名字：它就是 template-painted
+            ColorKind.TemplateLayerPainted => UnresolvedReason.TemplatePainted,
             _ => UnresolvedReason.BoundOrGradient,
         }, file, line, r.Kind == ColorKind.UnknownKey && r.Key is not null ? r.Key : raw);
     }
@@ -689,6 +699,19 @@ public sealed partial class Auditor
             if (im is { TemplateLayers.Count: > 0 }) return PrimaryTemplateLayer(im, p => HostPropFor(im, p));
             impl = NotTemplateBound(im?.TemplateRootBg);
             if (impl is not null) return impl;
+            // Avalonia 的選擇器樣式（<Style Selector="^.Flat">）—— **一定要排在穿透到祖先之前**。
+            // ⚠ 這一刀擋的是實查到的假警報，不是補一個功能：讀不到選擇器樣式的時候，
+            //   <Button Classes="Rounded Flat"> 被當成「沒有底」，裡面的白字就被配到祖父層的底，
+            //   報出一個手算也對、但執行期不存在的 light 1.03:1（SukiUI TextBox.axaml:96 實例）。
+            // ⚠ 排在元素自己的 Background、Style 鏈與模板分層**後面**：那些是事實，這個是索引推論。
+            //   同「模板那一層一定要排在宿主的 Background 後面」的理由。
+            var sp = _avStyles.For(el.Name.LocalName, AvaloniaStyles.ClassesOf(el), "Background");
+            if (sp.Known) return sp.Value;
+            // 可能被畫、算不出來 → 記號讓它走 unresolved（avalonia-selector），
+            // **不穿透** —— 穿透得到的那個底在執行期不存在
+            if (sp.Ambiguous)
+                return (sp.Template ? ColorResolver.TemplateLayerMark : ColorResolver.SelectorPaintedMark)
+                       + el.Name.LocalName;
             // 根元素保留 1.4 的路徑：有自己的 Style 但那個 Style 沒設底時也查隱含樣式。
             // ⚠ 不要「順手收斂」成只走上面那條 —— 那會讓這形狀的底消失，既有的 finding 跟著不見
             return el.Parent is null
@@ -825,7 +848,7 @@ public sealed partial class Auditor
     }
 
     private static bool IsOpaque(Resolved? r) => r is { Kind: ColorKind.Hard or ColorKind.Soft };
-    private static bool IsUnknowable(Resolved? r) => r is { Kind: ColorKind.Other or ColorKind.UnknownKey or ColorKind.SiblingContent };
+    private static bool IsUnknowable(Resolved? r) => r is { Kind: ColorKind.Other or ColorKind.UnknownKey or ColorKind.SiblingContent or ColorKind.SelectorPainted or ColorKind.TemplateLayerPainted };
     /// <summary>
     /// 背景在報告與 baseline 鍵裡的寫法，一套到底：色票 <c>{Key}</c>、字面色 <c>#RRGGBB</c>／<c>#AARRGGBB</c>、
     /// 合成的底 <c>A over B</c>（每一層用同一套寫法，不包外層大括號）、兩個主題不同 <c>A (dark) / B (light)</c>。
@@ -1419,7 +1442,7 @@ public sealed partial class Auditor
                             if (bgObj is null) { Unres(UnresolvedReason.NoAncestorBackground, file, LineOf(el), fgV); continue; }
                             // 看不懂的底一定來自祖先或兄弟（這個狀態自己的看不懂的底上面已經記過）：點名卡住的那個值
                             // （半透明的 hover 底疊在 Background="{Binding …}" 的祖先上 → 點名那個 Binding，不是 hover 的色碼）
-                            if (bgObj.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent)
+                            if (bgObj.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent or ColorKind.SelectorPainted or ColorKind.TemplateLayerPainted)
                             {
                                 Unres(bgObj, file, LineOf(el), IsUnknowable(bgObj) ? bgObj.Raw ?? bgObj.Key ?? fgV : bgOwnRaw ?? bgObj.Key ?? bgObj.Composite ?? bgObj.Raw ?? fgV);
                                 continue;
@@ -1617,7 +1640,7 @@ public sealed partial class Auditor
             if (parts.Count == 0) return;
             var bg = Screen(around);
             if (bg is null) { Once(UnresolvedReason.NoAncestorBackground.ToString(), () => Unres(UnresolvedReason.NoAncestorBackground, file, line, parts[0].Raw)); return; }
-            if (bg.Candidates is not null || bg.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent)
+            if (bg.Candidates is not null || bg.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent or ColorKind.SelectorPainted or ColorKind.TemplateLayerPainted)
             { var v = bg.Raw ?? bg.Key ?? bg.Composite ?? parts[0].Raw; Once("bg|" + v, () => Unres(bg, file, line, v)); return; }
 
             (string Part, string Raw, Resolved Shown, double RD, double RL, ContrastColors CD, ContrastColors CL)? best = null;
@@ -1698,7 +1721,7 @@ public sealed partial class Auditor
                 foreach (var (variantBd, bg, bgFromConverter) in backdrops)
                 {
                     if (bg is null) { Unres(UnresolvedReason.NoAncestorBackground, file, LineOf(el), fgRaw); continue; }
-                    if (bg.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent) { Unres(bg, file, LineOf(el), bg.Key ?? bg.Composite ?? bg.Raw ?? fgRaw); continue; }
+                    if (bg.Kind is ColorKind.Other or ColorKind.Alpha or ColorKind.UnknownKey or ColorKind.SiblingContent or ColorKind.SelectorPainted or ColorKind.TemplateLayerPainted) { Unres(bg, file, LineOf(el), bg.Key ?? bg.Composite ?? bg.Raw ?? fgRaw); continue; }
 
                     _pairs++;
                     if (fgFromConverter || bgFromConverter) _converterPairs++;

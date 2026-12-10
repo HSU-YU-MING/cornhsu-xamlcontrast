@@ -37,7 +37,7 @@ public class ConfigTests
             { "palette": { "mode": "pair", "darkFile": "Colors/A.xaml", "lightFile": "Colors/B.xaml" } }
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        var det = PaletteDetector.Detect(fx.Root, cfg);
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg);
         Assert.Equal(PaletteMode.Pair, det.Mode);
         Assert.Equal(("#111111", "#FAFAFA"), det.Palette.Entries["Bg"]);
         Assert.Contains("config-forced", det.Description);
@@ -59,7 +59,7 @@ public class ConfigTests
 
         var spelled = Path.Combine(fx.Root, "sub", "..");
         var cfg = ToolConfig.Load(spelled);
-        var r = Auditor.Run(spelled, PaletteDetector.Detect(spelled, cfg), cfg);
+        var r = Auditor.Run(spelled, DialectScope.Survey(spelled), PaletteDetector.Detect(spelled, DialectScope.Survey(spelled), cfg), cfg);
         Assert.Equal(excluded, r.Detection.ExcludedFiles.Count);
         Assert.Equal(3 - excluded, r.FileCount); // 只剩畫面檔（single 模式的 B.xaml 不是色盤，照常稽核）
     }
@@ -106,7 +106,7 @@ public class ConfigTests
             """);
         fx.File("xamlcontrast.config.json", """{ "rootBackground": "Lib.Window.Background" }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         var f = Assert.Single(r.Findings);
         Assert.Equal("{Lib.Window.Background}", f.Bg);   // 地板來自 config 宣告
         Assert.Equal(Category.Fail, f.Category);         // 灰疊白 2.7:1,真實問題浮出
@@ -175,7 +175,7 @@ public class ConfigTests
         using var fx = new Fixture();
         fx.File("Themes/DarkTheme.xaml", SmallDict); // 有東西可偵測，但使用者說不要
         fx.File(ToolConfig.FileName, """{ "palette": { "mode": "none" } }""");
-        var det = PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root));
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root));
         Assert.Equal(PaletteMode.None, det.Mode);
         Assert.False(det.IsDegraded);
     }
@@ -191,7 +191,7 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, """{ "thresholds": { "normalText": 7.0 } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         var f = Assert.Single(r.Findings);
         Assert.Equal(7.0, f.Need);                       // AAA 門檻生效
         Assert.NotEqual(Category.Ok, f.Category);        // 4.54 過 AA 但不過 7.0
@@ -210,7 +210,7 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, """{ "classification": { "extraNonText": ["WaveformDisplay"] } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(Category.Decorative, Assert.Single(r.Findings).Category);
     }
 
@@ -226,7 +226,7 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, """{ "ignore": { "requireReason": false } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(1, r.Suppressed);
         Assert.Empty(r.InvalidIgnores);
     }
@@ -302,7 +302,7 @@ public class ConfigTests
         fx.File(ToolConfig.FileName, """
             { "palette": { "mode": "single", "darkFile": "Nope/Missing.xaml" } }
             """);
-        var ex = Assert.Throws<ConfigException>(() => PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root)));
+        var ex = Assert.Throws<ConfigException>(() => PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root)));
         Assert.Contains("Missing.xaml", ex.Message);
     }
 
@@ -644,7 +644,7 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, """{ "rootBackground": "Bg" }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Null(Report.CoverageHint(r));
     }
 
@@ -737,14 +737,14 @@ public class ConfigTests
                            "csharpPattern": "^\\s*(?<key>\\w+): (?<dark>#\\w+) / (?<light>#\\w+)" } }
             """);
         var cfg = ToolConfig.Load(fx.Root);
-        var det = PaletteDetector.Detect(fx.Root, cfg);
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg);
         Assert.Equal(PaletteMode.CSharp, det.Mode);
         Assert.Equal(("#111111", "#FAFAFA"), det.Palette.Entries["Bg"]);
         Assert.Equal(3, det.Palette.Count);
         Assert.False(det.Palette.Entries.ContainsKey("Typo")); // 七位數的打字錯誤不收
         Assert.Contains("config-forced C# source: Services/Theme.cs (3 keys)", det.Description);
         Assert.Contains(det.ExcludedFiles, f => f.EndsWith("Static.xaml"));
-        var r = Auditor.Run(fx.Root, det, cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), det, cfg);
         Assert.Contains("\"paletteMode\": \"csharp\"", Report.ToJson(r));
     }
 
@@ -757,7 +757,7 @@ public class ConfigTests
             { "palette": { "mode": "csharp", "csharpFile": "Services/Theme.cs",
                            "csharpPattern": "^\\s*(?<k>\\w+): (?<d>#\\w+) / (?<l>#\\w+)" } }
             """);
-        var det = PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root));
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root));
         Assert.Equal(("#EEEEEE", "#1B1B1B"), det.Palette.Entries["Fg"]);
     }
 
@@ -770,7 +770,7 @@ public class ConfigTests
             ("Fg", "#EEEEEE", "#1B1B1B"),
             """);
         fx.File(ToolConfig.FileName, """{ "palette": { "mode": "csharp", "csharpFile": "Palette.cs" } }""");
-        var det = PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root));
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root));
         Assert.Equal(PaletteMode.CSharp, det.Mode);
         Assert.Equal(("#111111", "#EAEAEA"), det.Palette.Entries["Bg"]); // 強制模式不受「≥3 鍵」的偵測門檻限制
     }
@@ -783,7 +783,7 @@ public class ConfigTests
         fx.File(ToolConfig.FileName, """
             { "palette": { "mode": "csharp", "csharpFile": "Palette.cs", "csharpPattern": "([" } }
             """);
-        var ex = Assert.Throws<ConfigException>(() => PaletteDetector.Detect(fx.Root, ToolConfig.Load(fx.Root)));
+        var ex = Assert.Throws<ConfigException>(() => PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), ToolConfig.Load(fx.Root)));
         Assert.Contains("palette.csharpPattern is not a valid regex", ex.Message);
     }
 
@@ -800,13 +800,13 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, """{ "palette": { "mode": "single", "darkFile": "Colors/Brand.xaml" } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var det = PaletteDetector.Detect(fx.Root, cfg);
+        var det = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg);
         Assert.Equal(PaletteMode.Single, det.Mode);
         Assert.Equal(("#111111", "#111111"), det.Palette.Entries["Bg"]);
         Assert.False(det.Palette.Entries.ContainsKey("Typo"));
         Assert.Contains("config-forced single-theme palette: Colors/Brand.xaml (2 keys)", det.Description);
         Assert.Contains(det.ExcludedFiles, f => f.EndsWith("Brand.xaml"));
-        Assert.Contains("\"paletteMode\": \"single\"", Report.ToJson(Auditor.Run(fx.Root, det, cfg)));
+        Assert.Contains("\"paletteMode\": \"single\"", Report.ToJson(Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), det, cfg)));
     }
 
     // ── 分類與門檻覆寫 ────────────────────────────────────────────────────
@@ -836,7 +836,7 @@ public class ConfigTests
         fx.File("Main.xaml", xaml);
         fx.File(ToolConfig.FileName, """{ "classification": { "extraText": ["TitleBorder"] } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(2, r.Findings.Count);
         Assert.All(r.Findings, f => { Assert.True(f.IsText); Assert.Equal(Category.Fail, f.Category); });
     }
@@ -857,7 +857,7 @@ public class ConfigTests
         fx.File("Main.xaml", xaml);
         fx.File(ToolConfig.FileName, """{ "thresholds": { "largeText": 4.0 } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var f = Assert.Single(Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg).Findings);
+        var f = Assert.Single(Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg).Findings);
         Assert.Equal(4.0, f.Need);
         Assert.Equal(Category.Warn, f.Category);
     }
@@ -878,7 +878,7 @@ public class ConfigTests
         fx.File("Main.xaml", xaml);
         fx.File(ToolConfig.FileName, """{ "thresholds": { "failFactor": 0.9 } }""");
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(Category.Fail, Assert.Single(r.Findings).Category);
         Assert.Contains("fail-factor 0.9", Report.ToConsole(r));
     }
@@ -899,7 +899,7 @@ public class ConfigTests
             """);
         fx.File(ToolConfig.FileName, System.Text.Json.JsonSerializer.Serialize(new { rootBackground }));
         var cfg = ToolConfig.Load(fx.Root);
-        var r = Auditor.Run(fx.Root, PaletteDetector.Detect(fx.Root, cfg), cfg);
+        var r = Auditor.Run(fx.Root, DialectScope.Survey(fx.Root), PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root), cfg), cfg);
         Assert.Equal(expectedBg, Assert.Single(r.Findings).Bg);
         Assert.Equal(0, r.Unresolved);
     }

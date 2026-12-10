@@ -942,24 +942,74 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
 - `dotnet format` 是 CI 第一關。**送 PR 前跑一次 `dotnet format XamlContrast.slnx`**，
   不然會為了縮排來回一趟。
 
-### 副檔名與方言閘門
+### 副檔名與方言閘門（1.13 整段改寫）
 
-掃的是 `*.xaml` **加 `*.axaml`**（`PaletteDetector.AuditPatterns`）—— 但**只有稽核的那份走檔清單**。
+掃的是 `*.xaml` **加 `*.axaml`**（`PaletteDetector.AuditPatterns`），而 1.13 起**四個索引也跟著走同一份清單** ——
+由 `DialectScope` 統一分派（`DialectScope.cs`）。
+
+⚠ **1.12 的這一節寫著「色盤、具名 `Style`、轉換器與主題庫索引照舊只收 `*.xaml`，不要順手改成兩種」，
+1.13 刻意把那條推翻了。** 不是改變心意：1.12 把那句話的代價記成「明文盲區」，而實測顯示它不是盲區、是整格不能用 ——
+SukiUI（219 個檔）在 1.12 底下是 **0 組配對、exit 3**，色盤連一個鍵都讀不到，因為它的主題字典全是 `.axaml`。
+色盤讀得到之後同一個專案是 201 組、32 筆 fail。**那一格缺的從來不是色票表，是色盤沒去讀它的字典。**
 
 - `.axaml` 是 Avalonia 自己的副檔名。只收 `*.xaml` 的時候，一個真正的 Avalonia 專案在這支工具眼裡是
   「files 0」，而那句話跟「你把掃描根目錄打錯了」長得一模一樣，使用者沒辦法分辨。**憲法第 2 條要分開的
   兩件事裡，「工具沒看到」也包括「工具沒去找」。**
-- ⚠ **色盤、具名 `Style`、轉換器與主題庫索引照舊只收 `*.xaml`，不要順手改成兩種。** 那四個讀的全是 WPF 的
-  語意，把 Avalonia 的字典餵進去會改到色盤的鍵數與偵測描述，20 個專案的零變動驗證會垮。`Auditor` 的
-  `_nonWpf` 註解把那個盲區寫成明文（混合專案裡 Avalonia 的 `.xaml` 字典還是會餵進色盤），並且說要補是
-  `PaletteDetector` 自己的一件事、不要夾帶 —— 1.12 之後那條還在，照舊不要夾帶。
-- ⚠ **一份 `.axaml` 一律不稽核，連命名空間認不出來的時候也不稽核**（`Dialect.NotOurs(root, file)`）。
-  拿一份不在 `*.xaml` 那個世界裡的檔去對那些索引，算出來的覆蓋率與 unresolved 講不出意思；猜「它其實
-  是 WPF」才是會算錯又不說的那一邊。
-- ⚠ `EnumerateFiles(root, patterns)` 收一組萬用字元、**最後一起排序**。不要改成「每種各走一趟再接起來」:
+- **方言是**整個專案**一次算完的，不是逐檔判**（`DialectScope.Survey`）：數哪一種方言的檔多，多的那一種
+  就是這次稽核的方言，其餘的逐檔點名（`AuditResult.NonWpfFiles`）。**平手歸 WPF**（保住 1.12 的行為）。
+  `--config` 的 `dialect`（`"wpf"` | `"avalonia"`）可以明講，蓋過數量。
+  - ⚠ **判定在迴圈之前就算完，每個索引拿到同一份 `DialectScope`。** 逐檔判的話同一個專案的色盤、
+    具名 `Style`、轉換器會各自看到不同的檔案集合，而那是會對不起來又不會有人紅的那種壞。
+  - ⚠ `EnumerateXaml(root, scope)` 的 `scope` 是**必填參數**，不是選填。給預設值的話漏掉一個呼叫點
+    不會紅 —— 而漏掉的那個索引會悄悄讀進別的方言的檔。測試裡**刻意用真的 `Survey`、不是 `WpfOnly`**，
+    所以 1600 多條測試每一條都在拿 WPF 素材壓這條分派。
+  - ⚠ 讀不到的檔（壞 XML）歸 WPF 那一組（`catch { return null; }`），既有的剖析錯誤路徑照舊點名它。
+- ⚠ **副檔名的優先權高於命名空間**：`.axaml` 一律算 Avalonia。反過來不成立 —— SukiUI 那 9 個 `.xaml`
+  全部宣告 `xmlns="https://github.com/avaloniaui"`，所以它們**正確地**被歸成 Avalonia，`nonWpfFiles` 是 0。
+  **這道門認的是方言，不是副檔名。**
+- ⚠ `EnumerateFiles(root, patterns)` 收一組萬用字元、**最後一起排序**。不要改成「每種各走一趟再接起來」：
   會得到兩段各自排好的清單，而「同名定義取第一個」這類規則跟著順序走。
-- 方言只靠**根元素的命名空間**認，副檔名只多做一件事（`.axaml` 不稽核）。WinUI 跟 WPF 共用同一個預設
-  命名空間，而這支兩種都支援，所以不需要分、也沒有猜錯的機會 —— 別把 XamlFit／XamlA11y 的鄰居投票搬進來。
+- 方言只靠**根元素的命名空間**認（加上副檔名那一條）。WinUI 跟 WPF 共用同一個預設命名空間，
+  而這支兩種都支援，所以不需要分、也沒有猜錯的機會 —— 別把 XamlFit／XamlA11y 的鄰居投票搬進來。
+- **WPF 的輸出一個位元都不變**，而這是這一版的硬條件，不是順便：`AvaloniaStyleIndex.Build` 在
+  `scope.Audited != Avalonia` 時回傳 `Empty`，20 個專案（17 語料 + 3 快照）逐筆一致驗過。
+  非 WPF 的那一行（`audited dialect: …`）也**只在非 WPF 的跑裡印**，所以凍住的英文示範輸出照舊對得上。
+
+### Avalonia 的選擇器樣式（1.13，`AvaloniaStyles.cs` + `AvaloniaStyleIndex.cs`）
+
+Avalonia 的 `<Style Selector="…">` **不住在資源集合裡**（它們在 `<Styles>` 或 `<Control.Styles>` 底下），
+所以 `StyleIndex.InResources` 把它們全部濾掉 —— 這是一個**獨立的小索引**，不是在 `StyleIndex` 裡動刀。
+WPF 逐位元組不變是這一版的硬條件，而 `StyleIndex` 是整支工具最密的那一塊。
+
+**這一段的門檻是誠實，不是能力。** 實查到的假警報（2026-12-10）：SukiUI 的 `TextBox.axaml:96` 的
+`Foreground="White"` 住在 `<Button Classes="Rounded Flat">` 裡，而 `Button.axaml:330` 的
+`<Style Selector="^.Flat">` 把那顆按鈕的底設成強調色。讀不到選擇器樣式的話那顆按鈕被當成「沒有底」，
+字色配到**祖父層**，報出 light 1.03:1 的 light-fails —— 兩個比值手算都跟工具一致，
+**錯的不是算術，是它配到了一個執行期不存在的底**。
+
+- ⚠ **算不出來的時候要停下來記 unresolved，絕對不可以穿透到祖先**（`ColorResolver.SelectorPaintedMark`）。
+  穿透得到的那個數字是編的，而它看起來很篤定。整組測試真正在守的就是這一條。
+- ⚠ **偽類（`:pointerover` 之類）刻意完全不算**。實查 2066 個選擇器裡 **1124 個帶偽類** —— 那些是**狀態**、
+  不是基礎外觀，算進「不可知」的話幾乎每個控制項都會變 unresolved，而那就是
+  「永遠開火的閘門會被關掉」（憲法第 4 條）。
+- ⚠ **兩條都讀得懂的選擇器打到同一個元素、值不一樣 → 不知道**，不是挑一個。
+  「主體上兩條 setter 誰贏」沒有一份真的主題證得出來：Avalonia 自己的 Fluent **不用這個形狀** ——
+  `Button.xaml:14` 把基礎 `Background` 設在**主體**上，accent 變體卻畫在
+  `^ /template/ ContentPresenter#PART_ContentPresenter`（:72）上。沒有實查證據就不要定規則（憲法第 3 條）。
+- ⚠ **`x:Key="{x:Type …}"` 的 ControlTheme 是預設主題**（實查 262/386），套到每個實例；
+  **具名 `x:Key` 的（117/386）只在 `Theme="{StaticResource …}"` 引用處生效**，而引用得到誰靜態追不出來 ——
+  拿它當預設會對沒有引用它的控制項編出一個顏色。
+- ⚠ **`/template/` 的不確定用既有的 `template-painted` 回報，不要另立名字**
+  （`ColorKind.TemplateLayerPainted`）。實測 SukiUI 的不確定裡 60 筆是 `GlassCard`，而它全部的變體都畫在
+  `/template/ Border.GlassCardBorderPartCard` 上 —— 混進新原因會讓一個早就有名字的盲區看起來像這一版新增的問題。
+- 元素自己寫的 `Background` 是**事實**，選擇器樣式是**推論**，所以這一刀排在元素自己的 `Background`、
+  `Style` 鏈與模板分層**後面** —— 同「模板那一層一定要排在宿主的 `Background` 後面」的理由。
+- **量出來的代價（SukiUI 219 個檔）**：配對 201 → 95、覆蓋率 59.1% → 27.9%、exit 1 → exit 3，
+  而且**一筆新的 fail 都沒有** —— 純粹是把配到祖先的那些撤回來（同 1.11 的 `bound-content`）。
+  手動驗過撤掉的那些：`CardsView.axaml:88` 的 TextBlock 直接住在 `<suki:GlassCard>` 裡面，
+  舊答案說它的底是視窗的 `{SukiStrongBackground}`，那是錯的。
+  ⚠ **27.9% 對一個控制項函式庫來說不是異常**：這支工具在 WPF 的控制項函式庫上本來就是
+  MahApps 3.9%、QuickLook 1.8%、v2rayN 0%。覺得這個數字太低而想放寬判定的人，看的是錯的比較基準。
 
 ### `--rules` 要講它讀哪些框架
 

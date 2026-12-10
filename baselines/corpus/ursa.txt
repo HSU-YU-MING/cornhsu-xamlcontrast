@@ -1,0 +1,143 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: ursa
+repo: https://github.com/irihitech/Ursa.Avalonia
+commit: 68b7fbbc196f63ba6f724e2508e8decd621bb67b
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 15
+single-theme: False
+files: 307
+pairs: 0
+coverage: 0
+unresolved: 88
+skipped: 0
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 0
+warn: 0
+ok: 0
+decorative: 0
+unresolved-by.avalonia-selector: 19
+unresolved-by.bound-or-gradient: 5
+unresolved-by.in-style-template: 7
+unresolved-by.unknown-palette-key: 57
+unknown-keys.ButtonSolidForeground: 3
+unknown-keys.CaptionButtonCloseForeground: 4
+unknown-keys.ComboBoxItemPointeroverForeground: 2
+unknown-keys.ComboBoxItemPressedForeground: 2
+unknown-keys.ListBoxItemDisabledForeground: 2
+unknown-keys.ListBoxItemSelectedForeground: 3
+unknown-keys.SemiColorDanger: 1
+unknown-keys.SemiColorDisabledText: 1
+unknown-keys.SemiColorPrimary: 4
+unknown-keys.SemiColorSecondary: 1
+unknown-keys.SemiColorSuccess: 2
+unknown-keys.SemiColorText0: 3
+unknown-keys.SemiColorText2: 3
+unknown-keys.SemiColorWarning: 1
+unknown-keys.SemiColorWhite: 4
+unknown-keys.SemiGreen5: 1
+unknown-keys.SemiGrey5: 2
+unknown-keys.SemiGrey7: 2
+unknown-keys.SemiRed5: 1
+unknown-keys.TextBoxDisabledForeground: 3
+unknown-keys.TextBoxPlaceholderForeground: 12
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+# U  原因  檔案:行  值
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:106  Ellipse
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:115  Ellipse
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:149  Ellipse
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:171  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:176  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:204  Int32Displayer
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:209  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:220  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:230  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:521  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:527  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:533  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:539  TextBlock
+U  avalonia-selector  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:97  Ellipse
+U  avalonia-selector  demo/Ursa.Demo/Pages/NavMenuDemo/NavMenuDemo.axaml:103  Rectangle
+U  avalonia-selector  demo/Ursa.Demo/Pages/NavMenuDemo/NavMenuDemo.axaml:114  Rectangle
+U  avalonia-selector  demo/Ursa.Demo/Pages/NavMenuDemo/NavMenuDemo.axaml:122  Rectangle
+U  avalonia-selector  demo/Ursa.Demo/Pages/OverlayDialogDemo/OverlayDialogDemo.axaml:77  TextBlock
+U  avalonia-selector  src/Ursa.Themes.Semi/Controls/QrCode.axaml:5  QRCode
+U  bound-or-gradient  src/Ursa.Themes.Semi/Controls/IconButton.axaml:133  {Binding #PART_ContentPresenter.Foreground}
+U  bound-or-gradient  src/Ursa.Themes.Semi/Controls/IconButton.axaml:147  {Binding #PART_ContentPresenter.Foreground}
+U  bound-or-gradient  src/Ursa.Themes.Semi/Controls/IconDropDownButton.axaml:31  {Binding #PART_ContentPresenter.Foreground}
+U  bound-or-gradient  src/Ursa.Themes.Semi/Controls/IconDropDownButton.axaml:45  {Binding #PART_ContentPresenter.Foreground}
+U  bound-or-gradient  src/Ursa.Themes.Semi/Controls/IconDropDownButton.axaml:64  {Binding #PART_ContentPresenter.Foreground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Descriptions.axaml:117  {DynamicResource DescriptionsKeyTextForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Descriptions.axaml:124  {DynamicResource DescriptionsValueTextForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Descriptions.axaml:45  {DynamicResource DescriptionsKeyTextForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Descriptions.axaml:53  {DynamicResource DescriptionsKeyTextForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Descriptions.axaml:59  {DynamicResource DescriptionsValueTextForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/Form.axaml:101  {DynamicResource FormAsteriskForeground}
+U  in-style-template  src/Ursa.Themes.Semi/Controls/NavMenu.axaml:242  {DynamicResource TextBlockQuaternaryForeground}
+U  unknown-palette-key  demo/Ursa.Demo/Controls/DemoSectionView.axaml:90  SemiColorPrimary
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateOffsetPickerDemo/DateOffsetPickerDemo.axaml:133  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateOffsetRangePickerDemo/DateOffsetRangePickerDemo.axaml:109  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateOnlyPickerDemo/DateOnlyPickerDemo.axaml:77  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateOnlyRangePickerDemo/DateOnlyRangePickerDemo.axaml:75  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DatePickerDemo/DatePickerDemo.axaml:77  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateRangePickerDemo/DateRangePickerDemo.axaml:75  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateTimeOffsetPickerDemo/DateTimeOffsetPickerDemo.axaml:113  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DateTimePickerDemo/DateTimePickerDemo.axaml:91  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/DescriptionsDemo/DescriptionsDemo.axaml:56  SemiGreen5
+U  unknown-palette-key  demo/Ursa.Demo/Pages/FormDemo/FormDemo.axaml:123  SemiColorText2
+U  unknown-palette-key  demo/Ursa.Demo/Pages/GroupBoxDemo/GroupBoxDemo.axaml:100  SemiColorSuccess
+U  unknown-palette-key  demo/Ursa.Demo/Pages/GroupBoxDemo/GroupBoxDemo.axaml:104  SemiColorSuccess
+U  unknown-palette-key  demo/Ursa.Demo/Pages/GroupBoxDemo/GroupBoxDemo.axaml:32  SemiColorSecondary
+U  unknown-palette-key  demo/Ursa.Demo/Pages/GroupBoxDemo/GroupBoxDemo.axaml:60  SemiColorWarning
+U  unknown-palette-key  demo/Ursa.Demo/Pages/GroupBoxDemo/GroupBoxDemo.axaml:78  SemiColorDanger
+U  unknown-palette-key  demo/Ursa.Demo/Pages/IntroductionDemo/IntroductionDemo.axaml:512  SemiColorPrimary
+U  unknown-palette-key  demo/Ursa.Demo/Pages/NavMenuDemo/NavMenuDemo.axaml:58  SemiGrey5
+U  unknown-palette-key  demo/Ursa.Demo/Pages/NavMenuDemo/NavMenuDemo.axaml:78  SemiGrey7
+U  unknown-palette-key  demo/Ursa.Demo/Pages/RatingDemo/RatingDemo.axaml:105  SemiRed5
+U  unknown-palette-key  demo/Ursa.Demo/Pages/TimeOnlyPickerDemo/TimeOnlyPickerDemo.axaml:91  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/TimeOnlyRangePickerDemo/TimeOnlyRangePickerDemo.axaml:100  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/TimePickerDemo/TimePickerDemo.axaml:91  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Pages/TimeRangePickerDemo/TimeRangePickerDemo.axaml:100  TextBoxPlaceholderForeground
+U  unknown-palette-key  demo/Ursa.Demo/Views/MainSplashWindow.axaml:15  SemiColorText2
+U  unknown-palette-key  demo/Ursa.Demo/Views/MainView.axaml:101  SemiGrey5
+U  unknown-palette-key  demo/Ursa.Demo/Views/MainView.axaml:142  SemiGrey7
+U  unknown-palette-key  demo/Ursa.Demo/Views/MvvmSplashWindow.axaml:22  SemiColorText2
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:103  SemiColorWhite
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:136  SemiColorDisabledText
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:180  SemiColorWhite
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:43  SemiColorText0
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:50  SemiColorPrimary
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:72  SemiColorWhite
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Calendar.axaml:86  SemiColorWhite
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/ClassSelector.axaml:83  ComboBoxItemPointeroverForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/ClassSelector.axaml:87  ComboBoxItemPressedForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/ClassSelector.axaml:94  ListBoxItemDisabledForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/DialogShared.axaml:24  CaptionButtonCloseForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/DialogShared.axaml:29  CaptionButtonCloseForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/IPv4Box.axaml:126  TextBoxDisabledForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/IconSplitButton.axaml:59  ButtonSolidForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/IconToggleButton.axaml:9  ButtonSolidForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/IconToggleSplitButton.axaml:36  ButtonSolidForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/KeyGestureInput.axaml:133  TextBoxDisabledForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/MultiComboBox.axaml:272  ListBoxItemDisabledForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/MultiComboBox.axaml:281  ComboBoxItemPointeroverForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/MultiComboBox.axaml:287  ComboBoxItemPressedForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/NavMenu.axaml:150  ListBoxItemSelectedForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/NavMenu.axaml:153  ListBoxItemSelectedForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/NavMenu.axaml:157  ListBoxItemSelectedForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/NavMenu.axaml:81  SemiColorText0
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/Pagination.axaml:177  SemiColorPrimary
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/TimeBox.axaml:154  TextBoxDisabledForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/UrsaWindow.axaml:162  CaptionButtonCloseForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Controls/UrsaWindow.axaml:166  CaptionButtonCloseForeground
+U  unknown-palette-key  src/Ursa.Themes.Semi/Styles/ToolBar.axaml:12  SemiColorText0

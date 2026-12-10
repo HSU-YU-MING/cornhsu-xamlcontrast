@@ -33,7 +33,7 @@ public class PaletteDetectorTests
         using var fx = new Fixture();
         fx.File("Resources/DarkTheme.xaml", DarkDict)
           .File("Resources/LightTheme.xaml", LightDict);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.Equal(3, d.Palette.Count);
         Assert.Equal(("#111111", "#FAFAFA"), d.Palette.Entries["Bg"]);
@@ -61,7 +61,7 @@ public class PaletteDetectorTests
                 ("Accent", "#42A5F5", "#1D6FC4"),
             };
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         // 提供兩套主題的來源優先於只有一套的
         Assert.Equal(PaletteMode.CSharp, d.Mode);
         Assert.Equal(("#111111", "#EAEAEA"), d.Palette.Entries["Bg"]);
@@ -74,7 +74,7 @@ public class PaletteDetectorTests
     {
         using var fx = new Fixture();
         fx.File("Styles/DarkTheme.xaml", DarkDict);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Single, d.Mode);
         Assert.True(d.Palette.IsSingleTheme);
         Assert.Equal(("#111111", "#111111"), d.Palette.Entries["Bg"]); // 深淺同值
@@ -119,7 +119,7 @@ public class PaletteDetectorTests
         // ⚠ 刻意用正斜線 root —— CLI 實際就這樣傳。GetDirectoryName 會把作用域目錄
         //   正規化成反斜線,混用時 StartsWith 永遠不成立,作用域曾因此靜默退化成全域
         var fwd = fx.Root.Replace(Path.DirectorySeparatorChar, '/');
-        var r = Auditor.Run(fwd, PaletteDetector.Detect(fwd));
+        var r = Auditor.Run(fwd, DialectScope.Survey(fwd), PaletteDetector.Detect(fwd, DialectScope.Survey(fwd)));
         Assert.Equal(2, r.Findings.Count);
         var dark = Assert.Single(r.Findings, f => f.File.StartsWith("MainApp"));
         var light = Assert.Single(r.Findings, f => f.File.StartsWith("Tools"));
@@ -156,7 +156,7 @@ public class PaletteDetectorTests
               <SolidColorBrush o:Freeze="True" x:Key="AccentBrush" Color="{DynamicResource AccentColor}"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.Palette.IsSingleTheme);
         // 深色來自 ColorsDark.xaml，淺色來自沒有 light 字樣的預設 Colors.xaml
@@ -185,7 +185,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Element.Accent" Color="#FF2196F3"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.Palette.IsSingleTheme);
         Assert.Equal(("#FF202020", "#FFFFFFFF"), d.Palette.Entries["Panel.Background"]);
@@ -217,7 +217,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Element.Foreground" Color="#FF212121"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         // 主題檔的值必須贏 —— 深色側是 #202020,不是子 App 的白
         Assert.Equal(("#FF202020", "#FFF5F5F5"), d.Palette.Entries["Panel.Background"]);
         Assert.True(d.Palette.Entries.ContainsKey("SubApp.Only")); // 中性檔補洞仍有效
@@ -252,7 +252,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         // 深色值是 White=#FFFFFF,不是退回淺色的 #212121
         Assert.Equal(("#FFFFFF", "#212121"), d.Palette.Entries["PrimaryTextBrush"]);
     }
@@ -276,7 +276,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Accent" Color="#42A5F5"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.True(d.Palette.Entries.ContainsKey("Bg"));
         Assert.False(d.Palette.Entries.ContainsKey("Junk1")); // 測試目錄不進色盤
     }
@@ -359,7 +359,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Accent" Color="#42A5F5"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(isFixture, d.IsDegraded); // 唯一的色盤在測試路徑裡 → 沒有色盤（退化要喊）
     }
 
@@ -402,7 +402,7 @@ public class PaletteDetectorTests
                 </ResourceDictionary>
                 """);
         fx.File("Views/Main.xaml", """<Grid Background="#FFFFFF"><TextBlock Foreground="#000000"/></Grid>""");
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.None, d.Mode);
         Assert.True(d.IsDegraded);
         Assert.DoesNotContain("no ResourceDictionary color keys", d.Description);
@@ -424,7 +424,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Element.Text" Color="#303030"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal("#202020", d.Palette.Entries["Panel.Background"].Dark);  // 經由帶點的 Color 鍵解出
         Assert.Equal("#FAFAFA", d.Palette.Entries["Element.Text.Hover"].Dark); // 多層點
         Assert.Equal("#303030", d.Palette.Entries["Element.Text"].Dark);
@@ -444,7 +444,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Alpha" Color="#80FF0000"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.True(d.Palette.Entries.ContainsKey("Good"));   // 6 位數
         Assert.True(d.Palette.Entries.ContainsKey("Alpha"));  // 8 位數（半透明色票）
         Assert.False(d.Palette.Entries.ContainsKey("Typo"));  // 7 位數 —— 不收
@@ -515,7 +515,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Accent" Color="#1D6FC4"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#EEEEEE", "#212121"), d.Palette.Entries["Fg"]);
         Assert.Equal(("#42A5F5", "#1D6FC4"), d.Palette.Entries["Accent"]);
         Assert.False(d.Palette.Entries.ContainsKey("Ghost"));
@@ -551,7 +551,7 @@ public class PaletteDetectorTests
               </Border>
             </Window>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#00FFFFFF", "#00FFFFFF"), d.Palette.Entries["Glass"]);
         Assert.DoesNotContain("dropped", d.Description);
 
@@ -592,7 +592,7 @@ public class PaletteDetectorTests
               </Style>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(3, d.Palette.Count);                               // Bg／Fg／Accent，不多不少
         Assert.False(d.Palette.Entries.ContainsKey("Scoped"));
         Assert.False(d.Palette.Entries.ContainsKey("InTemplate"));
@@ -617,7 +617,7 @@ public class PaletteDetectorTests
             </ResourceDictionary>
             """)
           .File("Themes/Light.xaml", LightDict);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(3, d.Palette.Count);
         Assert.Equal(("#212121", "#FAFAFA"), d.Palette.Entries["Bg"]);  // 區域的 #FF0000 沒有蓋掉它
         Assert.Equal(("#EEEEEE", "#212121"), d.Palette.Entries["Fg"]);
@@ -634,7 +634,7 @@ public class PaletteDetectorTests
             // ("Fg", "#333333", "#CCCCCC"),   舊值
             ("Accent", "#42A5F5", "#1D6FC4"),
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.CSharp, d.Mode);
         Assert.Equal(("#EEEEEE", "#1B1B1B"), d.Palette.Entries["Fg"]);
     }
@@ -731,7 +731,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Line" Color="#CCCCCC"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.Palette.Entries.ContainsKey("Fg")); // 舊版：("#1B1B1B", "#1B1B1B")
         Assert.Contains("1 key(s) dropped", d.Description);
@@ -757,7 +757,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Line" Color="#CCCCCC"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.Palette.Entries.ContainsKey("Fg")); // 不是 ("#EEEEEE", "#EEEEEE")
         Assert.Contains(": Fg", d.Description);
@@ -783,7 +783,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Line" Color="#CCCCCC"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.IsDegraded);
         Assert.Equal(("#111111", "#FFFFFF"), d.Palette.Entries["Bg"]); // 不是淺色值佔據兩欄
@@ -811,7 +811,7 @@ public class PaletteDetectorTests
             </ResourceDictionary>
             """);
         fx.File("Main.xaml", """<Grid Background="#000000"><TextBlock Foreground="#FFFFFF"/></Grid>""");
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.True(d.IsDegraded);
         Assert.Equal(0, d.Palette.Count);
         Assert.Contains("3 key(s) dropped", d.Description);
@@ -865,7 +865,7 @@ public class PaletteDetectorTests
     public void NeutralDictionariesDefiningTheSameKeysDifferentlyAreADegradedDetection()
     {
         using var fx = TwoThemeFiles("Themes/Nord.xaml", "Themes/Ocean.xaml");
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Single, d.Mode);
         Assert.True(d.IsDegraded);
         Assert.Contains("3 key(s) defined with conflicting values", d.Description);
@@ -890,7 +890,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Bg" Color="#111111"/><SolidColorBrush x:Key="Muted" Color="#888888"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.False(d.IsDegraded);
     }
 
@@ -919,7 +919,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Line" Color="#CCCCCC"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.True(d.IsDegraded);
         Assert.Equal(0, d.Palette.Count);
         Assert.Contains("3 key(s) dropped", d.Description);
@@ -931,7 +931,7 @@ public class PaletteDetectorTests
         using var fx = new Fixture();
         fx.File("Themes/ColorsDark.xaml", ColorDict("Bg=#111111", "Fg=#EEEEEEE", "Accent=#42A5F5", "Line=#333333"))
           .File("Themes/ColorsLight.xaml", ColorDict("Bg=#FAFAFA", "Fg=#212121", "Accent=#2196F3", "Line=#DDDDDD"));
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#111111", "#FAFAFA"), d.Palette.Entries["Bg"]);
         Assert.False(d.Palette.Entries.ContainsKey("Fg"));
         Assert.Contains("1 key(s) dropped", d.Description);
@@ -965,7 +965,7 @@ public class PaletteDetectorTests
     {
         using var fx = new Fixture();
         fx.File("Main.xaml", "<Grid/>");
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.None, d.Mode);
         Assert.True(d.IsDegraded);
         Assert.Contains("no palette found", d.Description);
@@ -977,7 +977,7 @@ public class PaletteDetectorTests
         using var fx = new Fixture("xc-darkapp-" + Guid.NewGuid().ToString("N"));
         fx.File("Resources/DarkTheme.xaml", DarkDict)
           .File("Resources/LightTheme.xaml", LightDict);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         // 提示只看專案內相對路徑 —— 看完整路徑的話 Light 檔會同時染上 dark 提示、配對失效
         Assert.Equal(PaletteMode.Pair, d.Mode);
     }
@@ -988,7 +988,7 @@ public class PaletteDetectorTests
         using var fx = new Fixture();
         fx.File("obj/Debug/DarkTheme.xaml", DarkDict)
           .File("bin/Release/LightTheme.xaml", LightDict);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.None, d.Mode);
     }
 
@@ -1061,7 +1061,7 @@ public class PaletteDetectorTests
           .File("Controls/Stray.xaml", StrayBrush);
         Assert.Contains("dark", fx.Root); // 前提：專案所在路徑真的帶著提示字樣
 
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Pair, d.Mode);
         Assert.False(d.IsDegraded);
         Assert.StartsWith("auto-detected theme pair: ", d.Description);
@@ -1080,7 +1080,7 @@ public class PaletteDetectorTests
           .File("Themes/ColorsLight.xaml", ColorDict("Bg=#FAFAFA", "L1=#212121", "L2=#2196F3", "L3=#E0E0E0"))
           .File("Controls/Stray.xaml", StrayBrush);
 
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(PaletteMode.Single, d.Mode);
         Assert.False(d.IsDegraded);
         Assert.StartsWith("auto-detected single-theme palette: ", d.Description);
@@ -1109,7 +1109,7 @@ public class PaletteDetectorTests
               <SolidColorBrush x:Key="Accent" Color="#1D6FC4"/>
             </ResourceDictionary>
             """);
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Equal(("#FFFFFF", "#212121"), d.Palette.Entries["Fg"]);
     }
 
@@ -1128,7 +1128,7 @@ public class PaletteDetectorTests
         using var fx = new Fixture();
         fx.File("Lib/A.xaml", Dict("#111111")).File("Lib/B.xaml", Dict("#222222"));
 
-        var d = PaletteDetector.Detect(fx.Root);
+        var d = PaletteDetector.Detect(fx.Root, DialectScope.Survey(fx.Root));
         Assert.Contains($"!! {conflicting} key(s) defined with conflicting values", d.Description);
         Assert.Contains("wins): K1, K2, K3, K4, K5", d.Description);
         Assert.Equal(truncated, d.Description.Contains("K5, …")); // 衝突提示之後可能還接著「分不出主題」的退化提示
@@ -1402,7 +1402,7 @@ public class PaletteDetectorTests
             fx.File($"{app}/App.xaml", """
                 <prism:PrismApplication xmlns:prism="http://prismlibrary.com/"><Application.Resources/></prism:PrismApplication>
                 """);
-        Assert.Equal(2, PaletteDetector.ApplicationScopeRoots(fx.Root).Count);
+        Assert.Equal(2, PaletteDetector.ApplicationScopeRoots(fx.Root, DialectScope.Survey(fx.Root)).Count);
     }
 
     [Fact] // 根部就不是 XML 的檔案（樣板殘骸、編碼壞掉）不能讓偵測整個崩潰（找 <Application> 根元素那一步也要擋）；

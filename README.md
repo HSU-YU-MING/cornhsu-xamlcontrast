@@ -914,22 +914,40 @@ xamlcontrast --rules      # the frameworks section is in here, next to what it c
 
 | | |
 |---|---|
-| **reads** | WPF, WinUI/UWP |
-| **found, named, not audited** | Avalonia, .NET MAUI, Xamarin.Forms |
+| **reads** | WPF, WinUI/UWP, Avalonia |
+| **found, named, not audited** | .NET MAUI, Xamarin.Forms |
 
 Both `.xaml` and `.axaml` are scanned. `.axaml` is Avalonia's own extension — a tool that never
 looks at it reports `files 0` for an Avalonia project, which reads exactly like *you pointed me at
-the wrong folder*. An `.axaml` file is never audited, not even when its namespace is unrecognised.
+the wrong folder*.
+
+**One dialect is audited per run, and the report says which.** The dialect with more files wins;
+a tie goes to WPF. Every file in another dialect is listed individually, so "not audited" never
+looks like "audited and fine". Declare it yourself with `"dialect": "wpf"` or `"avalonia"` in the
+config file when a mixed project guesses wrong. Each number in the report is computed with that
+dialect's semantics, which is why they are not mixed in one run.
 
 The contrast maths itself is framework-independent: a hex colour pair computes the same anywhere.
-What is not portable is everything around it — Avalonia's theme variants, its built-in palettes and
-its selector syntax are another system, and a run that quietly used WPF's would get those positions
-wrong with nothing to tell you so.
+What is not portable is everything around it — Avalonia's selector styles and `ControlTheme` are
+another system, and a run that quietly used WPF's would get those positions wrong with nothing to
+tell you so.
 
-**Avalonia is the cheapest one left to add**: it needs its Fluent and Simple palettes in the same
-shape as the bundled WinUI and WPF-UI ones, plus `ThemeVariant` mapped onto the dark and light
-columns. **.NET MAUI** needs `AppThemeBinding` first — a different mechanism from
-`ThemeDictionaries` — before dark and light even mean anything there.
+**What Avalonia support does and does not reach.** `<Style Selector="…">` styles are read, including
+`^` nesting, classes and `ControlTheme`. Where the value a selector paints cannot be determined —
+several selectors disagree, the selector cannot be read, it paints inside a template, or the
+`ControlTheme` is reached by name rather than by type — the pair is reported as unresolved rather
+than graded. **It is never attributed to an ancestor's background**, because that produces a
+confident ratio for a colour that does not exist at runtime. Pseudo-classes (`:pointerover`) are
+deliberately not treated as unknowns: they are states, not the base appearance.
+
+Expect low resolved-pair coverage on an Avalonia **control library** — most of its colour lives in
+`ControlTheme` and templates. That is the same shape as a WPF control library (MahApps resolves
+3.9%, QuickLook 1.8%), not a failure specific to Avalonia.
+
+Avalonia's built-in Fluent and Simple palettes are **not** bundled yet, so keys those themes define
+and your project does not are reported as `unknown-palette-key`. **.NET MAUI** needs
+`AppThemeBinding` first — a different mechanism from `ThemeDictionaries` — before dark and light
+even mean anything there.
 
 ## Known limitations
 
@@ -1034,7 +1052,7 @@ Honest list — full blind-spot table with per-case evidence in the
   many there are. What the control looks like in that state is only knowable at runtime; the base state is
   graded as usual. `Opacity` animations are not counted (focus and shadow fades would bury the signal).
   Measured: WinUI Gallery 44 sites, wpfui 18, HandyControl 15, Playnite 8 — and 0 in all four maintainer apps
-- **XAML that is not WPF and not WinUI/UWP is not audited, and is named.** Avalonia, .NET MAUI and
+- **XAML outside the dialect being audited is not audited, and is named.** .NET MAUI and
   Xamarin.Forms files are identified by the root element's namespace, skipped, and listed
   (`summary.nonWpfFiles` and `summary.nonWpfFileList` in `report.json`; one line each on the
   console and in the Markdown and HTML reports). Until 1.12 they were walked as WPF with no mention

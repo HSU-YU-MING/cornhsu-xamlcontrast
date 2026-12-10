@@ -3,17 +3,17 @@
 project: ilspy
 repo: https://github.com/icsharpcode/ILSpy
 commit: caff1a9549afc1a97b5319454fe602bfbde5ccde
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
-exit: 3
-palette-mode: single
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 0
+palette-mode: pair
 palette-degraded: False
-palette-keys: 20
-single-theme: True
-files: 22
-pairs: 0
-coverage: 0
-unresolved: 0
+palette-keys: 61
+single-theme: False
+files: 57
+pairs: 16
+coverage: 53.3
+unresolved: 14
 skipped: 0
 dead-foreground: 0
 disabled-exempt: 0
@@ -24,7 +24,40 @@ suppressed: 0
 state-colors: 0
 fail: 0
 warn: 0
-ok: 0
+ok: 16
 decorative: 0
+unresolved-by.avalonia-selector: 10
+unresolved-by.no-ancestor-background: 1
+unresolved-by.translucent-uncomposited: 3
 # F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  ok  ILSpy/App.axaml:251  Style[(anonymous)]/base  {DynamicResource ILSpy.TooltipForeground} on {ILSpy.TooltipBackground}  11.17/20.64  
+F  ok  ILSpy/App.axaml:267  Style[(anonymous)]/base  {DynamicResource ILSpy.WindowForeground} on {ILSpy.WindowBackground}  11.17/18.43  
+F  ok  ILSpy/App.axaml:275  Style[(anonymous)]/base  {DynamicResource ILSpy.WindowForeground} on {ILSpy.PaneBackground}  12.16/21.00  
+F  ok  ILSpy/App.axaml:283  Style[(anonymous)]/base  {DynamicResource ILSpy.MenuForeground} on {ILSpy.MenuBackground}  10.01/21.00  
+F  ok  ILSpy/App.axaml:319  Style[(anonymous)]/base  {DynamicResource ILSpy.MenuForeground} on {ILSpy.MenuBackground}  10.01/21.00  
+F  ok  ILSpy/App.axaml:324  Style[(anonymous)]/base  {DynamicResource ILSpy.MenuForeground} on {ILSpy.MenuBackground}  10.01/21.00  
+F  ok  ILSpy/App.axaml:332  Style[(anonymous)]/base  {DynamicResource ILSpy.InputForeground} on {ILSpy.InputBackground}  8.04/21.00  
+F  ok  ILSpy/App.axaml:337  Style[(anonymous)]/base  {DynamicResource ILSpy.InputForeground} on {ILSpy.InputBackground}  8.04/21.00  
+F  ok  ILSpy/App.axaml:342  Style[(anonymous)]/base  {DynamicResource ILSpy.InputForeground} on {ILSpy.InputBackground}  8.04/21.00  
+F  ok  ILSpy/App.axaml:346  Style[(anonymous)]/base  {DynamicResource ILSpy.InputForeground} on {ILSpy.InputBackground}  8.04/21.00  
+F  ok  ILSpy/App.axaml:350  Style[(anonymous)]/base  {DynamicResource ILSpy.InputForeground} on {ILSpy.InputBackground}  8.04/21.00  
+F  ok  ILSpy/App.axaml:378  Style[(anonymous)]/base  {DynamicResource ILSpy.DockTabItemForeground} on {ILSpy.DockTabItemBackground}  10.01/17.78  
+F  ok  ILSpy/App.axaml:403  Style[(anonymous)]/base  {DynamicResource ILSpy.DockTabItemActiveForeground} on {ILSpy.DockTabItemActiveBackground}  4.51/4.51  
+F  ok  ILSpy/App.axaml:420  Style[(anonymous)]/base  {DynamicResource ILSpy.DockTabItemActiveForeground} on {ILSpy.PreviewTabActiveBackground}  4.67/4.67  
+F  ok  ILSpy/App.axaml:432  Style[(anonymous)]/base  {DynamicResource ILSpy.DockTabItemForeground} on {ILSpy.DockTabItemSelectedBackground}  12.16/21.00  
+F  ok  ILSpy/Views/OpenFromNuGetFeedDialog.axaml:148  TextBlock  Black on #FFF4CE  19.08/19.08  
 # U  原因  檔案:行  值
+U  avalonia-selector  ILSpy/Controls/Omnibar/Omnibar.axaml:217  ListBox
+U  avalonia-selector  ILSpy/Search/SearchPane.axaml:102  DataGrid
+U  avalonia-selector  ILSpy/Search/SearchPane.axaml:117  DataGrid
+U  avalonia-selector  ILSpy/Views/CreateListDialog.axaml:11  Window
+U  avalonia-selector  ILSpy/Views/ExportProjectDialog.axaml:36  ListBox
+U  avalonia-selector  ILSpy/Views/ExportProjectDialog.axaml:43  StackPanel
+U  avalonia-selector  ILSpy/Views/OpenFromNuGetFeedDialog.axaml:117  StackPanel
+U  avalonia-selector  ILSpy/Views/OpenFromNuGetFeedDialog.axaml:127  StackPanel
+U  avalonia-selector  ILSpy/Views/SetTargetFrameworkDialog.axaml:16  Window
+U  avalonia-selector  ILSpy/Views/UpdatePanel.axaml:25  Border
+U  no-ancestor-background  ILSpy/Options/OptionsPageView.axaml:49  {DynamicResource ILSpy.SecondaryForeground}
+U  translucent-uncomposited  ILSpy/App.axaml:290  Transparent
+U  translucent-uncomposited  ILSpy/App.axaml:452  Transparent
+U  translucent-uncomposited  ILSpy/Controls/Omnibar/Omnibar.axaml:65  Transparent

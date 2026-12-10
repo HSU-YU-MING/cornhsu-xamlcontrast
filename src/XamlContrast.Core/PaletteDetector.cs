@@ -224,6 +224,22 @@ public static partial class PaletteDetector
     internal static readonly string[] AuditPatterns = ["*.xaml", "*.axaml"];
 
     /// <summary>
+    /// 這次稽核的方言的 XAML 檔 —— **色盤與四個索引都走這一個**。
+    ///
+    /// <para>⚠ <paramref name="scope"/> <b>刻意沒有預設值</b>。1.12 的 bug 不是邏輯寫錯，是
+    /// <see cref="PaletteDetector"/>、<see cref="StyleIndex"/>、<see cref="ConverterIndex"/>、
+    /// <see cref="ThemeLibraries"/> 與 <see cref="WinUiTheme"/> 五個消費端裡**有人沒走到方言閘門** ——
+    /// 於是一個 Avalonia 專案自己定義的色票鍵一個都進不了色盤（SukiUI 實測 263 筆
+    /// <c>unknown-palette-key</c>、覆蓋率 1.7%）。必填的參數讓下一個消費端**沒辦法忘記**。</para>
+    ///
+    /// <para>⚠ 純 WPF 專案拿到的清單與 1.12 逐位元組相同：沒有 Avalonia 檔的時候
+    /// <see cref="DialectScope.Others"/> 只剩 MAUI／Xamarin（那兩種本來就被點名），而
+    /// <c>*.axaml</c> 在那種專案裡不存在。</para>
+    /// </summary>
+    internal static IEnumerable<string> EnumerateXaml(string root, DialectScope scope)
+        => EnumerateFiles(root, AuditPatterns).Where(scope.Includes);
+
+    /// <summary>
     /// ⚠ 點開頭的目錄要一起排除，理由跟 bin／obj 不同：那底下可能放著整個專案的**複本**。
     ///   實測 `.claude/worktrees/` 的三份副本讓 Kindling 的 1 個 fail 報成 3 個、QuillNest 的 2 個報成 10 個，
     ///   數字直接失真。更糟的是 --write-baseline：baseline 的鍵裡會寫進 `clever-curran-d23c1c` 這種
@@ -272,10 +288,10 @@ public static partial class PaletteDetector
     ///   - 只放 Style 的字典：要有對應檔（同一路徑、dark↔light 互換後的檔存在）才算；
     ///   - 有對應檔時，寬鬆提示（<see cref="GroupHint"/>，例 darktheme.xaml ↔ lighttheme.xaml）也算。
     /// </summary>
-    private static Dictionary<string, ThemeSide> ThemeSides(string root, string? darkFile = null, string? lightFile = null)
+    private static Dictionary<string, ThemeSide> ThemeSides(string root, DialectScope scope, string? darkFile = null, string? lightFile = null)
     {
         var sides = new Dictionary<string, ThemeSide>(StringComparer.OrdinalIgnoreCase);
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var rel = Path.GetRelativePath(root, f);
             if (LooksLikeFixture(rel) || !IsResourceDictionaryFile(f)) continue;
@@ -498,12 +514,12 @@ public static partial class PaletteDetector
     private static partial Regex ResourceKeyAttr();
 
     /// <summary>專案字典（不含畫面檔、測試素材）裡的別名，依主題分側：主題檔各佔自己那側、ThemeDictionaries 依 x:Key、中性的兩側都給。</summary>
-    internal static Dictionary<string, (string? Dark, string? Light)> CollectAliases(string root)
+    internal static Dictionary<string, (string? Dark, string? Light)> CollectAliases(string root, DialectScope scope)
     {
         var dark = new Dictionary<string, string>();
         var light = new Dictionary<string, string>();
         var neutral = new List<Dictionary<string, string>>();
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var rel = Path.GetRelativePath(root, f);
             if (LooksLikeFixture(rel) || IsScreenFile(f) || ReadTextOrNull(f) is not { } text) continue;
@@ -732,10 +748,10 @@ public static partial class PaletteDetector
     /// <summary>因為在測試／範例路徑裡而沒當成色盤候選的檔（定義了具 x:Key 的顏色的 XAML、有 C# 三元組的 .cs），
     /// root 相對、正斜線。找不到色盤時點名它們 —— 不然描述說「no ResourceDictionary color keys」，
     /// 使用者看著自己的 Dark.xaml 不知道為什麼（審查 1.0 最終驗證 S4）。</summary>
-    internal static List<string> SkippedFixtureCandidates(string root)
+    internal static List<string> SkippedFixtureCandidates(string root, DialectScope scope)
     {
         var skipped = new List<string>();
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var rel = Path.GetRelativePath(root, f);
             if (!LooksLikeFixture(rel)) continue;
@@ -756,10 +772,10 @@ public static partial class PaletteDetector
     private static partial Regex WordBoundary();
 
     /// <summary>全專案的 &lt;Color x:Key&gt; 索引 —— 讓 brush 能引用別的檔案裡的 Color。</summary>
-    internal static Dictionary<string, string> GlobalColors(string root)
+    internal static Dictionary<string, string> GlobalColors(string root, DialectScope scope)
     {
         var all = new Dictionary<string, string>();
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             if (LooksLikeFixture(Path.GetRelativePath(root, f))) continue;
             foreach (var (k, v) in ParseColorDefs(f)) all.TryAdd(k, v);
@@ -767,11 +783,11 @@ public static partial class PaletteDetector
         return all;
     }
 
-    internal static List<XamlCandidate> XamlCandidates(string root)
+    internal static List<XamlCandidate> XamlCandidates(string root, DialectScope scope)
     {
         var cands = new List<XamlCandidate>();
-        var globalColors = GlobalColors(root);
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        var globalColors = GlobalColors(root, scope);
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var relPath = Path.GetRelativePath(root, f);
             if (LooksLikeFixture(relPath)) continue;
@@ -814,10 +830,10 @@ public static partial class PaletteDetector
     /// 鍵衝突一律「先出現的贏」，檔案順序固定（字典序），結果可重現。
     /// </summary>
     /// <summary>找出所有 &lt;Application&gt; 根元素的檔案所在目錄（App.xaml = 作用域邊界）。</summary>
-    internal static List<string> ApplicationScopeRoots(string root)
+    internal static List<string> ApplicationScopeRoots(string root, DialectScope scope)
     {
         var dirs = new List<string>();
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             if (LooksLikeFixture(Path.GetRelativePath(root, f))) continue;
             // ⚠ 一律 GetFullPath 正規化:GetDirectoryName 會把分隔線轉成反斜線,
@@ -831,7 +847,7 @@ public static partial class PaletteDetector
     }
 
     internal static (Palette Pal, bool IsPair, HashSet<string> Files, SortedSet<string> Conflicts, SortedSet<string> Invalid)? MergedXamlPalette(
-        string root, Func<string, bool>? include = null, int minKeys = 3)
+        string root, DialectScope scope, Func<string, bool>? include = null, int minKeys = 3)
     {
         // ⚠「缺的一側退回另一側」只適用於**沒有定義**的那一側。有定義、但值讀不懂（七位數打字錯誤、
         //   Color="{Binding …}"、#GGGGGG）的一側舊版也一樣被丟掉，看起來像「沒定義」，於是拿另一個主題的值
@@ -847,7 +863,7 @@ public static partial class PaletteDetector
         // 別名（1.4）：<StaticResource x:Key="A" ResourceKey="B"/>。跟 brush 一樣依主題分側；偵測最後才解（ResolveAliases）
         var aliasFiles = new List<(Dictionary<string, string> Aliases, bool D, bool L)>();
 
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var rel = Path.GetRelativePath(root, f);
             if (LooksLikeFixture(rel)) continue;
@@ -1187,24 +1203,24 @@ public static partial class PaletteDetector
         return full;
     }
 
-    public static PaletteDetection Detect(string root, ToolConfig? config = null)
+    public static PaletteDetection Detect(string root, DialectScope scope, ToolConfig? config = null)
     {
         var readErrors = new List<string>();
-        var d = DetectCore(root, config, readErrors);
+        var d = DetectCore(root, scope, config, readErrors);
         d.ReadErrors.AddRange(readErrors);
-        FillColorTables(root, d);
+        FillColorTables(root, scope, d);
         // 別名也收沒有走合併式色盤的模式（只放別名、沒有 brush 的字典 —— WinUI 很常見 —— 合併式色盤會放棄）。
         // 要在框架預設色之前收：專案用別名定義的鍵優先於框架的同名鍵
-        foreach (var (k, v) in CollectAliases(root))
+        foreach (var (k, v) in CollectAliases(root, scope))
             if (!d.Palette.Entries.ContainsKey(k) && !d.DroppedKeys.Contains(k)) d.Palette.Aliases.TryAdd(k, v);
         // 第三方主題函式庫的內建色票當最底層(1.5,見 LibraryThemes)。排在 WinUiTheme 前面 ——
         // 鍵名彼此大量重疊但值不一樣,引用哪個函式庫就該拿那個函式庫的值
-        LibraryThemes.Apply(root, d);
+        LibraryThemes.Apply(root, scope, d);
         // WinUI／UWP 專案:框架的預設主題色當最底層(專案自己定義的優先)。WPF 專案不碰(見 WinUiTheme)
-        WinUiTheme.Apply(root, d);
+        WinUiTheme.Apply(root, scope, d);
         // 別名最後解：它常指向框架的預設主題色（上一步才補進來）
         ResolveAliases(d.Palette);
-        foreach (var scope in d.Scopes ?? []) ResolveAliases(scope.Palette);
+        foreach (var sc in d.Scopes ?? []) ResolveAliases(sc.Palette);
         return d;
     }
 
@@ -1213,12 +1229,12 @@ public static partial class PaletteDetector
     /// 主題字典（<see cref="PaletteDetection.SideOf"/>，沒有就看 <see cref="ThemeHint"/>）各佔自己那側、中性檔補洞，
     /// 先出現的贏。畫面檔（區域定義只在那個畫面裡生效）與測試素材不算。
     /// </summary>
-    private static void FillColorTables(string root, PaletteDetection d)
+    private static void FillColorTables(string root, DialectScope scope, PaletteDetection d)
     {
         var pal = d.Palette;
         if (pal.DarkColors.Count > 0 || pal.LightColors.Count > 0) return;
         var files = new List<(Dictionary<string, string> Colors, ThemeSide? Side)>();
-        foreach (var f in EnumerateFiles(root, "*.xaml"))
+        foreach (var f in EnumerateXaml(root, scope))
         {
             var rel = Path.GetRelativePath(root, f);
             if (LooksLikeFixture(rel) || IsScreenFile(f)) continue;
@@ -1232,7 +1248,7 @@ public static partial class PaletteDetector
             foreach (var (k, v) in colors) { pal.DarkColors.TryAdd(k, v); pal.LightColors.TryAdd(k, v); }
     }
 
-    private static PaletteDetection DetectCore(string root, ToolConfig? config, List<string> readErrors)
+    private static PaletteDetection DetectCore(string root, DialectScope scope, ToolConfig? config, List<string> readErrors)
     {
         // ── config 強制模式：使用者說了算，檔案不存在是錯誤而不是退化 ──
         switch (config?.Palette.Mode)
@@ -1251,7 +1267,7 @@ public static partial class PaletteDetector
                         Palette = pal,
                         Mode = PaletteMode.Pair,
                         ExcludedFiles = UiExclusions([dFile, lFile]),
-                        ThemeFileSides = ThemeSides(root, dFile, lFile),
+                        ThemeFileSides = ThemeSides(root, scope, dFile, lFile),
                         Description = $"config-forced theme pair: {config.Palette.DarkFile} + {config.Palette.LightFile} ({pal.Count} keys)",
                     };
                 }
@@ -1271,7 +1287,7 @@ public static partial class PaletteDetector
                     try { pal = ParseCsPalette(cFile, pattern); }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     { throw new ConfigException($"palette.csharpFile cannot be read: {ex.Message}"); }
-                    var excl = XamlCandidates(root)
+                    var excl = XamlCandidates(root, scope)
                         .Where(c => c.Brushes.Count > 0 &&
                                     (double)c.Brushes.Keys.Count(pal.Entries.ContainsKey) / c.Brushes.Count >= 0.5)
                         .Select(c => c.File);
@@ -1308,12 +1324,12 @@ public static partial class PaletteDetector
                 };
         }
 
-        var xaml = XamlCandidates(root);
+        var xaml = XamlCandidates(root, scope);
         var cs = CsCandidates(root, readErrors);
-        var merged = MergedXamlPalette(root);
+        var merged = MergedXamlPalette(root, scope);
 
         // ── 應用程式層作用域：≥2 個 App.xaml 才啟動;單 App repo 行為完全不變 ──
-        var scopeDirs = ApplicationScopeRoots(root);
+        var scopeDirs = ApplicationScopeRoots(root, scope);
         List<PaletteScope>? scopes = null;
         if (scopeDirs.Count >= 2 && merged is not null)
         {
@@ -1336,10 +1352,10 @@ public static partial class PaletteDetector
                                                o.StartsWith(d + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
                                                full.StartsWith(o + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
                 }
-                var m = MergedXamlPalette(root, f => InThisApp(f) || !UnderAny(f), minKeys: 1);
+                var m = MergedXamlPalette(root, scope, f => InThisApp(f) || !UnderAny(f), minKeys: 1);
                 if (m is { } sm && sm.Pal.Count > 0) scopes.Add(new PaletteScope(d, sm.Pal));
             }
-            var shared = MergedXamlPalette(root, f => !UnderAny(f), minKeys: 1);
+            var shared = MergedXamlPalette(root, scope, f => !UnderAny(f), minKeys: 1);
             if (shared is { } sh && sh.Pal.Count > 0) scopes.Add(new PaletteScope("", sh.Pal));
             if (scopes.Count == 0) scopes = null;
         }
@@ -1354,7 +1370,7 @@ public static partial class PaletteDetector
                 Palette = mp.Pal,
                 Mode = PaletteMode.Pair,
                 ExcludedFiles = UiExclusions(mp.Files),
-                ThemeFileSides = ThemeSides(root),
+                ThemeFileSides = ThemeSides(root, scope),
                 DroppedKeys = mp.Invalid,
                 Scopes = scopes,
                 Description = $"merged colour dictionaries: {mp.Files.Count} file(s), {mp.Pal.Count} keys (dark + light)"
@@ -1382,7 +1398,7 @@ public static partial class PaletteDetector
                 Palette = pal,
                 Mode = PaletteMode.Pair,
                 ExcludedFiles = UiExclusions([p.D.File, p.L.File]),
-                ThemeFileSides = ThemeSides(root, p.D.File, p.L.File),
+                ThemeFileSides = ThemeSides(root, scope, p.D.File, p.L.File),
                 Description = $"auto-detected theme pair: {p.D.Rel} + {p.L.Rel} ({pal.Count} keys)",
             };
         }
@@ -1465,7 +1481,7 @@ public static partial class PaletteDetector
         }
 
         // 4) 什麼都沒找到 → 退回只算寫死色碼。這是退化，要喊。色盤候選若是因為在測試／範例路徑裡才被排除，點名並說怎麼指定
-        var skipped = SkippedFixtureCandidates(root);
+        var skipped = SkippedFixtureCandidates(root, scope);
         return new PaletteDetection
         {
             Palette = new Palette(),

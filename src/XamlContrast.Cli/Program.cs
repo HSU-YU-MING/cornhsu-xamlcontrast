@@ -346,6 +346,10 @@ if (!Directory.Exists(root))
 
 ToolConfig config;
 PaletteDetection detection;
+// 這次要稽核哪一個方言 —— **一次算完，色盤、四個索引與稽核都讀這一份**。
+// ⚠ 不要讓任何一邊自己再算一次：算兩次就有兩個答案，而「色盤看到的檔」跟
+//   「稽核走的檔」不一致的專案，報告會自相矛盾（稽核了一個色盤看不到的檔）。
+DialectScope scope;
 try
 {
     // config 是逃生口不是必經之路；寫錯要有好訊息，不能靜默忽略
@@ -354,7 +358,9 @@ try
     // 沒有哪一邊該覆蓋另一邊）。--only 只有命令列給得出來
     config.ExcludeFlag.AddRange(excludeFlags);
     config.Only.AddRange(onlyFlags);
-    detection = PaletteDetector.Detect(root, config);
+    // config 的 dialect 是使用者的宣告（混合專案），所以要在 Load 之後才調查
+    scope = DialectScope.Survey(root, config.Dialect);
+    detection = PaletteDetector.Detect(root, scope, config);
 }
 catch (ConfigException ex)
 {
@@ -429,7 +435,7 @@ if (baselinePath is not null)
 }
 
 AuditResult result;
-try { result = Auditor.Run(root, detection, config); }
+try { result = Auditor.Run(root, scope, detection, config); }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 {
     Say(Console.Error, $"cannot read the project under {root}: {ex.Message}");

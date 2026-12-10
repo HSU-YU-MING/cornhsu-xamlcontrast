@@ -42,9 +42,9 @@ internal static class WinUiTheme
     }
 
     /// <summary>專案有沒有用到 <c>{ThemeResource</c>（WinUI／UWP 的寫法）。測試素材路徑不算，跟色盤偵測同一套。</summary>
-    internal static bool UsesThemeResource(string root)
+    internal static bool UsesThemeResource(string root, DialectScope scope)
     {
-        foreach (var f in PaletteDetector.EnumerateFiles(root, "*.xaml"))
+        foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             if (PaletteDetector.LooksLikeFixture(Path.GetRelativePath(root, f))) continue;
             try
@@ -58,14 +58,14 @@ internal static class WinUiTheme
     }
 
     /// <summary>把框架的預設值補進專案的色盤（全域與每一個 App 作用域），描述加一句。</summary>
-    internal static void Apply(string root, PaletteDetection d)
+    internal static void Apply(string root, DialectScope scope, PaletteDetection d)
     {
-        if (!UsesThemeResource(root)) return;
+        if (!UsesThemeResource(root, scope)) return;
         var data = Current;
         // 同 WpfUiTheme：補進來的鍵要記著是工具給的（覆蓋率提示會引用它）
         foreach (var k in data.Entries.Keys.Where(k => !d.Palette.Entries.ContainsKey(k))) d.FrameworkKeys.Add(k);
         var added = Augment(d.Palette, d.DroppedKeys, data);
-        foreach (var scope in d.Scopes ?? []) Augment(scope.Palette, d.DroppedKeys, data);
+        foreach (var sc in d.Scopes ?? []) Augment(sc.Palette, d.DroppedKeys, data);
         if (added == 0) return;
         // 色盤那一行怎麼寫交給 LibraryThemes.Note —— 專案自己沒有色盤時不能只把句子接在後面（會自相矛盾）
         LibraryThemes.Note(d, added, $"WinUI default theme resource(s) (Fluent theme)", data.Source,

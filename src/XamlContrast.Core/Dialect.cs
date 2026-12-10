@@ -25,25 +25,24 @@ internal static class Dialect
 {
     /// <summary>
     /// 不是這支工具讀的方言時回傳它的名字（報告裡顯示的字樣），是 WPF 或 WinUI／UWP 時回傳 null。
-    /// </summary>
-    /// <summary>
-    /// 同上，但也看副檔名。
     ///
-    /// ⚠ **<c>.axaml</c> 是 Avalonia 自己的副檔名**（它的範本產生的就是這個）。一份 <c>.axaml</c>
-    ///   一律不稽核 —— 連「命名空間認不出來」的時候也不稽核，因為這支工具的色盤、具名 Style 與
-    ///   轉換器索引都是從 <c>*.xaml</c> 建起來的，拿一份不在那個世界裡的檔案去對那些索引，
-    ///   得到的覆蓋率與 unresolved 都講不出意思。認不出命名空間時就報它的副檔名代表的框架：
-    ///   猜一個「它其實是 WPF」才是會算錯又不說的那一邊。
+    /// <para>⚠ <b>副檔名的那一刀不在這裡</b>，在 <see cref="DialectScope"/> 的 DialectOfFile：
+    /// <c>.axaml</c> 是 Avalonia 自己的副檔名，而副檔名**贏過**命名空間。1.12 時這裡有一個
+    /// 收 file 的多載做那件事；整個專案的方言改由 <see cref="DialectScope"/> 一次算完之後
+    /// （四個索引要跟稽核看到同一份答案），那個多載沒有呼叫者了，一併刪掉 ——
+    /// 留著一條沒人走的路，下一個人會以為閘門在這裡（1.8 讓一條死碼上線的教訓）。</para>
     /// </summary>
-    internal static string? NotOurs(XElement root, string file) =>
-        Path.GetExtension(file).Equals(".axaml", StringComparison.OrdinalIgnoreCase)
-            ? NotOurs(root) ?? "Avalonia"
-            : NotOurs(root);
+    internal static string? NotOurs(XElement root) => NotOursNamespace(root.Name.NamespaceName);
 
-    internal static string? NotOurs(XElement root)
+    /// <summary>
+    /// 同上，但只收根元素的命名空間 URI —— 給 <see cref="DialectScope"/> 用，它只讀到根元素就停，
+    /// 不解析整份文件（一次執行要對整個專案做這件事，而且在四個索引之前）。
+    /// ⚠ 兩條路**一定要共用這張表**：漂開的話同一個檔在「要不要稽核」與「要不要進色盤」
+    ///   兩個問題上會得到不同的答案，而那種專案的報告會自相矛盾（稽核了一個色盤看不到的檔）。
+    /// </summary>
+    internal static string? NotOursNamespace(string ns)
     {
-        var ns = root.Name.NamespaceName;
-        if (ns.Contains("avaloniaui", StringComparison.OrdinalIgnoreCase)) return "Avalonia";
+        if (ns.Contains("avaloniaui", StringComparison.OrdinalIgnoreCase)) return DialectScope.Avalonia;
         if (ns.Contains("/dotnet/2021/maui", StringComparison.OrdinalIgnoreCase)) return ".NET MAUI";
         if (ns.Contains("xamarin.com/schemas", StringComparison.OrdinalIgnoreCase)) return "Xamarin.Forms";
         return null;

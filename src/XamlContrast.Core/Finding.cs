@@ -147,6 +147,21 @@ public enum UnresolvedReason
     /// 裡，ZeroCel 11-19 之後整批漏判（真 App 量到 2.66:1，工具說 6.93:1 過關）。
     /// 猜「八成是字串」會往另一邊錯（把元素寫的字色蓋掉），所以兩邊都不猜、改成誠實地點名。</summary>
     BoundContent,
+    /// <summary>
+    /// Avalonia 的**選擇器樣式**可能畫了這一層的底（或換掉了字色），但算不出來是什麼
+    /// （讀不懂選到誰、好幾條選擇器的值不一致、或畫在模板裡）。
+    ///
+    /// <para>⚠ 這一格是 2026-12-10 實查到的**假警報**換來的，不是功能缺口：
+    /// SukiUI 的 <c>TextBox.axaml:96</c> 的 <c>Foreground="White"</c> 住在
+    /// <c>&lt;Button Classes="Rounded Flat"&gt;</c> 裡，而 <c>Button.axaml:330</c> 的
+    /// <c>&lt;Style Selector="^.Flat"&gt;</c> 把那顆按鈕的底設成強調色。讀不到選擇器樣式的話
+    /// 那顆按鈕被當成「沒有底」，字色配到**祖父層**，報出 light 1.03:1 的 light-fails ——
+    /// 兩個比值手算都跟工具一致，<b>錯的不是算術，是它配到了一個執行期不存在的底</b>。</para>
+    ///
+    /// <para>⚠ <b>偽類（<c>:pointerover</c> 之類）刻意不算進這一格。</b>實查 2066 個選擇器裡
+    /// 1124 個帶偽類 —— 那些是**狀態**，不是基礎外觀，算進來的話幾乎每個控制項都會變成
+    /// unresolved，而那就是「永遠開火的閘門會被關掉」（憲法第 4 條）。</para></summary>
+    AvaloniaSelector,
 }
 
 /// <summary>XAML 裡以資源鍵 Key 用到的轉換器，與它的分析結果。</summary>
@@ -199,7 +214,15 @@ public sealed class AuditResult
     public required int DisabledExempt { get; init; }
     /// <summary>XAML 解析失敗的檔案（檔名: 錯誤）。解析失敗不能讓檔案靜默消失。</summary>
     public required List<string> ParseErrors { get; init; }
-    /// <summary>不是 WPF 也不是 WinUI／UWP 的 XAML（`檔名: 方言`）—— 沒有稽核。
+    /// <summary>
+    /// 這次稽核的方言的名字（<see cref="DialectScope.AuditedName"/>：<c>WPF or WinUI/UWP</c> 或 <c>Avalonia</c>）。
+    ///
+    /// <para>⚠ 一定要進報告：少了這一格，一份 Avalonia 專案的報告跟一份 WPF 專案的報告長得一模一樣，
+    /// 而使用者沒有任何線索知道工具是用哪一套語意讀他的檔（1.12 之前的那個 bug 正是這樣沒被發現的）。
+    /// <see cref="NonWpfFiles"/> 說的是「沒看哪些」，這一格說的是「看的是什麼」—— 憲法第 2 條的兩面。</para>
+    /// </summary>
+    public string AuditedDialect { get; init; } = DialectScope.WpfGroup;
+    /// <summary>不是這次稽核那個方言的 XAML（`檔名: 它的方言`）—— 沒有稽核。
     /// 跟 <see cref="ParseErrors"/> 同一個理由：檔案不能從報告裡靜默消失，而「沒看」與「看了沒問題」
     /// 不是同一件事。整份專案都是別的框架時配對數是 0，由 exit 3 那道門接住。</summary>
     public List<string> NonWpfFiles { get; init; } = new();

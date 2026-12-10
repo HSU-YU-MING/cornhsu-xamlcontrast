@@ -1,0 +1,402 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: sukiui
+repo: https://github.com/kikipoulet/SukiUI
+commit: a7ce56d527eda5e796daa823f324cec86a7b523b
+tool-commit: 0c8d214+dirty
+frozen: 2026-12-10
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 82
+single-theme: False
+files: 215
+pairs: 36
+coverage: 10.6
+unresolved: 304
+skipped: 5
+dead-foreground: 2
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 1
+warn: 1
+ok: 34
+decorative: 0
+unresolved-by.avalonia-selector: 107
+unresolved-by.bound-or-gradient: 7
+unresolved-by.in-style-template: 12
+unresolved-by.no-ancestor-background: 59
+unresolved-by.template-painted: 2
+unresolved-by.translucent-uncomposited: 43
+unresolved-by.unknown-palette-key: 74
+unknown-keys.Accent: 1
+unknown-keys.CamAluH: 4
+unknown-keys.CamBeam: 1
+unknown-keys.CamLensGlass: 1
+unknown-keys.CamVent: 1
+unknown-keys.DockApplicationAccentForegroundBrush: 1
+unknown-keys.FnBlurDisc: 1
+unknown-keys.LvAxle: 3
+unknown-keys.LvKnob: 1
+unknown-keys.SecondaryText: 1
+unknown-keys.SkAccentV: 1
+unknown-keys.SkAxle: 16
+unknown-keys.SkBase: 1
+unknown-keys.SkGlassBack: 1
+unknown-keys.SkKnob: 2
+unknown-keys.SkLiquidShade: 1
+unknown-keys.SukiAccentColor: 5
+unknown-keys.SukiAccentColor75: 1
+unknown-keys.SukiPrimaryColor: 19
+unknown-keys.SukiPrimaryColor120: 2
+unknown-keys.SukiPrimaryColor75: 4
+unknown-keys.SyKnob: 1
+unknown-keys.SyRod: 1
+unknown-keys.TkLeg: 2
+unknown-keys.TkScrew: 2
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  fail  SukiUI/Controls/Suki/Containers/GroupBox/GroupBox.axaml:31  GroupBox  Red on #A9A9A9  1.70/1.70  both-low
+F  ok  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:760  TextBlock  {DynamicResource SukiLowText} on {SukiCardBackground}  8.65/7.46  
+F  ok  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:773  TextBlock  {DynamicResource SukiLowText} on {SukiCardBackground}  8.65/7.46  
+F  ok  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:787  TextBlock  {DynamicResource SukiLowText} on {SukiCardBackground}  8.65/7.46  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:137  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:205  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:263  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:316  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:379  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:439  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:491  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:552  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:77  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:114  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:172  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:235  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:293  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:356  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:428  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:489  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:546  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:58  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/Easy Animations.axaml:606  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/SyntaxHelpers.axaml:146  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/SyntaxHelpers.axaml:183  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Helpers/SyntaxHelpers.axaml:91  TextBlock  {DynamicResource SukiLowText} on {SukiPopupBackground}  10.14/7.39  
+F  ok  SukiUI.Demo/Features/Theming/ThemingView.axaml:31  TextBlock  #555555 on #FAFAFA  7.14/7.14  
+F  ok  SukiUI.Demo/Features/Theming/ThemingView.axaml:50  TextBlock  #fafafa on #222222  15.24/15.24  
+F  ok  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:528  Style[(anonymous)]/base  {DynamicResource SukiText} on {SukiCardBackground}  11.35/15.91  
+F  ok  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:555  Style[(anonymous)]/base  {DynamicResource SukiText} on {SukiCardBackground}  11.35/15.91  
+F  ok  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:590  Style[(anonymous)]/base  {DynamicResource SukiText} on {SukiCardBackground}  11.35/15.91  
+F  ok  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:115  Style[(anonymous)]/base  {DynamicResource SukiText} on {SukiCardBackground}  11.35/15.91  
+F  ok  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:82  Style[(anonymous)]/base  {DynamicResource SukiText} on {SukiCardBackground}  11.35/15.91  
+F  ok  SukiUI/Controls/Standard/Layout/TabControl/TabItem.axaml:9  TextBlock  Black on #FAEBD7  17.93/17.93  
+F  ok  SukiUI/Controls/Standard/Layout/TabControl/TabItemGlassStyles.xaml:10  TextBlock  Black on #FAEBD7  17.93/17.93  
+F  warn  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:501  Style[(anonymous)]/base  #3C3C3C on #8E8E93  3.38/3.38  both-low
+# U  原因  檔案:行  值
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/AllControlsView.axaml:308  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/AllControlsView.axaml:314  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/CardsView.axaml:107  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/CardsView.axaml:88  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/Dialogs/DialogsView.axaml:90  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:15  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:16  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:22  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:23  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:30  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/MiscView.axaml:93  Border
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/PropertyGridView.axaml:41  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TextView.axaml:209  TextBox
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TextView.axaml:217  TextBox
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:102  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:113  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:120  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:131  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:138  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/ControlsLibrary/TogglesView.axaml:95  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:118  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:124  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:127  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:134  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:140  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:143  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:151  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:157  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:160  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:188  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:193  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:215  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:259  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:327  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:345  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:361  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:368  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:375  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:39  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:424  TabItem
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:466  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:47  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:479  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:486  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:497  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:504  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:515  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:522  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:541  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:555  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:571  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:584  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:603  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:619  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:632  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:651  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:688  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:699  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:746  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:86  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:126  Border
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:194  Border
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:253  Border
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/AnimationBehaviors.axaml:306  Border
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:112  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:165  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:183  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:199  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:214  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:24  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:41  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:58  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:76  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/HelpersView.axaml:94  PathIcon
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:247  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:255  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:268  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:305  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:310  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:320  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:40  Path
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:206  Path
+U  avalonia-selector  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:40  Path
+U  avalonia-selector  SukiUI.Demo/Features/Playground/PlaygroundView.axaml:179  Button
+U  avalonia-selector  SukiUI.Demo/Features/Playground/PlaygroundView.axaml:183  Button
+U  avalonia-selector  SukiUI.Demo/Features/Playground/PlaygroundView.axaml:187  Button
+U  avalonia-selector  SukiUI.Demo/Features/Theming/ThemingView.axaml:106  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Theming/ThemingView.axaml:120  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Theming/ThemingView.axaml:138  GlassCard
+U  avalonia-selector  SukiUI.Demo/Features/Theming/ThemingView.axaml:149  GlassCard
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:107  GlassCard
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:134  RepeatButton
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:138  RepeatButton
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:157  RepeatButton
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:162  RepeatButton
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:177  GlassCard
+U  avalonia-selector  SukiUI.Demo/SukiUIDemoView.axaml:55  Button
+U  avalonia-selector  SukiUI/Controls/Standard/Selection/CheckBox/CheckBox.Touch.axaml:9  CheckBox
+U  avalonia-selector  SukiUI/Controls/Standard/TextInput/TextBox/TextBox.axaml:96  PathIcon
+U  avalonia-selector  SukiUI/Controls/Standard/TextInput/TextBox/TextBox.axaml:97  Button
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:107  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:123  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:39  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:50  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:63  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Overlays/MessageBox/SukiMessageBoxHost.axaml:95  Separator
+U  avalonia-selector  SukiUI/Controls/Suki/Windowing/SukiWindow/SukiWindow.axaml:16  PathIcon
+U  bound-or-gradient  SukiUI.Demo/Features/ControlsLibrary/AllControlsView.axaml:244  {DynamicResource CWhite-}
+U  bound-or-gradient  SukiUI.Demo/Features/ControlsLibrary/Colors/ColorsView.axaml:31  {Binding Brush}
+U  bound-or-gradient  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Lamp/Lamp.axaml:19  <RadialGradientBrush>
+U  bound-or-gradient  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Lamp/Lamp.axaml:41  <RadialGradientBrush>
+U  bound-or-gradient  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:91  <RadialGradientBrush>
+U  bound-or-gradient  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/SpringLever/SpringLever.axaml:99  <RadialGradientBrush>
+U  bound-or-gradient  SukiUI.Demo/SukiUIDemoView.axaml:325  {Binding PrimaryBrush}
+U  in-style-template  SukiUI.Demo/Features/Helpers/PullingEffect.axaml:208  {DynamicResource SukiLowText}
+U  in-style-template  SukiUI/Controls/Standard/Feedback/NotificationCard/NotificationCard.axaml:112  ForestGreen
+U  in-style-template  SukiUI/Controls/Standard/Feedback/NotificationCard/NotificationCard.axaml:145  DarkOrange
+U  in-style-template  SukiUI/Controls/Standard/Feedback/NotificationCard/NotificationCard.axaml:178  DarkRed
+U  in-style-template  SukiUI/Controls/Standard/Layout/ScrollBar/ScrollBar.axaml:215  {DynamicResource SukiText}
+U  in-style-template  SukiUI/Controls/Standard/Layout/ScrollBar/ScrollBar.axaml:238  {DynamicResource SukiText}
+U  in-style-template  SukiUI/Controls/Standard/Misc/Touch/TouchStyles.axaml:188  {DynamicResource SukiPrimaryColor}
+U  in-style-template  SukiUI/Controls/Standard/Pickers/CalendarDatePicker/CalendarDatePicker.axaml:63  {DynamicResource SukiLowText}
+U  in-style-template  SukiUI/Controls/Standard/Selection/RadioButton/RadioButtonVariantsStyles.xaml:126  {DynamicResource SukiPrimaryColor}
+U  in-style-template  SukiUI/Controls/Suki/Touch/MobileNumberPicker/MobileNumberPicker.axaml:36  {DynamicResource SukiText}
+U  in-style-template  SukiUI/Controls/Suki/Touch/MobilePicker/MobilePicker.axaml:27  {DynamicResource SukiLowText}
+U  in-style-template  SukiUI/Controls/Suki/Touch/MobilePicker/MobilePickerPopUp.axaml:21  {DynamicResource SukiPrimaryColor}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:11  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:12  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:14  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:15  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:17  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:18  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:20  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:21  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/OutputView.axaml:9  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:12  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:16  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:20  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:24  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:34  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockControls/PropertiesView.axaml:40  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:104  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:106  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:107  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:109  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:110  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:112  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:113  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:115  Green
+U  no-ancestor-background  SukiUI.Demo/Features/ControlsLibrary/DockView.axaml:116  Green
+U  no-ancestor-background  SukiUI.Demo/Features/Dashboard/DialogView.axaml:34  DarkGray
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/AnimationProfileLab.axaml:17  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:35  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:37  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:54  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:215  {DynamicResource CamPlateText}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:220  #3346D38B
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:221  #407FA3FF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:222  #FF46D38B
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:223  #FF7FA3FF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:224  #FF3A4558
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:226  #FF1A1F29
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:227  #FF1A1F29
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:228  #FF1A1F29
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:239  #FF10151D
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:243  #FFDBE8FF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:244  #8CFFFFFF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:248  {DynamicResource CamEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:104  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:91  #80FFFFFF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:50  {DynamicResource SkLedOff}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:61  {DynamicResource SkRecess}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:71  #80FFFFFF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/HingeSlider/HingeSlider.axaml:52  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/HingeSlider/HingeSlider.axaml:54  {DynamicResource SukiLowText}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/NetworkMap/NetworkMap.axaml:100  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/NetworkMap/NetworkMap.axaml:83  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:99  {DynamicResource SkLedOff}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RotaryKnob/RotaryKnob.axaml:48  #66FFFFFF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:38  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:42  {DynamicResource SkEngrave}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:43  {DynamicResource SkLedOff}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Syringe/Syringe.axaml:199  {DynamicResource SyRecess}
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Syringe/Syringe.axaml:207  #59FFFFFF
+U  no-ancestor-background  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Syringe/Syringe.axaml:275  #24FFFFFF
+U  template-painted  SukiUI.Demo/Features/ControlsLibrary/DockControls/SolutionExplore.axaml:15  TreeViewItem
+U  template-painted  SukiUI.Demo/Features/ControlsLibrary/DockControls/SolutionExplore.axaml:16  TreeViewItem
+U  translucent-uncomposited  SukiUI.DataGrid/Theme/DataGrid.axaml:167  {DynamicResource SukiSuccessMediumColor}
+U  translucent-uncomposited  SukiUI.DataGrid/Theme/DataGrid.axaml:171  {DynamicResource SukiInformationMediumColor}
+U  translucent-uncomposited  SukiUI.DataGrid/Theme/DataGrid.axaml:175  {DynamicResource SukiWarningMediumColor}
+U  translucent-uncomposited  SukiUI.DataGrid/Theme/DataGrid.axaml:179  {DynamicResource SukiDangerMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:389  {DynamicResource SukiSuccessColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:405  {DynamicResource SukiInformationColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:421  {DynamicResource SukiWarningColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:437  {DynamicResource SukiDangerColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:475  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:443  {DynamicResource SukiSuccessColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:448  {DynamicResource SukiSuccessMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:452  {DynamicResource SukiSuccessDarkColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:458  {DynamicResource SukiSuccessMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:465  {DynamicResource SukiInformationColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:470  {DynamicResource SukiInformationMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:474  {DynamicResource SukiInformationDarkColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:480  {DynamicResource SukiInformationMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:487  {DynamicResource SukiWarningColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:492  {DynamicResource SukiWarningMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:496  {DynamicResource SukiWarningDarkColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:502  {DynamicResource SukiWarningMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:509  {DynamicResource SukiDangerColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:514  {DynamicResource SukiDangerMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:518  {DynamicResource SukiDangerDarkColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:524  {DynamicResource SukiDangerMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:563  {DynamicResource SukiSuccessMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:568  {DynamicResource SukiInformationMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:573  {DynamicResource SukiWarningMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:578  {DynamicResource SukiDangerMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:597  {DynamicResource SukiSuccessColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:601  {DynamicResource SukiInformationColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:605  {DynamicResource SukiWarningColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:609  {DynamicResource SukiDangerColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:100  {DynamicResource SukiWarningMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:105  {DynamicResource SukiDangerMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:344  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:348  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:357  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:90  {DynamicResource SukiSuccessMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:95  {DynamicResource SukiInformationMediumColor}
+U  translucent-uncomposited  SukiUI/Controls/Standard/Pickers/DatePicker/DatePicker.axaml:174  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Pickers/TimePicker/TimePicker.axaml:236  Transparent
+U  translucent-uncomposited  SukiUI/Controls/Standard/Selection/CheckBox/CheckBox.Touch.axaml:15  {DynamicResource SukiGlassCardBackground}
+U  unknown-palette-key  SukiUI.DataGrid/Theme/DataGridStyles.axaml:43  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/ControlsLibrary/AllControlsView.axaml:261  SecondaryText
+U  unknown-palette-key  SukiUI.Demo/Features/ControlsLibrary/DockControls/ErrorList.axaml:29  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:28  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:300  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:305  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Dashboard/DashboardView.axaml:310  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:17  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Battery/Battery.axaml:21  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:160  CamAluH
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:161  CamAluH
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:162  CamAluH
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:163  CamAluH
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:166  CamBeam
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:208  CamVent
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:217  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Camera/Camera.axaml:241  CamLensGlass
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:58  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:60  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:62  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:64  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:76  FnBlurDisc
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:88  SkKnob
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Fan/Fan.axaml:90  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:41  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:44  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:45  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:46  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:59  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/GuardedToggle/GuardedToggle.axaml:69  SkKnob
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Lamp/Lamp.axaml:39  SkGlassBack
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:62  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:65  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:73  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RockerSwitch/RockerSwitch.axaml:75  SkAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/RotaryKnob/RotaryKnob.axaml:46  SkBase
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/SpringLever/SpringLever.axaml:120  LvKnob
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/SpringLever/SpringLever.axaml:131  LvAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/SpringLever/SpringLever.axaml:150  LvAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/SpringLever/SpringLever.axaml:154  LvAxle
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:36  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:52  SkAccentV
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Stirrer/Stirrer.axaml:53  SkLiquidShade
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Syringe/Syringe.axaml:198  SyKnob
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Syringe/Syringe.axaml:205  SyRod
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Tank/Tank.axaml:163  TkLeg
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Tank/Tank.axaml:165  TkLeg
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Tank/Tank.axaml:243  TkScrew
+U  unknown-palette-key  SukiUI.Demo/Features/Helpers/Skeumorphism/Controls/Tank/Tank.axaml:245  TkScrew
+U  unknown-palette-key  SukiUI.Demo/SukiUIDemoView.axaml:41  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Demo/SukiUIDemoView.axaml:84  SukiPrimaryColor
+U  unknown-palette-key  SukiUI.Dock/ToolChromeControl.axaml:168  DockApplicationAccentForegroundBrush
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:262  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:284  SukiAccentColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:297  SukiPrimaryColor120
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:330  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:359  SukiPrimaryColor120
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:365  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/Button/Button.axaml:378  SukiAccentColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:353  SukiAccentColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:366  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:371  SukiPrimaryColor75
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:375  SukiPrimaryColor75
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:381  SukiPrimaryColor75
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:397  SukiAccentColor75
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:405  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:411  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:418  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:428  SukiAccentColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:434  SukiAccentColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:544  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/SplitButton/SplitButton.axaml:586  SukiPrimaryColor75
+U  unknown-palette-key  SukiUI/Controls/Standard/Buttons/ToggleButton/ToggleButton.axaml:77  SukiPrimaryColor
+U  unknown-palette-key  SukiUI/Controls/Suki/Touch/MobileNumberPicker/MobileNumberPickerPopup.axaml:37  Accent

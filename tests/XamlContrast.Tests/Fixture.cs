@@ -21,7 +21,20 @@ internal sealed class Fixture : IDisposable
         return this;
     }
 
-    public AuditResult Run() => Auditor.Run(Root, PaletteDetector.Detect(Root));
+    /// <summary>
+    /// 調查這個專案的方言。—— 測試刻意走**真的 Survey**而不是
+    /// <see cref="DialectScope.WpfOnly"/>：全部測試於是都跑過那一次調查，WPF 素材要是被它判錯
+    /// 方言，測試就會紅。傳 <c>WpfOnly</c> 等於把要驗的那一段短路掉。
+    /// </summary>
+    public DialectScope Scope(ToolConfig? cfg = null) => DialectScope.Survey(Root, cfg?.Dialect);
+
+    /// ⚠ 調查**只做一次**，色盤與稽核讀同一份 —— 算兩次就有兩個答案，
+    ///   而「色盤看到的檔」跟「稽核走的檔」不一致的專案，報告會自相矛皾。
+    public AuditResult Run(ToolConfig? cfg = null)
+    {
+        var scope = Scope(cfg);
+        return Auditor.Run(Root, scope, PaletteDetector.Detect(Root, scope, cfg), cfg);
+    }
 
     public void Dispose()
     {
