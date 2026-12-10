@@ -44,9 +44,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   *簡單說：多一個 `--lang zh-Hant`，主控台、Markdown 與 HTML 講中文；JSON／SARIF／MSBuild 與用法錯誤一律英文，
   判定代號與等寬表格的欄名不翻。漏翻靠掃原始碼的測試擋，不靠人看。*
   *Windows 的主控台還要自己設 UTF-8，不然中文整片變問號；重導向也救不了。*
-- All eight shared samples from XamlAudit are now vendored and checked for drift, and a test reads the
+- All seven shared samples from XamlAudit are now vendored and checked for drift, and a test reads the
   expected verdict for each one out of `expectations.json`'s own `text-contrast` column instead of taking
-  it from a comment. Five were missing — `pass`, `violation`, `missing` and the two `operation-*` ones —
+  it from a comment. (`samples/screens/` holds eight files, but one of them **is** `expectations.json` --
+  the answer card, not a sample.) Five were missing — `pass`, `violation`, `missing` and the two `operation-*` ones —
   on the grounds that nothing would run them. That stopped being true when this entry was written: all
   five have text and none has a `colourMeasurement`, so what they exercise is the answer this tool most
   has to hold on to — text whose colour was never measured is **not** a pass. A per-sample Fact asserts
