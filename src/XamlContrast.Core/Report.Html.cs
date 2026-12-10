@@ -19,8 +19,10 @@ public static partial class Report
     /// 不需要 JavaScript（收合用 &lt;details&gt;）；深淺色跟著 prefers-color-scheme；顏色不單獨表意：等級、達標與否一律有文字。
     /// 版面屬 presentation、不凍結（同 console 與 Markdown），機器讀取請用 JSON。
     /// </summary>
-    public static string ToHtml(AuditResult r, ReportContext? context = null)
+    public static string ToHtml(AuditResult r, ReportContext? context = null, Lang? lang = null)
     {
+        // 預設英文：既有的呼叫端一個字都不必改。
+        var L = lang ?? Lang.En;
         var ctx = context ?? new ReportContext();
         var inv = CultureInfo.InvariantCulture;
         var fail = r.CountOf(Category.Fail);
@@ -30,9 +32,9 @@ public static partial class Report
         var strict = ctx.StrictPalette ?? r.Config.StrictPalette;
         var (verdict, verdictClass) = ctx.ExitCode switch
         {
-            0 => ("PASS", "v-pass"),
-            1 => ("FAIL", "v-fail"),
-            3 => ("NOT TRUSTED", "v-untrusted"),
+            0 => (L.Note("PASS"), "v-pass"),
+            1 => (L.Note("FAIL"), "v-fail"),
+            3 => (L.Note("NOT TRUSTED"), "v-untrusted"),
             _ => ((string?)null, ""),
         };
 
@@ -48,30 +50,30 @@ public static partial class Report
         // ── 結論 ──
         sb.Append("<header>\n<p class=\"tool\">XamlContrast · static WCAG contrast audit for XAML source</p>\n");
         sb.Append(string.Create(inv, $"<h1>{(verdict is null ? "" : $"<span class=\"verdict {verdictClass}\">{verdict}</span> ")}{fail} fail · {warn} warn</h1>\n"));
-        sb.Append("<p class=\"lede\">").Append(H(VerdictText(r, ctx, failOn, minCoverage, strict)))
+        sb.Append("<p class=\"lede\">").Append(H(VerdictText(r, ctx, failOn, minCoverage, strict, L)))
           .Append(string.Create(inv, $" {r.Pairs} text-on-background pair(s) across {r.FileCount} file(s), coverage {r.CoveragePercent:F1}% of pairs seen.</p>\n"));
         sb.Append("</header>\n<main>\n");
 
         // ── 退化與警告放最前面（同 Markdown）：下面的數字要先知道這些才讀得對 ──
         if (r.Detection.IsDegraded)
-            Alert(sb, "Palette detection degraded", r.Detection.Description +
-                " — only hard-coded colours were evaluated; theme-driven colours are not covered by this run.");
-        if (r.Pairs == 0) Alert(sb, "Zero pairs resolved", "nothing was audited. An empty scan is not a pass.");
+            Alert(sb, L.Note("Palette detection degraded"), L.Message(r.Detection.Description) +
+                L.Note(" — only hard-coded colours were evaluated; theme-driven colours are not covered by this run."));
+        if (r.Pairs == 0) Alert(sb, L.Note("Zero pairs resolved"), "nothing was audited. An empty scan is not a pass.");
         if (!r.Config.Thresholds.IsDefault)
         {
             var t = r.Config.Thresholds;
-            Alert(sb, "Non-default thresholds", string.Create(inv,
-                $"normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor} — the audit standard for this run is not the WCAG default."));
+            Alert(sb, L.Note("Non-default thresholds"), L.Note(string.Create(inv,
+                $"normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor} — the audit standard for this run is not the WCAG default.")));
         }
         foreach (var n in r.UnmatchedLayoutNames)
-            Alert(sb, "Config: layout name matched no element", $"'{n}' — names are matched exactly (case-sensitive, without a namespace prefix).");
-        foreach (var f in r.NonWpfFiles) Alert(sb, "Not audited", f + " — this tool reads WPF and WinUI/UWP only.");
-        foreach (var e in r.ParseErrors) Alert(sb, "Parse failed", e + " — this file is missing from the audit below.");
-        foreach (var w in r.InvalidIgnores) Alert(sb, "Ignore comment not applied", w);
+            Alert(sb, L.Note("Config: layout name matched no element"), $"'{n}' — names are matched exactly (case-sensitive, without a namespace prefix).");
+        foreach (var f in r.NonWpfFiles) Alert(sb, L.Note("Not audited"), f + " — this tool reads WPF and WinUI/UWP only.");
+        foreach (var e in r.ParseErrors) Alert(sb, L.Note("Parse failed"), e + " — this file is missing from the audit below.");
+        foreach (var w in r.InvalidIgnores) Alert(sb, L.Note("Ignore comment not applied"), w);
         if (ctx.ExitCode == 3 && CoverageHint(r) is { } hint)
             sb.Append("<div class=\"alert\"><strong>Hint</strong><pre class=\"hint\">").Append(H(hint.Trim())).Append("</pre></div>\n");
 
-        Summary(sb, r, ctx, failOn, minCoverage, strict);
+        Summary(sb, r, ctx, failOn, minCoverage, strict, L);
 
         // ── fail／warn：每一筆一張卡，兩個主題各一行色塊 ──
         foreach (var cat in (ReadOnlySpan<Category>)[Category.Fail, Category.Warn])
@@ -80,7 +82,7 @@ public static partial class Report
             var label = CategoryLabel(cat);
             sb.Append(string.Create(inv, $"<section id=\"{label}\">\n<h2>{label} ({group.Count})</h2>\n"));
             if (group.Count == 0) sb.Append("<p class=\"none\">No pairs in this category.</p>\n");
-            foreach (var f in group) FindingCard(sb, f, ctx);
+            foreach (var f in group) FindingCard(sb, f, ctx, L);
             sb.Append("</section>\n");
         }
         if (fail + warn > 0)
@@ -104,7 +106,7 @@ public static partial class Report
         sb.Append("</section>\n");
 
         // ── ok／decorative：全列，收合（數量大；要看才打開）──
-        foreach (var (cat, what) in new[] { (Category.Ok, "passing pairs"), (Category.Decorative, "decorative elements — no text contrast minimum") })
+        foreach (var (cat, what) in new[] { (Category.Ok, L.Note("passing pairs")), (Category.Decorative, L.Note("decorative elements — no text contrast minimum")) })
         {
             var group = r.Findings.Where(f => f.Category == cat)
                 .OrderBy(f => f.File, StringComparer.Ordinal).ThenBy(f => f.Line).ToList();
@@ -121,7 +123,7 @@ public static partial class Report
                 foreach (var side in (ReadOnlySpan<ThemeSide>)[ThemeSide.Dark, ThemeSide.Light])
                 {
                     sb.Append("<td class=\"num\">");
-                    if (f.RatioIn(side) is not { } ratio) sb.Append(H($"n/a ({ThemeLabel(f.Theme!.Value)} theme only)"));
+                    if (f.RatioIn(side) is not { } ratio) sb.Append(H(L.Note($"n/a ({ThemeLabel(f.Theme!.Value)} theme only)")));
                     else
                     {
                         Swatches(sb, f.ColorsIn(side));
@@ -129,7 +131,7 @@ public static partial class Report
                     }
                     sb.Append("</td>");
                 }
-                sb.Append(string.Create(inv, $"<td class=\"num\">{NeedText(f)}</td></tr>\n"));
+                sb.Append(string.Create(inv, $"<td class=\"num\">{NeedText(f, L)}</td></tr>\n"));
             }
             sb.Append("</tbody></table></div>\n</details>\n</section>\n");
         }
@@ -143,92 +145,92 @@ public static partial class Report
     }
 
     /// <summary>結論那一行的說明（退出碼為什麼是這個）。</summary>
-    private static string VerdictText(AuditResult r, ReportContext ctx, string failOn, double minCoverage, bool strict)
+    private static string VerdictText(AuditResult r, ReportContext ctx, string failOn, double minCoverage, bool strict, Lang L)
     {
         var inv = CultureInfo.InvariantCulture;
         var warn = r.CountOf(Category.Warn);
         var baseline = ctx.BaselineStatus is not null;
         return ctx.ExitCode switch
         {
-            0 when baseline => "exit 0 — no new or worsened pairs compared with the baseline.",
-            0 when warn > 0 => string.Create(inv, $"exit 0 — no fail; {warn} pair(s) below AA are let through by the gate (fail on: {failOn})."),
-            0 => "exit 0 — every pair meets the gate.",
-            1 when baseline => "exit 1 — new or worsened pairs compared with the baseline.",
-            1 => failOn == "warn" ? "exit 1 — pairs below AA (the gate fails the run on any pair below AA)."
-                                  : "exit 1 — pairs below the fail line (threshold × fail factor).",
-            3 when r.Pairs == 0 => "exit 3 — the result cannot be trusted: 0 pairs resolved, nothing was audited.",
-            3 when strict && r.Detection.IsDegraded => "exit 3 — the result cannot be trusted: palette detection degraded and strict palette is on.",
-            3 => string.Create(inv, $"exit 3 — the result cannot be trusted: only {r.CoveragePercent:F1}% of colour pairs could be resolved, below the {minCoverage}% floor."),
+            0 when baseline => L.Note("exit 0 — no new or worsened pairs compared with the baseline."),
+            0 when warn > 0 => L.Note(string.Create(inv, $"exit 0 — no fail; {warn} pair(s) below AA are let through by the gate (fail on: {failOn}).")),
+            0 => L.Note("exit 0 — every pair meets the gate."),
+            1 when baseline => L.Note("exit 1 — new or worsened pairs compared with the baseline."),
+            1 => failOn == "warn" ? L.Note("exit 1 — pairs below AA (the gate fails the run on any pair below AA).")
+                                  : L.Note("exit 1 — pairs below the fail line (threshold × fail factor)."),
+            3 when r.Pairs == 0 => L.Note("exit 3 — the result cannot be trusted: 0 pairs resolved, nothing was audited."),
+            3 when strict && r.Detection.IsDegraded => L.Note("exit 3 — the result cannot be trusted: palette detection degraded and strict palette is on."),
+            3 => L.Note(string.Create(inv, $"exit 3 — the result cannot be trusted: only {r.CoveragePercent:F1}% of colour pairs could be resolved, below the {minCoverage}% floor.")),
             _ => "",
         };
     }
 
-    private static void Summary(StringBuilder sb, AuditResult r, ReportContext ctx, string failOn, double minCoverage, bool strict)
+    private static void Summary(StringBuilder sb, AuditResult r, ReportContext ctx, string failOn, double minCoverage, bool strict, Lang L)
     {
         var inv = CultureInfo.InvariantCulture;
         var t = r.Config.Thresholds;
         sb.Append("<section id=\"summary\">\n<h2>Summary</h2>\n<div class=\"cards\">\n");
 
-        Card(sb, "Results", [
+        Card(sb, L.Note("Results"), [
             ("<span class=\"badge b-fail\">fail</span>", Num(r.CountOf(Category.Fail))),
             ("<span class=\"badge b-warn\">warn</span>", Num(r.CountOf(Category.Warn))),
             ("<span class=\"badge b-ok\">ok</span>", Num(r.CountOf(Category.Ok))),
             ("<span class=\"badge b-decorative\">decorative</span>", Num(r.CountOf(Category.Decorative))),
         ]);
-        Card(sb, "Coverage", [
-            ("files", Num(r.FileCount)),
-            ("text-on-background pairs", Num(r.Pairs)),
-            ("coverage of pairs seen", string.Create(inv, $"{r.CoveragePercent:F1}%")),
-            ("minimum coverage", string.Create(inv, $"{minCoverage}%")),
+        Card(sb, L.Note("Coverage"), [
+            (L.Note("files"), Num(r.FileCount)),
+            (L.Note("text-on-background pairs"), Num(r.Pairs)),
+            (L.Note("coverage of pairs seen"), string.Create(inv, $"{r.CoveragePercent:F1}%")),
+            (L.Note("minimum coverage"), string.Create(inv, $"{minCoverage}%")),
         ]);
-        Card(sb, "Gate", [
-            ("fail on", H(failOn)),
-            ("strict palette", strict ? "on" : "off"),
-            ("normal text", string.Create(inv, $"{t.NormalText}:1")),
-            ("large text", string.Create(inv, $"{t.LargeText}:1")),
-            ("fail factor", string.Create(inv, $"{t.FailFactor}")),
-            ("thresholds", t.IsDefault ? "WCAG default" : "<strong>NON-DEFAULT</strong>"),
-        ], failOn == "warn" ? "fail on warn: every pair below AA fails the run."
-                            : "fail on fail: only pairs below the fail line (threshold × fail factor) fail the run.");
-        Card(sb, "Palette", [
-            ("mode", H(ModeLabel(r.Detection.Mode))),
-            ("keys", Num(r.Detection.Palette.Count)),
-            ("single theme", r.Detection.Palette.IsSingleTheme ? "yes" : "no"),
-            ("degraded", r.Detection.IsDegraded ? "<strong>YES</strong>" : "no"),
-            ("config file", r.Config.SourcePath is not null ? "loaded" : "none"),
-        ], r.Detection.Description);
+        Card(sb, L.Note("Gate"), [
+            (L.Note("fail on"), H(failOn)),
+            (L.Note("strict palette"), strict ? "on" : "off"),
+            (L.Note("normal text"), string.Create(inv, $"{t.NormalText}:1")),
+            (L.Note("large text"), string.Create(inv, $"{t.LargeText}:1")),
+            (L.Note("fail factor"), string.Create(inv, $"{t.FailFactor}")),
+            (L.Note("thresholds"), t.IsDefault ? "WCAG default" : "<strong>NON-DEFAULT</strong>"),
+        ], failOn == "warn" ? L.Note("fail on warn: every pair below AA fails the run.")
+                            : L.Note("fail on fail: only pairs below the fail line (threshold × fail factor) fail the run."));
+        Card(sb, L.Note("Palette"), [
+            (L.Note("mode"), H(ModeLabel(r.Detection.Mode))),
+            (L.Note("keys"), Num(r.Detection.Palette.Count)),
+            (L.Note("single theme"), r.Detection.Palette.IsSingleTheme ? "yes" : "no"),
+            (L.Note("degraded"), r.Detection.IsDegraded ? "<strong>YES</strong>" : "no"),
+            (L.Note("config file"), r.Config.SourcePath is not null ? "loaded" : "none"),
+        ], L.Message(r.Detection.Description));
 
         // 「沒評到的東西」一律列、是 0 也列（同 console 與 Markdown 的立場：不印 0 就分不出「沒有」與「沒算」）
         var notEvaluated = new List<(string, string)>
         {
-            ("unresolved (runtime colour, gradient, unknown key…)", Num(r.Unresolved)),
-            ("skipped (invisible: transparent or opacity 0)", Num(r.Skipped)),
-            ("excluded (dead Foreground setter)", Num(r.DeadForeground)),
-            ("exempted (IsEnabled=False; WCAG 1.4.3)", Num(r.DisabledExempt)),
-            ("suppressed via xamlcontrast-ignore", Num(r.Suppressed)),
+            (L.Note("unresolved (runtime colour, gradient, unknown key…)"), Num(r.Unresolved)),
+            (L.Note("skipped (invisible: transparent or opacity 0)"), Num(r.Skipped)),
+            (L.Note("excluded (dead Foreground setter)"), Num(r.DeadForeground)),
+            (L.Note("exempted (IsEnabled=False; WCAG 1.4.3)"), Num(r.DisabledExempt)),
+            (L.Note("suppressed via xamlcontrast-ignore"), Num(r.Suppressed)),
             // 1.5：明文盲區。是 0 也列 —— 這份報告被當成全貌看，不列就分不出「這個專案沒有」與「工具沒算」
-            ("VisualStateManager state colours (painted at runtime)", Num(r.StateColors.Count)),
-            ("parse errors", Num(r.ParseErrors.Count)),
-            ("not WPF/WinUI", Num(r.NonWpfFiles.Count)),
-            ("invalid ignore comments", Num(r.InvalidIgnores.Count)),
+            (L.Note("VisualStateManager state colours (painted at runtime)"), Num(r.StateColors.Count)),
+            (L.Note("parse errors"), Num(r.ParseErrors.Count)),
+            (L.Note("not WPF/WinUI"), Num(r.NonWpfFiles.Count)),
+            (L.Note("invalid ignore comments"), Num(r.InvalidIgnores.Count)),
         };
         var reasons = Reasons(r).ToList();
-        Card(sb, "Not evaluated", notEvaluated, reasons.Count == 0 ? null
-            : "unresolved by reason: " + string.Join(", ", reasons.Select(kv => string.Create(inv, $"{ReasonLabel(kv.Key)} {kv.Value}"))));
+        Card(sb, L.Note("Not evaluated"), notEvaluated, reasons.Count == 0 ? null
+            : L.Note("unresolved by reason: ") + string.Join(", ", reasons.Select(kv => string.Create(inv, $"{ReasonLabel(kv.Key)} {kv.Value}"))));
 
         var unknown = r.UnresolvedSites.Where(s => s.Reason == UnresolvedReason.UnknownPaletteKey)
             .GroupBy(s => s.Value).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
         if (unknown.Count > 0)
-            Card(sb, "Unknown palette keys", unknown.Select(g => (
+            Card(sb, L.Note("Unknown palette keys"), unknown.Select(g => (
                     $"<code>{H(g.Key)}</code>{(r.Detection.DroppedKeys.Contains(g.Key) ? " (dropped: unreadable definition)" : "")}",
                     Num(g.Count()))).ToList(),
-                "each one is a dead reference, a typo, or a palette file detection missed.");
+                L.Note("each one is a dead reference, a typo, or a palette file detection missed."));
 
         if (ctx.BaselineStatus is { } status)
         {
             int Of(string s) => status.Values.Count(v => v == s);
-            Card(sb, "Baseline", [("new", Num(Of("new"))), ("worsened", Num(Of("worsened"))), ("known debt", Num(Of("known")))],
-                "the gate blocks only new and worsened pairs; known debt may only shrink.");
+            Card(sb, L.Note("Baseline"), [(L.Note("new"), Num(Of("new"))), (L.Note("worsened"), Num(Of("worsened"))), (L.Note("known debt"), Num(Of("known")))],
+                L.Note("the gate blocks only new and worsened pairs; known debt may only shrink."));
         }
         sb.Append("</div>\n</section>\n");
     }
@@ -251,7 +253,7 @@ public static partial class Report
         => sb.Append("<div class=\"alert\" role=\"note\"><strong>Warning: ").Append(H(title)).Append("</strong> — ").Append(H(text)).Append("</div>\n");
 
     /// <summary>fail／warn 的一張卡：等級（文字）、位置、元素、原始寫法、兩個主題的色塊與比值、門檻與對稱。</summary>
-    private static void FindingCard(StringBuilder sb, Finding f, ReportContext ctx)
+    private static void FindingCard(StringBuilder sb, Finding f, ReportContext ctx, Lang L)
     {
         var inv = CultureInfo.InvariantCulture;
         var label = CategoryLabel(f.Category);
@@ -267,7 +269,7 @@ public static partial class Report
             if (f.RatioIn(side) is not { } ratio)
             {
                 // 只存在於一個主題的配對：不印一個不存在的主題的比值或顏色
-                sb.Append("<span class=\"hex\">").Append(H($"n/a ({ThemeLabel(f.Theme!.Value)} theme only)")).Append("</span></div>\n");
+                sb.Append("<span class=\"hex\">").Append(H(L.Note($"n/a ({ThemeLabel(f.Theme!.Value)} theme only)"))).Append("</span></div>\n");
                 continue;
             }
             var c = f.ColorsIn(side);
@@ -293,8 +295,9 @@ public static partial class Report
         sb.Append($"<span class=\"sw\" style=\"background:{fg}\" aria-hidden=\"true\"></span><span class=\"sw\" style=\"background:{bg}\" aria-hidden=\"true\"></span> ");
     }
 
-    private static string NeedText(Finding f)
-        => f.Need <= 0 ? "—" : string.Create(CultureInfo.InvariantCulture, $"{f.Need}:1{(f.Large ? " (large)" : !f.IsText ? " (non-text)" : "")}");
+    private static string NeedText(Finding f, Lang L)
+        => f.Need <= 0 ? "—" : string.Create(CultureInfo.InvariantCulture,
+            $"{f.Need}:1{(f.Large ? L.Note(" (large)") : !f.IsText ? L.Note(" (non-text)") : "")}");
 
     /// <summary>只收 #RRGGBB（<see cref="Wcag.Opaque"/> 的輸出）；其他一律 null —— 進 style 屬性的值不能是任意字串。</summary>
     internal static string? CssHex(string? hex)

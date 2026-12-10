@@ -729,6 +729,20 @@ Content-Security-Policy forbids scripts and external resources. It follows your 
 the console and Markdown output, its layout is presentation rather than a frozen interface — programs
 should read the JSON.
 
+### Traditional Chinese output
+
+`--lang zh-Hant` writes the console report, the Markdown summary (`--md`) and the HTML report
+(`--html`) in Traditional Chinese. **The `--json`, `--sarif` and `--msbuild` output does not change,**
+and neither do usage errors -- those are read by programs, and a consumer should not have to know
+which language you picked. A language id this version does not have is a usage error (exit 2), not a
+silent fall back to English.
+
+Verdict slugs stay as they are in every language (`both-low`, `light-fails`, `no-ancestor-background`,
+`fail` / `warn` / `ok` / `decorative`): they are identifiers, and the JSON report carries the same
+values. The fixed-width table of failing pairs keeps its English column names (`fg=`, `bg=`, `dark=`,
+`light=`, `need`) -- they are field names, and CJK characters are double width, so translating them
+would break the alignment.
+
 ## Anonymous usage statistics
 
 From 1.1, after each audit that reaches a verdict (exit 0, 1 or 3), XamlContrast sends **one** small

@@ -10,6 +10,7 @@ using XamlContrast.Core;
 // --push（實驗性，不在凍結面內）另有自己的兩個碼：0 送出、2 其他一切（見 Push.cs）
 // 匿名使用統計（1.1，Stats.cs）在判定與所有輸出之後才送，送不出去不改退出碼、不改任何輸出
 
+var lang = Lang.En;   // --lang；預設英文（給程式讀的輸出一律不隨它變）
 var showOk = false;
 var showUnresolved = false;
 string? failOnFlag = null;   // null = 用 config／內建預設（warn）
@@ -68,6 +69,12 @@ for (var i = 0; i < args.Length; i++)
                 !double.IsFinite(mc) || mc is < 0 or > 100)
             { Console.Error.WriteLine("--min-coverage takes a number between 0 and 100"); return 2; }
             minCoverage = mc; i++;
+            break;
+        case "--lang":
+            // 認不得就 exit 2，不要默默退回英文 —— 那會讓使用者以為翻譯沒做。
+            if (i + 1 >= args.Length || Lang.ById(args[i + 1]) is not { } picked)
+            { Console.Error.WriteLine($"--lang must be one of: {Lang.Ids}"); return 2; }
+            lang = picked; i++;
             break;
         case "--fail-on":
             if (i + 1 >= args.Length || args[i + 1] is not ("warn" or "fail"))
@@ -139,6 +146,19 @@ for (var i = 0; i < args.Length; i++)
             Say(Console.Error, $"unknown argument: {args[i]}");
             return 2;
     }
+}
+
+// ⚠ 中文要印得出來得自己把輸出編碼設成 UTF-8。Windows 的主控台預設是 OEM 字碼頁
+//   （CI 的 runner 是 437），中文整片變成 `?` —— **翻譯沒掉，是印的時候掉的**，
+//   而且看起來像翻譯壞了。2026-12-10 在 GitHub 的 windows-latest 上實際踩到
+//   （`The_chinese_report_really_comes_out_in_chinese` 抓到的，本機主控台剛好印得出來所以本機是綠的）。
+//   只在真的挑了非英文時才動，英文那條路的輸出一個位元都不變（示範輸出的把關腳本凍著它）。
+//   ⚠ 英文報告裡的 `—`、`⚠️` 在那種主控台上照舊會變成 `?` —— 那是 1.0 就在的事，不要夾帶在這裡修。
+//   設不起來（輸出被導向、控制代碼關了）就吞掉：印得醜不能讓稽核失敗。
+if (lang != Lang.En)
+{
+    try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }
+    catch (Exception) { /* 印得醜，但不改退出碼 */ }
 }
 
 // --push 只上傳、不稽核：任何稽核的輸入都是用法錯誤。默默忽略的話，`--push r.json --fail-on fail` 看起來像
@@ -228,7 +248,7 @@ if (screenPaths.Count > 0)
     }
     return Measured.Run(screenPaths, expectFingerprint, expectationsPath, screenConfig,
         minCoverage ?? screenConfig.MinCoverage,
-        (failOnFlag ?? screenConfig.FailOn) == "warn", showOk);
+        (failOnFlag ?? screenConfig.FailOn) == "warn", showOk, lang);
 }
 
 // 兩個 baseline 模式並用沒有意義（寫出新的已知債，同時又跟舊的比？）—— 0.x 是 --write-baseline 勝、--baseline 被靜默忽略
@@ -351,7 +371,7 @@ catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     return 2;
 }
 
-Console.Write(Report.ToConsole(result, showOk));
+Console.Write(Report.ToConsole(result, showOk, lang));
 if (showUnresolved && result.UnresolvedSites.Count > 0)
     Console.Write(Report.UnresolvedList(result));
 
@@ -387,10 +407,10 @@ if (sarifPath is not null && !TryWrite(sarifPath, Report.ToSarif(result, ToolVer
 if (writeBaselinePath is not null && exitCode == 0 &&
     !TryWrite(writeBaselinePath, Baseline.Write(result), "baseline", $" ({fail + warn} known pair(s) below AA)")) return 2;
 
-if (mdPath is not null && !TryWrite(mdPath, Report.ToMarkdown(result, exitCode, context), "markdown")) return 2;
+if (mdPath is not null && !TryWrite(mdPath, Report.ToMarkdown(result, exitCode, context, lang), "markdown")) return 2;
 
 // 單檔 HTML（1.1）：與 --json 同一份 context（判定、gate、baseline 逐筆結果）；寫不出去一樣是 2
-if (htmlPath is not null && !TryWrite(htmlPath, Report.ToHtml(result, context), "html")) return 2;
+if (htmlPath is not null && !TryWrite(htmlPath, Report.ToHtml(result, context, lang), "html")) return 2;
 
 // 匿名使用統計（1.1，PROTOCOL.md）：稽核得出判定、輸出檔都寫完之後才送 —— 用法、設定、寫檔錯誤（2）、--push、--help、
 // --version 都在上面 return 了。送不出去什麼都不改（最多多花 3 秒）；說明只在 stderr；--stats-preview 只印不送
@@ -456,10 +476,10 @@ int DecideExit()
     if (result.Pairs == 0)
     {
         // 0 組配對時「達標」無意義 —— 沒有任何可稽核的項目。空掃綠燈就是謊報健康。
-        Console.WriteLine("exit 3: resolved 0 pairs — nothing was audited, this result does not mean the project passes");
+        Console.WriteLine(lang.Note("exit 3: resolved 0 pairs — nothing was audited, this result does not mean the project passes"));
         // 整個視窗沒有底（全是 no-ancestor-background）正是最需要 rootBackground 提示的情況 ——
         // 舊版這裡先 return，走不到下面覆蓋率那條的求救指引
-        if (Report.CoverageHint(result) is { } zeroHint) Console.WriteLine(zeroHint);
+        if (Report.CoverageHint(result, lang) is { } zeroHint) Console.WriteLine(zeroHint);
         return 3;
     }
 
@@ -472,7 +492,7 @@ int DecideExit()
     //   放在 Pairs==0 之後、模式分支之前：兩道「這份結果不可信」的保險並排。
     if (strictPalette && detection.IsDegraded)
     {
-        Console.WriteLine("exit 3: palette detection failed and --strict-palette is set");
+        Console.WriteLine(lang.Note("exit 3: palette detection failed and --strict-palette is set"));
         return 3;
     }
 
@@ -484,14 +504,14 @@ int DecideExit()
     //   比的是報告上那個數字（四捨五入到一位）：舊版拿未取整的值比，JSON 與 console 寫 66.7、退出碼卻說不到 66.7
     if (result.CoveragePercent < minCov)
     {
-        Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+        Console.WriteLine(lang.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"exit 3: only {result.CoveragePercent:F1}% of colour pairs could be resolved " +
             $"({result.Pairs} of {result.Pairs + result.Unresolved}), below the {minCov}% floor — " +
             $"this result does not represent the project. See the unresolved breakdown above; " +
-            $"pass --min-coverage 0 to proceed anyway."));
+            $"pass --min-coverage 0 to proceed anyway.")));
 
         // 求救指引（文字與觸發條件見 Report.CoverageHint）—— 使用者在這裡最可能放棄
-        if (Report.CoverageHint(result) is { } hint) Console.WriteLine(hint);
+        if (Report.CoverageHint(result, lang) is { } hint) Console.WriteLine(hint);
         return 3;
     }
 
@@ -540,8 +560,8 @@ int DecideExit()
         // warn 也在 ratchet 裡（baseline 收「低於 AA」的每一組）—— 0.x 在這裡另外對「所有」warn 套 --fail-on warn，
         // 既有的 warn 也擋，預設 gate 改成 warn 之後 baseline 就對 warn 完全沒用了
         Console.WriteLine(failOnNewUnresolved
-            ? "exit 0: no new or worsened failures and no new unresolved pairs vs baseline"
-            : "exit 0: no new or worsened failures vs baseline");
+            ? lang.Note("exit 0: no new or worsened failures and no new unresolved pairs vs baseline")
+            : lang.Note("exit 0: no new or worsened failures vs baseline"));
         return 0;
     }
 
@@ -549,18 +569,18 @@ int DecideExit()
     {
         // 係數印實際生效的 failFactor（config 可改）—— 舊版寫死「x 2/3」，改了 failFactor 之後
         // console 同時印 "fail-factor 0.9" 與 "x 2/3"；預設值本身也是 0.67 不是 2/3
-        Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"exit 1: {fail} pair(s) below threshold x {config.Thresholds.FailFactor} ({warn} warn)"));
+        Console.WriteLine(lang.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"exit 1: {fail} pair(s) below threshold x {config.Thresholds.FailFactor} ({warn} warn)")));
         return 1;
     }
     if (gateWarn && warn > 0)
     {
-        Say(Console.Out, $"exit 1: {warn} pair(s) below AA");
+        Say(Console.Out, lang.Note($"exit 1: {warn} pair(s) below AA"));
         return 1;
     }
     // 放寬的 gate 從哪裡來要說對：config 設的不能印成旗標（預設是 warn，走到這裡不是旗標就是 config）
     if (warn > 0) Say(Console.Out, $"exit 0: no fail, but {warn} pair(s) below AA ({(failOnFlag is not null ? "--fail-on fail" : $"\"failOn\": \"fail\" in {ToolConfig.FileName}")})");
-    else Console.WriteLine("exit 0: all pairs meet AA");
+    else Console.WriteLine(lang.Note("exit 0: all pairs meet AA"));
     return 0;
 
 }   // DecideExit
@@ -600,6 +620,9 @@ static void PrintUsage(TextWriter w)
                                    (path(line,1): error XC0001 / warning XC0002), so a build
                                    step puts them in the Visual Studio Error List; exit 3 adds
                                    error XC0003
+          --lang <en|zh-Hant>      language of the console, Markdown and HTML reports (default en).
+                                   The --json / --sarif / --msbuild output and usage errors stay
+                                   English: they are read by programs, not people
           --show-ok                list passing pairs, grouped
           --show-unresolved        list every pair the tool could NOT resolve, with
                                    file:line, reason and the offending value/key

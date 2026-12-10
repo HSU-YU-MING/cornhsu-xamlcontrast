@@ -88,13 +88,22 @@ public static partial class Report
     /// 那裡根本沒有祖先）。否則是雜訊:bound-or-gradient 佔大宗
     /// 代表那是靜態分析的硬邊界,rootBackground 救不了(見 ROADMAP 的 Roslyn 決策)。
     /// 已經設了 rootBackground 還不夠的人不需要再被叫去設一次。</summary>
-    public static string? CoverageHint(AuditResult r)
+    public static string? CoverageHint(AuditResult r, Lang? lang = null)
     {
+        var L = lang ?? Lang.En;
         if (r.Config.RootBackground is not null || r.Unresolved == 0) return null;
         var noBg = r.UnresolvedBy.GetValueOrDefault(UnresolvedReason.NoAncestorBackground);
         var overNothing = r.TranslucentOverNothing;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
+
+        // ⚠ 這幾段**一段一句 `L.Note`，不是一行一句**。英文是手工折行的，折點落在句子中間
+        //   （「…so there is nothing for static analysis to read, and」），一行一條表的話每一條
+        //   都是半句話，翻出來的中文會散掉。整段一條，中文自己折。
+        // ⚠ 換行寫死 `\n` 不用 `AppendLine`：`AppendLine` 在 Windows 給 CRLF、Linux 給 LF，
+        //   而表是拿整段比對的 —— 兩個平台的英文會長得不一樣，其中一邊永遠對不上。
+        //   主控台兩種換行都照印（`TheHintHasNoCarriageReturns` 釘住這條）。
+        // ⚠ 設定檔那一行（`{ "rootBackground": … }`）刻意不翻：那是要照抄的 JSON。
 
         // 另一種形狀（1.5，Bloxstrap 實測）：unresolved 幾乎都是 unknown-palette-key，而那些鍵是主題函式庫的。
         // 這種專案直接用函式庫的鍵、自己一個都沒抄，所以 rootBackground 救不了（它只補視窗底色那一層）——
@@ -103,13 +112,14 @@ public static partial class Report
         if (r.ThemeLibraries.Count > 0 && unknownKeys * 2 >= r.Unresolved && unknownKeys > noBg + overNothing)
         {
             var keyLib = string.Join(" and ", r.ThemeLibraries);
-            sb.AppendLine(string.Create(inv, $"  hint: {unknownKeys} of them are 'unknown-palette-key' — this project uses"));
-            sb.AppendLine(string.Create(inv, $"        {keyLib}'s keys directly, and those brushes are defined inside the NuGet"));
-            sb.AppendLine("        package, not here — so there is nothing for static analysis to read, and");
-            sb.AppendLine("        rootBackground won't recover them (it only supplies the window background).");
-            sb.AppendLine("        The honest options are to declare the keys you care about in your own theme files");
-            sb.AppendLine("        (which is what most apps on these libraries already do), or to accept that this");
-            sb.Append("        project isn't statically auditable yet — exit 3 says exactly that, and it is not a pass.");
+            sb.Append(L.Note(string.Create(inv,
+                $"  hint: {unknownKeys} of them are 'unknown-palette-key' — this project uses\n" +
+                $"        {keyLib}'s keys directly, and those brushes are defined inside the NuGet\n" +
+                $"        package, not here — so there is nothing for static analysis to read, and\n" +
+                $"        rootBackground won't recover them (it only supplies the window background).\n" +
+                $"        The honest options are to declare the keys you care about in your own theme files\n" +
+                $"        (which is what most apps on these libraries already do), or to accept that this\n" +
+                $"        project isn't statically auditable yet — exit 3 says exactly that, and it is not a pass.")));
             return sb.ToString();
         }
 
@@ -125,10 +135,11 @@ public static partial class Report
             .Where(kv => kv.Key is not (UnresolvedReason.NoAncestorBackground or UnresolvedReason.TranslucentUncomposited))
             .Select(kv => kv.Value).DefaultIfEmpty(0).Max();
         if (fixable == 0 || fixable < otherCauses || fixable * 4 < r.Unresolved) return null;
+        // 原因代號（`no-ancestor-background` 這些）不翻 —— 它們是識別字，JSON 裡也是這個值
         var counts = overNothing == 0
-            ? string.Create(inv, $"{noBg} of them are 'no-ancestor-background'")
-            : string.Create(inv, $"{noBg + overNothing} of them have nothing underneath " +
-                                 $"({noBg} 'no-ancestor-background', {overNothing} 'translucent-uncomposited')");
+            ? L.Note(string.Create(inv, $"{noBg} of them are 'no-ancestor-background'"))
+            : L.Note(string.Create(inv, $"{noBg + overNothing} of them have nothing underneath " +
+                                 $"({noBg} 'no-ancestor-background', {overNothing} 'translucent-uncomposited')"));
 
         // ⚠ 這裡原本只講第三方主題函式庫,把用 WPF 內建 Fluent 主題(ThemeMode)的人送去找
         //    「自己主題檔裡的鍵」—— 而那種專案的色票在框架裡,沒有那個鍵可以指。
@@ -136,14 +147,17 @@ public static partial class Report
         //    錯方向的提示比沒有提示更糟:人會以為試過了、沒用。
         if (r.ThemeMode is { } themeMode)
         {
-            sb.AppendLine(string.Create(inv, $"  hint: {counts} — this project sets WPF's own"));
-            sb.AppendLine(string.Create(inv, $"        {ThemeModeLabel(themeMode)} (the built-in Fluent theme, .NET 9+), so the brushes that paint"));
-            sb.AppendLine("        your windows live in the framework, not in this repo: there is no key of yours for");
-            sb.AppendLine("        rootBackground to name, and nothing here for static analysis to read.");
-            sb.AppendLine("        To get your own text measured, give rootBackground the window colour you actually");
-            sb.AppendLine("        render, as a literal, and run once per theme (one config each):");
-            sb.AppendLine("""          { "rootBackground": "#FFFFFF" }""");
-            sb.Append("        Inheriting a framework theme is a reasonable choice — it just is not evidence.");
+            sb.Append(L.Note(string.Create(inv,
+                $"  hint: {counts} — this project sets WPF's own\n" +
+                $"        {ThemeModeLabel(themeMode)} (the built-in Fluent theme, .NET 9+), so the brushes that paint\n" +
+                $"        your windows live in the framework, not in this repo: there is no key of yours for\n" +
+                $"        rootBackground to name, and nothing here for static analysis to read.\n" +
+                $"        To get your own text measured, give rootBackground the window colour you actually\n" +
+                $"        render, as a literal, and run once per theme (one config each):")));
+            sb.Append('\n');
+            sb.Append("""          { "rootBackground": "#FFFFFF" }""");
+            sb.Append('\n');
+            sb.Append(L.Note("        Inheriting a framework theme is a reasonable choice — it just is not evidence."));
             return sb.ToString();
         }
 
@@ -155,41 +169,50 @@ public static partial class Report
             // 專案同時用兩個函式庫時兩個都說（實測 MaaAssistantArknights）—— 說一個就是在挑,而挑錯會讓人
             // 去設一個救不了他的鍵。底色鍵就依序找第一個「這個專案的色盤真的有」的
             var lib = string.Join(" and ", r.ThemeLibraries);
-            sb.AppendLine(string.Create(inv, $"  hint: {counts} — this project merges {lib}'s theme"));
-            sb.AppendLine("        dictionaries, and the implicit style that paints your windows lives inside that");
-            sb.AppendLine("        NuGet package (compiled into the assembly), invisible to static analysis.");
+            sb.Append(L.Note(string.Create(inv,
+                $"  hint: {counts} — this project merges {lib}'s theme\n" +
+                $"        dictionaries, and the implicit style that paints your windows lives inside that\n" +
+                $"        NuGet package (compiled into the assembly), invisible to static analysis.")));
+            sb.Append('\n');
             if (r.ThemeLibraries.Select(l => ThemeLibraries.BackgroundKeyIn(l, r.Detection.Palette))
                     .FirstOrDefault(k => k is not null) is { } key)
             {
                 // ⚠ 那個鍵可能是工具自己補的（WPF-UI 的內建色票,見 WpfUiTheme）——
                 //   說成「你的主題檔有宣告」就是假話。那一行設定照樣有效,但要說清楚值從哪來
-                sb.AppendLine(r.Detection.FrameworkKeys.Contains(key)
-                    ? "        Its window background key resolves here from the library defaults this tool ships"
-                    : "        Your own theme files do declare its window background key, so one line in");
-                sb.AppendLine(r.Detection.FrameworkKeys.Contains(key)
-                    ? "        (your repo doesn't declare it), so one line in xamlcontrast.config.json is enough:"
-                    : "        xamlcontrast.config.json is enough:");
-                sb.AppendLine(string.Create(inv, $$"""          { "rootBackground": "{{key}}" }"""));
-                sb.Append("        Measured on a public MahApps app: 135 pairs at 9.4% coverage -> 1161 at 83.5%.");
+                sb.Append(r.Detection.FrameworkKeys.Contains(key)
+                    ? L.Note("        Its window background key resolves here from the library defaults this tool ships\n" +
+                             "        (your repo doesn't declare it), so one line in xamlcontrast.config.json is enough:")
+                    : L.Note("        Your own theme files do declare its window background key, so one line in\n" +
+                             "        xamlcontrast.config.json is enough:"));
+                sb.Append('\n');
+                sb.Append(string.Create(inv, $$"""          { "rootBackground": "{{key}}" }"""));
+                sb.Append('\n');
+                sb.Append(L.Note("        Measured on a public MahApps app: 135 pairs at 9.4% coverage -> 1161 at 83.5%."));
             }
             else
             {
                 var keys = string.Join(" / ", r.ThemeLibraries.SelectMany(ThemeLibraries.BackgroundKeysOf));
-                sb.AppendLine(string.Create(inv, $"        Your repo declares none of its background keys ({keys}),"));
-                sb.AppendLine("        so they only exist inside the package. Give rootBackground the window colour you");
-                sb.AppendLine("        actually render, as a literal, and run once per theme (one config each):");
-                sb.AppendLine("""          { "rootBackground": "#FFFFFF" }""");
-                sb.Append("        A key the palette doesn't have is a usage error (exit 2), not a shortcut.");
+                sb.Append(L.Note(string.Create(inv,
+                    $"        Your repo declares none of its background keys ({keys}),\n" +
+                    $"        so they only exist inside the package. Give rootBackground the window colour you\n" +
+                    $"        actually render, as a literal, and run once per theme (one config each):")));
+                sb.Append('\n');
+                sb.Append("""          { "rootBackground": "#FFFFFF" }""");
+                sb.Append('\n');
+                sb.Append(L.Note("        A key the palette doesn't have is a usage error (exit 2), not a shortcut."));
             }
             return sb.ToString();
         }
 
-        sb.AppendLine(string.Create(inv, $"  hint: {counts} — typical of an app built on a theme"));
-        sb.AppendLine("        library (MahApps, HandyControl, MaterialDesign, WPF-UI...), where the implicit style");
-        sb.AppendLine("        that paints your windows lives inside the NuGet package, invisible to static analysis.");
-        sb.AppendLine("        Declare your window background key once in xamlcontrast.config.json:");
-        sb.AppendLine("""          { "rootBackground": "YourWindowBackgroundKey" }""");
-        sb.Append("        Use a key from your own theme files. Measured on NETworkManager: 9.4% -> 83.5%.");
+        sb.Append(L.Note(string.Create(inv,
+            $"  hint: {counts} — typical of an app built on a theme\n" +
+            $"        library (MahApps, HandyControl, MaterialDesign, WPF-UI...), where the implicit style\n" +
+            $"        that paints your windows lives inside the NuGet package, invisible to static analysis.\n" +
+            $"        Declare your window background key once in xamlcontrast.config.json:")));
+        sb.Append('\n');
+        sb.Append("""          { "rootBackground": "YourWindowBackgroundKey" }""");
+        sb.Append('\n');
+        sb.Append(L.Note("        Use a key from your own theme files. Measured on NETworkManager: 9.4% -> 83.5%."));
         return sb.ToString();
     }
 
@@ -493,32 +516,35 @@ public static partial class Report
     /// <summary>
     /// 主控台報告。逐段對應原型的輸出（那是規格），但文案改英文（M3 合約）。
     /// </summary>
-    public static string ToConsole(AuditResult r, bool showOk = false)
+    public static string ToConsole(AuditResult r, bool showOk = false, Lang? lang = null)
     {
+        // 預設英文：既有的呼叫端一個字都不必改。
+        var L = lang ?? Lang.En;
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
 
-        SafeLine(sb, (r.Detection.IsDegraded ? "!! palette: " : "palette: ") + r.Detection.Description);
+        // ⚠ Note 只包字面值，描述接在外面（表裡那兩條沒有洞，見 Zh.Lines）
+        SafeLine(sb, L.Note(r.Detection.IsDegraded ? "!! palette: " : "palette: ") + L.Message(r.Detection.Description));
         if (r.Config.SourcePath is not null)
-            SafeLine(sb, $"config: {Path.GetFileName(r.Config.SourcePath)} loaded");
+            SafeLine(sb, L.Note($"config: {Path.GetFileName(r.Config.SourcePath)} loaded"));
         foreach (var n in r.UnmatchedLayoutNames)
-            SafeLine(sb, $"!! config: layout name '{n}' matched no element — names are matched exactly (case-sensitive, without a namespace prefix)");
+            SafeLine(sb, L.Note($"!! config: layout name '{n}' matched no element — names are matched exactly (case-sensitive, without a namespace prefix)"));
         if (!r.Config.Thresholds.IsDefault)
         {
             // 改門檻等於改稽核標準 —— 允許，但要標明，報告的讀者才知道基準不是 WCAG 預設
             var t = r.Config.Thresholds;
-            SafeLine(sb, string.Create(inv,
-                $"!! non-default thresholds: normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor}"));
+            SafeLine(sb, L.Note(string.Create(inv,
+                $"!! non-default thresholds: normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor}")));
         }
-        SafeLine(sb, string.Create(inv,
-            $"files {r.FileCount} | text-on-background pairs {r.Pairs} | coverage {r.CoveragePercent:F1}% of pairs seen"));
-        SafeLine(sb, string.Create(inv,
-            $"unresolved (colour bound at runtime / gradient / key not in palette): {r.Unresolved} | skipped (invisible: transparent or opacity 0): {r.Skipped}"));
+        SafeLine(sb, L.Note(string.Create(inv,
+            $"files {r.FileCount} | text-on-background pairs {r.Pairs} | coverage {r.CoveragePercent:F1}% of pairs seen")));
+        SafeLine(sb, L.Note(string.Create(inv,
+            $"unresolved (colour bound at runtime / gradient / key not in palette): {r.Unresolved} | skipped (invisible: transparent or opacity 0): {r.Skipped}")));
         if (r.Unresolved > 0)
         {
             // 細目才是可行動的部分：no-ancestor-background 佔大宗代表「宣告根背景就會回來」，
             // bound-or-gradient 佔大宗代表那是靜態分析的硬邊界，沒得救
-            SafeLine(sb, "  unresolved by reason: " +
+            SafeLine(sb, L.Note("  unresolved by reason: ") +
                 string.Join(", ", Reasons(r).Select(kv => string.Create(inv, $"{ReasonLabel(kv.Key)} {kv.Value}"))));
             // unknown-key 點名 —— 每一個都是死引用、打字錯誤、或色盤偵測漏了某個檔。
             // 這對開發者是免費的 lint,可能比對比度本身更常派上用場
@@ -527,70 +553,71 @@ public static partial class Report
             {
                 // 偵測時因為定義讀不懂而剔除的鍵另外標明 —— 原因不是打字錯誤或死引用，看偵測那一行
                 var dropped = r.Detection.DroppedKeys;
-                SafeLine(sb, "  unknown palette keys (top): " +
+                SafeLine(sb, L.Note("  unknown palette keys (top): ") +
                     string.Join(", ", unknown.Select(kv => string.Create(inv,
-                        $"{kv.Key} x{kv.Value}{(dropped.Contains(kv.Key) ? " (dropped: unreadable definition)" : "")}"))) +
+                        $"{kv.Key} x{kv.Value}{(dropped.Contains(kv.Key) ? L.Note(" (dropped: unreadable definition)") : "")}"))) +
                     (unknown.All(kv => dropped.Contains(kv.Key))
-                        ? " — see the palette line for the definitions the tool could not read"
-                        : " — dead reference, typo, or a palette file detection missed"));
+                        ? L.Note(" — see the palette line for the definitions the tool could not read")
+                        : L.Note(" — dead reference, typo, or a palette file detection missed")));
             }
         }
         if (r.DeadForeground > 0)
         {
             // 過濾不靜默：被判定為死 setter 的配對要讓使用者知道有幾組、憑什麼被排除
-            SafeLine(sb, string.Create(inv,
-                $"excluded {r.DeadForeground} style pair(s): template has no Foreground consumer (no ContentPresenter/TextBlock/... — the Foreground setter is never rendered)"));
+            SafeLine(sb, L.Note(string.Create(inv,
+                $"excluded {r.DeadForeground} style pair(s): template has no Foreground consumer (no ContentPresenter/TextBlock/... — the Foreground setter is never rendered)")));
         }
         if (r.DisabledExempt > 0)
-            SafeLine(sb, string.Create(inv,
-                $"exempted {r.DisabledExempt} disabled-state pair(s) (IsEnabled=False; WCAG 1.4.3 does not require contrast for disabled controls)"));
+            SafeLine(sb, L.Note(string.Create(inv,
+                $"exempted {r.DisabledExempt} disabled-state pair(s) (IsEnabled=False; WCAG 1.4.3 does not require contrast for disabled controls)")));
         if (r.StateColors.Count > 0)
         {
             // 盲區自己喊：「不評」不等於「沒有」。1.4 之前這一類連計數器都沒有 —— 報告看起來很完整，
             // 而使用 VSM 的專案有數十處狀態顏色從頭到尾沒被提過一個字
             var where = r.StateColors.Select(s => s.File).Distinct(StringComparer.Ordinal).Count();
-            SafeLine(sb, string.Create(inv,
-                $"not audited: {r.StateColors.Count} VisualStateManager state colour(s) in {where} file(s) — state storyboards and VisualState setters paint at runtime; the base state above is audited, these states are not"));
+            SafeLine(sb, L.Note(string.Create(inv,
+                $"not audited: {r.StateColors.Count} VisualStateManager state colour(s) in {where} file(s) — state storyboards and VisualState setters paint at runtime; the base state above is audited, these states are not")));
             foreach (var s in r.StateColors.Take(3))
                 SafeLine(sb, $"  {s.File}:{s.Line} {s.State} ({s.Property})");
             if (r.StateColors.Count > 3)
-                SafeLine(sb, string.Create(inv, $"  … and {r.StateColors.Count - 3} more — every one is listed in the JSON report (stateColorSites)"));
+                SafeLine(sb, L.Note(string.Create(inv, $"  … and {r.StateColors.Count - 3} more — every one is listed in the JSON report (stateColorSites)")));
         }
         if (r.NonWpfFiles.Count > 0)
         {
             // 不印成 "!!"：這不是錯誤，是這支工具讀不到的框架。但一定要印 ——
             // 不印就等於拿別的框架的檔案數去撐一份「看起來掃過了」的報告。
-            SafeLine(sb, string.Create(inv,
-                $"not audited: {r.NonWpfFiles.Count} file(s) are not WPF or WinUI/UWP — this tool reads those two only"));
+            SafeLine(sb, L.Note(string.Create(inv,
+                $"not audited: {r.NonWpfFiles.Count} file(s) are not WPF or WinUI/UWP — this tool reads those two only")));
             foreach (var f in r.NonWpfFiles.Take(3))
                 SafeLine(sb, $"  {f}");
             if (r.NonWpfFiles.Count > 3)
-                SafeLine(sb, string.Create(inv, $"  … and {r.NonWpfFiles.Count - 3} more — every one is listed in the JSON report (nonWpfFileList)"));
+                SafeLine(sb, L.Note(string.Create(inv, $"  … and {r.NonWpfFiles.Count - 3} more — every one is listed in the JSON report (nonWpfFileList)")));
         }
         foreach (var e in r.ParseErrors)
-            SafeLine(sb, $"!! parse failed: {e}"); // 檔案不能從報告裡靜默消失
+            SafeLine(sb, L.Note($"!! parse failed: {e}")); // 檔案不能從報告裡靜默消失
         if (r.Suppressed > 0)
-            SafeLine(sb, string.Create(inv, $"suppressed {r.Suppressed} pair(s) via xamlcontrast-ignore comments"));
+            SafeLine(sb, L.Note(string.Create(inv, $"suppressed {r.Suppressed} pair(s) via xamlcontrast-ignore comments")));
         foreach (var w in r.InvalidIgnores)
-            SafeLine(sb, $"!! {w}"); // 沒理由的 ignore 是無效的，且要讓人看見
+            // 這幾句是工具寫的（前面接 file:line），所以走片段比對
+            SafeLine(sb, $"!! {L.Message(w)}"); // 沒理由的 ignore 是無效的，且要讓人看見
         // 1.2：converters.constantBrushes 打開時，說清楚哪些配對是經轉換器的固定顏色評的、哪些轉換器不是固定顏色（照舊看不懂）
         if (r.ConvertersUsed is { } used)
         {
             var fixedOnes = used.Where(u => u.Info.Candidates is not null).ToList();
             var which = fixedOnes.Count > 0 ? " (" + string.Join(", ", fixedOnes.Select(u => string.Create(inv, $"{u.Key}: {u.Info.Candidates!.Count}"))) + ")" : "";
-            SafeLine(sb, string.Create(inv, $"converter colours: {r.ConverterPairs} pair(s) graded once per fixed colour of {fixedOnes.Count} converter(s){which}"));
+            SafeLine(sb, L.Note(string.Create(inv, $"converter colours: {r.ConverterPairs} pair(s) graded once per fixed colour of {fixedOnes.Count} converter(s){which}")));
             foreach (var u in used.Where(u => u.Info.Candidates is null))
-                SafeLine(sb, $"  not fixed, still unresolved: {u.Key} ({u.Info.Name}, {u.Info.File}:{u.Info.Line}) — {u.Info.NotFixedBecause}");
+                SafeLine(sb, L.Note($"  not fixed, still unresolved: {u.Key} ({u.Info.Name}, {u.Info.File}:{u.Info.Line}) — {u.Info.NotFixedBecause}"));
         }
         sb.AppendLine();
 
         if (r.Detection.Palette.Count > 0 && r.Detection.Palette.IsSingleTheme)
-            SafeLine(sb, "single-theme palette detected: symmetry column not applicable, absolute contrast only");
+            SafeLine(sb, L.Note("single-theme palette detected: symmetry column not applicable, absolute contrast only"));
 
         foreach (var cat in (ReadOnlySpan<Category>)[Category.Ok, Category.Fail, Category.Warn, Category.Decorative])
         {
             var n = r.CountOf(cat);
-            if (n > 0) SafeLine(sb, string.Create(inv, $"  {CategoryLabel(cat),-11} {n}"));
+            if (n > 0) SafeLine(sb, L.Note(string.Create(inv, $"  {CategoryLabel(cat),-11} {n}")));
         }
         sb.AppendLine();
 
@@ -599,12 +626,12 @@ public static partial class Report
         var bad = r.Findings.Where(f => f.Category is Category.Fail or Category.Warn).ToList();
         if (bad.Count > 0)
         {
-            SafeLine(sb, string.Create(inv, $"  below AA: {bad.Count}, by cause:"));
+            SafeLine(sb, L.Note(string.Create(inv, $"  below AA: {bad.Count}, by cause:")));
             foreach (var g in bad.GroupBy(f => f.Symmetry).OrderByDescending(g => g.Count()))
-                SafeLine(sb, string.Create(inv, $"    {SymmetryLabel(g.Key),-13} {g.Count()}"));
+                SafeLine(sb, L.Note(string.Create(inv, $"    {SymmetryLabel(g.Key),-13} {g.Count()}")));
             sb.AppendLine();
-            SafeLine(sb, "  both-low = the palette itself is too weak, switching theme won't save it;");
-            SafeLine(sb, "  dark-fails / light-fails = the design intent didn't survive the other theme.");
+            SafeLine(sb, L.Note("  both-low = the palette itself is too weak, switching theme won't save it;"));
+            SafeLine(sb, L.Note("  dark-fails / light-fails = the design intent didn't survive the other theme."));
             sb.AppendLine();
         }
 
@@ -619,6 +646,8 @@ public static partial class Report
                 if (f.Large) tag += $" large-text {f.Size}";
                 else if (!f.IsText && f.Need > 0) tag += " non-text"; // 圖示字型（1.2）：WCAG 1.4.11 的 3:1
                 else if (f.Size.Length > 0) tag += $" {f.Size}";
+                // ⚠ 這一列與下面 ok 的那一列**不翻**：`fg=`／`bg=`／`dark=`／`light=`／`need` 是欄名（識別字），
+                //   而且中文是雙寬字 —— 翻了等寬對齊就壞了。判定代號本來就不翻。
                 SafeLine(sb, string.Create(inv,
                     $"{f.File + ":" + f.Line,-34} {f.Element,-24} fg={f.Fg,-26} bg={f.Bg,-20} dark={RatioCell(f, ThemeSide.Dark, 6)} light={RatioCell(f, ThemeSide.Light, 6)}  [{SymmetryLabel(f.Symmetry)}] {tag}"));
             }
@@ -628,7 +657,7 @@ public static partial class Report
         if (showOk)
         {
             var ok = r.Findings.Where(f => f.Category == Category.Ok).ToList();
-            SafeLine(sb, $"===== ok ({ok.Count}), grouped by pair (top 30) =====");
+            SafeLine(sb, L.Note($"===== ok ({ok.Count}), grouped by pair (top 30) ====="));
             foreach (var g in ok.GroupBy(f => (f.Fg, f.Bg, f.Theme)).OrderByDescending(g => g.Count()).Take(30))
             {
                 var x = g.First();
@@ -651,8 +680,9 @@ public static partial class Report
     /// </summary>
     /// <param name="ctx">--baseline 模式的逐筆判定在這裡。沒給或不是 baseline 模式：結論數全部的 fail 與 warn；
     /// 是的話數「新的或惡化的」—— 已知的債寫成「PASS · 1 fail」，讀的人分不出那 1 筆是新的還是早就知道的。</param>
-    public static string ToMarkdown(AuditResult r, int exitCode, ReportContext? ctx = null)
+    public static string ToMarkdown(AuditResult r, int exitCode, ReportContext? ctx = null, Lang? lang = null)
     {
+        var L = lang ?? Lang.En;
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
         var fail = r.CountOf(Category.Fail);
@@ -660,11 +690,13 @@ public static partial class Report
         var baseline = ctx?.BaselineStatus;
         string Judged(Finding f) => baseline!.TryGetValue(f, out var s) ? s : "not gated";
 
-        sb.AppendLine("## XamlContrast — WCAG contrast audit");
+        sb.AppendLine(L.Note("## XamlContrast — WCAG contrast audit"));
         sb.AppendLine();
-        sb.AppendLine(string.Create(inv,
-            $"{(exitCode == 0 ? "✅ **PASS**" : "❌ **FAIL**")} · {Counts()} · " +
-            $"{r.Pairs} text-on-background pair(s) across {r.FileCount} file(s)"));
+        // ⚠ 判定先算好再帶進去：L.Note 不能套在 L.Note 的參數裡面（漏翻測試會把兩句看成一句）
+        var verdict = exitCode == 0 ? L.Note("✅ **PASS**") : L.Note("❌ **FAIL**");
+        sb.AppendLine(L.Note(string.Create(inv,
+            $"{verdict} · {Counts()} · " +
+            $"{r.Pairs} text-on-background pair(s) across {r.FileCount} file(s)")));
         sb.AppendLine();
 
         // ⚠ 這份報告會貼成 PR 留言,而下面這些警示的字串都來自 repo:檔案路徑、XML 解析器的訊息、設定檔的名稱。
@@ -674,26 +706,26 @@ public static partial class Report
         // 讀者必須先知道這件事再看數字。描述裡有被跳過的候選檔路徑,不是只有工具自己寫的句子。
         if (r.Detection.IsDegraded)
         {
-            sb.AppendLine($"> ⚠️ **Palette detection degraded** — {Code(r.Detection.Description, table: false)}");
-            sb.AppendLine("> Only hard-coded colors were evaluated; theme-driven colors are not covered by this run.");
+            sb.AppendLine(L.Note($"> ⚠️ **Palette detection degraded** — {Code(L.Message(r.Detection.Description), table: false)}"));
+            sb.AppendLine(L.Note("> Only hard-coded colors were evaluated; theme-driven colors are not covered by this run."));
             sb.AppendLine();
         }
         foreach (var n in r.UnmatchedLayoutNames)
         {
-            sb.AppendLine($"> ⚠️ **Config: layout name {Code(n, table: false)} matched no element** — names are matched exactly (case-sensitive, without a namespace prefix).");
+            sb.AppendLine(L.Note($"> ⚠️ **Config: layout name {Code(n, table: false)} matched no element** — names are matched exactly (case-sensitive, without a namespace prefix)."));
             sb.AppendLine();
         }
         if (!r.Config.Thresholds.IsDefault)
         {
             var t = r.Config.Thresholds;
-            sb.AppendLine(string.Create(inv,
-                $"> ⚠️ **Non-default thresholds** — normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor}."));
-            sb.AppendLine("> The audit standard for this run is not the WCAG default.");
+            sb.AppendLine(L.Note(string.Create(inv,
+                $"> ⚠️ **Non-default thresholds** — normal {t.NormalText}, large {t.LargeText}, fail-factor {t.FailFactor}.")));
+            sb.AppendLine(L.Note("> The audit standard for this run is not the WCAG default."));
             sb.AppendLine();
         }
         if (r.Pairs == 0)
         {
-            sb.AppendLine("> ⚠️ **Zero pairs resolved** — nothing was audited. An empty scan is not a pass.");
+            sb.AppendLine(L.Note("> ⚠️ **Zero pairs resolved** — nothing was audited. An empty scan is not a pass."));
             sb.AppendLine();
         }
 
@@ -705,61 +737,63 @@ public static partial class Report
             if (group.Count == 0) continue;
             sb.AppendLine($"### {CategoryLabel(cat)} ({group.Count})");
             sb.AppendLine();
+            // ⚠ 表頭**不翻**：每一格都是欄名，`fg → bg`／`dark`／`light`／`need` 就是 JSON 的欄位名（識別字）
             sb.AppendLine((baseline is null ? "" : "| baseline ") + "| Location | Element | fg → bg | dark | light | need | symmetry |");
-            sb.AppendLine((baseline is null ? "" : "|---") + "|---|---|---|---|---|---|---|");
+            sb.AppendLine(L.Note((baseline is null ? "" : "|---") + "|---|---|---|---|---|---|---|"));
             foreach (var f in group)
             {
                 var need = string.Create(inv, $"{f.Need}");
                 if (f.Large) need += " (large)";
                 else if (!f.IsText && f.Need > 0) need += " (non-text)";
-                sb.AppendLine(string.Create(inv,
+                sb.AppendLine(L.Note(string.Create(inv,
                     // Element 也是 code span：標籤含 XAML 的鍵，鍵裡的 [文字](網址)、@帳號 在 PR 留言裡會被渲染
                     $"{(baseline is null ? "" : $"| {Judged(f)} ")}| {Code($"{f.File}:{f.Line}")} | {Code(f.Element)} | {Code(f.Fg)} → {Code(f.Bg)} | " +
-                    $"{RatioCell(f, ThemeSide.Dark)} | {RatioCell(f, ThemeSide.Light)} | {need} | {SymmetryLabel(f.Symmetry)} |"));
+                    $"{RatioCell(f, ThemeSide.Dark)} | {RatioCell(f, ThemeSide.Light)} | {need} | {SymmetryLabel(f.Symmetry)} |")));
             }
             sb.AppendLine();
         }
 
         if (fail + warn > 0)
         {
-            sb.AppendLine("<sub>`both-low` = the palette itself is too weak, switching theme won't save it. " +
-                          "`dark-fails` / `light-fails` = the design intent didn't survive the other theme.</sub>");
+            sb.AppendLine(L.Note("<sub>`both-low` = the palette itself is too weak, switching theme won't save it. " +
+                          "`dark-fails` / `light-fails` = the design intent didn't survive the other theme.</sub>"));
             sb.AppendLine();
         }
 
         // 「放過的東西」一律計數並列出 —— 豁免、排除、壓掉、解析失敗都是本工具沒看的地方。
         var notes = new List<string>();
         if (r.Unresolved > 0)
-            notes.Add(string.Create(inv, $"{r.Unresolved} unresolved ({string.Join(", ", Reasons(r).Select(kv => string.Create(inv, $"{ReasonLabel(kv.Key)} {kv.Value}")))})"));
-        if (r.Skipped > 0) notes.Add(string.Create(inv, $"{r.Skipped} skipped (invisible: transparent or opacity 0)"));
-        if (r.DeadForeground > 0) notes.Add(string.Create(inv, $"{r.DeadForeground} excluded (dead Foreground setter)"));
-        if (r.DisabledExempt > 0) notes.Add(string.Create(inv, $"{r.DisabledExempt} exempted (IsEnabled=False; WCAG 1.4.3)"));
-        if (r.Suppressed > 0) notes.Add(string.Create(inv, $"{r.Suppressed} suppressed via xamlcontrast-ignore"));
+            notes.Add(L.Note(string.Create(inv, $"{r.Unresolved} unresolved (@)")).Replace("@",
+                string.Join(", ", Reasons(r).Select(kv => string.Create(inv, $"{ReasonLabel(kv.Key)} {kv.Value}"))), StringComparison.Ordinal));
+        if (r.Skipped > 0) notes.Add(L.Note(string.Create(inv, $"{r.Skipped} skipped (invisible: transparent or opacity 0)")));
+        if (r.DeadForeground > 0) notes.Add(L.Note(string.Create(inv, $"{r.DeadForeground} excluded (dead Foreground setter)")));
+        if (r.DisabledExempt > 0) notes.Add(L.Note(string.Create(inv, $"{r.DisabledExempt} exempted (IsEnabled=False; WCAG 1.4.3)")));
+        if (r.Suppressed > 0) notes.Add(L.Note(string.Create(inv, $"{r.Suppressed} suppressed via xamlcontrast-ignore")));
         // 1.5：盲區也算「沒評到的東西」—— PR 留言與 job summary 看到的就是這一行
         if (r.StateColors.Count > 0)
-            notes.Add(string.Create(inv, $"{r.StateColors.Count} VisualStateManager state colour(s) not audited (painted at runtime)"));
+            notes.Add(L.Note(string.Create(inv, $"{r.StateColors.Count} VisualStateManager state colour(s) not audited (painted at runtime)")));
         if (notes.Count > 0)
         {
-            sb.AppendLine($"**Not evaluated:** {string.Join(" · ", notes)}");
+            sb.AppendLine(L.Note($"**Not evaluated:** {string.Join(" · ", notes)}"));
             sb.AppendLine();
         }
         foreach (var f in r.NonWpfFiles)
         {
-            sb.AppendLine($"> **Not audited:** {Code(f, table: false)} — this tool reads WPF and WinUI/UWP only.");
+            sb.AppendLine(L.Note($"> **Not audited:** {Code(f, table: false)} — this tool reads WPF and WinUI/UWP only."));
             sb.AppendLine();
         }
         foreach (var e in r.ParseErrors)
         {
-            sb.AppendLine($"> ⚠️ **Parse failed:** {Code(e, table: false)} — this file is missing from the audit above.");
+            sb.AppendLine(L.Note($"> ⚠️ **Parse failed:** {Code(e, table: false)} — this file is missing from the audit above."));
             sb.AppendLine();
         }
         foreach (var w in r.InvalidIgnores)
         {
-            sb.AppendLine($"> ⚠️ {Code(w, table: false)}");
+            sb.AppendLine($"> ⚠️ {Code(L.Message(w), table: false)}");
             sb.AppendLine();
         }
 
-        sb.AppendLine("<sub>Generated by XamlContrast · static WCAG contrast audit for XAML source</sub>");
+        sb.AppendLine(L.Note("<sub>Generated by XamlContrast · static WCAG contrast audit for XAML source</sub>"));
         return sb.ToString();
 
         string Counts()

@@ -6,6 +6,44 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **`--lang en|zh-Hant`: the console report, the Markdown summary and the HTML report in Traditional
+  Chinese.** The fourth tool to get it, same shape as XamlKeys and XamlFit. `--json`, `--sarif`,
+  `--msbuild` and every usage error stay English: those are read by programs, and a consumer should not
+  have to know which language the person running the tool picked — the three machine-readable writers
+  do not even take a language parameter, and a test asserts their signatures so that "aligning" them
+  later goes red first. A language id this version does not have is a usage error (exit 2), never a
+  silent fall back to English.
+
+  Not translated, on purpose: verdict and reason slugs (`both-low`, `light-fails`,
+  `no-ancestor-background`, `fail` / `warn` / `ok` / `decorative`) are identifiers that the JSON report
+  carries too; the fixed-width table of failing pairs keeps its English column names (`fg=`, `bg=`,
+  `dark=`, `light=`, `need`), because they are field names and CJK is double width — translating them
+  breaks the alignment. The palette-detection description and the coverage hint **are** translated at
+  render time, while `summary.paletteDetail` in the JSON keeps the English it always had.
+
+  The guard is the point: most of a report's prose only prints when some counter is non-zero (parse
+  errors, non-WPF files, a degraded palette, a baseline, non-default thresholds), so running the demo
+  once prints almost none of it and a missing translation cannot be spotted by eye. `ChineseTests`
+  therefore **sweeps the source**: every literal that goes through `Lang.Note` / `Lang.Message`, every
+  palette description the detector composes, and every invalid-ignore warning is extracted, its holes
+  replaced with `@`, and looked up in the table. It earned its keep immediately — it caught the
+  Markdown "Not evaluated" breakdown, which had stayed English, and three table entries whose leading
+  indentation was wrong. One more test runs the demo in both languages, because a sweep of the source
+  cannot see a CLI that forgets to pass the language on.
+
+  **On Windows the CLI sets its own output encoding.** Picking a language other than English makes it set
+  `Console.OutputEncoding` to UTF-8 without a BOM (failures are swallowed: output that looks ugly must never
+  change an exit code). Without it Windows uses the OEM code page -- 437 on GitHub's runners -- and the whole
+  Chinese report came out as `?`: the **translation was fine, it was lost on the way out**, which reads exactly
+  like a translation that was never done. Caught by the CI windows job, not locally, because this machine's
+  console happens to print Chinese. ⚠ Redirecting does not help: measured at `chcp 437` into a pipe and into a
+  file, both gave `0x3F` -- on Windows .NET encodes even redirected output with the **console** code page.
+  The English path is untouched, so the frozen demo output is byte-for-byte the same; the em dash and ✅ in the
+  English report are still mangled on such a console, which has been true since 1.0 and is not bundled in here.
+
+  *簡單說：多一個 `--lang zh-Hant`，主控台、Markdown 與 HTML 講中文；JSON／SARIF／MSBuild 與用法錯誤一律英文，
+  判定代號與等寬表格的欄名不翻。漏翻靠掃原始碼的測試擋，不靠人看。*
+  *Windows 的主控台還要自己設 UTF-8，不然中文整片變問號；重導向也救不了。*
 - All eight shared samples from XamlAudit are now vendored and checked for drift, and a test reads the
   expected verdict for each one out of `expectations.json`'s own `text-contrast` column instead of taking
   it from a comment. Five were missing — `pass`, `violation`, `missing` and the two `operation-*` ones —
