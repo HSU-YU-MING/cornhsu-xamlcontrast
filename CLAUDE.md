@@ -1068,11 +1068,29 @@ WPF 逐位元組不變是這一版的硬條件，而 `StyleIndex` 是整支工�
 
 ### `--rules` 要講它讀哪些框架
 
-使用者問一次就該知道這支讀不讀他的專案，不用去 README 找。`--rules` 的 frameworks 一節寫「讀 WPF、WinUI／UWP」、
-「找到、點名、不稽核 Avalonia、.NET MAUI、Xamarin.Forms」，並寫出理由：對比的算法本身不分框架，不能移植的是
-它周圍的一切（Avalonia 的主題變體、內建色票與選擇器語法是另一套）。同一節也記下每一格的成本 —— Avalonia
-要的是 Fluent 與 Simple 色票（形狀照內建的 `WinUiTheme.json`）加 `ThemeVariant` 對上深／淺兩欄；MAUI 要先解
-`AppThemeBinding`。**這一節跟 README 的「它讀哪些框架」要一起改**，兩邊講的是同一件事。
+使用者問一次就該知道這支讀不讀他的專案，不用去 README 找。`--rules` 的 frameworks 一節寫「讀 WPF、WinUI／UWP、
+Avalonia」、「找到、點名、不稽核 .NET MAUI、Xamarin.Forms」，並寫出理由：對比的算法本身不分框架，不能移植的是
+它周圍的一切（Avalonia 的選擇器樣式與 `ControlTheme` 是另一套，所以一跑只稽核一種方言）。同一節也記下還沒做的
+那一格的成本 —— MAUI 要先解 `AppThemeBinding`。**這一節跟 README 的「它讀哪些框架」要一起改**，兩邊講的是同一件事。
+
+### 規則目錄是雙語的，而它不走 `Zh` 的樣式表
+
+英文與中文並排寫在同一個 `Lang.T` 呼叫裡。`Zh` 那張表存在的前提是「報告裡大半的句子只在某個計數器非零時
+才印，要掃原始碼才問得到」，而目錄**每一次都整份印出來** —— 並排寫才對，而且跟 XamlA11y、XamlKeys、XamlFit
+的目錄同一個寫法（四支要站在同一個位子）。並排還讓兩種語言各自折行：中文是雙寬字，跟英文同一個折點的話
+每一行都是半句話。
+⚠ 一段散文寫成**一個** `T`，裡面用 `"\n"` 跳脫斷行，**不用 raw string literal**（CRLF 的工作副本會讓它的
+內容在本機與 CI 上不一樣）。
+⚠ 對齊的那幾欄（slug、`[fix]`／`[hard]`、框架名、退出碼、`XC0001`）不翻：那些是對外名稱。左欄補到幾欄寬
+兩種語言各自算（中文一個字佔兩欄）—— 不是同一個補法。
+⚠ 守門的方向跟報告那邊**相反**：`The_catalogue_is_translated_line_by_line` 要求「兩種語言長得一樣的行必須
+全部是那幾欄」，所以加英文而忘了中文會紅。
+
+### `Rules.Explain` 的 `_` arm 回空字串，不回一句通用的話
+
+2026-12-10 修掉的缺陷：`avalonia-selector`（#82 加的）落到 `_`，於是目錄對它印了 `bound-content` 的句子 ——
+一句讀起來很合理、講的卻是另一回事的說明，比空白難發現得多。所以 `_` 回 `""`（`Every_unresolved_reason_is_in_the_catalogue`
+的「非空」立刻紅），而且另外釘一條「每一句說明都要不一樣」—— 後者才是當初會抓到那個缺陷的那一條。
 
 ## 技術債（留帳）
 

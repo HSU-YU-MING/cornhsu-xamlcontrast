@@ -6,6 +6,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **The rule catalogue speaks Chinese**: `xamlcontrast --rules --lang zh-Hant`. All of it — the
+  thresholds, the three sections, the frameworks prose and the exit codes.
+
+  The slugs stay English, and so do `[fix]`/`[hard]`, the option names, the framework names and
+  `XC0001`: those are the **outward names** that `--json`, SARIF, baseline keys and CI scripts match
+  on, and the columns are aligned around them, which double-width Chinese would break.
+
+  English and Chinese sit side by side in the same `Lang.T` call rather than going through `Zh`, the
+  table the report translation uses. That table exists because most of a report's sentences print only
+  when some counter is non-zero, so finding them means scanning the source; a catalogue prints all of
+  itself on every run. Side by side also lets each language wrap its own way — Chinese is
+  double-width, so wrapping it at the English line breaks leaves every line half a sentence.
+
+  The gate is the other way round from the report's: a line that comes out **identical in both
+  languages** must be one of the aligned columns, so adding English prose without Chinese fails the
+  build. All four tools' catalogues are now bilingual.
 - **Avalonia is audited, not just named.** 1.12 found Avalonia files, named them and skipped them;
   1.13 reads them. Measured on SukiUI (219 files): 1.12 resolved **0 colour pairs and exited 3** —
   the palette could not read a single key, because every one of its theme dictionaries is `.axaml`.
@@ -297,6 +313,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   *簡單說：Avalonia／MAUI／Xamarin.Forms 的 XAML 以前被當成 WPF 稽核，而且報告裡一個字都沒提；*
   *現在不稽核、但會點名。整個專案都是那些方言的話，退出碼從「1，有違規」變成「3，什麼都沒稽核，*
   *這個結果不代表通過」。*
+
+### Fixed
+- **`--rules` printed the wrong explanation for `avalonia-selector`.** That reason arrived with the
+  Avalonia audit above, but `Rules.Explain` never got an arm for it, so it fell through to the
+  catch-all and the catalogue described it as `bound-content` ("the host's content is a markup
+  extension"). A sentence that reads perfectly well and is about something else is harder to notice
+  than a blank one, so the catch-all now returns an empty string — which the test that every reason
+  has an explanation catches at once — and a second assertion requires all the explanations to be
+  distinct, which is what would have caught this one.
 
 ### Upgrading
 

@@ -348,8 +348,16 @@ xamlcontrast --rules
 - **category**：這一組的對比夠不夠（`fail`、`warn`、`ok`、`decorative`）
 - **symmetry**：換主題救不救得回來（`both-low`、`dark-fails`、`light-fails`、`single-theme`），
   並且印一句警告：對稱**不是**「刻意低對比」的證據。兩邊一樣糟就只是兩邊都糟
-- **unresolved**：一組配對有哪 12 種**沒被評到**的原因，每一條標 `[fix]`（在你的專案裡補得起來）
+- **unresolved**：一組配對有哪 13 種**沒被評到**的原因，每一條標 `[fix]`（在你的專案裡補得起來）
   或 `[hard]`（靜態分析到此為止）。這一段的篇幅跟前兩段一樣，因為「沒評到」最容易被讀成「沒問題」
+
+```bash
+xamlcontrast --rules --lang zh-Hant      # 整份目錄講中文
+```
+
+slug 留英文，`[fix]`／`[hard]`、選項名、框架名與 `XC0001` 也是：那些是**對外名稱**，
+`--json`、SARIF、baseline 的鍵與 CI 腳本比對的就是它們，而且那幾欄是對齊的，
+中文是雙寬字、翻了欄就歪了。
 
 加 `--config <路徑>` 會改印那份設定的門檻 —— 而且只要跟預設不同，就**拿掉 WCAG 1.4.3 的條號**、
 講明這次的結果不算 AA。把門檻調到 7.0 卻還印著 `WCAG 1.4.3 (AA)`，那是 AAA 的數字；
