@@ -455,6 +455,31 @@ Two consequences worth knowing:
 exist is an error, not a silent fall back to defaults: a config that quietly fails to load means you
 think you changed the standard when you didn't.
 
+### Asking what it checks
+
+```bash
+xamlcontrast --rules
+```
+
+No project root, nothing audited. It prints the thresholds and then three sections that answer three
+different questions, which is why they are not one table:
+
+- **category** — is this pair's contrast enough (`fail`, `warn`, `ok`, `decorative`);
+- **symmetry** — would switching theme fix it (`both-low`, `dark-fails`, `light-fails`,
+  `single-theme`), printed with the warning that symmetry is **not** evidence of intent. Both themes
+  being equally bad just means both are bad;
+- **unresolved** — the 12 reasons a pair can go **ungraded**, each marked `[fix]` (resolvable in your
+  project) or `[hard]` (where static analysis stops). This section gets the same room as the other
+  two, because "not graded" is the thing most easily misread as "fine".
+
+With `--config <path>` it prints that file's thresholds instead of the defaults — and if they differ,
+it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
+threshold to 7.0 would otherwise print `WCAG 1.4.3 (AA)` next to a AAA number; lowering it is worse,
+because the report would carry AA's name while being looser than AA.
+
+Every audit input is rejected rather than ignored: `xamlcontrast --rules --json r.json` is exit 2, not
+a rule listing plus a report you never got.
+
 ### Visual Studio Error List (MSBuild)
 
 `--msbuild` also prints every pair below AA as a standard MSBuild diagnostic, so running the CLI in your build puts

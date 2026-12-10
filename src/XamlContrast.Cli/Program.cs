@@ -33,6 +33,8 @@ string? expectFingerprint = null;
 string? expectationsPath = null;
 // --config（1.12）：設定檔不在 root 旁邊時指給它。只有「指到的檔案不在」是錯誤，沒指就照舊找 root 旁邊那份
 string? configPath = null;
+// --rules（1.12）：印規則目錄就走，四件套對齊
+var rules = false;
 // --exclude／--only（1.12）：路徑篩選，四件套對齊。可重複
 List<string> excludeFlags = [];
 List<string> onlyFlags = [];
@@ -158,6 +160,12 @@ for (var i = 0; i < args.Length; i++)
         case "-h" or "--help":
             PrintUsage(Console.Out);
             return 0;
+        // --rules（1.12，四件套對齊）：印規則目錄就走，不掃任何東西，所以不需要掃描根。
+        // 刻意是旗標不是子指令：裸的 rules 關鍵字會跟同名資料夾撞（第一個位置參數是掃描根），
+        // 而命令列語法是 1.x 的凍結面 —— 加關鍵字要升 major。
+        case "--rules":
+            rules = true;
+            break;
         case "--version":
             Console.WriteLine(ToolVersion() ?? "unknown");
             return 0;
@@ -179,6 +187,37 @@ if (lang != Lang.En)
 {
     try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }
     catch (Exception) { /* 印得醜，但不改退出碼 */ }
+}
+
+// --rules：什麼都不掃，印完就走。放在最前面是因為它不需要掃描根，也不需要讀設定檔 ——
+// 使用者打這個就是還不知道要掃什麼，叫他先給一個路徑才能看規則表很沒道理。
+// ⚠ 門檻會隨設定檔改，所以指了 --config 就照那份印（並標明不是預設值）；沒指就印預設。
+if (rules)
+{
+    var other = new (bool Given, string Name)[]
+    {
+        (root is not null, "a project root"), (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"),
+        (mdPath is not null, "--md"), (htmlPath is not null, "--html"), (baselinePath is not null, "--baseline"),
+        (writeBaselinePath is not null, "--write-baseline"), (pushPath is not null, "--push"),
+        (excludeFlags.Count > 0, "--exclude"), (onlyFlags.Count > 0, "--only"),
+        (screenPaths.Count > 0, "--screen"), (msbuild, "--msbuild"), (statsPreview, "--stats-preview"),
+    }.Where(x => x.Given).Select(x => x.Name).ToArray();
+    if (other.Length > 0)
+    {
+        // 悄悄忽略更糟：打 `xamlcontrast . --rules --json r.json` 的人會以為報告寫出來了
+        Say(Console.Error, $"--rules prints the rule catalogue and audits nothing — drop {string.Join(", ", other)}");
+        return 2;
+    }
+
+    ToolConfig rulesConfig;
+    try { rulesConfig = ToolConfig.Load(Environment.CurrentDirectory, configPath); }
+    catch (ConfigException ex) { Say(Console.Error, ex.Message); return 2; }
+    // ⚠ ── 與 ⚠ 在 OEM 字碼頁的主控台上會變亂碼（CI 的 runner 是 437）。這條路印完就 return，
+    //   所以在這裡設 UTF-8 不會動到任何既有輸出的位元組；設不起來就吞掉，印得醜不改退出碼。
+    try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); }
+    catch (Exception) { /* 印得醜，但照舊 exit 0 */ }
+    Rules.Print(Console.Out, rulesConfig.Thresholds);
+    return 0;
 }
 
 // --push 只上傳、不稽核：任何稽核的輸入都是用法錯誤。默默忽略的話，`--push r.json --fail-on fail` 看起來像
@@ -673,6 +712,10 @@ static void PrintUsage(TextWriter w)
                                    file:line, reason and the offending value/key
           --stats-preview          print the anonymous usage statistics this run would send, and
                                    whether they would be sent, to stderr; sends nothing
+          --rules                  print what this tool checks: the thresholds, the two grading
+                                   axes and every reason a pair can go ungraded. Audits nothing,
+                                   needs no project root; with --config it prints that file's
+                                   thresholds (and says they are no longer the WCAG ones)
           --version                print the tool version
           -h, --help               print this help
 
