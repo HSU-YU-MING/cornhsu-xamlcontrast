@@ -6,6 +6,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **`--rules`: print what this tool checks, without auditing anything.** The last of the four tools'
+  CLI differences; all four can now be asked what they look for in one line.
+
+  It needs no project root — someone typing it does not yet know what to scan — and it rejects every
+  audit input (`--json`, `--baseline`, a project root…) rather than ignoring them, because a silently
+  ignored `--json` leaves you believing a report was written.
+
+  Three sections, deliberately not merged into one table: **category** (is this pair's contrast
+  enough), **symmetry** (would switching theme fix it — printed with the warning that it is *not*
+  evidence of intent, the defect fixed in 2026-07-30), and **unresolved** (the pairs the tool did
+  **not** grade). The third one gets the same room as the other two rather than a footnote, and each
+  of its 12 reasons is marked `[fix]` (resolvable in the project) or `[hard]` (where static analysis
+  stops) — the total on its own does not tell you whether anything can be done about it.
+
+  With `--config`, it prints that file's thresholds. If they differ from the defaults it **drops the
+  WCAG 1.4.3 reference** and says so: a report from raised or lowered thresholds is not an AA result,
+  and the lowered case is the dangerous one — it would otherwise carry AA's name while being looser
+  than AA.
+
+  13 tests, including one that walks every enum value so a new reason without a description fails the
+  build, and one that asserts the criterion is not printed next to a changed threshold.
+
+### Added
 - **`--exclude <fragment>`, `--only <file|folder>` and `--config <path>`: path filtering and a config
   from elsewhere.** The last three CLI differences between the four tools in the set — XamlKeys and
   XamlA11y already had path filters, all three of the others already had `--config`. Both filters are
