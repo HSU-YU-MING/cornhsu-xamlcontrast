@@ -115,6 +115,23 @@ public static class Rules
             o.WriteLine($"  {Report.ReasonLabel(r),-26} {(IsRemediable(r) ? "[fix] " : "[hard]")} {Explain(r)}");
         o.WriteLine();
 
+        o.WriteLine("── frameworks ──");
+        o.WriteLine("  reads                       WPF, WinUI/UWP");
+        o.WriteLine("  found, named, not audited   Avalonia, .NET MAUI, Xamarin.Forms");
+        o.WriteLine("  Both .xaml and .axaml are scanned. .axaml is Avalonia's own extension, and a tool that");
+        o.WriteLine("  never looks at it reports 'files 0' for an Avalonia project — which reads exactly like");
+        o.WriteLine("  'you pointed me at the wrong folder'.");
+        o.WriteLine();
+        o.WriteLine("  The contrast maths itself is framework-independent, so a hex colour would compute the");
+        o.WriteLine("  same anywhere. What is not portable is everything around it: Avalonia's theme variants,");
+        o.WriteLine("  its built-in palettes and its selector syntax are another system, and a run that quietly");
+        o.WriteLine("  used WPF's would get those positions wrong with nothing to tell you so.");
+        o.WriteLine();
+        o.WriteLine("  Avalonia is the cheapest one left to add: it needs its Fluent and Simple palettes in the");
+        o.WriteLine("  same shape as the bundled WinUI and WPF-UI ones, plus ThemeVariant mapped onto the dark");
+        o.WriteLine("  and light columns. .NET MAUI needs AppThemeBinding first — a different mechanism from");
+        o.WriteLine("  ThemeDictionaries — before dark and light even mean anything there.");
+        o.WriteLine();
         o.WriteLine("── exit codes ──");
         o.WriteLine("  0 pass   1 findings at or above --fail-on   2 usage, config or input error");
         o.WriteLine("  3 result not trustworthy (no pairs at all, or coverage below --min-coverage)");

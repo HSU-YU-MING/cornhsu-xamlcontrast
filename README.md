@@ -906,6 +906,31 @@ How that trust was earned — the highlights, with the full story in the
   above mapped to a documented false-alarm class (see Known limitations) and is absorbed by
   the baseline ratchet on adoption.
 
+## Which frameworks it reads
+
+```bash
+xamlcontrast --rules      # the frameworks section is in here, next to what it checks
+```
+
+| | |
+|---|---|
+| **reads** | WPF, WinUI/UWP |
+| **found, named, not audited** | Avalonia, .NET MAUI, Xamarin.Forms |
+
+Both `.xaml` and `.axaml` are scanned. `.axaml` is Avalonia's own extension — a tool that never
+looks at it reports `files 0` for an Avalonia project, which reads exactly like *you pointed me at
+the wrong folder*. An `.axaml` file is never audited, not even when its namespace is unrecognised.
+
+The contrast maths itself is framework-independent: a hex colour pair computes the same anywhere.
+What is not portable is everything around it — Avalonia's theme variants, its built-in palettes and
+its selector syntax are another system, and a run that quietly used WPF's would get those positions
+wrong with nothing to tell you so.
+
+**Avalonia is the cheapest one left to add**: it needs its Fluent and Simple palettes in the same
+shape as the bundled WinUI and WPF-UI ones, plus `ThemeVariant` mapped onto the dark and light
+columns. **.NET MAUI** needs `AppThemeBinding` first — a different mechanism from
+`ThemeDictionaries` — before dark and light even mean anything there.
+
 ## Known limitations
 
 Honest list — full blind-spot table with per-case evidence in the
