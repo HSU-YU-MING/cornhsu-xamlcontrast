@@ -52,6 +52,21 @@ public sealed class ToolConfig
     /// 要跟周圍的底有 3:1，焦點態（IsFocused 之類的觸發）與 FocusVisualStyle 的焦點框也一樣。
     /// ⚠ 預設關：多評一類配對是擴大稽核範圍，改預設要等 2.0。</summary>
     public NonTextSection NonText { get; init; } = new();
+    /// <summary>不稽核的 XAML：專案內相對路徑**含有**這幾段字的檔案（不分大小寫）。1.12 起；--exclude 會再加上來。
+    /// ⚠ 「不稽核」不等於「不讀」：色盤、具名 Style 與轉換器索引照舊掃全專案 ——
+    ///   排除一份主題字典就讓它定義的顏色全部解不出來，覆蓋率無聲崩掉，那是比沒有這個旗標更糟的事。
+    ///   所以這裡只從**走樹的清單**裡拿掉，配對數、unresolved、覆蓋率跟著只算剩下的檔。</summary>
+    public List<string> Exclude { get; init; } = [];
+
+    /// <summary>--exclude 加上來的（命令列是當下的意圖，跟 config 的 exclude 取聯集）。config 讀不到這一格。</summary>
+    internal List<string> ExcludeFlag { get; } = [];
+
+    /// <summary>--only：只稽核這些檔案或資料夾底下的 XAML（專案內相對路徑）。空 = 全部。config 讀不到這一格 ——
+    /// 「這次只看哪裡」是當下的意圖，寫進設定檔會變成一個長期生效、而且在報告裡看不出來的縮水。</summary>
+    internal List<string> Only { get; } = [];
+
+    /// <summary>這次實際生效的排除字串（config 的 exclude ∪ --exclude）。</summary>
+    internal IEnumerable<string> Excludes => Exclude.Concat(ExcludeFlag);
 
     /// <summary>載入來源路徑；null = 沒有 config 檔（純預設值）</summary>
     [JsonIgnore] public string? SourcePath { get; private set; }
@@ -139,19 +154,26 @@ public sealed class ToolConfig
     /// <summary>從專案根目錄載入 config；沒有檔案就回傳純預設值。
     /// 壞掉或不合法的 config 擲 <see cref="ConfigException"/> —— 設定檔寫錯卻被
     /// 靜默忽略，等於使用者以為改了稽核標準而其實沒有（謊報健康的親戚）。</summary>
-    public static ToolConfig Load(string root)
+    public static ToolConfig Load(string root, string? explicitPath = null)
     {
-        var path = Path.Combine(root, FileName);
+        // --config 指的檔案不在是**輸入錯誤**，不是「那就用預設值」：使用者以為自己換了一套標準，
+        // 而實際上整份設定靜默失效（謊報健康的親戚）。旁邊那份沒有則是正常的。
+        if (explicitPath is not null && !File.Exists(explicitPath))
+            throw new ConfigException($"config file not found: {explicitPath}");
+        var path = explicitPath ?? Path.Combine(root, FileName);
         if (!File.Exists(path)) return new ToolConfig();
+        // 訊息裡要寫使用者真的指到的那個檔，不是預設檔名 —— --config 指到 ../shared/x.json 卻說
+        // 「xamlcontrast.config.json 不是合法的 JSON」，人會去看錯的檔案
+        var shown = explicitPath ?? FileName;
 
         ToolConfig cfg;
         string text;
         // 讀不到（被鎖、沒權限）也是設定錯誤 → exit 2；舊版只接 JsonException，IOException 直接逃出契約
         try { text = File.ReadAllText(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { throw new ConfigException($"cannot read {FileName}: {ex.Message}"); }
+        { throw new ConfigException($"cannot read {shown}: {ex.Message}"); }
         try { cfg = JsonSerializer.Deserialize<ToolConfig>(text, JsonOpts) ?? new ToolConfig(); }
-        catch (JsonException ex) { throw new ConfigException(DescribeJsonError(ex, text)); }
+        catch (JsonException ex) { throw new ConfigException(DescribeJsonError(ex, text, shown)); }
 
         // 未知屬性是設定錯誤（1.0，決策檔 H5）。⚠ 0.x 靜默忽略：{"strictPallete": true} 載入時沒有任何錯誤，
         //   色盤退化保險其實沒開 —— 使用者以為改了稽核標準而其實沒有。全部點名（含區段內的，以 palette.mdoe 的形式）；
@@ -169,6 +191,10 @@ public sealed class ToolConfig
         if (cfg.Classification is null) throw new ConfigException("classification must be an object, got null");
         if (cfg.Ignore is null) throw new ConfigException("ignore must be an object, got null");
         if (cfg.Layout is null) throw new ConfigException("layout must be an object, got null");
+        if (cfg.Exclude is null) throw new ConfigException("exclude must be an array of strings, got null");
+        if (cfg.Exclude.Any(string.IsNullOrWhiteSpace))
+            // 空字串的 Contains 恆真 → 一個 "" 把整個專案排掉、報告說「0 組配對」，看起來像工具壞了
+            throw new ConfigException("exclude may not contain an empty string (it would exclude every file)");
         if (cfg.Stats is null) throw new ConfigException("stats must be an object, got null");
         if (cfg.Converters is null) throw new ConfigException("converters must be an object, got null");
         if (cfg.NonText is null) throw new ConfigException("nonText must be an object, got null");
@@ -215,7 +241,7 @@ public sealed class ToolConfig
     /// ⚠ 舊版一律「is not valid JSON: The JSON value could not be converted to System.Boolean. Path: …」——
     ///   JSON 本身沒錯，訊息卻這樣說，還帶出 .NET 的型別名。
     /// </summary>
-    private static string DescribeJsonError(JsonException ex, string text)
+    private static string DescribeJsonError(JsonException ex, string text, string shown)
     {
         // 根不是物件（[]、42、"warn"）：舊版說「is not valid JSON … could not be converted to XamlContrast.Core.ToolConfig」
         if (ex.Path == "$")
@@ -232,7 +258,7 @@ public sealed class ToolConfig
                     JsonValueKind.Null => "null",
                     _ => null,
                 };
-                if (got is not null) return $"{FileName} must be a JSON object, got {got}";
+                if (got is not null) return $"{shown} must be a JSON object, got {got}";
             }
             catch (JsonException) { }
         }
@@ -247,7 +273,7 @@ public sealed class ToolConfig
                 : "an object";
             return $"{path[2..]} must be {expected}";
         }
-        return $"{FileName} is not valid JSON: {ex.Message}";
+        return $"{shown} is not valid JSON: {ex.Message}";
     }
 
     /// <summary>元素名清單：不能是 null，也不能含 null／空白名 —— 分類用後綴比對，

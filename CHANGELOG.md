@@ -6,6 +6,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **`--exclude <fragment>`, `--only <file|folder>` and `--config <path>`: path filtering and a config
+  from elsewhere.** The last three CLI differences between the four tools in the set — XamlKeys and
+  XamlA11y already had path filters, all three of the others already had `--config`. Both filters are
+  repeatable and can be combined; `"exclude": []` in the config does the same as the flag (the two are
+  unioned — the command line is the intent of this run, neither side overrides the other). `--only` is
+  deliberately **not** a config key: "only look here this time" is a momentary intent, and in a config
+  file it becomes a permanent shrinking of the audit that the report does not show.
+
+  **They filter what is audited, not what is read.** Palette detection, the named-style index and the
+  converter index still scan the whole project, so excluding `Themes/` does not make the colours it
+  defines unresolvable (verified by running it). Filtering the other way round would quietly collapse
+  coverage while the user thought they had merely skipped a folder — worse than not having the flag.
+
+  Two behaviours that are not obvious and are now pinned by tests: a named style is graded **where it
+  is defined**, so excluding a shared styles folder stops those styles being audited even though the
+  screens using them still are (`summary.files` shows it); and filtering everything away is **exit 3**,
+  not a pass. An `--only` that matches no XAML file is **exit 2** — a typo must never become a green
+  run with zero findings. A `--config` path that does not exist is `exit 2` too, not a silent fall back
+  to defaults, and error messages about a broken config name the file actually read rather than the
+  default file name.
+
+  None of this breaks the 1.x freeze: three added flags and one added optional config key, with every
+  existing default unchanged.
 - **`--lang en|zh-Hant`: the console report, the Markdown summary and the HTML report in Traditional
   Chinese.** The fourth tool to get it, same shape as XamlKeys and XamlFit. `--json`, `--sarif`,
   `--msbuild` and every usage error stay English: those are read by programs, and a consumer should not
