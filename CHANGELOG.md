@@ -6,6 +6,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## [Unreleased]
 
 ### Added
+- **`prototype/ContrastOracle`: the static colour resolution now has a real WPF window behind it.**
+  This tool's only Fail-level verdict is `fail` (not enough contrast), and it rests on two things:
+  the WCAG arithmetic, which `WcagTests` pins against known values, and **"which two colours does
+  this element actually end up with"** — the style chain, implicit styles, `BasedOn`, triggers,
+  inheritance and template layers. That second half is what the tool really does, and until now
+  nothing but its own unit tests stood behind it: tests of the tool's own logic.
+
+  The oracle writes each fixture to a throwaway project, runs the real `Auditor`, then loads the
+  **same XAML into a real WPF window**, reads the painted pixels and compares. 19 cases, one graded
+  pair each (so no `x:Name` plumbing is needed): literal attributes, inheritance, ancestor
+  backgrounds, implicit styles, local-beats-style, `BasedOn` and overrides, brush resources,
+  an inactive trigger, sibling panels, `Transparent` pass-through, named colours, `#RGB` shorthand,
+  `Opacity` groups, translucent foreground and background, template layers, style setters, and
+  window-scope *not* being Application scope. It exits non-zero on any mismatch.
+
+  **It paid for itself on the first run**, finding the inline-template bug under Fixed below. It is
+  not in `XamlContrast.slnx` (Windows-only, throwaway), same as XamlFit's `LayoutOracle` and
+  XamlA11y's `UiaOracle`.
+
+  ⚠ The measured side can be wrong too, and when it is, the failure looks like a blind spot. Two of
+  its own rules were written the hard way: an **expected** gap must be declared per case, so a path
+  that silently degrades to "don't know" counts as a failure rather than printing the same line as a
+  real gap; and glyph pixels must be composited back over the background before comparing, because
+  `RenderTargetBitmap` stores them premultiplied and **not** at full alpha.
+
+  *簡單說：拿真的 WPF 視窗畫出來的像素當真值，逐案比對靜態解析出來的那一對顏色。19 案，*
+  *第一次跑就抓到一個會給假綠燈的 bug。*
 - **The rule catalogue speaks Chinese**: `xamlcontrast --rules --lang zh-Hant`. All of it — the
   thresholds, the three sections, the frameworks prose and the exit codes.
 
@@ -315,6 +342,36 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   *這個結果不代表通過」。*
 
 ### Fixed
+- **An element's own inline `ControlTemplate` was treated as painting nothing, which could
+  green-light unreadable text.** `HasOwnTemplate` correctly drops the *Style's* template layers —
+  that template is not the one in use — but nothing then looked at the template the element declares
+  itself, so the text was paired with an **ancestor** background that the template covers up.
+
+  Found by `prototype/ContrastOracle` (new, below) on its first run, and reproduced end to end: a
+  black ancestor, a `<Button.Template>` whose `Border` paints `#FFFFFF`, and white text. On screen
+  that is white on white — 1:1, invisible. The tool paired the white text with the black ancestor,
+  computed 21:1, reported `ok` and **`exit 0`**. Flow Launcher's `HotkeyControl.xaml` has the same
+  shape in the wild.
+
+  Two boundaries, both measured, both pinned by tests:
+  - ⚠ **A template that paints nothing still falls through to the ancestor.** That shape is right
+    (ScreenToGif's `Editor.xaml` has 163 pairs depending on it), so this cell is pure addition.
+  - ⚠ **A content subtree that paints its own background blocks the claim.** Flow Launcher's button
+    content is an `ItemsControl` whose item template is
+    `<Border Background="{DynamicResource AccentButtonBackground}"><TextBlock/></Border>` — the text
+    lands on *that* Border, not on the template's. Without this guard the tool reported a 1.37/1.10
+    `fail` for a combination that does not exist on screen — **a false alarm, the one direction this
+    tool must not fail in** — while admitting in the same report that it cannot resolve
+    `AccentButtonBackground` at all. It now keeps saying it does not know
+    (`no-ancestor-background`).
+
+  **23 corpus projects and the 3 local snapshots are identical line by line.** ⚠ That is *not*
+  evidence that the path is dead code (the 1.8 lesson): the oracle and four new tests reach it, and
+  removing either half of the fix turns tests red — verified by mutation.
+
+  *簡單說：元素自己寫 `<Button.Template>` 的時候，工具以前當那份模板沒畫底、把字配到被它蓋住的*
+  *祖先上 —— 白字疊白底被算成 21:1、報 ok、exit 0。這一版去讀那份模板。模板沒畫底時照舊穿透到*
+  *祖先，內容自己畫底時維持「不知道」。*
 - **`--rules` printed the wrong explanation for `avalonia-selector`.** That reason arrived with the
   Avalonia audit above, but `Rules.Explain` never got an arm for it, so it fell through to the
   catch-all and the catalogue described it as `bound-content` ("the host's content is a markup
@@ -325,6 +382,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
 ### Upgrading
 
+- **The inline-template fix can add pairs, so `--baseline` users may see new entries.** Measured:
+  zero change across the 23 corpus projects and the 3 local snapshots, so most projects will see
+  nothing at all. Where it does fire, the element was previously reported as
+  `no-ancestor-background` (unresolved), so a baseline can show a NEW finding **and** a paid-off
+  unresolved entry for the same element — that is the same pair becoming answerable, not two
+  changes. Look at each one before rewriting the baseline.
 - **A mixed project loses the findings that came from its non-WPF files.** Measured cost: **zero**
   across all 20 projects in the regression set — the 17 public projects of `verify-corpus.ps1`
   (every finding and unresolved site identical, WinUI Gallery included, which is the evidence that

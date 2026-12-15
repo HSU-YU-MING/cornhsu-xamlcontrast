@@ -507,6 +507,71 @@ internal sealed partial class StyleIndex
     ///   （工具列字 1.55、扁平鈕 2.63）連同另外 41 筆一起消失。模板裡的兄弟背板是另一塊盲區
     ///   （樹走訪的規則 17 只管標記裡的兄弟），不在這一版的範圍。
     /// </summary>
+    /// <summary>
+    /// 元素自己寫在標記裡的那份 <c>ControlTemplate</c>（<c>&lt;Button.Template&gt;</c>）的分層。
+    /// 沒有這種模板（含 <c>Template="{StaticResource K}"</c>，那一份不在這個元素的標記裡）回空清單。
+    ///
+    /// 為什麼要有這個入口（1.13）：<c>Auditor.HasOwnTemplate</c> 為真時，Style 那份模板的分層在執行期
+    /// 不存在 —— 這一條是對的。但原本接下來**什麼都不查就穿透到祖先**，於是元素自己那份模板畫的底
+    /// 整個被忽略。<c>prototype/ContrastOracle</c> 2026-12-15 第一次跑就抓到，而且證實得出假綠燈：
+    /// 黑底祖先 ＋ 模板裡 <c>Background="#FFFFFF"</c> 的 Border ＋ 白字 → 畫面上是白字疊白底（1:1），
+    /// 工具卻拿祖先的黑底算出 21:1、報 ok、<c>exit 0</c>。
+    ///
+    /// ⚠ 模板裡沒有一層畫底時照舊回空清單，呼叫端就維持 1.5 起的穿透到祖先 —— 那種形狀是對的
+    ///   （ScreenToGif 的 163 組靠它）。所以這一格是**純加法**。
+    /// ⚠ 那份模板自己的 <c>ControlTemplate.Triggers</c> 重畫的名字照樣要收，不然「這個狀態把那一層
+    ///   重畫了」會拿基礎狀態的底評分 —— 正是 1.6 修掉的那個編造。
+    /// </summary>
+    public List<TemplateLayer> OwnTemplateLayers(XElement el)
+    {
+        var holder = el.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith(".Template", StringComparison.Ordinal));
+        var tmpl = holder?.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
+        if (tmpl is null) return [];
+        if (ContentPaintsItsOwnBackdrop(el)) return [];
+        var repainted = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var t in tmpl.Descendants().Where(IsTriggerElement))
+            foreach (var st in t.Elements().Where(e => e.Name.LocalName == "Setter"))
+                if (st.Attribute("TargetName")?.Value is { } tname && st.Attribute("Property")?.Value is { } tp
+                    && IsBackdropProp(tp) && XamlBrush.SetterValue(st) is not null)
+                    repainted.Add(tname);
+        return ContentLayers(tmpl, repainted, new HashSet<string>(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// 宿主的內容自己畫底嗎（<see cref="OwnTemplateLayers"/> 的守門）。
+    ///
+    /// 模板裡那一層只有在「宿主的字真的落在它上面」時才是這組配對的底。內容是一整棵自己畫底的
+    /// 子樹時，字落在**內容自己**那一層上，模板那一層被蓋住了。
+    ///
+    /// ⚠ 這道門是實測逼出來的，不是潔癖：Flow Launcher 的 <c>HotkeyControl.xaml</c> 的 Button
+    /// 內容是一個 <c>ItemsControl</c>，每一項的 <c>DataTemplate</c> 是
+    /// <c>&lt;Border Background="{DynamicResource AccentButtonBackground}"&gt;&lt;TextBlock/&gt;</c> ——
+    /// 字落在那顆 Border 上，不是模板的 <c>ButtonBackgroundColor</c> 上。少了這道門，
+    /// 工具會把宿主的 <c>Color01B</c> 配到模板那一層、報一筆 1.37／1.10 的 <b>fail</b>，
+    /// 而螢幕上那個組合**不存在** —— 那是假紅燈，憲法唯一不容忍的方向。
+    /// 而且工具自己同一個檔就記著 <c>unknown-palette-key AccentButtonBackground</c>：
+    /// 真正的那一層它承認自己查不到，所以這裡要維持「不知道」（<c>no-ancestor-background</c>），
+    /// 不是換一個查得到的層硬算。
+    ///
+    /// ⚠ 往嚴格那邊錯：看不懂的寫法（<c>{Binding}</c>、漸層）一律算「有畫」，寧可少認一層底。
+    /// </summary>
+    private static bool ContentPaintsItsOwnBackdrop(XElement el)
+    {
+        foreach (var child in el.Elements())
+        {
+            var ln = child.Name.LocalName;
+            // 屬性元素裡只有 Content／Header 那幾格是內容；Template／Resources／Style／Triggers 不是
+            if (ln.Contains('.') && !ContentProps.Any(p => ln.EndsWith("." + p, StringComparison.Ordinal))) continue;
+            foreach (var e in child.DescendantsAndSelf())
+                if (!e.Name.LocalName.Contains('.') &&
+                    (XamlBrush.Read(e, "Background") is not null || XamlBrush.Read(e, "Fill") is not null))
+                    return true;
+        }
+        return false;
+    }
+
+    private static readonly string[] ContentProps = ["Content", "Header", "Items", "Child"];
+
     private List<TemplateLayer> ContentLayers(XElement tmpl, IReadOnlySet<string> repainted, HashSet<string> chainNames)
     {
         var layers = new List<TemplateLayer>();

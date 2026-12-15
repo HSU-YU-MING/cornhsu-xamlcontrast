@@ -185,6 +185,42 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
 - 相依掃描 2026-08-26 實掃：**0 漏洞**（`dotnet list ... package --vulnerable --include-transitive`）。
   相依只有 `Microsoft.SourceLink.GitHub` 與測試端的 xunit／coverlet。
 
+## 拿真的 WPF 視窗當真值（`prototype/ContrastOracle`，1.13）
+
+```bash
+dotnet build prototype/ContrastOracle -c Release
+./prototype/ContrastOracle/bin/Release/net10.0-windows/contrastoracle.exe          # 19 案全跑
+./prototype/ContrastOracle/bin/Release/net10.0-windows/contrastoracle.exe direct   # 只跑一案
+```
+
+**為什麼要有它：這支工具唯一的 Fail 級判定靠兩件事，而在這之前只有一件有真值撐著。**
+WCAG 的算術由 `WcagTests` 釘著（21.0、1.0、邊界的 4.54）；「這個元素最後用到哪兩個顏色」——
+樣式鏈、隱含樣式、`BasedOn`、觸發器、繼承、模板分層一路推出來的那一對 —— **只有工具自己的單元測試**，
+而那測的是工具自己的邏輯。oracle 把同一份 XAML 載進真的 WPF 視窗、讀畫出來的像素，兩邊比。
+
+- **一案一組配對**（所以不必把 `control.id` 接回 `x:Name`）：固定案例寫進暫存專案跑真的 `Auditor`，
+  再把同一份 XAML 丟進視窗（螢幕外、不搶焦點），藏起文字拍一張取底色、亮的那一張取 glyph 核心當字色。
+- **兩邊都給得出一對顏色時必須一致**；靜態說不知道算漏看（憲法第 2 條容忍的那一種）。
+- ⚠ **已知盲區要逐案宣告**（`Case.KnownGap`）。沒有這一格的話，「本來解析得出來的一條路退化成
+  不知道」會印得跟盲區一模一樣 —— 而那是**退化**。所以沒宣告盲區卻說不知道，這支程式算它是錯的。
+  憲法第 2 條對 oracle 自己也成立。
+- ⚠ **真值那一側讀錯的方向，是讓錯誤看起來像盲區。** 第一版把不滿 alpha 的像素直接跳過，註解寫
+  「視窗有不透明的底，所以框裡每個像素 alpha 都是 255」—— 半透明字色（`Foreground="#80000000"`）
+  當場證明那句話是錯的（坑 82）：整個 glyph 被跳過，oracle 說「讀不到真值」，而靜態那一側其實
+  算對了。現在每個像素都先疊回底色（`預乘值 + 底色 ×（1 − alpha）`）。
+- ⚠ **讀不到真值要說是哪一步讀不到。** 「cannot read the screen」自己也是一句沒有內容的話。
+- ⚠ 案例名**打錯一律 exit 2**，不當成「沒有符合的案例」靜靜跑完 0 個然後綠 —— 那個綠燈長得跟
+  「全部都過了」一模一樣（同 XamlA11y 的 `check-export`）。
+
+**第一次跑就回本**：抓到「元素自己那份模板」那個會給假綠燈的 bug（見下面那一節）。
+過程中還抓到 oracle 自己的三個毛病，每一個都是「看起來像工具的盲區，其實是量錯」：
+比錯欄位（`Finding.Fg` 是**宣告的寫法**、解析出來的在 `ColorsDark`／`ColorsLight`）、
+帶觸發器的樣式一案產生兩筆 finding 而第一版「不是剛好一筆就放棄」、以及上面那個 alpha。
+
+⚠ 不在 `XamlContrast.slnx` 裡（Windows only、拋棄式），所以 `format` 那一關檢查不到它 ——
+同 XamlFit 的 `LayoutOracle`、XamlA11y 的 `UiaOracle`。改它的時候自己跑
+`dotnet format prototype/ContrastOracle/ContrastOracle.csproj`，而且只看自己動過的檔。
+
 ## 刻意的設計取捨
 
 這些不是「還沒做」，是想清楚之後決定不做的。改之前先確認你不是在推翻結論。
@@ -655,6 +691,37 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   `<Button Background="Transparent">` 自帶一份只有 ContentPresenter 的模板，卻被套上 `DarkBtn` 模板裡
   IsPressed 的白字，底又因為本地 Transparent 穿透到視窗 —— 兩筆假 fail，而且讓維護者自己的專案變紅。
 
+### 元素自己那份模板也會畫底（1.13，`StyleIndex.OwnTemplateLayers`）
+
+`HasOwnTemplate` 為真時，Style 那份模板的分層與 `ControlTemplate.Triggers` 在執行期不存在 ——
+這一條（1.6 加的）是對的。但接下來**什麼都不查就穿透到祖先**，於是元素自己寫在標記裡那份模板
+畫的底整個被忽略。`prototype/ContrastOracle` 第一次跑就抓到，而且實證得出**假綠燈**：
+黑底祖先 ＋ `<Button.Template>` 裡 `Background="#FFFFFF"` 的 Border ＋ 白字 → 畫面上是白字疊白底
+（1:1，看不見），工具拿祖先的黑底算出 21:1、報 `ok`、`exit 0`。野外同形狀：Flow Launcher 的
+`HotkeyControl.xaml`。
+
+- **兩條路都要改，而且要給同一個答案**（樹走訪的 `BackgroundOf` 與 `GradeChain` 各寫一次優先序）。
+  漂開的話，同一段模板寫在有 Style 的元素上與沒有 Style 的元素上會解出不同的底，
+  而且**不會有任何既有測試會紅**。
+- ⚠ **模板裡沒有一層畫底時照舊回空清單、照舊穿透到祖先**，所以這一格是**純加法**。
+  那種形狀是對的（ScreenToGif 的 `Editor.xaml` 有 163 組配對靠它）。
+- ⚠ **宿主的內容自己畫底時這一層不算**（`ContentPaintsItsOwnBackdrop`）。Flow Launcher 的那顆
+  Button 內容是 `ItemsControl`，每一項的 `DataTemplate` 是
+  `<Border Background="{DynamicResource AccentButtonBackground}"><TextBlock/></Border>` ——
+  字落在那顆 Border 上，不是模板的 `ButtonBackgroundColor` 上。少了這道門，工具報一筆 1.37／1.10
+  的 `fail`，而那個組合**螢幕上不存在**：**假紅燈，憲法唯一不容忍的方向**。而且工具自己同一份報告
+  就記著 `unknown-palette-key AccentButtonBackground` —— 真正那一層它承認查不到，所以這裡要維持
+  「不知道」，不是換一個查得到的層硬算。判定往嚴格那邊錯：看不懂的寫法一律算「有畫」。
+- ⚠ **23 個語料專案與 3 份本機快照逐筆一致**（narrowing 之前 Flow Launcher 多一筆，就是上面那筆
+  假紅燈）。**不要把這個「一致」讀成這條路是死碼** —— 那正是 1.8 的訊號。oracle 與四條新測試跑得到它，
+  而且兩半各自變異過（分層永遠回空 → 兩條路的測試各紅一條；拿掉那道門 → 守門那條紅）。
+- ⚠ **還沒做（新明文化，不是 bug）**：`Template="{StaticResource K}"` 那種寫法這一版**沒有**跟進
+  （語料 477 處，比行內寫法的 99 處多）—— 那份模板不在這個元素的標記裡，要有一張
+  「x:Key → ControlTemplate」的索引才查得到（`StyleIndex` 目前只從 **Style 的後代**找 `ControlTemplate`）。
+  維持 1.6 起的行為：穿透到祖先。**不夾帶**，而且照憲法第 3 條，要做之前先量它在語料上動了幾筆。
+- ⚠ **也還沒做**：「帶模板的宿主，內容自己畫的那一層查不到」時照舊落到祖先（1.13 之前就有的行為，
+  拿 1.13 之前的建置實跑對過，答案一模一樣）。嚴格講那一筆該是 unresolved，但那是「帶模板的宿主
+  拿祖先當底」這個更舊的模型的事，會動到既有計數。
 ### 觸發態不能拿「已經被蓋掉的底」去評（1.6，`StyleIndex.State.UnknownLayer`）
 
 逐狀態路徑一直有一個會編造數值的洞：**觸發器把模板內部那一層重畫了，而那個 Setter 被丟掉**
@@ -1121,7 +1188,8 @@ Avalonia」、「找到、點名、不稽核 .NET MAUI、Xamarin.Forms」，並�
   App）。所以它是「發版前本機關卡」而不是「每次 push 的關卡」，外部貢獻者跑不了
   （CONTRIBUTING 已明講）。RELEASING.md 把它列為發版前提，實務上要記得它可能因上面那個
   原因紅燈。
-- **已知盲區（明文不做，不是 bug）**：跨元素相關聯的觸發器、文字疊在兄弟圖片上、同型別有多個互相競爭的
+- **已知盲區（明文不做，不是 bug）**：`Template="{StaticResource K}"` 指向的那份模板畫的底（1.13 只做了
+  行內 `<Button.Template>`，見「元素自己那份模板也會畫底」）、跨元素相關聯的觸發器、文字疊在兄弟圖片上、同型別有多個互相競爭的
   全域隱含樣式、重畫的 `TargetName` 不在字底下那一疊上、模板裡的 `Image`／帶 `Opacity` 的兄弟、
   畫在內容後面的兄弟（那是蓋住字）。1.5 處理掉兩條（VSM 狀態顏色**有計數器了**、隱含樣式**每個元素都解析**），
   1.6 一次做掉四條（隱含樣式的**觸發態**、模板裡哪一層畫底、模板裡的**兄弟**背板、

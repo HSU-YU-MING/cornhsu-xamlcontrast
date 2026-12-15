@@ -434,6 +434,118 @@ public class TemplateLayerTests
         Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#5B3FA8" && f.Element.StartsWith("Style["));
     }
 
+    [Fact] // 元素自己寫在標記裡那份模板畫的底要算進來（1.13）。
+           // ⚠ 不算的話會穿透到**祖先**，而那是假綠燈 —— prototype/ContrastOracle 2026-12-15
+           //   第一次跑就抓到，實證：黑底祖先 ＋ 模板裡 Background="#FFFFFF" 的 Border ＋ 白字，
+           //   畫面上是白字疊白底（1:1），工具卻拿祖先的黑底算出 21:1、報 ok、exit 0。
+           // ⚠ 這一條在語料上只動了一筆（而那一筆是假紅燈，由下面那條守門擋掉），所以
+           //   **「語料逐筆一致」不能拿來說這條路是死碼** —— 這個測試與 oracle 證明它跑得到（1.8 的教訓）
+    public void AnElementsOwnInlineTemplatePaintsWhatIsUnderTheText()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+              <Button Foreground="#FFFFFF">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="#FFFFFF">
+                      <ContentPresenter/>
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        // 白字疊在模板那一層的白底上 —— 真的看不見
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF" && f.Category == Category.Fail);
+        // 祖先的黑底執行期被模板那一層蓋住了，不可以拿它算出一個很篤定的 21:1
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#000000");
+    }
+
+    [Fact] // 上一條的守門：宿主的內容自己畫底時，字落在**內容**那一層上，模板那一層被蓋住了。
+           // ⚠ 實測（Flow Launcher 的 HotkeyControl.xaml，語料釘在 236c84797）：Button 的內容是
+           //   ItemsControl，每一項的 DataTemplate 是 <Border Background="{DynamicResource
+           //   AccentButtonBackground}"><TextBlock/></Border>。少了這道門，工具把宿主的 Color01B
+           //   配到模板的 ButtonBackgroundColor 上、報一筆 1.37／1.10 的 fail，而那個組合螢幕上
+           //   **不存在** —— 假紅燈。而且同一個檔工具自己就記著 unknown-palette-key
+           //   AccentButtonBackground：真正那一層它承認查不到，所以這裡要維持「不知道」
+    public void AContentSubtreeThatPaintsItsOwnBackdropBlocksTheTemplateLayer()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+              <Button Foreground="#FFFFFF">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="#FFFFFF">
+                      <ContentPresenter/>
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+                <Button.Content>
+                  <Border Background="{DynamicResource NotInAnyDictionary}">
+                    <TextBlock Text="hi"/>
+                  </Border>
+                </Button.Content>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        // 模板那一層不是這組配對的底 —— 這一條就是這道門在守的事
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF");
+        // ⚠ 它照舊落到祖先（#000000），而那是 1.13 **之前就有**的行為、不是這一版造成的：
+        //   同一份 XAML 拿 1.13 的建置跑過，答案一模一樣（ok，#FFFFFF on #000000）。
+        //   真正的底（內容那顆 Border 的 {DynamicResource NotInAnyDictionary}）查不到，
+        //   所以嚴格講這一筆該是 unresolved —— 那是「帶模板的宿主拿祖先當底」這個更舊的模型的事，
+        //   會動到既有計數，**不夾帶在這一版**（記在 CLAUDE.md 的明文盲區）。
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#000000");
+    }
+
+    [Fact] // 模板裡沒有一層畫底時照舊穿透到祖先 —— 這一格是純加法，不是換掉 1.5 的優先序。
+           // ⚠ ScreenToGif 的 Editor.xaml 有 163 組配對靠這條路
+    public void AnOwnTemplateThatPaintsNothingStillFallsThroughToTheAncestor()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#FFFFFF">
+              <Button Foreground="#767676">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <ContentPresenter/>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#767676" && f.Bg == "#FFFFFF");
+    }
+
+    [Fact] // 兩條路要給同一個答案：同一段模板寫在**有 Style** 的元素上，解出來的底必須一樣。
+           // ⚠ 漂開的話不會有任何既有測試會紅（樹走訪與 GradeChain 各寫一次優先序）
+    public void TheSameOwnTemplateGivesTheSameBackdropWithAStyleOnTheElement()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Grid xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+              <Grid.Resources>
+                <Style TargetType="Button">
+                  <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Style>
+              </Grid.Resources>
+              <Button>
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="#FFFFFF">
+                      <ContentPresenter/>
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF" && f.Category == Category.Fail);
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#000000");
+    }
+
     [Fact] // 規則 13 沒被模板分層蓋掉：TargetName=模板根的觸發 Setter 換掉的是根那一層，
            // 而且與字同源（定義處已檢過）→ 使用處不重複報
     public void RuleThirteenStillBeatsTheRootLayer()

@@ -671,6 +671,8 @@ public sealed partial class Auditor
 
         var localBgRaw = XamlBrush.Read(el, "Background");
         var ownTemplateEl = HasOwnTemplate(el);
+        // 元素自己那份模板的分層（1.13）。只在真的有 <X.Template> 時非空，算一次給下面用
+        var ownLayers = ownTemplateEl ? _styles.OwnTemplateLayers(el) : [];
         // 宿主自己的那個屬性（同 GradeChain 的 HostProp，少了觸發 Setter —— 樹走訪只看穩態）
         string? HostPropFor(StyleIndex.Merged? ch, string p) => XamlBrush.Read(el, p)
             ?? (ch is not null && ch.Props.TryGetValue(p, out var v) ? v.V : null);
@@ -688,6 +690,11 @@ public sealed partial class Auditor
                 if (ch is { TemplateLayers.Count: > 0 }) return PrimaryTemplateLayer(ch, p => HostPropFor(ch, p));
                 if (ch?.TemplateRootBg is { } rootBg) return rootBg; // 模板根的背景管到內容
             }
+            // 元素自己寫在標記裡那份模板畫的底（1.13）。⚠ 這一步不能省：少了它，「Style 那份模板
+            //   不算」之後就直接穿透到祖先，而元素自己那份模板明明就在標記裡 —— 實證會產生假綠燈
+            //   （見 StyleIndex.OwnTemplateLayers）。模板裡沒有一層畫底時回空清單，照舊穿透。
+            else if (ownLayers.Count > 0)
+                return PrimaryTemplateLayer(ownLayers, p => XamlBrush.Read(el, p));
             // 隱含樣式的底（元素沒有自己的 Style 時才套 —— im 只在那種情況下非 null）。
             // ⚠ `{TemplateBinding Background}` 不算「一個看不懂的顏色」：它的意思是「控制項自己的 Background」，
             //   而那一格上面已經查過了（Props["Background"]）。沒設就是 WPF 的預設（實質上沒有底），
@@ -1219,9 +1226,13 @@ public sealed partial class Auditor
     /// 所以它們的底是那一層，不是祖先。
     /// 解不開的 <c>{TemplateBinding P}</c> 照原樣回傳 —— 讓子元素走 unresolved，不是悄悄退回祖先。</summary>
     private static string? PrimaryTemplateLayer(StyleIndex.Merged chain, Func<string, string?> hostProp)
+        => PrimaryTemplateLayer(chain.TemplateLayers, hostProp);
+
+    /// <summary>分層清單裡那個「主要」位置的底。元素自己那份模板走這個多載（1.13）。</summary>
+    private static string? PrimaryTemplateLayer(List<StyleIndex.TemplateLayer> layers, Func<string, string?> hostProp)
     {
-        if (chain.TemplateLayers.Count == 0) return null;
-        var layer = chain.TemplateLayers.FirstOrDefault(l => l.Primary) ?? chain.TemplateLayers[0];
+        if (layers.Count == 0) return null;
+        var layer = layers.FirstOrDefault(l => l.Primary) ?? layers[0];
         var (v, unknown) = TemplateLayerValue(layer.Bg, hostProp);
         return unknown ? layer.Bg : v;
     }
@@ -1242,6 +1253,7 @@ public sealed partial class Auditor
         //   的按鈕被套上 DarkBtn 模板裡 IsPressed 的白字，而本地 Background 又讓底穿透到視窗底色 ——
         //   報出兩筆「白字配淺色視窗底 1.2:1」的假 fail，而那個狀態根本不存在
         var ownTemplate = HasOwnTemplate(el);
+        var ownChainLayers = ownTemplate ? _styles.OwnTemplateLayers(el) : [];
         if (side is { } s)
         {
             pal = SideView(_pal, s);
@@ -1333,6 +1345,13 @@ public sealed partial class Auditor
                 {
                     tmplLayers = TemplateChoices(stLayers, st, HostProp);
                     bgV = tmplLayers[0].V; bgSrc = tmplLayers[0].Src;
+                }
+                // 元素自己寫在標記裡那份模板畫的底（1.13，同樹走訪那一條路）。
+                // ⚠ 兩條路一定要給同一個答案：同一段 XAML 寫在有 Style 的元素上與沒有 Style 的
+                //   元素上不能解出不同的底，而那種漂開不會有任何測試會紅。
+                else if (ownTemplate && ownChainLayers.Count > 0)
+                {
+                    bgV = PrimaryTemplateLayer(ownChainLayers, HostProp); bgSrc = "tmpl";
                 }
                 else if (!ownTemplate && chain.TemplateRootBg is not null)
                 {

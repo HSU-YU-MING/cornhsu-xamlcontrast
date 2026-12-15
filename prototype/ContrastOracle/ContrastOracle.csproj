@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 拋棄式：拿真的 WPF 視窗畫出來的像素當真值，逐案比對靜態解析出來的那一對顏色。
+       Windows only，不進 slnx（同 XamlFit 的 LayoutOracle、XamlA11y 的 UiaOracle）。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>contrastoracle</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/XamlContrast.Core/XamlContrast.Core.csproj" />
+  </ItemGroup>
+</Project>
