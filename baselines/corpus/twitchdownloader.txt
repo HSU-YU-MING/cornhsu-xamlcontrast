@@ -3,8 +3,8 @@
 project: twitchdownloader
 repo: https://github.com/lay295/TwitchDownloader
 commit: 8adfd8e5d31984ae1918b1fa0273f019dc29899f
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 1
 palette-mode: pair
 palette-degraded: False

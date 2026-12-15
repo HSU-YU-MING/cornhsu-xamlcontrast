@@ -3,8 +3,8 @@
 project: avsamples
 repo: https://github.com/AvaloniaUI/Avalonia.Samples
 commit: 21ec7b0a2393b3f1057f62397fd2dc229b7fedb4
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False

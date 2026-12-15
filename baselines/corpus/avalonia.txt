@@ -3,8 +3,8 @@
 project: avalonia
 repo: https://github.com/AvaloniaUI/Avalonia
 commit: 8035f14fd356beb7d7e7d8243dc8ce98dfc27551
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -13,7 +13,7 @@ single-theme: False
 files: 563
 pairs: 421
 coverage: 30.2
-unresolved: 974
+unresolved: 975
 skipped: 13
 dead-foreground: 0
 disabled-exempt: 0
@@ -32,7 +32,7 @@ unresolved-by.in-style-template: 2
 unresolved-by.no-ancestor-background: 29
 unresolved-by.over-sibling-content: 87
 unresolved-by.translucent-uncomposited: 91
-unresolved-by.unknown-palette-key: 154
+unresolved-by.unknown-palette-key: 155
 unknown-keys.AccentButtonBackgroundPointerOver: 2
 unknown-keys.AccentButtonBackgroundPressed: 2
 unknown-keys.AccentFillColorDefaultBrush: 6
@@ -40,7 +40,7 @@ unknown-keys.AccentFillColorTertiaryBrush: 2
 unknown-keys.ButtonBackgroundDisabled: 2
 unknown-keys.ButtonBackgroundPointerOver: 2
 unknown-keys.ButtonBackgroundPressed: 2
-unknown-keys.CatalogAccentForeground: 1
+unknown-keys.CatalogAccentForeground: 2
 unknown-keys.CatalogBaseHighColor: 6
 unknown-keys.CatalogSubtleForeground: 3
 unknown-keys.HyperlinkButtonForegroundPointerOver: 2
@@ -1299,6 +1299,7 @@ U  translucent-uncomposited  src/Avalonia.Themes.Fluent2/Controls/ToggleButton.a
 U  translucent-uncomposited  src/Avalonia.Themes.Simple/Controls/DateTimePickerShared.xaml:41  Transparent
 U  unknown-palette-key  samples/ControlCatalog/Controls/SectionControl.axaml:29  CatalogAccentForeground
 U  unknown-palette-key  samples/ControlCatalog/Controls/SectionControl.axaml:38  CatalogSubtleForeground
+U  unknown-palette-key  samples/ControlCatalog/Pages/ButtonsPage.xaml:63  CatalogAccentForeground
 U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CareCompanionAppPage.xaml:62  SystemControlHighlightAccentBrush
 U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselCustomizationPage.xaml:7  SystemControlHighlightAccentBrush
 U  unknown-palette-key  samples/ControlCatalog/Pages/CarouselPage/CarouselDataBindingPage.xaml:8  SystemControlHighlightAccentBrush

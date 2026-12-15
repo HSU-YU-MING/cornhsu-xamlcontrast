@@ -3,8 +3,8 @@
 project: visualhft
 repo: https://github.com/visualHFT/VisualHFT
 commit: 65b1d1270336864768180f5fbf8bae348694847f
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: single
 palette-degraded: False

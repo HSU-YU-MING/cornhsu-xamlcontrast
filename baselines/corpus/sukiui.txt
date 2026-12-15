@@ -3,8 +3,8 @@
 project: sukiui
 repo: https://github.com/kikipoulet/SukiUI
 commit: a7ce56d527eda5e796daa823f324cec86a7b523b
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False

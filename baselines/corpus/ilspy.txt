@@ -3,8 +3,8 @@
 project: ilspy
 repo: https://github.com/icsharpcode/ILSpy
 commit: caff1a9549afc1a97b5319454fe602bfbde5ccde
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 0
 palette-mode: pair
 palette-degraded: False

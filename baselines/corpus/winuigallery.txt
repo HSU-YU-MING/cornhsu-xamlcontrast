@@ -3,8 +3,8 @@
 project: winuigallery
 repo: https://github.com/microsoft/WinUI-Gallery
 commit: 6de91feccadfbb0a796b71caedead5a2284f730e
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False
