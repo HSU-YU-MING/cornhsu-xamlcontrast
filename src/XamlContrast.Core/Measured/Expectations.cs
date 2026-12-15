@@ -16,14 +16,19 @@ namespace XamlContrast.Core.Measured;
 /// 這裡講的是「版本控制裡指名要有的控制項**整個不在這份紀錄裡**」，那不是量不到，是沒交。
 /// 兩件事都放寬的話，一份只交了一個控制項的紀錄會拿到「覆蓋率 100%、exit 0」。
 ///
-/// ⚠ 這份檔**沒有上游綱要**（`schemas/` 底下只有 `screen.schema.json`），所以欄位在這裡手驗，
-/// 不走 <see cref="ScreenSchema"/>。讀不懂就丟 <see cref="InvalidDataException"/>，
-/// 呼叫端轉成 exit 2（輸入檔錯誤）。
+/// ⚠ 上游 2026-12-15 給了這份檔一份綱要（`schemas/scenario.schema.json`，`scenarioFormatVersion` 1），
+/// 而這支**還沒拿它驗**：欄位還是在這裡手驗，不走 <see cref="ScreenSchema"/>。讀不懂就丟
+/// <see cref="InvalidDataException"/>，呼叫端轉成 exit 2（輸入檔錯誤）。
 ///
-/// ⚠ <c>controls</c> 那一段（每個控制項的政策）這支**刻意不讀**：格式裡那個物件現在只定義了
-/// XamlFit 要的欄位（<c>ellipsisAllowed</c>、<c>singleLine</c>），沒有任何一格是講對比的
-/// —— 「這段字是裝飾性的、允許低對比嗎」在格式裡還沒有欄位可以寫。要讀就得先去上游定欄位
-/// （一張表、四份副本一起換）。拿別人的欄位硬掰一個對比政策出來，比不讀糟。
+/// ⚠ <c>controls</c> 那一段（每個控制項的政策）這支**還沒讀**，而這一版起原因變了：
+/// 前一版寫「沒有任何一格是講對比的」，那句話**已經不成立** —— 上游定了
+/// <c>controls[id].textContrast</c>：<c>required</c>／<c>non-text</c>／<c>exempt-inactive</c>／
+/// <c>exempt-decorative</c>／<c>exempt-logotype</c>，而且缺檔、缺控制項、缺欄位三種都回
+/// <c>required</c>（漏掉哪一層都不會放鬆閘門）。它補的正是這個入口的洞：量測入口只拿得到像素與
+/// 一個控制項 id，所以分不出圖示字型與文字、看不到停用態觸發器、也看不到壓抑註解。
+/// ⚠ **上游定了欄位不等於這支讀了它。** 讀它是另外一件事（把分級跟那五個值接起來，而且認不得的
+/// 值要是 exit 2）。在那之前這支只讀 <c>scenario</c> 與 <c>requiredControls</c>。
+/// ⚠ 拿別人的欄位硬掰一個對比政策出來，比不讀糟 —— 這一條沒變。
 /// </summary>
 public sealed class Expectations
 {

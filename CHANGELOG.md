@@ -5,6 +5,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
 ## [Unreleased]
 
+### Changed
+- **The shared screen format moved, so the copies here moved with it** (upstream
+  [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19)).
+  `schemas/screen.schema.json` and `samples/shared-screens/expectations.json` are byte-identical
+  copies of upstream's, and `scripts/verify-shared-format.sh` (CI runs it) compares them against
+  upstream's `main` — so this change was **not optional**: all four consumers went red the moment
+  upstream merged. What moved:
+  - `text.availableHeight` (optional, new): the real vertical counterpart of `actualWidth` — the
+    vertical intersection of every ancestor's bounds. `screenFormatVersion` stays **1** (an optional
+    addition only). **No sample carries it**, so nothing this tool reads changed by a single bit.
+  - `descriptions` on `requiredWidth` / `actualWidth` / `actualHeight` / `clipped`, which had none.
+    ⚠ `actualWidth` and `actualHeight` are a **false pair**: the first is how wide the text can
+    actually be seen (ancestor intersection), the second is the height the text itself laid out to —
+    so `lineCount` × line height **equals** it, an identity, not two numbers to subtract.
+  - `controls[id].textContrast` in the scenario list, and the same key **blocked** in the screen data
+    so a recording cannot declare its own exemption. **This tool does not read it yet** — see below.
+- **The drift gate now watches a third file**, `schemas/scenario.schema.json` (new upstream, the
+  scenario list's own schema, `scenarioFormatVersion` 1). Upstream left that gap open on purpose;
+  closing it meant editing all four scripts in the same change as copying the schema, which is this
+  one. Proven by mutation: corrupting the local copy makes the gate report exactly one DRIFT.
+
 ### Added
 - **`prototype/ContrastOracle`: the static colour resolution now has a real WPF window behind it.**
   This tool's only Fail-level verdict is `fail` (not enough contrast), and it rests on two things:
