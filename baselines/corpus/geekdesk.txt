@@ -3,8 +3,8 @@
 project: geekdesk
 repo: https://github.com/BookerLiu/GeekDesk
 commit: 7f0e228f7827d0cb2b18a72549494f4fa637b990
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: none
 palette-degraded: True

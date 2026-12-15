@@ -3,8 +3,8 @@
 project: ursa
 repo: https://github.com/irihitech/Ursa.Avalonia
 commit: 68b7fbbc196f63ba6f724e2508e8decd621bb67b
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False

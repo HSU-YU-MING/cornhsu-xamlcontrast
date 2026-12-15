@@ -3,8 +3,8 @@
 project: maa
 repo: https://github.com/MaaAssistantArknights/MaaAssistantArknights.git
 commit: b666b84a317c603c561401ab5e5c7b12203d8271
-tool-commit: 10daaf1+dirty
-frozen: 2026-11-25
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: pair
 palette-degraded: False

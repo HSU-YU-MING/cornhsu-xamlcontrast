@@ -3,8 +3,8 @@
 project: v2rayn
 repo: https://github.com/2dust/v2rayN
 commit: 2c90ed1a9438a499aaaea0b612ffd5d705970106
-tool-commit: 0c8d214+dirty
-frozen: 2026-12-10
+tool-commit: b5ffc25
+frozen: 2026-12-16
 exit: 3
 palette-mode: none
 palette-degraded: True
