@@ -8,7 +8,7 @@
      先逐項說明每一個差異是哪個 commit 造成的，給維護者看過、同意之後才重新凍結
    - 改過 console 輸出的話，`scripts/verify-readme-sample.ps1` 也要綠（CI 會擋，但發版前先看一眼比較快；
      確認新輸出是對的之後才跑 `-Update` 重貼）
-   - 兩份 README 引用的是移動式 `@v1`、引言寫的是 1.x —— 1.x 期間發版**不必**改 README 的版號
+   - 兩份 README 引用的是移動式 `@v2`、引言寫的是 2.x —— 2.x 期間發版**不必**改 README 的版號
    - **1.1.0（第一個送匿名統計的版本）已發佈（2026-10-28）**：發版前研究倫理對「預設打開」的確認已取得、收集站
      `https://stats.cornhsu.com/` 已上線、刪除聯絡地址 `stats@cornhsu.com` 收得到信。日後要再驗正式站：
      打得開資料說明頁；對 `POST /v1/xamlcontrast` 送故意不合法的 `{}` 回 400 —— 不要拿合法資料試正式站，那一筆會混進研究資料。
@@ -29,26 +29,30 @@ git push origin v1.2.0
 git tag -f v1 v1.2.0 && git push -f origin v1
 ```
 
-## 移動式 major tag（`v1`）
+## 移動式 major tag（`v2`）
 
-GitHub Action 的使用者寫 `uses: HSU-YU-MING/cornhsu-xamlcontrast@v1`。`v1` 是一個**移動式** tag：
-每發一個 1.x 就前移到那一版，`@v1` 的使用者自動拿到 1.x 的修正，但不會跨到 2.0。
+GitHub Action 的使用者寫 `uses: HSU-YU-MING/cornhsu-xamlcontrast@v2`。`v2` 是一個**移動式** tag：
+每發一個 2.x 就前移到那一版，`@v2` 的使用者自動拿到 2.x 的修正，但不會跨到 3.0。
 
-- **1.0.0 首發**（一次性）：
+⚠ **`v1` 停在 1.11.1，不再前移，也不補發 1.x。** 留在 `@v1` 的使用者不會壞，只是不再拿到修正。
+
+- **2.0.0 首發**（一次性）：
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0     # 觸發 release.yml（守門比對 CHANGELOG 頂端 = 1.0.0）
-git tag v1 v1.0.0 && git push origin v1      # @v1 的使用者從這裡開始拿到 1.x；這個推送不觸發 release
+git tag v2.0.0 && git push origin v2.0.0     # 觸發 release.yml（守門比對 CHANGELOG 頂端 = 2.0.0）
+git tag v2 v2.0.0 && git push origin v2      # @v2 的使用者從這裡開始拿到 2.x；這個推送不觸發 release
 ```
 
-- 之後**每發一個 1.x**：`git tag -f v1 v1.x.y && git push -f origin v1`
+- 之後**每發一個 2.x**：`git tag -f v2 v2.x.y && git push -f origin v2`
 - 移動式 tag 的推送**不會**觸發 release —— `release.yml` 只認三段式 `v*.*.*` tag，這是刻意的：
   `v1` 若觸發，守門會因 tag ≠ CHANGELOG 版號而必紅一次，徒增失敗通知（Parity 發 1.0.0 與 1.1.0 時各踩一次）
-- Action 的工具版本也鎖在同一個 major：`action.yml` 在 `version` 留空時裝 `"[1.*,2.0.0)"`（最高的 1.x 穩定版；上界擋住 2.0.0 ——
-  光寫 `"1.*"` 的話，NuGet 上還沒有穩定的 1.x 時會裝到 2.0.0）。
-  所以 `v1` 停在哪一版都不會裝到 2.x 的工具
-- **下一個 major（2.0.0）**要一起改：`action.yml` 的 `"[1.*,2.0.0)"` → `"[2.*,3.0.0)"`（`ActionContractTests` 會在 CHANGELOG 頂端
-  變成 2.x 時紅燈）、兩份 README 的 `@v1` → `@v2` 與 1.x 的說明、建 `v2` tag。`v1` 停在最後一個 1.x，不再前移
+- Action 的工具版本也鎖在同一個 major：`action.yml` 在 `version` 留空時裝 `"[2.*,3.0.0)"`（最高的 2.x 穩定版；上界擋住 3.0.0 ——
+  光寫 `"2.*"` 的話，NuGet 上還沒有穩定的 2.x 時會裝到 3.0.0）。
+  所以 `v2` 停在哪一版都不會裝到 3.x 的工具
+- **下一個 major（3.0.0）**要一起改：`action.yml` 的 `"[2.*,3.0.0)"` → `"[3.*,4.0.0)"`（`ActionContractTests` 會在 CHANGELOG 頂端
+  變成 3.x 時紅燈）、兩份 README 的 `@v2` → `@v3` 與 2.x 的說明、建 `v3` tag。`v2` 停在最後一個 2.x，不再前移
+  ⚠ 2.0.0（2026-12-15）就是照這張清單做的：改了 `action.yml`、兩份 README、`SECURITY.md`、
+  `ActionContractTests` 裡寫死範圍的那一條，以及這一節
 
 ## 版本規則
 

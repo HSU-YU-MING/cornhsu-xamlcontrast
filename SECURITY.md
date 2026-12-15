@@ -117,18 +117,18 @@ didn't.
 
 | Version | Supported |
 |---|---|
-| The latest `1.x` release | ✅ |
-| `0.x` and anything older | ❌ |
+| The latest `2.x` release | ✅ |
+| `1.x` and anything older | ❌ |
 
 Fixes land on the newest release only — there are no patch branches for older versions, and no
-further 0.x releases. Upgrading to the newest `1.x` is always the fix.
+further 1.x releases. Upgrading to the newest `2.x` is always the fix.
 
-What a 1.x upgrade keeps and what it may change (the declaration and the 1.x rules are in the
-CHANGELOG's 1.0.0 entry):
+What a 2.x upgrade keeps and what it may change (the declaration and the 2.x rules are in the
+CHANGELOG's 1.0.0 entry, carried forward by 2.0.0):
 
 - **Frozen syntax** — CLI flags and exit codes, the JSON report's fields, the Action inputs, the config
   file, the baseline file format, the SARIF rule, the suppression comment and the hard audit-scope
-  rules change only by addition until 2.0. The experimental `--push` mode is not covered until the
+  rules change only by addition until 3.0. The experimental `--push` mode is not covered until the
   dashboard it talks to is publicly deployed.
 - **Audit semantics may change in a minor release** — more pairs found, different counts, a build that
   turns red. Each such release says so in the *Upgrading* note at the top of its CHANGELOG entry.
@@ -136,10 +136,11 @@ CHANGELOG's 1.0.0 entry):
   baseline is then refused (exit 2) with a note to regenerate it, rather than reporting every known pair
   as new.
 
-Coming from 0.x, work through the 1.0.0 entry's **Upgrading from 0.6.1** list first.
+Coming from 1.x, work through the 2.0.0 entry's **Upgrading** list first; coming from 0.x, the 1.0.0
+entry's **Upgrading from 0.6.1** list before that.
 
-If you reference the Action as `@v1`, you receive new 1.x releases automatically — and only 1.x: with
-`version` left empty it installs the newest 1.x tool, never 2.0. Pin `version:` to an exact release to
+If you reference the Action as `@v2`, you receive new 2.x releases automatically — and only 2.x: with
+`version` left empty it installs the newest 2.x tool, never 3.0. Pin `version:` to an exact release to
 upgrade on your own schedule.
 
 ## Supply chain
