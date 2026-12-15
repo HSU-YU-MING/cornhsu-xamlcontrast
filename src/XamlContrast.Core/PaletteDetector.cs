@@ -218,7 +218,7 @@ public static partial class PaletteDetector
     /// <summary>
     /// 稽核要走的 XAML 檔的萬用字元。<c>.axaml</c> 收進來是為了**看得見** —— 只收 <c>*.xaml</c>
     /// 的時候，一個真正的 Avalonia 專案在這支工具眼裡是「files 0」，而那句話跟「掃描根目錄
-    /// 打錯了」長得一模一樣。收進來之後它們走 <see cref="Dialect.NotOurs(XElement, string)"/>
+    /// 打錯了」長得一模一樣。收進來之後它們走 <see cref="DialectScope"/>
     /// 那條路：點名、不稽核。**憲法第 2 條要分開的兩件事裡，「工具沒看到」也包括「工具沒去找」。**
     /// </summary>
     internal static readonly string[] AuditPatterns = ["*.xaml", "*.axaml"];

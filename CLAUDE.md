@@ -1094,6 +1094,34 @@ SukiUI（219 個檔）在 1.12 底下是 **0 組配對、exit 3**，色盤連一
   `scope.Audited != Avalonia` 時回傳 `Empty`，20 個專案（17 語料 + 3 快照）逐筆一致驗過。
   非 WPF 的那一行（`audited dialect: …`）也**只在非 WPF 的跑裡印**，所以凍住的英文示範輸出照舊對得上。
 
+⚠ **根元素帶前綴的時候，根元素自己的命名空間說不出這個檔屬於哪個框架（2026-12-16 修）。**
+`DialectOfFile` 原本只讀 `r.NamespaceURI`，而
+`<controls:SamplePage xmlns="https://github.com/avaloniaui" xmlns:controls="using:…">`
+的根元素住在 `using:` 那個命名空間裡 —— 三個記號一個都不中 → 判成 WPF。現在那一行後面接
+`?? Dialect.NotOursNamespace(r.GetAttribute("xmlns"))`：**宣告的預設命名空間**才是
+「這個檔裡沒有前綴的元素屬於哪個框架」。
+
+- ⚠ **這支的災情比另外兩支小得多，而那是副檔名那一刀擋下來的**：`.axaml` 贏過命名空間，
+  所以語料裡每一個帶前綴的 Avalonia 根元素都在那一刀就被正確歸類了。實測 23 個語料專案的
+  **3173 個 `.xaml`**：宣告非 WPF 預設命名空間的 421 個，其中根元素帶前綴的只有 **2 個**
+  （`avalonia` 自己的 ControlCatalog：`ButtonsPage.xaml`、`TextBoxPage.xaml`）。
+  XamlFit（坑 188）與 XamlA11y（坑 99）沒有副檔名那一刀，同一個洞在它們身上咬得深得多 ——
+  XamlFit 有 92 個文字位置被當 WPF 量、XamlA11y 有 5 筆 finding 與 2 個退出碼。
+  **筆數小不是不修的理由**：方向是「別的框架的檔被當 WPF 稽核」。
+- ⚠ **語料的差異是 `+1 unresolved`，而「多一筆」才是對的方向**（直覺會以為修好應該變少）。
+  那兩個檔原本被判成 WPF，而這個專案稽核的方言是 Avalonia，所以它們進了 `Others` ——
+  **整個檔被排除在稽核之外**。修完它們回到稽核裡，`ButtonsPage.xaml:63` 就誠實報出一筆
+  `unknown-palette-key CatalogAccentForeground`。`nonWpfFileList` 從 10 筆變 8 筆（實跑對照過，
+  少的正是那兩個；剩下 8 筆是真的 WPF／WinUI：ControlGallery.WinUI、WinUIEmbedSample、WpfHybrid）。
+  `TextBoxPage.xaml` 是自閉合、沒有任何內容，所以它不產生差異。
+- ⚠ **順便拿掉了沒人呼叫的 `Dialect.NotOurs(XElement)`**。它的同一個檔案的註解早就寫著
+  「留著一條沒人走的路，下一個人會以為閘門在這裡（1.8 讓一條死碼上線的教訓）」—— 而它自己
+  正是那條路，還帶著同一個洞。另外兩個 `<see cref="Dialect.NotOurs(…)"/>` 指向的是 1.12 就刪掉的
+  多載，一併修掉。**真正的閘門從頭到尾只有 `DialectScope.DialectOfFile`。**
+- ⚠ **`DialectOfFile` 的第一道讀取本來沒人守**：不帶前綴的根元素兩道都會中，所以拿掉第一道
+  1655 條一條都不紅（實際變異過）。補了 `ARootWhoseOwnPrefixIsTheFrameworkNamespaceIsNamedToo`
+  守它（語料裡那種形狀 0 個，留著的理由是方向）。**兩條測試是最小對照：同一份內容，只差根元素的前綴。**
+
 ### ⚠ Avalonia 的內建色票表刻意不收（1.13 量測後的決定，不要「順手補齊」）
 
 同 MahApps 刻意沒有表。**這個決定推翻了工作清單上的原始判斷**（「最便宜的一格：缺的是 Avalonia

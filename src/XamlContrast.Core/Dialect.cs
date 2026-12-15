@@ -24,17 +24,6 @@ namespace XamlContrast.Core;
 internal static class Dialect
 {
     /// <summary>
-    /// 不是這支工具讀的方言時回傳它的名字（報告裡顯示的字樣），是 WPF 或 WinUI／UWP 時回傳 null。
-    ///
-    /// <para>⚠ <b>副檔名的那一刀不在這裡</b>，在 <see cref="DialectScope"/> 的 DialectOfFile：
-    /// <c>.axaml</c> 是 Avalonia 自己的副檔名，而副檔名**贏過**命名空間。1.12 時這裡有一個
-    /// 收 file 的多載做那件事；整個專案的方言改由 <see cref="DialectScope"/> 一次算完之後
-    /// （四個索引要跟稽核看到同一份答案），那個多載沒有呼叫者了，一併刪掉 ——
-    /// 留著一條沒人走的路，下一個人會以為閘門在這裡（1.8 讓一條死碼上線的教訓）。</para>
-    /// </summary>
-    internal static string? NotOurs(XElement root) => NotOursNamespace(root.Name.NamespaceName);
-
-    /// <summary>
     /// 同上，但只收根元素的命名空間 URI —— 給 <see cref="DialectScope"/> 用，它只讀到根元素就停，
     /// 不解析整份文件（一次執行要對整個專案做這件事，而且在四個索引之前）。
     /// ⚠ 兩條路**一定要共用這張表**：漂開的話同一個檔在「要不要稽核」與「要不要進色盤」

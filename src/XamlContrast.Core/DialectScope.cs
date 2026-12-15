@@ -35,7 +35,7 @@ namespace XamlContrast.Core;
 /// </summary>
 public sealed class DialectScope
 {
-    /// <summary>Avalonia 的方言名（<see cref="Dialect.NotOurs(System.Xml.Linq.XElement)"/> 回傳的字樣）。</summary>
+    /// <summary>Avalonia 的方言名（<see cref="Dialect.NotOursNamespace"/> 回傳的字樣）。</summary>
     public const string Avalonia = "Avalonia";
 
     /// <summary>報告裡怎麼稱呼 WPF 這一組（兩種都讀，所以是一個名字）。</summary>
@@ -110,7 +110,17 @@ public sealed class DialectScope
             using var r = XmlReader.Create(file, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
             r.MoveToContent();
             if (r.NodeType != XmlNodeType.Element) return null;
-            return Dialect.NotOursNamespace(r.NamespaceURI);
+
+            // ⚠ 根元素**自己**的命名空間不一定說得出這個檔屬於哪個框架。
+            //   <cont:BaseWindow xmlns="https://github.com/avaloniaui" xmlns:cont="clr-namespace:…">
+            //   的根元素住在 clr-namespace: 那個命名空間裡，所以三個記號一個都不中 → 判成 WPF，
+            //   整個檔照 WPF 稽核。**宣告的預設命名空間**才是「這個檔裡沒有前綴的元素屬於哪個框架」。
+            //   自訂根元素（UserControl 的子類別當基底頁面）在 Avalonia 很常見，不是邊角案例。
+            // ⚠ 這支的 .axaml 那一刀（上面）擋掉了語料裡的每一個案例，所以這個洞在 23 個語料專案的
+            //   3173 個 .xaml 裡只咬得到 2 個檔（avalonia 自己的 ControlCatalog）。XamlFit 與
+            //   XamlA11y 沒有副檔名那一刀，同一個洞在它們身上咬得深得多 —— 三支是同一個形狀的副本。
+            return Dialect.NotOursNamespace(r.NamespaceURI)
+                ?? Dialect.NotOursNamespace(r.GetAttribute("xmlns") ?? string.Empty);
         }
         catch { return null; }   // 壞檔算 WPF，讓稽核端照舊喊 parse failed
     }
