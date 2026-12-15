@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- **A XAML file whose root element carries a prefix was classified by the wrong namespace.**
+  `DialectScope.DialectOfFile` read only the root element's own namespace, so
+  `<controls:SamplePage xmlns="https://github.com/avaloniaui" xmlns:controls="using:…">`
+  matched none of the foreign-dialect markers and was classified WPF. It now falls back to the
+  **declared default namespace** — that is what says which framework the file's unprefixed
+  elements belong to.
+  ⚠ **The `.axaml` rule already caught every case in the corpus**, so the blast radius here is
+  small: of 3,173 `.xaml` files across 23 corpus projects, 421 declare a non-WPF default
+  namespace and only **2** carry a prefixed root (both in Avalonia's own ControlCatalog). The
+  sibling tools have no extension rule, so the same bug bit them much harder.
+- **Removed `Dialect.NotOurs(XElement)`, which had no callers.** Its own file warns against
+  leaving an uncalled path behind, because the next reader assumes the gate lives there — and
+  this one carried the same bug. Two `<see cref="Dialect.NotOurs(…)"/>` references pointed at
+  overloads deleted in 1.12. The gate is, and always was, `DialectScope.DialectOfFile`.
+
+### Upgrading
+- **A project can gain `unresolved` entries, and gaining them is the fix working.** A file
+  misclassified as WPF inside an Avalonia-audited project went into `Others` — meaning **the
+  whole file was excluded from the audit**. Once classified correctly it is audited, and
+  whatever it cannot resolve is now reported. Measured on Avalonia's own repo:
+  `unresolved` 974 → 975 (one `unknown-palette-key` at `ButtonsPage.xaml:63`), and
+  `nonWpfFileList` 10 → 8. **No findings changed, in either direction.**
+  ⚠ The intuition that a fix should make numbers go *down* is wrong here. The file was silent
+  because it was skipped, not because it was clean.
+
 ## 2.0.0 — 2026-12-15
 
 **Why this is a major release.** Freeze surface 9 says that by default `*.xaml` under the root is

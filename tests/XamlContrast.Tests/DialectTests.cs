@@ -48,6 +48,44 @@ public class DialectTests
         // 也不算成「解析失敗」：那會讓人去修一個沒壞的檔案
         Assert.Empty(r.ParseErrors);
     }
+    [Theory] // ⚠ 根元素帶前綴的時候，根元素自己住在 clr-namespace: 那個命名空間裡，所以
+             // NotOursNamespace 的三個記號一個都不中 → 判成 WPF，整個檔照 WPF 稽核。
+             // 宣告的預設命名空間才是「這個檔裡沒有前綴的元素屬於哪個框架」。
+             // ⚠ 兩個 InlineData 的內容逐字相同，只差根元素的前綴：差別只能是前綴造成的。
+             // ⚠ **這支的 .axaml 那一刀擋掉了語料裡的每一個案例**（副檔名贏過命名空間），
+             //   所以這個洞在 23 個語料專案的 3173 個 .xaml 裡只咬得到 **2 個檔**
+             //   （avalonia 自己的 ControlCatalog：ButtonsPage.xaml 根是 <controls:SamplePage>、
+             //   TextBoxPage.xaml 根是 <controls:SampleGalleryPage>）。
+             //   XamlFit 與 XamlA11y 沒有副檔名那一刀，所以同一個洞在它們身上咬得深得多
+             //   （XamlA11y 坑 99：5 筆 finding、2 個退出碼；XamlFit 坑 188：92 個文字位置）。
+             //   **筆數小不是不修的理由** —— 方向是「別的框架的檔被當 WPF 稽核」，也就是假警報那一邊。
+    [InlineData("<Window xmlns=\"https://github.com/avaloniaui\" xmlns:c=\"clr-namespace:A\"><StackPanel Background=\"#1A1A1A\"><TextBlock Foreground=\"#3A3A3A\" Text=\"low contrast\"/></StackPanel></Window>")]
+    [InlineData("<c:BaseWindow xmlns=\"https://github.com/avaloniaui\" xmlns:c=\"clr-namespace:A\"><StackPanel Background=\"#1A1A1A\"><TextBlock Foreground=\"#3A3A3A\" Text=\"low contrast\"/></StackPanel></c:BaseWindow>")]
+    public void TheDeclaredDefaultNamespaceNamesTheDialectWhateverPrefixTheRootCarries(string xaml)
+    {
+        var r = new Fixture().WithPalette().File("Main.xaml", xaml).Run();
+
+        Assert.Equal("Main.xaml: Avalonia", Assert.Single(r.NonWpfFiles));
+        Assert.Equal(0, r.Pairs);
+        Assert.Empty(r.Findings);
+        Assert.Empty(r.ParseErrors);
+    }
+
+    [Fact] // 另一半：根元素的**前綴**綁到框架的命名空間，而這個檔沒有宣告預設 xmlns。
+           // ⚠ 這一條不是實查逼出來的（語料裡 0 個），留著的理由是方向：少了它，這種檔會被當 WPF 稽核。
+           // ⚠ **沒有這條測試的話，DialectOfFile 的第一道讀取（根元素自己的命名空間）是沒人守的**：
+           //   不帶前綴的根元素兩道都會中，所以拿掉第一道 1655 條一條都不紅（實際變異過）。
+           //   XamlFit 與 XamlA11y 的同一條各自也補了一條，四支站在同一個位子。
+    public void ARootWhoseOwnPrefixIsTheFrameworkNamespaceIsNamedToo()
+    {
+        var r = new Fixture().WithPalette()
+            .File("Main.xaml", "<av:Window xmlns:av=\"https://github.com/avaloniaui\"><StackPanel Background=\"#1A1A1A\"><TextBlock Foreground=\"#3A3A3A\" Text=\"low contrast\"/></StackPanel></av:Window>")
+            .Run();
+
+        Assert.Equal("Main.xaml: Avalonia", Assert.Single(r.NonWpfFiles));
+        Assert.Equal(0, r.Pairs);
+        Assert.Empty(r.Findings);
+    }
 
     [Fact] // ⚠ .axaml 是 Avalonia 的慣用副檔名。只收 *.xaml 的時候，一個真正的 Avalonia 專案
            // 在這支工具眼裡是「files 0」—— 而那句話跟「你把掃描根目錄打錯了」長得一模一樣。
