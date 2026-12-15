@@ -390,10 +390,10 @@ public class ActionContractTests
 
     [Theory] // 沒給 version：裝這個 action 自己那個 major 的最新版（@v1 只跟隨 1.x —— 介面凍結的承諾）。
              // 0.x 不帶範圍，裝的是 NuGet 上最新的穩定版：下一個 major 一發佈，所有 @v1 的 workflow 就會跨過去。
-             // "[1.*,2.0.0)" 取最高的 1.x 穩定版、而且不會越過 2.0.0（NuGet 的 "[1.0.0,2.0.0)" 會取最低的 1.0.0；
-             // 光寫 "1.*"，在 NuGet 上還沒有穩定 1.x 時會裝到 2.0.0 —— 審查 1.0 B5 實測）
+             // "[2.*,3.0.0)" 取最高的 2.x 穩定版、而且不會越過 3.0.0（NuGet 的 "[2.0.0,3.0.0)" 會取最低的 2.0.0；
+             // 光寫 "2.*"，在 NuGet 上還沒有穩定 2.x 時會裝到 3.0.0 —— 審查 1.0 B5 實測）
              // 1.8.3 起裝進 $RUNNER_TEMP/xamlcontrast-tool（--tool-path），不裝成全域工具：使用者自己裝過、同一個 job 呼叫兩次都不會失敗
-    [InlineData("", "tool|install|--tool-path|$RUNNER_TEMP/xamlcontrast-tool|Cornhsu.XamlContrast|--version|[1.*,2.0.0)|\n")]
+    [InlineData("", "tool|install|--tool-path|$RUNNER_TEMP/xamlcontrast-tool|Cornhsu.XamlContrast|--version|[2.*,3.0.0)|\n")]
     [InlineData("1.0.0", "tool|install|--tool-path|$RUNNER_TEMP/xamlcontrast-tool|Cornhsu.XamlContrast|--version|1.0.0|\n")]
     public void InstallPassesTheVersionOrTheFloatingMajor(string version, string expected)
     {
@@ -418,8 +418,8 @@ public class ActionContractTests
         Assert.DoesNotContain("--global Cornhsu.XamlContrast", Step("Install XamlContrast"));
     }
 
-    [Fact] // 鎖的 major = CHANGELOG 最新發佈版的 major。發 2.0.0 時這裡會紅，提醒把 action.yml 一起改成 "[2.*,3.0.0)"。
-           // 範圍的上界要是下一個 major：審查者實測，NuGet 上還沒有穩定的 1.x 時，光寫 "1.*" 會裝到 2.0.0（審查 1.0 B5）
+    [Fact] // 鎖的 major = CHANGELOG 最新發佈版的 major。發 3.0.0 時這裡會紅，提醒把 action.yml 一起改成 "[3.*,4.0.0)"。
+           // 範圍的上界要是下一個 major：審查者實測，NuGet 上還沒有穩定的 2.x 時，光寫 "2.*" 會裝到 3.0.0（審查 1.0 B5）
     public void TheFloatingMajorIsTheLatestReleasesMajor()
     {
         var floating = Regex.Match(Step("Install XamlContrast"), @"--version ""\[(?<major>\d+)\.\*,(?<next>\d+)\.0\.0\)""");

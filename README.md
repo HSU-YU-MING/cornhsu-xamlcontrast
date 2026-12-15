@@ -20,9 +20,9 @@ xamlcontrast path/to/your/wpf/project
 ```
 
 > Requires the **.NET 10 runtime** (the analysis itself is pure XML — runs on Linux CI too).
-> **1.x freezes the syntax, not the findings.** The CLI flags, exit codes, JSON report, Action inputs,
+> **2.x freezes the syntax, not the findings.** The CLI flags, exit codes, JSON report, Action inputs,
 > config file, baseline file format, SARIF rule, suppression comment and audit scope change only by
-> addition until 2.0 ([the full list](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/CHANGELOG.md)); the experimental `--push` mode is not covered yet
+> addition until 3.0 ([the full list](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/CHANGELOG.md)); the experimental `--push` mode is not covered yet
 > ([below](#push-to-a-parity-dashboard-experimental)). What the audit *finds* can improve in a minor release —
 > counts may move and a build may turn red; each such release says so in its CHANGELOG *Upgrading*
 > note. If a release changes how baseline keys are spelled, it bumps `keyVersion` and an older baseline
@@ -564,10 +564,10 @@ jobs:
       # security-events: write    # only if you also pass `sarif: true`
     steps:
       - uses: actions/checkout@v7
-      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v1   # follows the latest 1.x
+      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2   # follows the latest 2.x
         with:
           root: src/MyApp
-          # version: 1.0.0        # optional: pin the tool exactly; empty installs the latest 1.x
+          # version: 2.0.0        # optional: pin the tool exactly; empty installs the latest 2.x
 ```
 
 > **`pull-requests: write` is what makes the PR comment work.** Without it that step gets a 403.
@@ -587,7 +587,7 @@ are warnings, and known debt in baseline mode is a notice.
 The JSON, Markdown and HTML reports are uploaded as the run's `xamlcontrast-report` artifact — open
 `xamlcontrast-report.html` from it for colour swatches of every failing pair ([HTML report](#html-report)).
 
-Inputs: `root` (required), `working-directory`, `version` (empty = the latest 1.x), `fail-on`
+Inputs: `root` (required), `working-directory`, `version` (empty = the latest 2.x), `fail-on`
 (`warn` / `fail`; empty = the config's `failOn`, else `warn`), `min-coverage` (empty = the config's
 `minCoverage`, else 50), `baseline`, `strict-palette`, `comment` (turn off the PR comment),
 `upload-report`, `sarif`, `share-stats` (default `true`; `false` sends no
@@ -631,7 +631,7 @@ xamlcontrast --push report.json --server https://dashboard.example.com  # needs 
   timeout) or an error reply. Never `1` or `3`; those are audit verdicts. `--push` together with a
   project root or any audit flag is a usage error.
 - **Experimental:** the dashboard is not publicly deployed yet, so these flags, the environment
-  variables, push-mode exit codes and the server protocol are outside the 1.x freeze and may change in
+  variables, push-mode exit codes and the server protocol are outside the 2.x freeze and may change in
   a minor release. They join the freeze once the dashboard ships.
 
 In a workflow, push after the action. The action leaves the tool on `PATH` and writes its JSON
@@ -639,7 +639,7 @@ report to `$RUNNER_TEMP/xamlcontrast-report.json` whenever the audit reaches a v
 or configuration error, exit 2):
 
 ```yaml
-      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v1
+      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2
         with:
           root: src/MyApp
       - name: Push to the dashboard (experimental)
@@ -658,11 +658,11 @@ action more than once in a job? Push after each call — the next call replaces 
 
 ## JSON output
 
-`--json report.json` writes `schemaVersion` 6 — frozen for 1.x, with the shape published as
+`--json report.json` writes `schemaVersion` 6 — frozen for 2.x, with the shape published as
 [`docs/report.schema.json`](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/docs/report.schema.json).
-Every field is always present: `null`, `[]` or `{}` when there's nothing to report. Within 1.x,
+Every field is always present: `null`, `[]` or `{}` when there's nothing to report. Within 2.x,
 fields are only added and `schemaVersion` stays 6 — **ignore fields you don't know**. Some values
-are **open sets** that a 1.x release may extend — the unresolved reasons (`unresolvedBy` keys,
+are **open sets** that a 2.x release may extend — the unresolved reasons (`unresolvedBy` keys,
 `unresolvedSites[].reason`), `paletteMode`, `summary.failOn` and `findings[].theme` — so **accept values you don't know** there too; the schema
 lists them as strings with the current values in their description.
 
@@ -782,7 +782,7 @@ background reads `ActiveBrush→On` (resource key → field). Anything else (a c
 `DependencyProperty.UnsetValue`, `Binding.DoNothing`, `null`, a property, a `FallbackValue`, text and
 background both from converters) stays `bound-or-gradient`, and the console names each converter that
 isn't fixed and why. `summary.converterPairs` counts the pairs graded this way. It is off by default
-because reading `*.cs` for this widens the audit's scope, which 1.x only does when you ask.
+because reading `*.cs` for this widens the audit's scope, which 2.x only does when you ask.
 
 **Borders and focus indicators of input controls** (opt-in, from 1.4 — WCAG 1.4.11 non-text contrast, 3:1).
 A text box whose only outline is `#3A3A3A` on a `#1A1A1A` page is 1.53:1: the text inside passes, but you can't see
@@ -804,7 +804,7 @@ rectangle graded, against the control's fill, or against the surroundings when t
 of these colours (the operating system's theme draws them), and WinUI's `VisualStateManager` states. Checked on the four
 maintainer apps and the eight public WPF projects below: no text finding changes, and the new pairs it reports below 3:1
 are base-state borders such as HandyControl's `#E0E0E0` on white (1.32:1). It is off by default because grading a new
-kind of pair widens the audit's scope, which 1.x only does when you ask.
+kind of pair widens the audit's scope, which 2.x only does when you ask.
 
 `--md report.md` writes the human-readable Markdown version — this is what the Action posts as a
 PR comment, and you can use it directly too.

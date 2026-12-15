@@ -14,8 +14,8 @@ xamlcontrast 你的專案路徑
 ```
 
 > 需要 **.NET 10 執行環境**（解析本身是純 XML —— Linux CI 也跑得動）。
-> **1.x 凍結的是語法，不是稽核結果。** CLI 旗標、退出碼、JSON 報告、Action inputs、config 檔、baseline 檔的格式、
-> SARIF 規則、壓抑註解、稽核範圍在 2.0 之前只增不改（[完整清單](CHANGELOG.md)）；實驗性的 `--push` 還不在內
+> **2.x 凍結的是語法，不是稽核結果。** CLI 旗標、退出碼、JSON 報告、Action inputs、config 檔、baseline 檔的格式、
+> SARIF 規則、壓抑註解、稽核範圍在 3.0 之前只增不改（[完整清單](CHANGELOG.md)）；實驗性的 `--push` 還不在內
 > （見下方「推送到 Parity 儀表板」）。稽核**找到什麼**可以在 minor 改進 ——
 > 計數會動、build 可能因此變紅，每一版都會寫在 CHANGELOG 的 Upgrading。baseline 鍵的寫法改變時遞增 `keyVersion`，
 > 舊的 baseline 會被拒並提示重寫。從 0.x 升級？先看 [CHANGELOG 的 1.0.0](CHANGELOG.md)，裡面列了必須改的地方。
@@ -467,10 +467,10 @@ jobs:
       # security-events: write    # 只有在同時開 `sarif: true` 時才需要
     steps:
       - uses: actions/checkout@v7
-      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v1   # 跟隨最新的 1.x
+      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2   # 跟隨最新的 2.x
         with:
           root: src/MyApp
-          # version: 1.0.0        # 選填：把工具釘在確切版本；留空裝最新的 1.x
+          # version: 2.0.0        # 選填：把工具釘在確切版本；留空裝最新的 2.x
 ```
 
 > **`pull-requests: write` 是 PR 留言能不能貼的關鍵。** 沒有它那一步會 403。
@@ -488,7 +488,7 @@ baseline 模式下的既有債是 notice。
 JSON、Markdown、HTML 三份報告會上傳成這次 run 的 `xamlcontrast-report` artifact —— 打開裡面的
 `xamlcontrast-report.html` 就看得到每一筆 fail 的色塊（見 [HTML 報告](#html-報告)）。
 
-輸入：`root`（必填）、`working-directory`、`version`（留空 = 最新的 1.x）、`fail-on`
+輸入：`root`（必填）、`working-directory`、`version`（留空 = 最新的 2.x）、`fail-on`
 （`warn`／`fail`；留空 = config 的 `failOn`，沒有就是 `warn`）、`min-coverage`（留空 = config 的
 `minCoverage`，沒有就是 50）、`baseline`、`strict-palette`、`comment`（關掉 PR 留言）、
 `upload-report`、`sarif`、`share-stats`（預設 `true`；`false` 不送[匿名使用統計](#匿名使用統計)，並在 job summary 註明）、
@@ -520,14 +520,14 @@ xamlcontrast --push report.json --server https://dashboard.example.com  # 環境
   而且不跟轉址，token 不會被轉送到別處。請用 `https`：走 `http` 時 token 是明文。
 - **退出碼**：`0` 送出，`2` 其他一切 —— 沒有 token、檔案不是 XamlContrast `schemaVersion` 6 的報告（送出前就先驗）、
   連不上伺服器（逾時 60 秒）或伺服器回錯誤。不會是 `1` 或 `3`：那是稽核的判定。`--push` 與專案根目錄或任何稽核旗標並用是用法錯誤。
-- **實驗性**：儀表板還沒公開上線，這些旗標、環境變數、push 模式的退出碼與伺服器協定不在 1.x 凍結面內，
+- **實驗性**：儀表板還沒公開上線，這些旗標、環境變數、push 模式的退出碼與伺服器協定不在 2.x 凍結面內，
   可能在 minor 改變；儀表板上線後併入凍結。
 
 在 workflow 裡接在 action 之後。action 會把工具留在 `PATH` 上，稽核得出判定時一律把 JSON 報告寫到
 `$RUNNER_TEMP/xamlcontrast-report.json`（用法或設定錯誤、exit 2 時不會寫）：
 
 ```yaml
-      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v1
+      - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2
         with:
           root: src/MyApp
       - name: Push to the dashboard (experimental)
@@ -545,9 +545,9 @@ GitHub Actions 上這一步也會在 job summary 加一行儀表板連結。`pul
 
 ## JSON 輸出
 
-`--json report.json` 產出 `schemaVersion` 6 —— 1.x 凍結，形狀發佈在
+`--json report.json` 產出 `schemaVersion` 6 —— 2.x 凍結，形狀發佈在
 [`docs/report.schema.json`](docs/report.schema.json)。每個欄位一律輸出，沒有值是 `null`、`[]` 或 `{}`。
-1.x 只會新增欄位，`schemaVersion` 維持 6 —— **不認得的欄位請略過**。有些值是 **開放集**，1.x 可能加新值 ——
+2.x 只會新增欄位，`schemaVersion` 維持 6 —— **不認得的欄位請略過**。有些值是 **開放集**，2.x 可能加新值 ——
 unresolved 的原因（`unresolvedBy` 的鍵、`unresolvedSites[].reason`）、`paletteMode`、`summary.failOn`、`findings[].theme` —— **不認得的值也要容忍**；
 schema 把它們寫成字串，目前的值列在 description。
 
@@ -642,7 +642,7 @@ unknown key 另外點名加計數(`summary.unknownKeys`,console 印前幾名)—
 只有 `get` 的屬性 —— 時，每個顏色各評一次（等於每個狀態各一組）；條件一律不評估，所以沒有猜。底寫成 `ActiveBrush→On`
 （資源鍵→欄位名）。其他寫法（算出來的值、`DependencyProperty.UnsetValue`、`Binding.DoNothing`、`null`、讀屬性、`FallbackValue`、
 字與底都來自轉換器）照舊是 `bound-or-gradient`，console 會點名每個不是固定顏色的轉換器與原因。`summary.converterPairs`
-是這樣評出來的配對數。預設關，因為為了這個去讀 `*.cs` 是擴大稽核範圍 —— 1.x 只在你要求時才這樣做。
+是這樣評出來的配對數。預設關，因為為了這個去讀 `*.cs` 是擴大稽核範圍 —— 2.x 只在你要求時才這樣做。
 
 **輸入控制項的框線與焦點指示**（要自己打開，1.4 起；WCAG 1.4.11 非文字對比，3:1）。一個輸入框唯一的外框是 `#3A3A3A`、
 放在 `#1A1A1A` 的頁面上，是 1.53:1：裡面的字過了，但看不出該在哪裡打字。打開：
@@ -659,7 +659,7 @@ unknown key 另外點名加計數(`summary.unknownKeys`,console 印前幾名)—
 `border`、`fill` 或 `focus-visual`，`summary.uiComponentPairs` 是這樣評出來的配對數。不在範圍內：按鈕（靠字就認得出來）、
 這些顏色都沒寫的控制項（作業系統的主題畫的）、WinUI 的 `VisualStateManager` 狀態。四個維護者自己的 App 與下面八個公開
 WPF 專案實跑：文字的 finding 一筆都沒變，新報出低於 3:1 的都是平常狀態的框線，例如 HandyControl 白底上的 `#E0E0E0`（1.32:1）。
-預設關，因為多評一類配對是擴大稽核範圍 —— 1.x 只在你要求時才這樣做。
+預設關，因為多評一類配對是擴大稽核範圍 —— 2.x 只在你要求時才這樣做。
 
 `--md report.md` 則產出給人讀的 Markdown（Action 用它貼 PR 留言，也可以自己拿去用）。
 

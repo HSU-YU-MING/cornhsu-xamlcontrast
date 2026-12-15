@@ -3,30 +3,65 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## [Unreleased]
+## 2.0.0 — 2026-12-15
+
+**Why this is a major release.** Freeze surface 9 says that by default `*.xaml` under the root is
+what gets audited, and that **changing what is audited by default is 2.0**. This release changes it
+in both directions: `.axaml` is audited now, and in a repository whose majority dialect is not WPF
+the WPF files are named instead of audited. Surface 9 does list `.axaml` among the minor-level
+additions — but as an *opt-in* extension, and here it is unconditional. The two precedents in this
+repository for widening the audit, `nonText.uiComponents` and `converters.constantBrushes`, both
+shipped **off by default** precisely in order to stay inside 1.x. This one is on by default, so it
+does not. Everything else in this release would have been a minor.
+
+`schemaVersion` stays **6** and `Baseline.KeyVersion` stays **2**: a major is permitted to break
+them, not required to, and nothing here breaks either (see "Unchanged on purpose").
 
 ### Upgrading
+- **Action users: change `@v1` to `@v2`.** `v1` stops at the last 1.x and is not moved again;
+  `action.yml` with an empty `version` now installs `"[2.*,3.0.0)"`. Staying on `@v1` keeps you on
+  1.11.1 forever — it does not break, it just stops receiving fixes.
+- **One dialect is audited per run, and the number of files decides which.** A repository that is
+  mostly Avalonia now has its WPF files **named and not audited**, and vice versa. A tie goes to
+  WPF. `--config`'s new `dialect` property (`"wpf"` | `"avalonia"`) overrides the count — set it
+  if your repository is mixed and you care which half is audited.
+
+  ⚠ **This is the direction that can hide a real problem**, so it is the reason the release is a
+  major rather than the ⚠ on a minor. Measured on the corpus: **v2rayN** ships both front-ends, the
+  Avalonia half wins the count, and its WPF half went from 477 unresolved sites to 3 with the
+  palette dropping from 155 keys to 0. That project still exits 3 (`pairs: 0` before and after), so
+  no green light was manufactured there — but a mixed repository whose WPF half *does* resolve
+  pairs would lose those findings while coverage stays above the floor. Nothing in the corpus has
+  that shape; `DialectTests` is what covers it.
+- **Avalonia is audited, not just named — so an Avalonia repository gains findings it never had.**
+  1.12 found those files and skipped them. Measured: SukiUI went from 0 pairs and exit 3 to 95
+  pairs, and ILSpy (which has migrated to Avalonia) from exit 3 to exit 0 with 16 pairs.
+  Write a baseline before you turn this on in CI, or your first run arrives with the whole history
+  at once.
+- **If you keep MAUI or Xamarin.Forms XAML in a repo you audit with this tool, your pair count
+  drops and your coverage changes.** Those two are still named and not audited. Regenerate your
+  baseline with `--write-baseline`; no key's spelling changed, those pairs simply no longer exist.
 - **The inline-template fix can add pairs, so `--baseline` users may see new entries.** Measured:
   zero change across the 23 corpus projects and the 3 local snapshots, so most projects will see
   nothing at all. Where it does fire, the element was previously reported as
   `no-ancestor-background` (unresolved), so a baseline can show a NEW finding **and** a paid-off
   unresolved entry for the same element — that is the same pair becoming answerable, not two
   changes. Look at each one before rewriting the baseline.
-- **A mixed project loses the findings that came from its non-WPF files.** Measured cost: **zero**
-  across all 20 projects in the regression set — the 17 public projects of `verify-corpus.ps1`
-  (every finding and unresolved site identical, WinUI Gallery included, which is the evidence that
-  WinUI is not being misclassified) and the three real-app snapshots of `verify-baselines.ps1`
-  (object fingerprints unchanged too). None of the 20 has a non-WPF `.xaml` file.
+- **A mixed project loses the findings that came from its non-WPF `.xaml` files**, which is a
+  separate mechanism from the dialect count above: it is the content judgement 1.12 added for a
+  file whose extension is `.xaml` but whose root namespace is not WPF or WinUI/UWP.
 
-  ⚠ So the corpus proves nothing about this path, and "the corpus did not move" is exactly the
-  signal that misled a 1.8 change into shipping dead code. `DialectTests` covers it directly:
-  three dialects named and not audited, WPF still audited, WinUI still audited (it shares WPF's
-  default namespace, so misclassifying it would make whole files vanish from the audit — the one
-  real risk in this rule, and it errs toward falsely reporting health), and a mixed project auditing
-  the WPF half while naming the rest.
-- **If you keep Avalonia or MAUI XAML in a repo you audit with this tool, your pair count drops and
-  your coverage changes.** Regenerate your baseline with `--write-baseline`. `Baseline.KeyVersion`
-  stays 2: no key's spelling changed, those pairs simply no longer exist.
+  ⚠ **The "measured cost: zero" this entry used to claim was measured against a corpus that could
+  not see the change.** `verify-corpus.ps1`'s sparse checkout still fetched `*.xaml` only, so the
+  clones held no `.axaml` at all; the pattern list had been out of step since 1.12. After it was
+  fixed, three corpus entries moved (ILSpy, v2rayN, HandyControl — all three verified by hand).
+  For this mechanism specifically — a `.xaml` file with a non-WPF root namespace — the corpus still
+  has **no instance**, so the cost really is unmeasured rather than zero, and "the corpus did not
+  move" is exactly the signal that misled a 1.8 change into shipping dead code. `DialectTests`
+  covers it directly: three dialects named and not audited, WPF still audited, WinUI still audited
+  (it shares WPF's default namespace, so misclassifying it would make whole files vanish from the
+  audit — the one real risk in this rule, and it errs toward falsely reporting health), and a mixed
+  project auditing the WPF half while naming the rest.
 
 ### Added
 - **The screen entry reads `controls[id].textContrast` from the scenario list** (upstream

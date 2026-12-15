@@ -167,12 +167,14 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
     破壞性改變才遞增，而且只在 major。⚠ 0.x 是「形狀變了就遞增」，1.x 不是。
   - **稽核語意的改進（計數會動）是 minor，不是 patch**，CHANGELOG 開頭要有 Upgrading 說明實測影響；
     baseline 的鍵會動的話要明講、叫使用者重跑 `--write-baseline`。
-  - README 兩份引用移動式 `@v1`，1.x 發版**不必**改 README 的版號。每發一個 1.x 把 `v1` 前移
-    （`git tag -f v1 v1.x.y && git push -f origin v1`，見 `RELEASING.md`）；`release.yml` 只認三段式 tag，
-    前移 `v1` 不會觸發發版。
-  - `action.yml` 在 `version` 留空時裝 `"[1.*,2.0.0)"`（上界不能省：光寫 `"1.*"`，NuGet 上沒有穩定 1.x 時會裝到 2.0.0）。
-    發 2.0.0 時要改成 `"[2.*,3.0.0)"`
-    （`ActionContractTests.TheFloatingMajorIsTheLatestReleasesMajor` 會在 CHANGELOG 頂端變成 2.x 時紅）。
+  - README 兩份引用移動式 `@v2`，2.x 發版**不必**改 README 的版號。每發一個 2.x 把 `v2` 前移
+    （`git tag -f v2 v2.x.y && git push -f origin v2`，見 `RELEASING.md`）；`release.yml` 只認三段式 tag，
+    前移 `v2` 不會觸發發版。⚠ **`v1` 停在 1.11.1，不再前移、不補發 1.x**（2.0.0 起）。
+  - `action.yml` 在 `version` 留空時裝 `"[2.*,3.0.0)"`（上界不能省：光寫 `"2.*"`，NuGet 上沒有穩定 2.x 時會裝到 3.0.0）。
+    發 3.0.0 時要改成 `"[3.*,4.0.0)"`
+    （`ActionContractTests.TheFloatingMajorIsTheLatestReleasesMajor` 會在 CHANGELOG 頂端變成 3.x 時紅）。
+    ⚠ 那一條是自己對帳的（讀 CHANGELOG 的 major 跟 action.yml 比），所以升 major 時**不會**紅；
+    真正會紅的是 `InstallPassesTheVersionOrTheFloatingMajor`，它把範圍寫死在 `InlineData` 裡。2.0.0 實際踩過。
   - `release.yml` 會核對 CHANGELOG 最上面的版號 = tag，不一致不發。
 - `release.yml` 的 `NuGet/login` **已釘 commit SHA**
   （`8d196754b4036150537f80ac539e15c2f1028841` = v1.2.0），2026-08-25 的安全硬化，
