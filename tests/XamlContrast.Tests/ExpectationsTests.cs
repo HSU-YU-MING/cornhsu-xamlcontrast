@@ -25,6 +25,10 @@ public class ExpectationsTests
          "requiredRules":{"XamlContrast":["text-contrast"],"XamlFit":["text-fits"]}}
         """;
 
+    /// <summary>一份只替 <c>save</c> 宣告 <c>textContrast</c> 的清單。</summary>
+    private static string ListWith(string value) =>
+        "{\"scenario\":\"s\",\"controls\":{\"save\":{\"textContrast\":\"" + value + "\"}}}";
+
     private static Expectations Read(string json) =>
         Expectations.Read(new MemoryStream(Encoding.UTF8.GetBytes(json)), "list.json");
 
@@ -133,5 +137,101 @@ public class ExpectationsTests
             Assert.Equal(list.Scenario, screen.Combination.Scenario);
             Assert.Empty(list.MissingFrom(screen.Controls.Select(c => c.Id)));
         }
+    }
+
+    // ── controls[id].textContrast（上游 2026-12-15 定的）──
+
+    /// <summary>
+    /// **缺檔、缺控制項、缺欄位三種都回 <c>required</c>。** 漏掉任何一層都不會放鬆閘門，
+    /// 而那是這個預設值唯一的理由 —— 往寬鬆那邊錯才是這個工具唯一不能做的事。
+    /// </summary>
+    [Fact]
+    public void EveryWayOfNotSayingAnythingMeansRequired()
+    {
+        // 整份清單沒有 controls 那一段
+        Assert.Equal(TextContrast.Required, Read(Full).PolicyFor("save"));
+        // 有 controls，但沒有這個控制項
+        Assert.Equal(TextContrast.Required,
+            Read("""{"scenario":"s","controls":{"other":{"textContrast":"exempt-decorative"}}}""").PolicyFor("save"));
+        // 有這個控制項，但沒有 textContrast 那一格
+        Assert.Equal(TextContrast.Required,
+            Read("""{"scenario":"s","controls":{"save":{"ellipsisAllowed":true}}}""").PolicyFor("save"));
+        // 明寫 required 也是 required
+        Assert.Equal(TextContrast.Required,
+            Read("""{"scenario":"s","controls":{"save":{"textContrast":"required"}}}""").PolicyFor("save"));
+    }
+
+    /// <summary>五個值都讀得出來，而且拼法跟上游綱要逐字相同。</summary>
+    [Theory]
+    [InlineData("required", TextContrast.Required)]
+    [InlineData("non-text", TextContrast.NonText)]
+    [InlineData("exempt-inactive", TextContrast.ExemptInactive)]
+    [InlineData("exempt-decorative", TextContrast.ExemptDecorative)]
+    [InlineData("exempt-logotype", TextContrast.ExemptLogotype)]
+    public void EveryValueTheSchemaAllowsIsRead(string value, TextContrast expected)
+    {
+        var list = Read(ListWith(value));
+        Assert.Equal(expected, list.PolicyFor("save"));
+    }
+
+    /// <summary>
+    /// ⚠ **認不得的值是輸入錯誤（exit 2），不是「當成沒寫」。**
+    ///
+    /// 往嚴格那邊錯在這裡**不是**沒事：審查者核准的豁免被安靜丟掉、閘門照樣開火 =
+    /// 一個關不掉的假警報，而那種閘門會被關掉（憲法第 4 條）。而且打錯一個字就退回最嚴的門檻，
+    /// 使用者沒有任何線索知道發生了什麼 —— 報告上那一筆 fail 看起來跟真的一模一樣。
+    /// </summary>
+    [Theory]
+    [InlineData("exempt")]            // 三種 exempt 刻意不收斂成一個，所以這個也不認
+    [InlineData("exempt-brand")]      // 近似但不存在
+    [InlineData("Required")]          // 大小寫
+    [InlineData("non text")]          // 少了連字號
+    [InlineData("")]
+    public void AValueThisVersionDoesNotKnowIsAnInputError(string value)
+    {
+        var json = ListWith(value);
+        var error = Assert.Throws<InvalidDataException>(() => Read(json));
+        Assert.Contains("textContrast", error.Message, StringComparison.Ordinal);
+        // 訊息要列出這個版本認得哪些 —— 「不認得」自己是一句沒有內容的話
+        Assert.Contains("exempt-logotype", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>非字串（寫成布林、數字、物件）也是輸入錯誤。</summary>
+    [Fact]
+    public void ANonStringPolicyIsAnInputError() =>
+        Assert.Throws<InvalidDataException>(() =>
+            Read("""{"scenario":"s","controls":{"save":{"textContrast":true}}}"""));
+
+    /// <summary>
+    /// ⚠ **別支工具的鍵刻意不碰，連「不認得的鍵」都不檢查** —— 同 <c>requiredRules</c> 的理由：
+    /// 一張表四支共用，讀不懂就拒收的話，XamlFit 加一個新的政策鍵就讓這支整個不跑了。
+    ///
+    /// ⚠ 代價是**「政策鍵打錯字」在這支工具裡看不見**（當成沒寫 → required，往嚴格那邊錯）。
+    /// 擋它的是上游的 <c>scripts/scenario.mjs</c>（它認得全部四支的鍵，所以分得出打錯字與別支的鍵），
+    /// 上游的 <c>tests/run.sh</c> 有一條專門釘這件事。**不要在這裡複製一份鍵的白名單。**
+    /// </summary>
+    [Fact]
+    public void AnotherToolsPolicyKeysAreLeftAlone()
+    {
+        var list = Read("""
+            {"scenario":"s","controls":{"save":{"ellipsisAllowed":true,"singleLine":false,
+             "textContrast":"non-text","somethingThisVersionHasNeverHeardOf":42}}}
+            """);
+        Assert.Equal(TextContrast.NonText, list.PolicyFor("save"));
+    }
+
+    /// <summary>
+    /// 清單宣告了政策、這次紀錄裡卻沒有那個控制項 —— **不是錯誤**（一張清單涵蓋多份紀錄是正常的），
+    /// 但要說得出來：一條沒人用到的豁免，等於一條 review 的時候沒有人會注意到它該不該移除的豁免。
+    /// </summary>
+    [Fact]
+    public void APolicyForAControlThatIsNotHereIsReported()
+    {
+        var list = Read("""
+            {"scenario":"s","controls":{"save":{"textContrast":"non-text"},
+             "gone":{"textContrast":"exempt-logotype"}}}
+            """);
+        Assert.Equal(["gone"], list.PoliciesNotInRecording(["save", "cancel"]));
+        Assert.Empty(list.PoliciesNotInRecording(["save", "gone"]));
     }
 }

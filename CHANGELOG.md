@@ -5,6 +5,43 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
 ## [Unreleased]
 
+### Added
+- **The screen entry reads `controls[id].textContrast` from the scenario list** (upstream
+  [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19) defined the
+  field; this release is what makes it do anything here). `required` (the default) grades against
+  the text thresholds; `non-text` uses the fixed 3:1 of WCAG 1.4.11 and does **not** follow
+  `--config` thresholds; `exempt-inactive`, `exempt-decorative` and `exempt-logotype` set no
+  threshold at all.
+
+  The entry needs the field because it only ever sees **pixels and a control id**: it cannot tell an
+  icon font from text, cannot see a disabled-state trigger, and cannot see a suppression comment, so
+  none of the three exemptions the static entry honours can be expressed here. Measured by
+  `verify-baselines.ps1` on two real apps, the disabled-state trigger alone exempts 37 and 20 pairs;
+  through this entry every one of them would be a hard fail.
+
+  Three parts of the behaviour are deliberate:
+  - **A missing file, a missing control and a missing field all mean `required`.** Missing any layer
+    never relaxes the gate.
+  - **A value this version does not know is exit 2**, not "treated as unset". Silently dropping an
+    exemption a reviewer approved leaves the gate firing with no way to turn it off, and a gate like
+    that gets switched off. The message lists what this version does know.
+  - **Exempt pairs are still counted as graded and still printed** (`policy:` line, and a `policy
+    <slug>` note on the row). PR review is the only thing enforcing this field, so an exemption
+    nobody sees is an exemption nobody reviews. The three exempt values are kept apart for the same
+    reason: they call for the same action but carry different credibility.
+
+  A control that the list declares a policy for and the recording does not contain gets an `info:`
+  line -- not an error, since one list covers several recordings, but an unused exemption is an
+  exemption nobody will notice is stale.
+
+  **The static entry is untouched** (23 corpus projects and 3 local snapshots identical, counts and
+  object fingerprints both), and **the frozen console samples did not move either** -- upstream's
+  shared sample declares `"required"`, the default, so the new line never prints there. That is not
+  an upstream mistake: a shared sample should not demonstrate one tool's new field at a non-default
+  value. So neither the samples nor the corpus prove this path runs; six mutations do (unknown value
+  accepted, `non-text` following config, the policy branch disabled, exempt given 3:1, two
+  default-to-lenient mutations), plus one on the CLI wiring that only `CliExitDecisionTests` catches.
+
 ### Changed
 - **The shared screen format moved, so the copies here moved with it** (upstream
   [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19)).

@@ -300,6 +300,44 @@ measured and coverage **goes up** -- measured on the sample above, 50.0% to 66.7
 recording can look better by that metric. If the list names no required controls at all, the first
 line of the report says so, so you can see that nothing is checking.
 
+The same list is where you declare **which contrast requirement a control's text is under**, with
+`controls.<id>.textContrast`:
+
+```json
+{
+  "scenario": "preferences",
+  "requiredControls": ["save", "cancel"],
+  "controls": {
+    "statusIcon": { "textContrast": "non-text" },
+    "wordmark":   { "textContrast": "exempt-logotype" }
+  }
+}
+```
+
+`required` (the default) grades against the text thresholds. `non-text` uses the fixed 3:1 of WCAG
+1.4.11 and does **not** follow `--config` thresholds. `exempt-inactive`, `exempt-decorative` and
+`exempt-logotype` set no threshold at all.
+
+This entry needs the field because it only ever sees **pixels and a control id**: it cannot tell an
+icon font from text, cannot see a disabled-state trigger, and cannot see a suppression comment --
+so none of the three exemptions the static entry honours can be expressed here. Measured on two real
+apps, the disabled-state trigger alone exempts 37 and 20 pairs; through this entry every one of them
+would be a hard fail.
+
+Three things follow from that, and each one is deliberate:
+
+- **A missing file, a missing control and a missing field all mean `required`.** Missing any layer
+  never relaxes the gate.
+- **A value this version does not know is exit 2**, not "treated as unset". Silently dropping an
+  exemption a reviewer approved leaves the gate firing with no way to turn it off, and a gate like
+  that gets switched off.
+- **Exempt pairs are still counted and still printed.** PR review is the only thing enforcing this
+  field, so an exemption nobody sees is an exemption nobody reviews. The three exempt values are
+  kept apart for the same reason: they call for the same action but carry different credibility.
+
+The field is **rejected** in the screen data itself. Let an exporter declare its own exemptions and
+the thing being measured decides whether it passes.
+
 ### What is graded, and what is not
 
 Only a `colourMeasurement` section whose `state` is `measured` is graded — it carries `composited: true`

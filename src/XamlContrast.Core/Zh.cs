@@ -156,6 +156,9 @@ public static class Zh
         ("scenario @: @ required control(s) present in every recording", "情境 @：@ 個必要控制項每一份紀錄都有"),
         ("screen @: @ theme(s) measured (@)", "畫面 @：量到 @ 個主題（@）"),
         ("measured: @ pair(s) graded, @ not graded", "量測：@ 組配對評得出來，@ 組沒有"),
+        // ⚠ 政策的那幾個代號（non-text、exempt-inactive…）刻意不翻：它們跟上游情境清單裡的值
+        //    逐字相同，翻了就貼不回去改了。括號裡那一段整個是代號＋數字，所以也在洞裡。
+        ("policy: @ pair(s) graded under a declared policy from @ (@)", "政策：@ 組配對照 @ 宣告的政策評（@）"),
         ("  not graded:", "  沒有評分："),
         ("coverage: @% of the controls were graded (@ of @)", "覆蓋率：@% 的控制項評得出來（@／@）"),
         ("  hint: @ of them are 'unknown-palette-key' — this project uses\n        @'s keys directly, and those brushes are defined inside the NuGet\n        package, not here — so there is nothing for static analysis to read, and\n        rootBackground won't recover them (it only supplies the window background).\n        The honest options are to declare the keys you care about in your own theme files\n        (which is what most apps on these libraries already do), or to accept that this\n        project isn't statically auditable yet — exit 3 says exactly that, and it is not a pass.",

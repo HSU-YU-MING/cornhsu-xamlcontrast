@@ -30,6 +30,40 @@ namespace XamlContrast.Core.Measured;
 /// 值要是 exit 2）。在那之前這支只讀 <c>scenario</c> 與 <c>requiredControls</c>。
 /// ⚠ 拿別人的欄位硬掰一個對比政策出來，比不讀糟 —— 這一條沒變。
 /// </summary>
+/// <summary>
+/// 情境清單替一個控制項宣告的對比要求（<c>controls[id].textContrast</c>，上游 2026-12-15 定的）。
+///
+/// 為什麼量測入口需要它：這個入口只拿得到**像素與一個控制項 id**，所以靜態入口認得的三種豁免
+/// 在這裡一格都寫不出來 —— 分不出圖示字型與文字（看不到字型）、看不到停用態觸發器
+/// （<c>controlState</c> 是整個畫面的）、也看不到壓抑註解（看不到原始碼）。
+/// 量過：兩個真 App 光靠停用態觸發器豁免的就有 37（kindling）與 20（quillnest）組，
+/// 走這個入口每一組都會變成硬 fail。
+///
+/// ⚠ **三種 exempt 刻意不收斂成一個。** 該做的事一樣（不設門檻），**可信度不一樣** ——
+/// 商標字樣寫 <c>exempt-logotype</c> 講得通，按鈕文字寫 <c>exempt-decorative</c> 就該在
+/// PR review 被擋下來，而 **review 是這整件事唯一的執行機制**。
+///
+/// ⚠ **這一格在畫面資料裡是被擋掉的**（綱要寫 <c>false</c>）：政策進得了執行資料，
+/// 匯出端自己就能關掉守門。
+/// </summary>
+public enum TextContrast
+{
+    /// <summary>照一般的對比要求評（預設，也是三種「沒寫」的答案）。</summary>
+    Required,
+
+    /// <summary>非文字（圖示、狀態指示）：門檻固定 3:1（WCAG 1.4.11），**不跟 config 的 thresholds 走**。</summary>
+    NonText,
+
+    /// <summary>停用態：WCAG 1.4.3 明文豁免。</summary>
+    ExemptInactive,
+
+    /// <summary>純裝飾、不傳達資訊。</summary>
+    ExemptDecorative,
+
+    /// <summary>商標／標誌字樣：WCAG 1.4.3 明文豁免。</summary>
+    ExemptLogotype,
+}
+
 public sealed class Expectations
 {
     /// <summary>這支工具在 <c>requiredRules</c> 裡的名字。</summary>
@@ -49,6 +83,31 @@ public sealed class Expectations
 
     /// <summary>清單裡沒有有效的 <c>requiredControls</c> —— 等於沒有東西在擋「少交控制項」。</summary>
     public required bool NamesNoRequiredControls { get; init; }
+
+    /// <summary>
+    /// 每個控制項宣告的對比政策（<c>controls[id].textContrast</c>）。沒寫的控制項不在這張表裡。
+    /// ⚠ 不要直接索引它 —— 用 <see cref="PolicyFor"/>，那裡才有「三種沒寫都回 Required」那條規則。
+    /// </summary>
+    public required IReadOnlyDictionary<string, TextContrast> ControlPolicies { get; init; }
+
+    /// <summary>
+    /// 清單宣告了政策、但這次紀錄裡沒有的控制項 id（有序）。
+    /// ⚠ 這**不是錯誤**（清單涵蓋多份紀錄是正常的），但要說得出來：一條沒人用到的豁免，
+    /// 等於一條沒有人在 review 的時候會注意到它該不該移除的豁免。
+    /// </summary>
+    public IReadOnlyList<string> PoliciesNotInRecording(IEnumerable<string> recorded)
+    {
+        var seen = new HashSet<string>(recorded, StringComparer.Ordinal);
+        return ControlPolicies.Keys.Where(id => !seen.Contains(id))
+            .OrderBy(id => id, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// 這個控制項的對比政策。**缺檔、缺控制項、缺欄位三種都回 <see cref="TextContrast.Required"/>** ——
+    /// 漏掉任何一層都不會放鬆閘門，而那是這個預設值唯一的理由。
+    /// </summary>
+    public TextContrast PolicyFor(string controlId) =>
+        ControlPolicies.TryGetValue(controlId, out var p) ? p : TextContrast.Required;
 
     /// <summary>讀一份情境清單。</summary>
     public static Expectations Read(Stream input, string path)
@@ -70,7 +129,11 @@ public sealed class Expectations
         // ⚠ 缺這一段不是輸入錯誤 —— 上游沒有綱要，也沒宣告它必填，拒收等於拒收合法的清單。
         //   但它缺著就沒有東西在擋「匯出端少交一個控制項」，所以要能說出這件事（見呼叫端）。
         var hasRequired = root.TryGetProperty("requiredControls", out var required);
-        var controls = hasRequired ? ReadStrings(required, $"{path}: requiredControls") : [];
+        var requiredIds = hasRequired ? ReadStrings(required, $"{path}: requiredControls") : [];
+
+        var policies = root.TryGetProperty("controls", out var controls)
+            ? ReadPolicies(controls, path)
+            : [];
 
         var rules = root.TryGetProperty("requiredRules", out var byTool)
             ? ReadToolRules(byTool, path)
@@ -79,9 +142,10 @@ public sealed class Expectations
         return new Expectations
         {
             Scenario = name,
-            RequiredControls = controls,
+            RequiredControls = requiredIds,
             RequiredRules = rules,
-            NamesNoRequiredControls = !hasRequired || controls.Count == 0,
+            ControlPolicies = policies,
+            NamesNoRequiredControls = !hasRequired || requiredIds.Count == 0,
         };
     }
 
@@ -110,6 +174,47 @@ public sealed class Expectations
             list.Add(id);
         }
         return list;
+    }
+
+    private static Dictionary<string, TextContrast> ReadPolicies(JsonElement controls, string path)
+    {
+        if (controls.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"{path}: controls must be a JSON object");
+
+        var policies = new Dictionary<string, TextContrast>(StringComparer.Ordinal);
+        foreach (var control in controls.EnumerateObject())
+        {
+            if (control.Value.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException($"{path}: controls.{control.Name} must be a JSON object");
+
+            // ⚠ 這個控制項的政策物件裡**別的鍵一律不碰**（`ellipsisAllowed`、`singleLine` 是 XamlFit 的）。
+            //   同 ReadToolRules 的理由：讀不懂就拒收會讓四支共用一張表變成不可能。
+            //   ⚠ 所以「政策鍵打錯字」在這裡是**看不見**的（會被當成沒寫 → Required，往嚴格那邊錯）。
+            //      擋它的是上游的 `scripts/scenario.mjs`（它認得全部四支的鍵，所以它分得出打錯字與別支的鍵），
+            //      而上游的 tests/run.sh 有一條專門釘這件事。**不要在這裡複製一份鍵的白名單** ——
+            //      那份名單會在這支工具不知道別支加了新鍵的時候，把合法的清單判成輸入錯誤。
+            if (!control.Value.TryGetProperty("textContrast", out var value)) continue;
+
+            if (value.ValueKind != JsonValueKind.String)
+                throw new InvalidDataException(
+                    $"{path}: controls.{control.Name}.textContrast must be a string");
+
+            // ⚠ 認不得的值是 exit 2，不是「當成沒寫」。往嚴格那邊錯在這裡**不是**沒事：
+            //   審查者核准的豁免被安靜丟掉、閘門照樣開火 = 關不掉的假警報，而那種閘門會被關掉
+            //   （憲法第 4 條）。而且打錯一個字就退回最嚴的門檻，使用者沒有任何線索知道發生了什麼。
+            policies[control.Name] = value.GetString() switch
+            {
+                "required" => TextContrast.Required,
+                "non-text" => TextContrast.NonText,
+                "exempt-inactive" => TextContrast.ExemptInactive,
+                "exempt-decorative" => TextContrast.ExemptDecorative,
+                "exempt-logotype" => TextContrast.ExemptLogotype,
+                var other => throw new InvalidDataException(
+                    $"{path}: controls.{control.Name}.textContrast is '{other}', which this version does not know" +
+                    " (required, non-text, exempt-inactive, exempt-decorative, exempt-logotype)"),
+            };
+        }
+        return policies;
     }
 
     private static List<string> ReadToolRules(JsonElement byTool, string path)

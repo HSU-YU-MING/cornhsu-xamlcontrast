@@ -97,7 +97,16 @@ internal static class Measured
             return 3;
         }
 
-        var result = MeasuredAudit.Run(screens, config, gateWarn);
+        // ⚠ 清單宣告了政策、但這次紀錄裡沒有那個控制項 —— 不是錯誤（一張清單涵蓋多份紀錄是正常的），
+        //   但要說出來：一條沒人用到的豁免，等於一條 review 的時候沒有人會注意到它該不該移除的豁免。
+        var stale = list.PoliciesNotInRecording(screens.SelectMany(s => s.Controls).Select(c => c.Id));
+        if (stale.Count > 0)
+            Say($"info: {Report.ConsoleSafe(expectationsPath)} declares a contrast policy for " +
+                $"{stale.Count} control(s) that this recording does not contain: " +
+                string.Join(", ", stale.Take(6).Select(Report.ConsoleSafe)) +
+                $"{(stale.Count > 6 ? ", …" : "")} -- those declarations did nothing here");
+
+        var result = MeasuredAudit.Run(screens, config, gateWarn, list.PolicyFor);
         Print(result, list, showOk, L);
         return Decide(result, minCoverage, gateWarn);
     }
@@ -141,6 +150,15 @@ internal static class Measured
 
         Console.WriteLine(L.Note($"measured: {result.Graded} pair(s) graded, {result.Gaps} not graded"));
 
+        // ⚠ 非預設政策一律印出來，即使一筆都沒擋到。版本控制裡的豁免沒有被看見，等於沒有人在
+        //   review 的時候會注意到它 —— 而 review 是這整件事唯一的執行機制（上游定這個欄位時的理由）。
+        //   「更乾淨的報告」不是改進：把沒看過的東西藏起來的報告是更糟的報告。
+        if (result.PolicyApplied > 0)
+            Console.WriteLine(L.Note($"policy: {result.PolicyApplied} pair(s) graded under a declared policy " +
+                $"from {Report.ConsoleSafe(list.Scenario)} (" +
+                string.Join(", ", result.PoliciesBy.OrderBy(e => e.Key.ToString(), StringComparer.Ordinal)
+                    .Select(e => $"{PolicySlug(e.Key)} {e.Value}")) + ")"));
+
         foreach (var pair in result.Pairs
             .Where(p => showOk || p.Category is Category.Fail or Category.Warn)
             .OrderBy(p => p.Worst))
@@ -157,7 +175,10 @@ internal static class Measured
                 $"  {label} {Report.ConsoleSafe(pair.ControlId)}  {pair.Worst:F2}:1 (needs {pair.Need:F1})  " +
                 $"{pair.Colors.Fg} on {pair.Colors.Bg}  [{Report.ConsoleSafe(pair.WorstTheme)}]" +
                 $"{(pair.OneThemeOnly ? "  one theme only" : "")}" +
-                $"{(pair.SizeMeasured ? "" : "  font size not measured")}"));
+                $"{(pair.Policy == TextContrast.Required ? "" : "  policy " + PolicySlug(pair.Policy))}"
+                // ⚠ 政策非預設時不印這一句：non-text 的門檻固定、exempt 根本沒門檻，字級在那裡
+                //    跟結論無關 —— 印出來會讓人以為那一筆有一個因為字級而來的不確定，而那是假的。
+                + $"{(pair.SizeMeasured || pair.Policy != TextContrast.Required ? "" : "  font size not measured")}"));
         }
 
         if (result.Gaps == 0) return;
@@ -172,6 +193,16 @@ internal static class Measured
             $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Graded} of {result.Graded + result.Gaps})")));
     }
 
+    /// <summary>報告裡的政策標籤。跟上游情境清單綱要裡的值逐字相同 —— 兩邊寫法不一樣的話，
+    /// 讀報告的人沒辦法把它貼回清單裡去改。</summary>
+    internal static string PolicySlug(TextContrast policy) => policy switch
+    {
+        TextContrast.NonText => "non-text",
+        TextContrast.ExemptInactive => "exempt-inactive",
+        TextContrast.ExemptDecorative => "exempt-decorative",
+        TextContrast.ExemptLogotype => "exempt-logotype",
+        _ => "required",
+    };
     /// <summary>報告裡的原因標籤。開放集（同靜態入口的 unresolved 原因）—— 消費端要忽略不認得的值。</summary>
     internal static string Slug(MeasuredGap reason) => reason switch
     {

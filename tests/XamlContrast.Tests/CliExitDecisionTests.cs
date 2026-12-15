@@ -432,4 +432,84 @@ public class CliExitDecisionTests
         Assert.True(r.Exit == 2, r.ToString());
         Assert.Contains("could not read the screen data", r.Out);
     }
+
+    /// <summary>
+    /// 情境清單宣告的對比政策，**真的接到 CLI 上了**（<c>controls[id].textContrast</c>，1.14）。
+    ///
+    /// ⚠ **這一條守的是接線，而單元測試守不到它。** <c>MeasuredColourTests</c> 全部直接呼叫
+    /// <see cref="MeasuredAudit.Run"/> 並自己傳政策，所以「CLI 忘了把 <c>list.PolicyFor</c> 傳下去」
+    /// 在那邊一條都不會紅 —— **實際變異過**：把呼叫點換成「一律 required」，
+    /// <c>MeasuredColourTests</c> 與 <c>ExpectationsTests</c> 的 68 條**全綠**，只有這一條紅。
+    ///
+    /// ⚠ **凍結的示範輸出也守不到它**：上游那份樣本宣告的是 <c>"required"</c>（預設值），
+    /// 所以那一行根本不印。這不是上游寫錯 —— 共用樣本不該替某一支工具的新欄位示範非預設值
+    /// （四支都抄同一份）。代價是這條路在示範輸出裡看不到，所以要有這一條。
+    /// </summary>
+    [Fact]
+    public void TheScenarioListsContrastPolicyReachesTheGrader()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+        var screen = Repo.PathOf("samples/shared-screens/colours-measured.json");
+
+        // 樣本裡 cancel 是 #9A9A9A 疊白底 ≈ 2.81，一般文字與大字級兩個門檻都擋得下 -> 確定的 fail
+        var plain = Path.Combine(fx.Root, "plain.json");
+        File.WriteAllText(plain, "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]}");
+        var before = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", plain);
+        Assert.True(before.Exit == 1, before.ToString());
+        Assert.Contains("cancel", before.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("policy:", before.Out, StringComparison.Ordinal);
+
+        // 同一份紀錄，清單把 cancel 宣告成商標字樣 -> 不設門檻 -> exit 0
+        var exempt = Path.Combine(fx.Root, "exempt.json");
+        File.WriteAllText(exempt, "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]," +
+            "\"controls\":{\"cancel\":{\"textContrast\":\"exempt-logotype\"}}}");
+        var after = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", exempt);
+        Assert.True(after.Exit == 0, after.ToString());
+        // ⚠ 豁免掉了也**一定要印出來**：看不見的豁免等於沒有人在 review 的時候會注意到它，
+        //    而 PR review 是這整件事唯一的執行機制。
+        Assert.Contains("policy: 1 pair(s) graded under a declared policy", after.Out, StringComparison.Ordinal);
+        Assert.Contains("exempt-logotype 1", after.Out, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// 清單裡的政策值這個版本不認得 = **exit 2**（輸入檔錯誤），而且訊息要列出認得哪些。
+    /// ⚠ 不是「當成沒寫」：審查者核准的豁免被安靜丟掉、閘門照樣開火 = 關不掉的假警報。
+    /// </summary>
+    [Fact]
+    public void APolicyValueThisVersionDoesNotKnowIsExitTwo()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+        var list = Path.Combine(fx.Root, "typo.json");
+        File.WriteAllText(list, "{\"scenario\":\"preferences\"," +
+            "\"controls\":{\"cancel\":{\"textContrast\":\"exempt-brand\"}}}");
+
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", fingerprint, "--expectations", list);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("exempt-brand", r.Out, StringComparison.Ordinal);
+        Assert.Contains("exempt-logotype", r.Out, StringComparison.Ordinal);   // 認得哪些要說出來
+    }
+
+    /// <summary>
+    /// 清單宣告了政策、這次紀錄裡沒有那個控制項 —— 報一行 info，**不是錯誤**。
+    /// 一張清單涵蓋多份紀錄是正常的，但一條沒人用到的豁免，等於一條 review 的時候沒有人會
+    /// 注意到它該不該移除的豁免。
+    /// </summary>
+    [Fact]
+    public void APolicyForAControlTheRecordingDoesNotHaveIsSaidOutLoud()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+        var list = Path.Combine(fx.Root, "stale.json");
+        File.WriteAllText(list, "{\"scenario\":\"preferences\"," +
+            "\"controls\":{\"gone\":{\"textContrast\":\"exempt-decorative\"}}}");
+
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", fingerprint, "--expectations", list);
+        Assert.True(r.Exit == 1, r.ToString());   // 照舊報它找到的真 fail
+        Assert.Contains("declares a contrast policy for 1 control(s)", r.Out, StringComparison.Ordinal);
+        Assert.Contains("gone", r.Out, StringComparison.Ordinal);
+    }
 }
