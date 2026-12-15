@@ -1157,4 +1157,159 @@ public class TemplateLayerTests
             """);
         Assert.Equal("#222222", Assert.Single(fx.Run().Findings).Bg);
     }
+    [Fact] // 1.13 後半：Template="{StaticResource K}" 指向的那份模板畫的底。
+           // ⚠ 這一條跟上面行內那一條是**同一個假綠燈**的另一種寫法，而且語料上它比較常見
+           //   （121 處對 99 處，2026-12-15 實測 23 個專案）。oracle 的 keyed-template 拿真的
+           //   WPF 視窗對過：畫面上就是 #C0C0C0，而改之前工具會報祖先的 #FFFFFF。
+    public void ATemplateReferencedByKeyPaintsWhatIsUnderTheText()
+    {
+        using var fx = new Fixture()
+            .File("Dict.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+                  <Button Foreground="#FFFFFF" Template="{StaticResource Tmpl}">
+                    <TextBlock Text="hi"/>
+                  </Button>
+                </Border>
+                """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF" && f.Category == Category.Fail);
+        // 祖先的黑底執行期被模板那一層蓋住了，不可以拿它算出一個很篤定的 21:1
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#000000");
+    }
+
+    [Fact] // **兩條路要給同一個答案**：樹走訪（BackgroundOf）與逐狀態（GradeChain）各寫一次優先序，
+           // 漂開的話同一段模板寫在有 Style 的元素上與沒有 Style 的元素上會解出不同的底，
+           // 而且不會有任何既有測試會紅。這一條是元素身上有 Style 的那一側。
+    public void TheSameKeyedTemplateGivesTheSameBackdropWithAStyleOnTheElement()
+    {
+        using var fx = new Fixture()
+            .File("Dict.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                  <Style x:Key="B" TargetType="Button">
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                  </Style>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+                  <Button Style="{StaticResource B}" Template="{StaticResource Tmpl}">
+                    <TextBlock Text="hi"/>
+                  </Button>
+                </Border>
+                """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF" && f.Category == Category.Fail);
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#000000");
+    }
+
+    [Fact] // 守門同樣要套在具名那一條路上：宿主的內容自己畫底時，字落在**內容**那一層上。
+           // 少了這道門就是假紅燈（憲法唯一不容忍的方向），理由見行內那一條的註解。
+    public void AContentSubtreeThatPaintsItsOwnBackdropAlsoBlocksAKeyedTemplate()
+    {
+        using var fx = new Fixture()
+            .File("Dict.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+                  <Button Foreground="#FFFFFF" Template="{StaticResource Tmpl}">
+                    <Border Background="#1A1A1A"><TextBlock Text="hi"/></Border>
+                  </Button>
+                </Border>
+                """);
+        var r = fx.Run();
+        // 字落在內容自己那顆 Border 上，不是模板的白底 —— 白底白字那一筆不可以出現
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF");
+    }
+
+    [Fact] // 同一個鍵有好幾份全域定義、而且分層不一樣 → 執行期由合併字典的順序決定誰贏，靜態不可知。
+           // 候選不一致時維持 1.6 起的答案（穿透到祖先），**不挑一個** —— 同 Agree 對互相競爭的
+           // 全域隱含樣式的處理。⚠ 語料裡那 41 處其實是 HandyControl 把同一份模板複製進聚合檔，
+           //   逐字相同所以照樣套得上；這一條守的是真的不一樣的那種。
+    public void TwoCompetingDefinitionsOfTheSameTemplateKeyAreNotGuessed()
+    {
+        using var fx = new Fixture()
+            .File("A.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("B.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#101010"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+                  <Button Foreground="#FFFFFF" Template="{StaticResource Tmpl}">
+                    <TextBlock Text="hi"/>
+                  </Button>
+                </Border>
+                """);
+        var r = fx.Run();
+        // 兩個候選的底都不可以被當成答案
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#FFFFFF");
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#101010");
+    }
+
+    [Fact] // 鍵在專案裡查不到定義（在函式庫裡）→ 照舊穿透到祖先，這一格是純加法。
+           // 語料 121 處引用裡有 3 處是這一種（networkmanager）。
+    public void ATemplateKeyThisProjectCannotSeeKeepsTheAncestorAnswer()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#FFFFFF">
+              <Button Foreground="#767676" Template="{StaticResource FromSomeLibrary}">
+                <TextBlock Text="hi"/>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#767676" && f.Bg == "#FFFFFF");
+    }
+
+    [Fact] // 作用域跟具名 Style 同一套：同檔的定義贏過全域那一份。
+    public void ATemplateDefinedInTheSameFileWinsOverTheGlobalOne()
+    {
+        using var fx = new Fixture()
+            .File("Dict.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                    <Border Background="#101010"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+                  <Border.Resources>
+                    <ControlTemplate x:Key="Tmpl" TargetType="Button">
+                      <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                    </ControlTemplate>
+                  </Border.Resources>
+                  <Button Foreground="#FFFFFF" Template="{StaticResource Tmpl}">
+                    <TextBlock Text="hi"/>
+                  </Button>
+                </Border>
+                """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF" && f.Category == Category.Fail);
+        Assert.DoesNotContain(r.Findings, f => f.Bg == "#101010");
+    }
 }

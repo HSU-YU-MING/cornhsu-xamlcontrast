@@ -672,7 +672,7 @@ public sealed partial class Auditor
         var localBgRaw = XamlBrush.Read(el, "Background");
         var ownTemplateEl = HasOwnTemplate(el);
         // 元素自己那份模板的分層（1.13）。只在真的有 <X.Template> 時非空，算一次給下面用
-        var ownLayers = ownTemplateEl ? _styles.OwnTemplateLayers(el) : [];
+        var ownLayers = ownTemplateEl ? _styles.OwnTemplateLayers(el, _curFile) : [];
         // 宿主自己的那個屬性（同 GradeChain 的 HostProp，少了觸發 Setter —— 樹走訪只看穩態）
         string? HostPropFor(StyleIndex.Merged? ch, string p) => XamlBrush.Read(el, p)
             ?? (ch is not null && ch.Props.TryGetValue(p, out var v) ? v.V : null);
@@ -1253,7 +1253,7 @@ public sealed partial class Auditor
         //   的按鈕被套上 DarkBtn 模板裡 IsPressed 的白字，而本地 Background 又讓底穿透到視窗底色 ——
         //   報出兩筆「白字配淺色視窗底 1.2:1」的假 fail，而那個狀態根本不存在
         var ownTemplate = HasOwnTemplate(el);
-        var ownChainLayers = ownTemplate ? _styles.OwnTemplateLayers(el) : [];
+        var ownChainLayers = ownTemplate ? _styles.OwnTemplateLayers(el, file) : [];
         if (side is { } s)
         {
             pal = SideView(_pal, s);

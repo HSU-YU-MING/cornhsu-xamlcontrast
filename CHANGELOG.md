@@ -342,6 +342,49 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   *這個結果不代表通過」。*
 
 ### Fixed
+- **A `ControlTemplate` reached through `Template="{StaticResource K}"` was treated as painting
+  nothing.** This is the same false green as the inline `<Button.Template>` entry below, reached by
+  the other spelling — and it is the half that was left out at the time, because the template lives
+  in a dictionary rather than in the element's own markup: resolving it needs an
+  `x:Key → ControlTemplate` index (`StyleIndex` had only ever looked for a `ControlTemplate` among a
+  **Style's** descendants). Both spellings now share one answer, and share the code that produces it —
+  the repainted-layer scan and the content-paints-its-own-backdrop gate — because writing either of
+  them twice means the same template resolves differently depending on where it is written, with no
+  test going red.
+
+  Scope follows named styles exactly: same file first, then the global table, which only takes
+  definitions at a dictionary's top level or in `Application.Resources`.
+
+  ⚠ **Several competing definitions of one key, or a key this project cannot see, keep the answer
+  they had before** (through to the ancestor) rather than one of the candidates. At run time the
+  merge order decides, and that is not knowable statically — the same reasoning that makes competing
+  global implicit styles fall back to "no implicit style applies".
+
+  ⚠ Deliberately **not** resolved per theme, and that is measured rather than assumed: of the 47 keys
+  the corpus can resolve, **not one** is defined in a file whose name carries `dark` or `light`. The
+  layer's own colour is a `{DynamicResource …}` either way, so the theme still decides the colour
+  downstream.
+
+  ⚠ **23 corpus projects and 3 local snapshots are identical, finding for finding — nothing moved,
+  and this time the reason was chased down rather than assumed.** Of the 120 reference sites, **104
+  are self-closing with no literal content at all** (thumbs, scroll viewers, toggle buttons whose
+  content is a binding — there is no text there to grade), and the remaining 16 reference templates
+  that either paint no layer or paint `{TemplateBinding Background}` / `Transparent`, both of which
+  mean "the host set no background, so fall through to the ancestor" — the answer this already gave.
+  That the path really executes is shown separately: the oracle's `keyed-template` case was checked
+  against a real WPF window, and reverting this resolution makes it report `WRONG`, with three of the
+  six new tests going red on the same mutation.
+
+  ⚠ The note this replaces said the corpus had **477** of these, which made this look like the more
+  common spelling by five times over. That was a loose count that swept in `ContentTemplate` (190),
+  `ItemTemplate` (110) and a dozen other `*Template=` attributes — the very ones `HasOwnTemplate`
+  excludes on purpose, since they change how data is presented rather than the control's own visuals.
+  Measured properly: **121**, against 99 inline.
+
+  *簡單說：`Template="{StaticResource K}"` 指向的那份模板畫的底，以前整個被忽略、字配到祖先 ——*
+  *跟上面行內那一條是同一個假綠燈的另一種寫法。語料一筆都沒動（原因查出來了：那些引用處大多*
+  *根本沒有字要評），真正證明它跑得到的是 oracle 拿真的 WPF 視窗對出來的那一案。*
+
 - **An element's own inline `ControlTemplate` was treated as painting nothing, which could
   green-light unreadable text.** `HasOwnTemplate` correctly drops the *Style's* template layers —
   that template is not the one in use — but nothing then looked at the template the element declares

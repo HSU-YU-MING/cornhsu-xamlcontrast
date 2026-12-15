@@ -241,6 +241,14 @@ internal sealed partial class StyleIndex
     ///   兩份 Defaults、ToolBar、Snackbar…）。執行期是「合併字典的順序」決定誰贏，靜態不可知 ——
     ///   所以候選內容不一致時一律不套用（<see cref="Agree"/>），不是挑第一個。</summary>
     private readonly Dictionary<string, List<Record>> _implicitGlobal = new(StringComparer.Ordinal);
+    /// <summary>具名的 <c>ControlTemplate</c>（<c>&lt;ControlTemplate x:Key="K"&gt;</c>）的分層，依檔案索引 ——
+    /// <c>Template="{StaticResource K}"</c> 指向的那一份（1.13 後半）。
+    /// 存的是**算好的分層**不是元素本身：Record 也是這個形狀，而且留著 XElement 會把整份 XDocument 一起留在記憶體裡。</summary>
+    private readonly Dictionary<string, Dictionary<string, List<TemplateLayer>>> _keyedTemplatesByFile = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>全域（字典最外層／App.Resources）具名 ControlTemplate 的**候選**。
+    /// ⚠ 一個鍵可以有好幾份定義，執行期由合併字典的順序決定誰贏 —— 靜態不可知，所以候選不一致時
+    ///   一律不套用（同 <see cref="Agree"/> 對互相競爭的全域隱含樣式的處理），不是挑第一個。</summary>
+    private readonly Dictionary<string, List<List<TemplateLayer>>> _keyedTemplatesGlobal = new(StringComparer.Ordinal);
     // 依主題的全域查找表：只收兩個主題共用的檔與那個主題自己的檔（先出現的贏，與 _global 同一個順序）
     private readonly Dictionary<ThemeSide, Dictionary<string, Record>> _globalBySide = new()
     {
@@ -522,19 +530,62 @@ internal sealed partial class StyleIndex
     /// ⚠ 那份模板自己的 <c>ControlTemplate.Triggers</c> 重畫的名字照樣要收，不然「這個狀態把那一層
     ///   重畫了」會拿基礎狀態的底評分 —— 正是 1.6 修掉的那個編造。
     /// </summary>
-    public List<TemplateLayer> OwnTemplateLayers(XElement el)
+    public List<TemplateLayer> OwnTemplateLayers(XElement el, string file)
     {
         var holder = el.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith(".Template", StringComparison.Ordinal));
         var tmpl = holder?.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
-        if (tmpl is null) return [];
+        // Template="{StaticResource K}"：那一份不在這個元素的標記裡，查具名模板的索引（1.13 後半）
+        var keyed = tmpl is null && el.Attribute("Template")?.Value is { } tv
+                    && ResourceRef().Match(tv.Trim()) is { Success: true } tm ? tm.Groups["k"].Value : null;
+        if (tmpl is null && keyed is null) return [];
         if (ContentPaintsItsOwnBackdrop(el)) return [];
+        return tmpl is not null
+            ? ContentLayers(tmpl, RepaintedIn(tmpl), new HashSet<string>(StringComparer.Ordinal))
+            : KeyedTemplateLayers(keyed!, file);
+    }
+
+    /// <summary>這份模板自己的 <c>ControlTemplate.Triggers</c> 重畫了哪些具名的層。
+    /// ⚠ 行內那一份與具名那一份**共用這一個**：各寫一次的話，同一段模板寫在標記裡與放進字典裡
+    ///   會得到不同的答案，而且不會有任何既有測試會紅（同「兩條路都要給同一個答案」那一條）。</summary>
+    private static HashSet<string> RepaintedIn(XElement tmpl)
+    {
         var repainted = new HashSet<string>(StringComparer.Ordinal);
         foreach (var t in tmpl.Descendants().Where(IsTriggerElement))
             foreach (var st in t.Elements().Where(e => e.Name.LocalName == "Setter"))
                 if (st.Attribute("TargetName")?.Value is { } tname && st.Attribute("Property")?.Value is { } tp
                     && IsBackdropProp(tp) && XamlBrush.SetterValue(st) is not null)
                     repainted.Add(tname);
-        return ContentLayers(tmpl, repainted, new HashSet<string>(StringComparer.Ordinal));
+        return repainted;
+    }
+
+    /// <summary>
+    /// <c>Template="{StaticResource K}"</c> 指向的那份模板的分層（1.13 後半）。同檔優先，其次全域。
+    ///
+    /// **語料量過才做的**（憲法第 3 條，2026-12-15，23 個專案）：這種寫法 <b>121 處</b>，行內
+    /// <c>&lt;X.Template&gt;</c> 99 處 —— 兩種差不多。⚠ 工作清單原本記的「477 處」是**寬鬆數法**，
+    /// 把 <c>ContentTemplate</c>（190）、<c>ItemTemplate</c>（110）那些一起數進去了，而那幾格
+    /// <see cref="Auditor.HasOwnTemplate"/> 本來就刻意不算（換的是資料的呈現，不是控制項的視覺）。
+    ///
+    /// 查得到定義的鍵 47 個，其中**只有 12 個**的模板裡有「放宿主內容的位置」—— 其餘 35 個是
+    /// Thumb／ScrollBar 那種沒有內容位置的，分層回空清單、照舊穿透到祖先。
+    ///
+    /// ⚠ **查不到定義（3 處）與候選不一致（41 處）都回空清單，也就是維持 1.6 起穿透到祖先的答案。**
+    ///   改成 unresolved 看起來更誠實，但那會動到既有計數，而且跟 <see cref="Agree"/> 對互相競爭的
+    ///   全域隱含樣式的處理（退回「沒有隱含樣式」那個模型）不一致 —— 要改是獨立的一件事。
+    ///   語料裡那 41 處是 HandyControl 把同一份模板複製進 <c>Theme.xaml</c> 聚合檔與 Net_40 的副本，
+    ///   內容逐字相同，所以實際上一致、照樣套得上。
+    /// ⚠ **沒有依主題分側**，而這是量出來的：47 個鍵裡**一個都沒有**定義在檔名帶 dark／light 的檔案裡。
+    ///   同一個鍵在深淺兩份字典裡各定義一份結構不同的模板是明文盲區 —— 真的出現的話候選不一致，
+    ///   走上面那條（維持穿透）。那一層的顏色本來就是 <c>{DynamicResource X}</c>，依主題解析在下游。
+    /// </summary>
+    private List<TemplateLayer> KeyedTemplateLayers(string key, string file)
+    {
+        if (_keyedTemplatesByFile.TryGetValue(file, out var map) && map.TryGetValue(key, out var own)) return own;
+        if (!_keyedTemplatesGlobal.TryGetValue(key, out var cands) || cands.Count == 0) return [];
+        static string Shape(List<TemplateLayer> ls) =>
+            string.Join("|", ls.Select(l => $"{l.Bg}/{l.Primary}/{l.Root}/{l.Name}"));
+        var first = Shape(cands[0]);
+        return cands.All(c => Shape(c) == first) ? cands[0] : [];
     }
 
     /// <summary>
@@ -1018,6 +1069,21 @@ internal sealed partial class StyleIndex
                 map[rec.Key] = rec;
                 if (isGlobal && !idx._global.ContainsKey(rec.Key)) idx._global[rec.Key] = rec;
                 if (isGlobal) idx.AddBySide(idx._globalBySide, rec.Key, rec);
+            }
+            // 具名的 ControlTemplate（1.13 後半）：Template="{StaticResource K}" 指向的那一份。
+            // ⚠ 跟具名 Style 同一套作用域（同檔優先、全域只收字典最外層／App.Resources），
+            //   不是「整棵樹找得到就算」—— 跨專案的 monorepo 上那等於一次大赦。
+            foreach (var tmplEl in doc.Descendants().Where(e => e.Name.LocalName == "ControlTemplate"))
+            {
+                if (tmplEl.Attribute(XKey)?.Value is not { } tkey) continue;
+                var tlayers = idx.ContentLayers(tmplEl, RepaintedIn(tmplEl), new HashSet<string>(StringComparer.Ordinal));
+                if (!idx._keyedTemplatesByFile.TryGetValue(f, out var tmap))
+                    idx._keyedTemplatesByFile[f] = tmap = new Dictionary<string, List<TemplateLayer>>(StringComparer.Ordinal);
+                tmap[tkey] = tlayers;
+                if (!isGlobal) continue;
+                if (!idx._keyedTemplatesGlobal.TryGetValue(tkey, out var cands))
+                    idx._keyedTemplatesGlobal[tkey] = cands = new List<List<TemplateLayer>>();
+                cands.Add(tlayers);
             }
             foreach (var el in doc.Descendants())
             {
