@@ -5,6 +5,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
 ## [Unreleased]
 
+### Upgrading
+- **The inline-template fix can add pairs, so `--baseline` users may see new entries.** Measured:
+  zero change across the 23 corpus projects and the 3 local snapshots, so most projects will see
+  nothing at all. Where it does fire, the element was previously reported as
+  `no-ancestor-background` (unresolved), so a baseline can show a NEW finding **and** a paid-off
+  unresolved entry for the same element — that is the same pair becoming answerable, not two
+  changes. Look at each one before rewriting the baseline.
+- **A mixed project loses the findings that came from its non-WPF files.** Measured cost: **zero**
+  across all 20 projects in the regression set — the 17 public projects of `verify-corpus.ps1`
+  (every finding and unresolved site identical, WinUI Gallery included, which is the evidence that
+  WinUI is not being misclassified) and the three real-app snapshots of `verify-baselines.ps1`
+  (object fingerprints unchanged too). None of the 20 has a non-WPF `.xaml` file.
+
+  ⚠ So the corpus proves nothing about this path, and "the corpus did not move" is exactly the
+  signal that misled a 1.8 change into shipping dead code. `DialectTests` covers it directly:
+  three dialects named and not audited, WPF still audited, WinUI still audited (it shares WPF's
+  default namespace, so misclassifying it would make whole files vanish from the audit — the one
+  real risk in this rule, and it errs toward falsely reporting health), and a mixed project auditing
+  the WPF half while naming the rest.
+- **If you keep Avalonia or MAUI XAML in a repo you audit with this tool, your pair count drops and
+  your coverage changes.** Regenerate your baseline with `--write-baseline`. `Baseline.KeyVersion`
+  stays 2: no key's spelling changed, those pairs simply no longer exist.
+
 ### Added
 - **The screen entry reads `controls[id].textContrast` from the scenario list** (upstream
   [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19) defined the
@@ -41,29 +64,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   value. So neither the samples nor the corpus prove this path runs; six mutations do (unknown value
   accepted, `non-text` following config, the policy branch disabled, exempt given 3:1, two
   default-to-lenient mutations), plus one on the CLI wiring that only `CliExitDecisionTests` catches.
-
-### Changed
-- **The shared screen format moved, so the copies here moved with it** (upstream
-  [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19)).
-  `schemas/screen.schema.json` and `samples/shared-screens/expectations.json` are byte-identical
-  copies of upstream's, and `scripts/verify-shared-format.sh` (CI runs it) compares them against
-  upstream's `main` — so this change was **not optional**: all four consumers went red the moment
-  upstream merged. What moved:
-  - `text.availableHeight` (optional, new): the real vertical counterpart of `actualWidth` — the
-    vertical intersection of every ancestor's bounds. `screenFormatVersion` stays **1** (an optional
-    addition only). **No sample carries it**, so nothing this tool reads changed by a single bit.
-  - `descriptions` on `requiredWidth` / `actualWidth` / `actualHeight` / `clipped`, which had none.
-    ⚠ `actualWidth` and `actualHeight` are a **false pair**: the first is how wide the text can
-    actually be seen (ancestor intersection), the second is the height the text itself laid out to —
-    so `lineCount` × line height **equals** it, an identity, not two numbers to subtract.
-  - `controls[id].textContrast` in the scenario list, and the same key **blocked** in the screen data
-    so a recording cannot declare its own exemption. **This tool does not read it yet** — see below.
-- **The drift gate now watches a third file**, `schemas/scenario.schema.json` (new upstream, the
-  scenario list's own schema, `scenarioFormatVersion` 1). Upstream left that gap open on purpose;
-  closing it meant editing all four scripts in the same change as copying the schema, which is this
-  one. Proven by mutation: corrupting the local copy makes the gate report exactly one DRIFT.
-
-### Added
 - **`prototype/ContrastOracle`: the static colour resolution now has a real WPF window behind it.**
   This tool's only Fail-level verdict is `fail` (not enough contrast), and it rests on two things:
   the WCAG arithmetic, which `WcagTests` pins against known values, and **"which two colours does
@@ -158,17 +158,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   front-ends so the Avalonia half wins the count and the WPF half is named, and **HandyControl**
   moved only `files` (332 → 477, its in-repo Avalonia port becoming visible) with every pair and
   fail identical.
-
 - **New unresolved reason `avalonia-selector`** (open set, freeze face 3; consumers that do not know
   it send `other`). `/template/` ambiguity deliberately reuses the **existing** `template-painted`
   instead of a second new name: 60 of SukiUI's 109 ambiguous positions are `GlassCard`, whose every
   variant paints `/template/ Border.GlassCardBorderPartCard`, and folding those into a new reason
   would make a blind spot that has had a name since 1.6 look like something this version introduced.
-
 - **New config property `dialect`** (`"wpf"` | `"avalonia"`, freeze face 5) and **new JSON field
   `summary.auditedDialect`** (freeze face 3; `schemaVersion` stays 6, since 1.x only adds).
   Without that field an Avalonia project's report and a WPF project's report look identical.
-
 - **Six Avalonia projects join the corpus** (`baselines/corpus/`), pinned to the same commits
   XamlKeys uses: the framework itself, Avalonia.Samples, SukiUI, Semi.Avalonia, FluentAvalonia and
   Ursa. The 17 existing entries prove **nothing** about this path, and "the corpus did not move" is
@@ -183,7 +180,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   the pattern is what surfaced ILSpy’s migration. Same signal as the dead code path that shipped in
   1.8, so the signal cannot be used to tell the two apart: **when what the tool reads changes, the
   corpus patterns change with it, and the run afterwards has to show a difference.**
-
 - **Avalonia’s built-in Fluent and Simple palettes are deliberately NOT bundled**, the same way MahApps
   has no table. This reverses the roadmap entry that called them “the cheapest one left” — the second
   time measurement overturned that entry in this version. Checked key by key, the built-in themes’ 1206
@@ -204,7 +200,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   audited*. It also states the one-dialect-per-run rule, what Avalonia support does and does not
   reach, and that **.NET MAUI** needs `AppThemeBinding` first — a different mechanism from
   `ThemeDictionaries` — before dark and light mean anything there.
-
 - **`--rules`: print what this tool checks, without auditing anything.** The last of the four tools'
   CLI differences; all four can now be asked what they look for in one line.
 
@@ -296,7 +291,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   has to hold on to — text whose colour was never measured is **not** a pass. A per-sample Fact asserts
   its own expectations; this test asserts the shared table's, so when upstream changes the table or a
   sample, it goes red instead of the gap sitting there quietly.
-
 - **A second entry: grade what the app actually drew.** `--screen <file>` (repeatable, one file per
   theme) reads a screen recording in the shared screen format — a JSON export another tool writes
   while the app is running, carrying each control's **composited** foreground and background — and
@@ -309,7 +303,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   style *declares*; this entry reads the colour that reached the screen.
 
   *簡單說：多一個入口，讀別人量到的「螢幕上真的畫出來的顏色」來評對比，門檻、分級與退出碼跟原本的入口共用。*
-
 - **`--expectations <file>`: the version-controlled scenario list, required with `--screen`.**
   Reads `scenario`, `requiredControls` and `requiredRules.XamlContrast` from the shared format
   (upstream sample: `samples/screens/expectations.json`).
@@ -346,7 +339,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
   *簡單說：量測入口現在要讀一份版本控制裡的清單，說明這個畫面該有哪些控制項 —— 少交一個就是 exit 3，
   因為覆蓋率那道門抓不到（砍掉量不到的控制項，覆蓋率反而上升）。*
-
 - **Six named reasons for "not graded", each with a counter, all printed**: `background-not-uniform`,
   `runs-disagree`, `colour-read-failed`, `no-colour-measurement`, `uncomposited-colours`,
   `threshold-needs-font-size` (an **open set** — consumers must ignore values they do not know).
@@ -358,12 +350,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   - `threshold-needs-font-size`: when the font size was not measured, the pair is graded only if the
     large-text and normal-text thresholds agree on whether it clears the active gate. Under the default
     gate that still grades 2.81:1; the 3.0–4.5 band is where guessing either way is wrong.
-
 - **Public: `Grader.Rank(worst, need, failFactor)`.** The category ladder, extracted so the static entry
   and the measured entry cannot drift into two audit standards. Behaviour unchanged.
 
 ### Changed
-
+- **The shared screen format moved, so the copies here moved with it** (upstream
+  [cornhsu-xaml-audit#19](https://github.com/HSU-YU-MING/cornhsu-xaml-audit/pull/19)).
+  `schemas/screen.schema.json` and `samples/shared-screens/expectations.json` are byte-identical
+  copies of upstream's, and `scripts/verify-shared-format.sh` (CI runs it) compares them against
+  upstream's `main` — so this change was **not optional**: all four consumers went red the moment
+  upstream merged. What moved:
+  - `text.availableHeight` (optional, new): the real vertical counterpart of `actualWidth` — the
+    vertical intersection of every ancestor's bounds. `screenFormatVersion` stays **1** (an optional
+    addition only). **No sample carries it**, so nothing this tool reads changed by a single bit.
+  - `descriptions` on `requiredWidth` / `actualWidth` / `actualHeight` / `clipped`, which had none.
+    ⚠ `actualWidth` and `actualHeight` are a **false pair**: the first is how wide the text can
+    actually be seen (ancestor intersection), the second is the height the text itself laid out to —
+    so `lineCount` × line height **equals** it, an identity, not two numbers to subtract.
+  - `controls[id].textContrast` in the scenario list, and the same key **blocked** in the screen data
+    so a recording cannot declare its own exemption. **This tool does not read it yet** — see below.
+- **The drift gate now watches a third file**, `schemas/scenario.schema.json` (new upstream, the
+  scenario list's own schema, `scenarioFormatVersion` 1). Upstream left that gap open on purpose;
+  closing it meant editing all four scripts in the same change as copying the schema, which is this
+  one. Proven by mutation: corrupting the local copy makes the gate report exactly one DRIFT.
 - **XAML that is not WPF and not WinUI/UWP is no longer audited as if it were WPF — it is named.**
   Avalonia, .NET MAUI and Xamarin.Forms files are identified by the root element's namespace,
   skipped, and listed: `not audited: N file(s) are not WPF or WinUI/UWP` on the console, one
@@ -443,7 +452,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   *簡單說：`Template="{StaticResource K}"` 指向的那份模板畫的底，以前整個被忽略、字配到祖先 ——*
   *跟上面行內那一條是同一個假綠燈的另一種寫法。語料一筆都沒動（原因查出來了：那些引用處大多*
   *根本沒有字要評），真正證明它跑得到的是 oracle 拿真的 WPF 視窗對出來的那一案。*
-
 - **An element's own inline `ControlTemplate` was treated as painting nothing, which could
   green-light unreadable text.** `HasOwnTemplate` correctly drops the *Style's* template layers —
   that template is not the one in use — but nothing then looked at the template the element declares
@@ -482,32 +490,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   has an explanation catches at once — and a second assertion requires all the explanations to be
   distinct, which is what would have caught this one.
 
-### Upgrading
-
-- **The inline-template fix can add pairs, so `--baseline` users may see new entries.** Measured:
-  zero change across the 23 corpus projects and the 3 local snapshots, so most projects will see
-  nothing at all. Where it does fire, the element was previously reported as
-  `no-ancestor-background` (unresolved), so a baseline can show a NEW finding **and** a paid-off
-  unresolved entry for the same element — that is the same pair becoming answerable, not two
-  changes. Look at each one before rewriting the baseline.
-- **A mixed project loses the findings that came from its non-WPF files.** Measured cost: **zero**
-  across all 20 projects in the regression set — the 17 public projects of `verify-corpus.ps1`
-  (every finding and unresolved site identical, WinUI Gallery included, which is the evidence that
-  WinUI is not being misclassified) and the three real-app snapshots of `verify-baselines.ps1`
-  (object fingerprints unchanged too). None of the 20 has a non-WPF `.xaml` file.
-
-  ⚠ So the corpus proves nothing about this path, and "the corpus did not move" is exactly the
-  signal that misled a 1.8 change into shipping dead code. `DialectTests` covers it directly:
-  three dialects named and not audited, WPF still audited, WinUI still audited (it shares WPF's
-  default namespace, so misclassifying it would make whole files vanish from the audit — the one
-  real risk in this rule, and it errs toward falsely reporting health), and a mixed project auditing
-  the WPF half while naming the rest.
-
-- **If you keep Avalonia or MAUI XAML in a repo you audit with this tool, your pair count drops and
-  your coverage changes.** Regenerate your baseline with `--write-baseline`. `Baseline.KeyVersion`
-  stays 2: no key's spelling changed, those pairs simply no longer exist.
 ### Unchanged on purpose
-
 - **No JSON, SARIF, Markdown, HTML or baseline for the measured entry** — passing those flags with
   `--screen` is exit 2, not a silent ignore. Those are frozen surfaces (`schemaVersion` 6) whose shape
   the measured result does not share: no XAML file or line, no palette, no dark/light column. Filling
