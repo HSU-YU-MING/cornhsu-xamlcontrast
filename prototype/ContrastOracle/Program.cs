@@ -147,6 +147,16 @@ internal static class Resolve
             "</ControlTemplate></Button.Template>" +
             $"<TextBlock x:Name=\"t\" {T}/></Button></Border>"),
 
+        new("keyed-template", "底畫在 Template=\"{StaticResource K}\" 指向的那份模板裡那一層（1.13 後半）",
+            $"<Border Background=\"#FFFFFF\"><Button Foreground=\"#2B2B2B\" Template=\"{{StaticResource Tmpl}}\">" +
+            $"<TextBlock x:Name=\"t\" {T}/></Button></Border>",
+            "<ControlTemplate x:Key=\"Tmpl\" TargetType=\"Button\">" +
+            "<Border Background=\"#C0C0C0\"><ContentPresenter/></Border></ControlTemplate>"),
+
+        new("keyed-template-no-paint", "那份模板一層底都沒畫 —— 照舊穿透到祖先（這一格證明它是純加法）",
+            $"<Border Background=\"#E4E4E4\"><Button Foreground=\"#333333\" Template=\"{{StaticResource Bare}}\">" +
+            $"<TextBlock x:Name=\"t\" {T}/></Button></Border>",
+            "<ControlTemplate x:Key=\"Bare\" TargetType=\"Button\"><ContentPresenter/></ControlTemplate>"),
         new("style-setter-bg", "底由樣式的 Setter 給",
             $"<Border Background=\"#FFFFFF\"><Border Style=\"{{StaticResource S}}\">" +
             $"<TextBlock x:Name=\"t\" {T} Foreground=\"#1F1F1F\"/></Border></Border>",
