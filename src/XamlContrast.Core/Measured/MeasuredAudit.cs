@@ -47,7 +47,7 @@ public sealed record MeasuredGapSite(MeasuredGap Reason, string Screen, string C
 /// <see cref="Themes"/>。
 /// </summary>
 public sealed record MeasuredPair(string ControlId, double Worst, string WorstTheme, ContrastColors Colors,
-    double Need, bool SizeMeasured, Category Category, IReadOnlyList<string> Themes)
+    double Need, bool SizeMeasured, Category Category, IReadOnlyList<string> Themes, TextContrast Policy)
 {
     /// <summary>只量到一個主題。另一個主題下這個控制項長什麼樣，這份資料沒說 ——
     /// 不是「另一個主題也量過而且過了」。</summary>
@@ -74,6 +74,15 @@ public sealed class MeasuredResult
         .GroupBy(s => s.Reason).ToDictionary(g => g.Key, g => g.Count());
 
     public int CountOf(Category c) => Pairs.Count(p => p.Category == c);
+
+    /// <summary>情境清單替它宣告了非預設政策的配對數（<c>non-text</c> 或三種 exempt）。</summary>
+    public int PolicyApplied => Pairs.Count(p => p.Policy != TextContrast.Required);
+
+    /// <summary>非預設政策的配對，依宣告的值分組。<b>一律印出來</b> —— 版本控制裡的豁免沒有被看見，
+    /// 等於沒有人在 review 的時候會注意到它。</summary>
+    public IReadOnlyDictionary<TextContrast, int> PoliciesBy => Pairs
+        .Where(p => p.Policy != TextContrast.Required)
+        .GroupBy(p => p.Policy).ToDictionary(g => g.Key, g => g.Count());
 
     /// <summary>這一組會不會讓 CI 紅。<c>Decorative</c>（不設門檻）與 <c>Ok</c> 不會。</summary>
     public bool IsGated(Category c) => MeasuredAudit.Gated(c, GateWarn);
@@ -103,10 +112,14 @@ public static class MeasuredAudit
     /// 不要因為只有深色就當作兩個主題都測了。
     /// </summary>
     /// <summary>這個等級會不會讓 CI 紅。gate 是 warn（預設）時 fail 與 warn 都會。</summary>
+    /// <summary>非文字（WCAG 1.4.11）的固定門檻。⚠ **不跟 config 的 thresholds 走** ——
+    /// 那兩格是文字的門檻，1.4.11 是另一條準則（同靜態入口的 <c>IconFonts</c>）。</summary>
+    internal const double NonTextNeed = 3.0;
     internal static bool Gated(Category c, bool gateWarn) =>
         c == Category.Fail || (gateWarn && c == Category.Warn);
 
-    public static MeasuredResult Run(IReadOnlyList<ScreenRecording> screens, ToolConfig config, bool gateWarn)
+    public static MeasuredResult Run(IReadOnlyList<ScreenRecording> screens, ToolConfig config, bool gateWarn,
+        Func<string, TextContrast> policies)
     {
         var normal = config.Thresholds.NormalText;
         var large = config.Thresholds.LargeText;
@@ -154,11 +167,26 @@ public static class MeasuredAudit
             var themes = readings.Select(r => r.Theme).Distinct(StringComparer.Ordinal)
                 .OrderBy(t => t, StringComparer.Ordinal).ToList();
 
+            // 情境清單宣告的對比政策。⚠ 三種「沒寫」（缺檔、缺控制項、缺欄位）都回 Required，
+            //   所以漏掉任何一層都不會放鬆閘門。
+            var policy = policies(key.Id);
+
             // 字級量到了就知道門檻；沒量到就**可能**不知道 —— 只有兩個門檻給出同一個等級時才評得出來。
             var sizeMeasured = worst.FontSize is not null;
             double need;
             Category category;
-            if (sizeMeasured)
+            if (policy != TextContrast.Required)
+            {
+                // ⚠ 這一支走掉字級那整段，而且不是圖方便：non-text 的門檻固定 3:1（WCAG 1.4.11，
+                //   **不跟 config 的 thresholds 走**，同靜態入口的圖示字型），三種 exempt 根本不設門檻 ——
+                //   兩種都跟字級無關，所以「字級沒量到」在這裡**不是**不確定。
+                //   不分這一刀的話，一個宣告成 non-text 的圖示會因為沒量到字級而變成
+                //   threshold-needs-font-size（一筆未評），而那個「不知道」是假的。
+                need = policy == TextContrast.NonText ? NonTextNeed : 0;
+                // need 是 0 時 Rank 回 Decorative（不設門檻）—— 那個梯子已經有這一格，不要在這裡再寫一次。
+                category = Grader.Rank(worst.Ratio, need, factor);
+            }
+            else if (sizeMeasured)
             {
                 // WPF 的 FontSize 是裝置獨立像素（1/96 吋）不是 point（1/72 吋），換算要 ×0.75 ——
                 // 18pt = 24 DIP、14pt = 18.67 DIP。少這一步會把 18 DIP 的字當大字級放過（同 Auditor）。
@@ -186,7 +214,7 @@ public static class MeasuredAudit
                 (need, category) = (normal, strict);
             }
 
-            pairs.Add(new MeasuredPair(key.Id, worst.Ratio, worst.Theme, worst.Colors, need, sizeMeasured, category, themes));
+            pairs.Add(new MeasuredPair(key.Id, worst.Ratio, worst.Theme, worst.Colors, need, sizeMeasured, category, themes, policy));
         }
 
         return new MeasuredResult

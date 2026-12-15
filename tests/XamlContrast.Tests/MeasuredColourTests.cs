@@ -37,8 +37,17 @@ public class MeasuredColourTests
         return ScreenRecording.Read(input, path);
     }
 
-    private static MeasuredResult Audit(JsonObject screen, bool gateWarn = true, ToolConfig? config = null) =>
-        MeasuredAudit.Run([Load(screen)], config ?? new ToolConfig(), gateWarn);
+    /// <summary>「清單一條政策都沒宣告」。⚠ 具名，不要在呼叫點寫裸的 <c>_ => TextContrast.Required</c> ——
+    /// 這個參數刻意沒有預設值（漏傳就是靜靜關掉政策），所以每個呼叫點都要看得出它傳了什麼。</summary>
+    internal static readonly Func<string, TextContrast> NoPolicy = _ => TextContrast.Required;
+
+    /// <summary>只替一個控制項宣告政策，其餘照預設。</summary>
+    internal static Func<string, TextContrast> PolicyOn(string id, TextContrast policy) =>
+        control => control == id ? policy : TextContrast.Required;
+
+    private static MeasuredResult Audit(JsonObject screen, bool gateWarn = true, ToolConfig? config = null,
+        Func<string, TextContrast>? policies = null) =>
+        MeasuredAudit.Run([Load(screen)], config ?? new ToolConfig(), gateWarn, policies ?? NoPolicy);
 
     // ── 格式自己的回歸資料跑出來的判定 ──
     /// <summary>
@@ -227,7 +236,7 @@ public class MeasuredColourTests
         dark["combination"]!["theme"] = "dark";
         Colour(dark, "save", "#444444", "#000000");   // 深色那側差得多
 
-        var result = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true);
+        var result = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true, NoPolicy);
 
         var save = Assert.Single(result.Pairs, p => p.ControlId == "save");
         Assert.Equal(["dark", "light"], save.Themes);
@@ -245,7 +254,7 @@ public class MeasuredColourTests
         other["combination"]!["theme"] = "dark";
         other["combination"]!["scenario"] = "settings";
 
-        var result = MeasuredAudit.Run([Load(light, "a.json"), Load(other, "b.json")], new ToolConfig(), true);
+        var result = MeasuredAudit.Run([Load(light, "a.json"), Load(other, "b.json")], new ToolConfig(), true, NoPolicy);
 
         Assert.Equal(2, result.Pairs.Count(p => p.ControlId == "save"));
         Assert.All(result.Pairs, p => Assert.True(p.OneThemeOnly));
@@ -350,6 +359,152 @@ public class MeasuredColourTests
 
         var relaxed = new ToolConfig { Thresholds = new ToolConfig.ThresholdSection { NormalText = 4.0 } };
         Assert.Equal(Category.Ok, Assert.Single(Audit(screen, config: relaxed).Pairs, p => p.ControlId == "save").Category);
+    }
+
+
+    // ── 情境清單宣告的對比政策（controls[id].textContrast，1.14）──
+
+    /// <summary>
+    /// <c>non-text</c> 的門檻固定 3:1（WCAG 1.4.11），**不跟 config 的 thresholds 走** ——
+    /// 那兩格是**文字**的門檻，1.4.11 是另一條準則（同靜態入口的圖示字型）。
+    ///
+    /// ⚠ **不要歸成 decorative。** 非文字也有門檻，歸成不設門檻的話 1.2:1 的圖示會整個消失 ——
+    /// 靜態入口的 <c>NeedFor</c> 踩過這一格（CLAUDE.md 的圖示字型那一條）。
+    /// </summary>
+    [Fact]
+    public void NonTextGetsTheFixedThreeToOne()
+    {
+        var screen = Read("colours-measured");
+        Colour(screen, "save", "#949494", "#FFFFFF");   // ≈ 3.03，過 3:1、不過 4.5
+        Assert.InRange(Wcag.Contrast("#949494", "#FFFFFF"), 3.0, 4.5);
+        // ⚠ 字級要量到，文字那一側才是確定的：3.03 落在兩個文字門檻之間，沒量到字級的話它根本不評
+        //    （threshold-needs-font-size），那就比不出「門檻是哪一個」這件事。
+        Text(screen, "save", 16.0, 400);   // 12pt，不是大字級 → 門檻 4.5
+
+        var plain = Assert.Single(Audit(screen).Pairs, p => p.ControlId == "save");
+        Assert.Equal(4.5, plain.Need);
+        Assert.Equal(Category.Warn, plain.Category);           // 3.03 ÷ 4.5 高於 failFactor 0.67，所以是 warn
+        Assert.True(Audit(screen).IsGated(plain.Category));    // 預設 gate 底下照樣擋
+
+        var declared = Assert.Single(
+            Audit(screen, policies: PolicyOn("save", TextContrast.NonText)).Pairs, p => p.ControlId == "save");
+        Assert.Equal(3.0, declared.Need);
+        Assert.Equal(Category.Ok, declared.Category);
+        Assert.Equal(TextContrast.NonText, declared.Policy);
+    }
+
+    /// <summary>
+    /// ⚠ <c>non-text</c> 的門檻**不會**被 config 的 thresholds 改掉。把它接成「照 config 的大字級門檻」
+    /// 看起來很合理（3.0 剛好是預設值），但那會讓調過門檻的專案裡的圖示跟著漂 ——
+    /// 1.4.11 的 3:1 不是 config 的事。
+    /// </summary>
+    [Fact]
+    public void ConfigThresholdsDoNotMoveTheNonTextThreshold()
+    {
+        var screen = Read("colours-measured");
+        Colour(screen, "save", "#949494", "#FFFFFF");   // ≈ 3.03
+        var strict = new ToolConfig { Thresholds = new ToolConfig.ThresholdSection { NormalText = 7.0, LargeText = 4.5 } };
+
+        var pair = Assert.Single(
+            Audit(screen, config: strict, policies: PolicyOn("save", TextContrast.NonText)).Pairs,
+            p => p.ControlId == "save");
+        Assert.Equal(3.0, pair.Need);           // 不是 4.5（config 的大字級），也不是 7.0
+        Assert.Equal(Category.Ok, pair.Category);
+    }
+
+    /// <summary>三種 exempt 都不設門檻（<c>need</c> 0 → <see cref="Category.Decorative"/>），所以不擋 CI。</summary>
+    [Theory]
+    [InlineData(TextContrast.ExemptInactive)]
+    [InlineData(TextContrast.ExemptDecorative)]
+    [InlineData(TextContrast.ExemptLogotype)]
+    public void AnExemptControlSetsNoThreshold(TextContrast policy)
+    {
+        var screen = Read("colours-measured");
+        Colour(screen, "save", "#FEFEFE", "#FFFFFF");   // ≈ 1.01，慘到不能再慘
+
+        var pair = Assert.Single(Audit(screen, policies: PolicyOn("save", policy)).Pairs, p => p.ControlId == "save");
+        Assert.Equal(0, pair.Need);
+        Assert.Equal(Category.Decorative, pair.Category);
+        Assert.Equal(policy, pair.Policy);
+        Assert.False(Audit(screen, policies: PolicyOn("save", policy)).IsGated(Category.Decorative));
+    }
+
+    /// <summary>
+    /// ⚠ **豁免掉的配對照樣算一組評出來的，而且一律印得出來。**
+    ///
+    /// 「把它當成沒評出來」兩個方向都錯：進 gaps 會讓覆蓋率下降，而那會讓一個把東西宣告成豁免的
+    /// 專案看起來像量測變差了；整筆丟掉則是把版本控制裡的豁免藏起來 —— 而 PR review 是這整件事
+    /// **唯一的執行機制**，看不見的豁免等於沒有人在 review 的時候會注意到它。
+    /// </summary>
+    [Fact]
+    public void AnExemptPairIsStillCountedAndVisible()
+    {
+        var screen = Read("colours-measured");
+        Colour(screen, "save", "#FEFEFE", "#FFFFFF");
+
+        var before = Audit(screen);
+        var after = Audit(screen, policies: PolicyOn("save", TextContrast.ExemptLogotype));
+
+        Assert.Equal(before.Graded, after.Graded);          // 沒有變成「沒評出來」
+        Assert.Equal(before.Gaps, after.Gaps);
+        Assert.Equal(before.CoveragePercent, after.CoveragePercent);
+        Assert.Equal(1, after.PolicyApplied);
+        Assert.Equal(1, after.PoliciesBy[TextContrast.ExemptLogotype]);
+    }
+
+    /// <summary>
+    /// ⚠ **宣告了政策的控制項，「字級沒量到」不再是不確定** —— 而這是這一版最容易寫錯的一格。
+    ///
+    /// <c>non-text</c> 的門檻固定、三種 exempt 根本沒門檻，兩種都跟字級無關。不分這一刀的話，
+    /// 一個宣告成 <c>non-text</c> 的圖示會因為沒量到字級而變成 <c>threshold-needs-font-size</c>
+    /// （一筆未評）—— 而那個「不知道」是**假的**：兩個文字門檻在那一筆上根本不適用。
+    /// </summary>
+    [Fact]
+    public void ADeclaredPolicyNeedsNoFontSize()
+    {
+        var screen = Read("colours-measured");
+        Colour(screen, "cancel", "#8A8A8A", "#FFFFFF");   // ≈ 3.4，落在兩個文字門檻之間
+        Assert.InRange(Wcag.Contrast("#8A8A8A", "#FFFFFF"), 3.0, 4.5);
+
+        // 沒有政策：兩個門檻給出不同的 gate 答案 → 不評（上一條測試釘住的那個行為）
+        Assert.Equal("cancel",
+            Assert.Single(Audit(screen).GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize).ControlId);
+
+        // 宣告成 non-text：3.4 過 3:1，字級完全不影響這個結論
+        var nonText = Audit(screen, policies: PolicyOn("cancel", TextContrast.NonText));
+        Assert.DoesNotContain(nonText.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize);
+        Assert.Equal(Category.Ok, Assert.Single(nonText.Pairs, p => p.ControlId == "cancel").Category);
+
+        // 宣告成 exempt：同理
+        var exempt = Audit(screen, policies: PolicyOn("cancel", TextContrast.ExemptInactive));
+        Assert.DoesNotContain(exempt.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize);
+        Assert.Equal(Category.Decorative, Assert.Single(exempt.Pairs, p => p.ControlId == "cancel").Category);
+    }
+
+    /// <summary>政策只套在它指名的那個控制項上，別的控制項一個位元都不變。</summary>
+    [Fact]
+    public void APolicyTouchesOnlyTheControlItNames()
+    {
+        var screen = Read("colours-measured");
+        var before = Audit(screen);
+        var after = Audit(screen, policies: PolicyOn("save", TextContrast.ExemptDecorative));
+
+        // ⚠ 逐欄比，不要用 record 的 == ：Themes 是 List<string>，record 的相等性對它走**參考**比較，
+        //    所以兩次跑出來的配對永遠不相等 —— 那個 Assert 會紅得讓人以為行為真的變了（第一版就是這樣）。
+        foreach (var pair in before.Pairs.Where(p => p.ControlId != "save"))
+        {
+            var same = Assert.Single(after.Pairs, p => p.ControlId == pair.ControlId);
+            Assert.Equal(TextContrast.Required, same.Policy);
+            Assert.Equal(pair.Worst, same.Worst);
+            Assert.Equal(pair.Need, same.Need);
+            Assert.Equal(pair.Category, same.Category);
+            Assert.Equal(pair.SizeMeasured, same.SizeMeasured);
+            Assert.Equal(pair.WorstTheme, same.WorstTheme);
+            Assert.Equal(pair.Colors, same.Colors);
+            Assert.Equal(pair.Themes, same.Themes);
+        }
+        Assert.Equal(before.Gaps, after.Gaps);
+        Assert.Equal(before.Graded, after.Graded);
     }
 
     private static void Colour(JsonObject screen, string id, string fg, string bg)
