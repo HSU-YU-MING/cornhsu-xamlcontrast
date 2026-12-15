@@ -72,12 +72,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   nothing but its own unit tests stood behind it: tests of the tool's own logic.
 
   The oracle writes each fixture to a throwaway project, runs the real `Auditor`, then loads the
-  **same XAML into a real WPF window**, reads the painted pixels and compares. 19 cases, one graded
+  **same XAML into a real WPF window**, reads the painted pixels and compares. 21 cases, one graded
   pair each (so no `x:Name` plumbing is needed): literal attributes, inheritance, ancestor
   backgrounds, implicit styles, local-beats-style, `BasedOn` and overrides, brush resources,
   an inactive trigger, sibling panels, `Transparent` pass-through, named colours, `#RGB` shorthand,
-  `Opacity` groups, translucent foreground and background, template layers, style setters, and
-  window-scope *not* being Application scope. It exits non-zero on any mismatch.
+  `Opacity` groups, translucent foreground and background, template layers, templates referenced
+  by `x:Key` (one that paints and one that does not), style setters, and window-scope *not* being
+  Application scope. It exits non-zero on any mismatch.
 
   **It paid for itself on the first run**, finding the inline-template bug under Fixed below. It is
   not in `XamlContrast.slnx` (Windows-only, throwaway), same as XamlFit's `LayoutOracle` and
@@ -89,7 +90,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   real gap; and glyph pixels must be composited back over the background before comparing, because
   `RenderTargetBitmap` stores them premultiplied and **not** at full alpha.
 
-  *簡單說：拿真的 WPF 視窗畫出來的像素當真值，逐案比對靜態解析出來的那一對顏色。19 案，*
+  *簡單說：拿真的 WPF 視窗畫出來的像素當真值，逐案比對靜態解析出來的那一對顏色。21 案，*
   *第一次跑就抓到一個會給假綠燈的 bug。*
 - **The rule catalogue speaks Chinese**: `xamlcontrast --rules --lang zh-Hant`. All of it — the
   thresholds, the three sections, the frameworks prose and the exit codes.
