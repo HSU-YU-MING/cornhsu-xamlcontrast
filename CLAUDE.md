@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-11-25 實跑（Windows）：1446 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-15 實跑（Windows）：1653 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -189,7 +189,7 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
 
 ```bash
 dotnet build prototype/ContrastOracle -c Release
-./prototype/ContrastOracle/bin/Release/net10.0-windows/contrastoracle.exe          # 19 案全跑
+./prototype/ContrastOracle/bin/Release/net10.0-windows/contrastoracle.exe          # 21 案全跑（ok 20 ＋ 宣告的盲區 1）
 ./prototype/ContrastOracle/bin/Release/net10.0-windows/contrastoracle.exe direct   # 只跑一案
 ```
 
