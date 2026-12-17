@@ -14,7 +14,7 @@ inputs:
     required: false
     default: '.'
   version:
-    description: 'Cornhsu.XamlContrast tool version (omit for the latest 1.x, the major version this action follows; pin an exact version such as 1.0.0 for fully reproducible runs)'
+    description: 'Cornhsu.XamlContrast tool version (omit for the latest 2.x, the major version this action follows; pin an exact version such as 2.0.0 for fully reproducible runs)'
     required: false
     default: ''
   fail-on:

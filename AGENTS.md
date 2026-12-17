@@ -173,6 +173,15 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
   - `action.yml` 在 `version` 留空時裝 `"[2.*,3.0.0)"`（上界不能省：光寫 `"2.*"`，NuGet 上沒有穩定 2.x 時會裝到 3.0.0）。
     發 3.0.0 時要改成 `"[3.*,4.0.0)"`
     （`ActionContractTests.TheFloatingMajorIsTheLatestReleasesMajor` 會在 CHANGELOG 頂端變成 3.x 時紅）。
+  ⚠⚠ **`version` 那個輸入的「說明」也講同一個 major，而 2.0 的時候它沒跟著改**（2.1.1 修）：
+    它寫著「omit for the latest **1.x** … such as **1.0.0**」，而安裝那行裝的是 `[2.*,3.0.0)`。
+    行為對、說明錯，**而且當時 0 筆在守它**（兩份 README 都改對了，就這一行沒改）。
+    現在 `TheFloatingMajorIsTheLatestReleasesMajor` 一併釘說明的兩句與兩份 README 的
+    「latest N.x」／「最新的 N.x」，major 一律從**安裝那一行的範圍**算，不是手寫的。
+    ⚠ 這跟 XamlA11y 的坑 127 是同一個形狀（那邊是 `rules` 的框架那一段寫著舊的組數與探針數，
+    而且把剛開始跑的那一組列進「一條都不跑」）—— **手寫的數字沒人守**，四支都踩過。
+    ⚠ 變異驗過三個：說明改回 1.x、說明只改對一半（前半 2.x、範例留 1.0.0）、
+    兩份 README 各自改回 1.x，每一種都紅。
     ⚠ 那一條是自己對帳的（讀 CHANGELOG 的 major 跟 action.yml 比），所以升 major 時**不會**紅；
     真正會紅的是 `InstallPassesTheVersionOrTheFloatingMajor`，它把範圍寫死在 `InlineData` 裡。2.0.0 實際踩過。
   - `release.yml` 會核對 CHANGELOG 最上面的版號 = tag，不一致不發。
