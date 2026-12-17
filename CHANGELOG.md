@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## 2.1.1 — 2026-12-17
+
+### Fixed
+- **`version` 那個輸入的說明還停在 1.x**（只動說明，行為一個位元都沒改）。
+  它寫著「omit for the latest **1.x** … pin an exact version such as **1.0.0**」，
+  而安裝那一行裝的是 `[2.*,3.0.0)` —— 2.0 的時候兩份 README 都改對了，就這一行沒改。
+  那段文字會顯示在 GitHub Actions 的 UI 上，讀的人會以為這個 action 還跟著 1.x。
+  ⚠ **當時沒有任何東西在守它**（`ActionContractTests` 查過，0 筆）。
+  現在 `TheFloatingMajorIsTheLatestReleasesMajor` 多釘三件事，而且 major 一律從
+  **安裝那一行的版本範圍**算出來，不是手寫的：說明的「latest N.x」、說明的「such as N.0.0」、
+  兩份 README 的「latest N.x」／「最新的 N.x」。所以 3.0 的時候這一條會連同
+  `InstallPassesTheVersionOrTheFloatingMajor` 一起提醒。
+  ⚠ 三個變異都驗過：說明改回 1.x（也就是這一版的原貌）、說明只改對一半
+  （前半 2.x、範例留 1.0.0）、兩份 README 各自改回 1.x —— 每一種都紅。
+
 ## 2.1.0 — 2026-12-17
 
 ### Fixed

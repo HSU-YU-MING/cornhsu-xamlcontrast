@@ -428,6 +428,25 @@ public class ActionContractTests
         var latest = Regex.Match(File.ReadAllText(Repo.PathOf("CHANGELOG.md")), @"^## \[?(?<major>\d+)\.\d+\.\d+", RegexOptions.Multiline);
         Assert.True(latest.Success, "CHANGELOG.md 找不到版本標題");
         Assert.Equal(latest.Groups["major"].Value, floating.Groups["major"].Value);
+        // ⚠⚠ `version` 那個輸入的**描述**也要講同一個 major，而它會顯示在 GitHub Actions 的 UI 上。
+        //   2026-12-17 實際發生過：2.0 的時候兩份 README 都改對了，就這一行沒改 —— 它還寫著
+        //   「omit for the latest 1.x … such as 1.0.0」，而第 135 行裝的是 `[2.*,3.0.0)`。
+        //   行為是對的、說明是錯的，而**當時沒有任何東西在守這一行**（grep 過，0 筆）。
+        //   跟 XamlA11y 的坑 127 同一個形狀：手寫的數字沒人守（坑 68／115）。
+        //   釘在這裡而不是另開一條：這條測試已經握著唯一的真相源（安裝那行的範圍）。
+        var desc = Regex.Match(ActionYml, @"version:\n    description: '(?<d>[^']*)'").Groups["d"].Value;
+        Assert.False(string.IsNullOrWhiteSpace(desc), "action.yml 的 version 輸入找不到描述 —— 改了寫法就同步更新這條測試的定位");
+        var m = floating.Groups["major"].Value;
+        Assert.Contains($"latest {m}.x", desc, StringComparison.Ordinal);
+        Assert.Contains($"such as {m}.0.0", desc, StringComparison.Ordinal);
+        // ⚠ 兩份 README 教使用者「留空就裝最新的 2.x」，講的是同一件事、同一個真相源。
+        //   那兩行同樣沒有東西在守（`verify-readme-sample.ps1` 凍的是示範輸出，不含這一段）。
+        foreach (var readme in new[] { "README.md", "README.zh-Hant.md" })
+        {
+            var text = File.ReadAllText(Repo.PathOf(readme));
+            var says = readme.EndsWith("zh-Hant.md", StringComparison.Ordinal) ? $"最新的 {m}.x" : $"latest {m}.x";
+            Assert.Contains(says, text, StringComparison.Ordinal);
+        }
     }
 
     [Theory] // 布林與列舉 input 先驗再用：0.x 的 `fail-on: Warn`、`strict-palette: True`、`sarif: yes` 都靜默變成預設值。
