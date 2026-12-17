@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## Unreleased
+## 2.1.0 — 2026-12-17
 
 ### Fixed
 - **A XAML file whose root element carries a prefix was classified by the wrong namespace.**
