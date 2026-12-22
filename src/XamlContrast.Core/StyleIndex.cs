@@ -231,6 +231,24 @@ internal sealed partial class StyleIndex
 
     private readonly Dictionary<string, Dictionary<string, Record>> _byFile = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Record> _global = new();
+    /// <summary>
+    /// 稽核 MAUI 時：檔案屬於哪一個 App（<see cref="Maui.Context.ScopeOf"/>）。給了的話，下面幾張全域表的鍵
+    /// 前面加上 App 的資料夾，查找時先找自己的 App、再找不屬於任何 App 的共用區（<see cref="Scoped"/>）。
+    /// ⚠ 不分的話，一個 repo 放好幾個範例 App 時同名的具名樣式**先出現的贏**：maui-samples 的 PointOfSale
+    ///   自己的 <c>Headline</c> 沒設字色，卻被另一個 App 的 <c>Headline</c>（<c>AppThemeBinding</c> 黑／白）蓋過去，
+    ///   而 PointOfSale 寫死了深色主題，於是報出 4 筆淺色主題的假 fail（2026-12-22）。
+    ///   WPF／WinUI／Avalonia 是 null：鍵跟以前一模一樣，一個位元都不動。
+    /// </summary>
+    private Func<string, string>? _appOf;
+    private string ScopedKey(string file, string key) => _appOf is null ? key : _appOf(file) + "\u0001" + key;
+    /// <summary>查找的順序：自己的 App，再共用區（不屬於任何 App 的檔）。不是 MAUI 時就是那個鍵本身。</summary>
+    private IEnumerable<string> Scoped(string file, string key)
+    {
+        if (_appOf is null) { yield return key; yield break; }
+        var app = _appOf(file);
+        yield return app + "\u0001" + key;
+        if (app != "") yield return "\u0001" + key;
+    }
     /// <summary>隱含樣式（只有 TargetType、無 x:Key）依型別名索引。
     /// ⚠ 一個檔、同一個型別可以有好幾個（巢狀的 Resources 各一個），所以是 List：
     /// 查找時依行號挑「作用範圍涵蓋這個元素、而且範圍最窄」的那一個（WPF 從最近的資源範圍往外找）。
@@ -324,7 +342,8 @@ internal sealed partial class StyleIndex
                 return null;
             }
         }
-        var global = side is { } s ? _implicitBySide[s].GetValueOrDefault(typeName) : _implicitGlobal.GetValueOrDefault(typeName);
+        var table = side is { } s ? _implicitBySide[s] : _implicitGlobal;
+        var global = Scoped(file, typeName).Select(table.GetValueOrDefault).FirstOrDefault(g => g is not null);
         return global is null ? null : Agree(global);
     }
 
@@ -332,14 +351,32 @@ internal sealed partial class StyleIndex
     /// 一個都沒有的話執行期根本不會套用那個隱含樣式，它的配對不存在，定義處要照舊把看不懂的部分記成 unresolved。
     /// ⚠ 這是專案層級、不分作用域的近似：隱含樣式寫在某個畫面的 Resources 裡、而那個型別只出現在別的畫面時，
     ///   執行期一樣套不到 —— 兩種情況的結論都是「那一組不存在」，所以近似的方向是安全的。</summary>
-    public bool AppliesToSomeElement(string typeName) => _elementTypes.Contains(typeName);
+    public bool AppliesToSomeElement(string typeName, string file) => UsedIn(_elementTypes, file, typeName);
 
     /// <summary>
     /// 這個具名 Style 會不會在某個使用處被評到：有元素以 Style= 引用它，或它是這種 Style（或行內 Style）的 BasedOn 基底。
     /// 會的話，Style 定義處評不了的組合（透明底）交給使用處，不在定義處另外計 —— 否則同一組算兩次。
     /// 只透過 ItemContainerStyle 之類套用、或根本沒用到的，使用處評不到。
     /// </summary>
-    public bool IsUsedByAnElement(string key) => _usedKeys.Contains(key);
+    public bool IsUsedByAnElement(string key, string file) => UsedIn(_usedKeys, file, key);
+
+    /// <summary>
+    /// 「有沒有元素用到它」那幾張表的查法（2.2）。不是 MAUI 時就是 <c>Contains</c>，跟以前一模一樣。
+    /// MAUI 時表裡的值帶著 App 的資料夾（見 <see cref="_appOf"/>）：定義在某個 App 裡的樣式，只算**那個 App** 的使用者；
+    /// 定義在共用區的，任何地方用到都算（共用區的檔每個 App 都看得到）。
+    /// ⚠ 共用區的元素**不算**給 App 的樣式：查樣式的規則是共用區只看得到共用區（<see cref="Scoped"/>），
+    ///   所以 App 的樣式根本套不到它。算進來的話，maui-samples 那堆不在任何 App 底下的檔（函式庫、沒有 App.xaml 的範例）
+    ///   會讓每個 App 的隱含樣式都變成「有人用」，定義處的 unresolved 照樣被吞掉 —— 第一版就是這樣，一筆都沒少。
+    /// ⚠ 不分的話，一個 repo 裡別的 App 有 Button，這個 App 自己的 Button 樣式就被當成「有人用」，
+    ///   定義處該記的 unresolved 被吞掉（maui-samples 每個 App 都差 6～8 筆，2026-12-22 逐個單獨跑對過）。
+    /// </summary>
+    private bool UsedIn(HashSet<string> set, string file, string name)
+    {
+        if (_appOf is null) return set.Contains(name);
+        var app = _appOf(file);
+        if (app == "") return set.Any(x => x.EndsWith("\u0001" + name, StringComparison.Ordinal));
+        return set.Contains(app + "\u0001" + name);
+    }
 
     [GeneratedRegex(@"(?<t>\w+)\s*\}?\s*$")]
     private static partial Regex TargetTypeName();
@@ -581,7 +618,8 @@ internal sealed partial class StyleIndex
     private List<TemplateLayer> KeyedTemplateLayers(string key, string file)
     {
         if (_keyedTemplatesByFile.TryGetValue(file, out var map) && map.TryGetValue(key, out var own)) return own;
-        if (!_keyedTemplatesGlobal.TryGetValue(key, out var cands) || cands.Count == 0) return [];
+        var cands = Scoped(file, key).Select(_keyedTemplatesGlobal.GetValueOrDefault).FirstOrDefault(c => c is { Count: > 0 });
+        if (cands is null) return [];
         static string Shape(List<TemplateLayer> ls) =>
             string.Join("|", ls.Select(l => $"{l.Bg}/{l.Primary}/{l.Root}/{l.Name}"));
         var first = Shape(cands[0]);
@@ -1010,7 +1048,7 @@ internal sealed partial class StyleIndex
     /// </summary>
     public static StyleIndex Build(string root, DialectScope scope, Func<string, ThemeSide?>? sideOf = null, ToolConfig? cfg = null)
     {
-        var idx = new StyleIndex { _sideOf = sideOf, _cfg = cfg ?? new ToolConfig() };
+        var idx = new StyleIndex { _sideOf = sideOf, _cfg = cfg ?? new ToolConfig(), _appOf = scope.MauiContext is { } maui ? maui.ScopeOf : null };
         // App 作用域的追蹤（1.10）：哪些檔是 App.xaml、每個檔合併了哪些字典 —— 迴圈結束後再從 App 往下追
         var allFiles = new List<string>();
         var appRoots = new List<string>();
@@ -1058,17 +1096,19 @@ internal sealed partial class StyleIndex
                     var wholeFile = from == 0 && to == int.MaxValue;
                     if (isGlobal && wholeFile)
                     {
-                        if (!idx._implicitGlobal.TryGetValue(typeName, out var g)) idx._implicitGlobal[typeName] = g = new List<Record>();
+                        var gkey = idx.ScopedKey(f, typeName);
+                        if (!idx._implicitGlobal.TryGetValue(gkey, out var g)) idx._implicitGlobal[gkey] = g = new List<Record>();
                         g.Add(rec);
-                        idx.AddImplicitBySide(typeName, rec);
+                        idx.AddImplicitBySide(gkey, rec);
                     }
                     continue;
                 }
                 if (!idx._byFile.TryGetValue(f, out var map))
                     idx._byFile[f] = map = new Dictionary<string, Record>();
                 map[rec.Key] = rec;
-                if (isGlobal && !idx._global.ContainsKey(rec.Key)) idx._global[rec.Key] = rec;
-                if (isGlobal) idx.AddBySide(idx._globalBySide, rec.Key, rec);
+                var globalKey = idx.ScopedKey(f, rec.Key);
+                if (isGlobal && !idx._global.ContainsKey(globalKey)) idx._global[globalKey] = rec;
+                if (isGlobal) idx.AddBySide(idx._globalBySide, globalKey, rec);
             }
             // 具名的 ControlTemplate（1.13 後半）：Template="{StaticResource K}" 指向的那一份。
             // ⚠ 跟具名 Style 同一套作用域（同檔優先、全域只收字典最外層／App.Resources），
@@ -1081,15 +1121,16 @@ internal sealed partial class StyleIndex
                     idx._keyedTemplatesByFile[f] = tmap = new Dictionary<string, List<TemplateLayer>>(StringComparer.Ordinal);
                 tmap[tkey] = tlayers;
                 if (!isGlobal) continue;
-                if (!idx._keyedTemplatesGlobal.TryGetValue(tkey, out var cands))
-                    idx._keyedTemplatesGlobal[tkey] = cands = new List<List<TemplateLayer>>();
+                var tgkey = idx.ScopedKey(f, tkey);
+                if (!idx._keyedTemplatesGlobal.TryGetValue(tgkey, out var cands))
+                    idx._keyedTemplatesGlobal[tgkey] = cands = new List<List<TemplateLayer>>();
                 cands.Add(tlayers);
             }
             foreach (var el in doc.Descendants())
             {
                 // 型別名的集合（1.5）：隱含樣式在使用處評不評得到，看專案裡有沒有那個型別的元素。
                 // 屬性元素 <Border.Background> 不是實例，排除
-                if (!el.Name.LocalName.Contains('.', StringComparison.Ordinal)) idx._elementTypes.Add(el.Name.LocalName);
+                if (!el.Name.LocalName.Contains('.', StringComparison.Ordinal)) idx._elementTypes.Add(idx.ScopedKey(f, el.Name.LocalName));
                 if (el.Name.LocalName == "FontFamily" && el.Attribute(XKey)?.Value is { } fontKey)
                     idx._fontFamilies.TryAdd(fontKey, el.Value.Trim());
                 // 內容是字串的元素（1.10）：它的文字由 ContentPresenter 產生的 TextBlock 畫，
@@ -1098,29 +1139,29 @@ internal sealed partial class StyleIndex
                 //   TextBlock —— 兩張表都不收它（1.11），否則定義處會對一個沒被換掉的字色換值
                 if (!el.Name.LocalName.Contains('.', StringComparison.Ordinal) && HasStringContent(el) && !HasContentTemplate(el))
                 {
-                    idx._stringContentTypes.Add(el.Name.LocalName);
+                    idx._stringContentTypes.Add(idx.ScopedKey(f, el.Name.LocalName));
                     if (el.Attribute("Style")?.Value is { } sc && ResourceRef().Match(sc.Trim()) is { Success: true } scm)
-                        idx._stringContentKeys.Add(scm.Groups["k"].Value);
+                        idx._stringContentKeys.Add(idx.ScopedKey(f, scm.Groups["k"].Value));
                 }
                 // 內容是 markup extension 的（1.11）：同兩張表，但答案是「不知道」而不是「換成隱含樣式的字色」
                 else if (!el.Name.LocalName.Contains('.', StringComparison.Ordinal) && MarkupContent(el) is not null && !HasContentTemplate(el))
                 {
-                    idx._markupContentTypes.Add(el.Name.LocalName);
+                    idx._markupContentTypes.Add(idx.ScopedKey(f, el.Name.LocalName));
                     if (el.Attribute("Style")?.Value is { } mc && ResourceRef().Match(mc.Trim()) is { Success: true } mcm)
-                        idx._markupContentKeys.Add(mcm.Groups["k"].Value);
+                        idx._markupContentKeys.Add(idx.ScopedKey(f, mcm.Groups["k"].Value));
                 }
                 if (el.Attribute("Style")?.Value is { } s && ResourceRef().Match(s.Trim()) is { Success: true } m)
-                    idx._usedKeys.Add(m.Groups["k"].Value);
+                    idx._usedKeys.Add(idx.ScopedKey(f, m.Groups["k"].Value));
                 // 行內 Style 一定被那個元素用到 —— 它的 BasedOn 基底也在使用處評
                 if (el.Name.LocalName == "Style" && el.Parent?.Name.LocalName.EndsWith(".Style", StringComparison.Ordinal) == true &&
                     el.Attribute("BasedOn")?.Value is { } bo && ResourceRef().Match(bo.Trim()) is { Success: true } bm)
                 {
-                    idx._usedKeys.Add(bm.Groups["k"].Value);
+                    idx._usedKeys.Add(idx.ScopedKey(f, bm.Groups["k"].Value));
                     // 行內 Style 的擁有者內容是字串 → 它的基底也在畫字串內容（1.10）
                     if (el.Parent?.Parent is { } owner && !HasContentTemplate(owner))
                     {
-                        if (HasStringContent(owner)) idx._stringContentKeys.Add(bm.Groups["k"].Value);
-                        else if (MarkupContent(owner) is not null) idx._markupContentKeys.Add(bm.Groups["k"].Value);
+                        if (HasStringContent(owner)) idx._stringContentKeys.Add(idx.ScopedKey(f, bm.Groups["k"].Value));
+                        else if (MarkupContent(owner) is not null) idx._markupContentKeys.Add(idx.ScopedKey(f, bm.Groups["k"].Value));
                     }
                 }
             }
@@ -1129,8 +1170,10 @@ internal sealed partial class StyleIndex
         // BasedOn 的閉包：用到的 Style 的基底也會在使用處的合併鏈裡被評到
         var basesOf = idx._byFile.Values.SelectMany(map => map.Values)
             .Where(r => r.Key is not null && r.BasedOn is not null)
-            .GroupBy(r => r.Key!, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.Select(r => r.BasedOn!).ToList(), StringComparer.Ordinal);
+            .GroupBy(r => idx.ScopedKey(r.File, r.Key!), StringComparer.Ordinal)
+            // MAUI 時基底先找自己的 App、再找共用區（同 Maui.Context 的 Base），兩個都收：收多了只會少記 unresolved，跟分 App 之前同一個方向
+            .ToDictionary(g => g.Key, g => g.SelectMany(r => idx._appOf is { } appOf && appOf(r.File) != ""
+                ? new[] { idx.ScopedKey(r.File, r.BasedOn!), "\u0001" + r.BasedOn! } : new[] { idx.ScopedKey(r.File, r.BasedOn!) }).ToList(), StringComparer.Ordinal);
         Closure(idx._usedKeys, basesOf);
         Closure(idx._stringContentKeys, basesOf); // 畫字串內容的 Style 的基底也在畫它
         Closure(idx._markupContentKeys, basesOf);
@@ -1252,15 +1295,15 @@ internal sealed partial class StyleIndex
         ["ContentTemplate", "ContentTemplateSelector", "HeaderTemplate", "HeaderTemplateSelector"];
 
     /// <summary>有元素以 <c>Style=</c> 用這個 Style、而且那個元素的內容是字串（含 BasedOn 的閉包，1.10）。</summary>
-    public bool HasStringContentUser(string key) => _stringContentKeys.Contains(key);
+    public bool HasStringContentUser(string key, string file) => UsedIn(_stringContentKeys, file, key);
 
     /// <summary>專案裡有這個型別的元素、內容是字串（1.10；給隱含樣式的定義處用）。</summary>
-    public bool SomeStringContentElement(string typeName) => _stringContentTypes.Contains(typeName);
+    public bool SomeStringContentElement(string typeName, string file) => UsedIn(_stringContentTypes, file, typeName);
 
     /// <summary>同上兩個，但內容是 markup extension（1.11）—— 定義處據此記 bound-content。</summary>
-    public bool HasMarkupContentUser(string key) => _markupContentKeys.Contains(key);
+    public bool HasMarkupContentUser(string key, string file) => UsedIn(_markupContentKeys, file, key);
 
-    public bool SomeMarkupContentElement(string typeName) => _markupContentTypes.Contains(typeName);
+    public bool SomeMarkupContentElement(string typeName, string file) => UsedIn(_markupContentTypes, file, typeName);
 
     /// <summary>
     /// <c>Application.Resources</c> 層的隱含樣式（1.10）—— 模板自己產生的元素只看得到這一層與模板自己的資源。
@@ -1268,7 +1311,10 @@ internal sealed partial class StyleIndex
     /// </summary>
     public Merged? AppImplicitChain(string typeName, ThemeSide? side)
     {
-        var cands = side is { } s ? _implicitBySide[s].GetValueOrDefault(typeName) : _implicitGlobal.GetValueOrDefault(typeName);
+        var table = side is { } s ? _implicitBySide[s] : _implicitGlobal;
+        // 這裡沒有檔案可以問是哪一個 App：MAUI 時收齊每一個 App 的候選，跟分 App 之前一樣交給 Agree（不一致就不套）
+        var cands = _appOf is null ? table.GetValueOrDefault(typeName)
+            : table.Where(p => p.Key.EndsWith("\u0001" + typeName, StringComparison.Ordinal)).SelectMany(p => p.Value).ToList() is { Count: > 0 } all ? all : null;
         if (cands is null) return null;
         var inApp = cands.Where(r => _appScopeFiles.Contains(r.File)).ToList();
         return inApp.Count == 0 ? null : ChainOf(Agree(inApp), typeName, side);
@@ -1324,7 +1370,8 @@ internal sealed partial class StyleIndex
     private Record? Find(string key, string file, ThemeSide? side)
     {
         if (_byFile.TryGetValue(file, out var map) && map.TryGetValue(key, out var rec)) return rec;
-        return side is { } s ? _globalBySide[s].GetValueOrDefault(key) : _global.GetValueOrDefault(key);
+        var table = side is { } s ? _globalBySide[s] : _global;
+        return Scoped(file, key).Select(table.GetValueOrDefault).FirstOrDefault(r => r is not null);
     }
 
     private Merged MergeChain(Record rec, HashSet<string> seen, string label, ThemeSide? side)
