@@ -155,8 +155,9 @@ public static partial class Maui
         private readonly Dictionary<string, Scope> _scopes = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _appDirs = [];
 
-        /// <summary>這個檔屬於哪個 App（資料夾的完整路徑）；不屬於任何 App 是空字串。</summary>
-        private string ScopeOf(string? file)
+        /// <summary>這個檔屬於哪個 App（資料夾的完整路徑）；不屬於任何 App 是空字串。
+        /// <see cref="StyleIndex"/> 的全域表也用它分 App（見那邊的 <c>_appOf</c>）。</summary>
+        internal string ScopeOf(string? file)
         {
             if (file is null) return "";
             var full = Path.GetFullPath(file);

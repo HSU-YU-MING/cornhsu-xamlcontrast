@@ -1253,7 +1253,10 @@ public sealed partial class Auditor
         //   的按鈕被套上 DarkBtn 模板裡 IsPressed 的白字，而本地 Background 又讓底穿透到視窗底色 ——
         //   報出兩筆「白字配淺色視窗底 1.2:1」的假 fail，而那個狀態根本不存在
         var ownTemplate = HasOwnTemplate(el);
-        var ownChainLayers = ownTemplate ? _styles.OwnTemplateLayers(el, file) : [];
+        // _curFile，不是 file：file 是報告用的相對路徑，而索引的「同檔優先」用完整路徑當鍵（2.2 改成跟樹走訪那一處一樣）。
+        // ⚠ 用 file 時這裡的同檔查找永遠落空，但**目前沒有看得到的差別**：落空之後退回樹走訪算好的底，那一處本來就用 _curFile
+        //   （2026-12-22 變異過：換回 file，整套測試與一份最小重現的輸出都一樣）。所以沒有測試守這一行。
+        var ownChainLayers = ownTemplate ? _styles.OwnTemplateLayers(el, _curFile) : [];
         if (side is { } s)
         {
             pal = SideView(_pal, s);
@@ -2057,17 +2060,17 @@ public sealed partial class Auditor
             // 畫字面字串。有的話，那段文字的字色是隱含 TextBlock 樣式的，不是這個 Style 宣告的那個
             // （見 StringContentForeground）。⚠ 不猜「內容八成是字串」—— 問的是專案裡真的有沒有那種用法
             var usedOnStringContent = key is not null
-                ? _styles.HasStringContentUser(key)
+                ? _styles.HasStringContentUser(key, _curFile)
                 : style.Parent?.Name.LocalName.EndsWith(".Style", StringComparison.Ordinal) == true
                     ? style.Parent.Parent is { } styleOwner && StyleIndex.HasStringContent(styleOwner)
-                    : ttName is not null && _styles.SomeStringContentElement(ttName);
+                    : ttName is not null && _styles.SomeStringContentElement(ttName, _curFile);
             // 內容是 markup extension 的使用處（1.11）—— 只在「沒有任何字面字串的使用處」時算：
             // 有字面字串的話那個答案是確定的（換值），定義處一筆報不出兩種答案
             var usedOnMarkupContent = !usedOnStringContent && (key is not null
-                ? _styles.HasMarkupContentUser(key)
+                ? _styles.HasMarkupContentUser(key, _curFile)
                 : style.Parent?.Name.LocalName.EndsWith(".Style", StringComparison.Ordinal) == true
                     ? style.Parent.Parent is { } mOwner && StyleIndex.MarkupContent(mOwner) is not null
-                    : ttName is not null && _styles.SomeMarkupContentElement(ttName));
+                    : ttName is not null && _styles.SomeMarkupContentElement(ttName, _curFile));
             // 宿主自己指定內容模板（Style 的 Setter）→ 內容不是 ContentPresenter 產生的 TextBlock（1.11）
             var contentTemplated = StyleIndex.ContentTemplateProps.Any(chain.Props.ContainsKey);
             var content = !contentTemplated && (usedOnStringContent || usedOnMarkupContent)
@@ -2152,11 +2155,11 @@ public sealed partial class Auditor
                         if (bgr.Kind is ColorKind.Alpha or ColorKind.Transparent)
                         {
                             var gradedWhereUsed = key is not null
-                                ? _styles.IsUsedByAnElement(key)
+                                ? _styles.IsUsedByAnElement(key, _curFile)
                                 : style.Parent?.Name.LocalName.EndsWith(".Style", StringComparison.Ordinal) == true
                                   // 1.5：隱含樣式的基礎 Setter 現在在使用處評得到（元素 × 隱含樣式），所以這裡不再另外記 ——
                                   // 前提是專案裡真的有那個型別的元素；一個都沒有的話執行期套不到它，那一組不存在，照舊記 unresolved
-                                  || (ttName is not null && _styles.AppliesToSomeElement(ttName));
+                                  || (ttName is not null && _styles.AppliesToSomeElement(ttName, _curFile));
                             if (!gradedWhereUsed) Unres(UnresolvedReason.TranslucentUncomposited, file, line, bgv);
                             continue;
                         }

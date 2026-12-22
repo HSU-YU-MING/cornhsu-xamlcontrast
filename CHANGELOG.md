@@ -28,12 +28,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
     value (dotnet/maui#18103).
   - An app that sets `UserAppTheme` to one literal theme in code is graded in that theme only.
   - Styles are scoped per `Application`, so in a repo of many sample apps one app's page style
-    does not leak into another's pages.
+    does not leak into another's pages. That covers named styles, implicit styles and keyed
+    templates (an app's own definition first, then the shared files outside every app), and the
+    "is this style used by any element" question: another app's `Entry` does not make this app's
+    implicit `Entry` style count as used. Checked on dotnet/maui-samples (118 apps): each app run on
+    its own gives the same findings and unresolved sites as its slice of the whole-repo run, except
+    one app whose colour lives in a sibling package folder, which only the whole-repo run can see.
   - Platform defaults are never filled in.
 - Config: `"dialect"` accepts `"maui"`.
 
 *簡單說：MAUI 的檔以前只點名、不稽核；現在照 MAUI 自己的規則評（AppThemeBinding、Background 的優先序、
-視覺狀態 Normal、寫死的 UserAppTheme、每個 App 各自一個樣式範圍）。WPF、WinUI、Avalonia 的結果一個字都沒動。
+視覺狀態 Normal、寫死的 UserAppTheme、每個 App 各自一個樣式範圍：具名樣式、隱含樣式、具名模板、「有沒有元素用到它」都先找自己的 App，再找共用區）。WPF、WinUI、Avalonia 的結果一個字都沒動。
 純 MAUI 專案以前是 exit 3，現在可能變成 exit 1。*
 
 ## 2.1.1 — 2026-12-17

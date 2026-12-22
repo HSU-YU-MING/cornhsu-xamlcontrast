@@ -1240,6 +1240,8 @@ x 的 2009 版 URI → 2006 版。`{AppThemeBinding}` 不降，`ColorResolver` �
 | ⚠ **隱含樣式自己宣告的 `Normal` 例外**：降到元素自己寫的值底下；`BasedOn` 繼承來的保有全權 | 同一個檔（#18103、#27202） | 第一版一律當成贏，dotnet/maui 語料 **409 → 99 組**，元素自己寫的 `BackgroundColor="Red"` 被丟掉 —— 配對消失而 unresolved 也跟著少，**最糟的方向**。`AnImplicitStylesNormalStateLosesToALocalValue` 守著（變異驗過） |
 | 程式碼把 `UserAppTheme` 寫死成一個主題 → 只評那一邊 | PointOfSale `App.xaml.cs` | 兩個主題各評一次，深色 App 會冒出淺色主題的假 fail |
 | 樣式以 `Application` 為範圍（`Context` 的 `Scope`，App 目錄最長前綴；沒有 App 的檔進共用範圍） | — | maui-samples 一個 repo 幾十個 App：別的 App 的隱含 ContentPage 樣式把這個 App 的頁面底換掉 |
+| **全域的具名樣式、隱含樣式、具名模板也分 App**（`StyleIndex._appOf`／`ScopedKey`／`Scoped`：先找自己的 App，再找共用區；共用區的檔只看得到共用區） | — | PointOfSale 單獨跑 4 筆、跟整個 maui-samples 一起跑多出 4 筆假 fail：全域表「先到先贏」，別的 App 的 `Headline`（AppThemeBinding 黑白）蓋掉自己那一份，而別的 App 的檔沒有照這個 App 寫死的深色主題降 |
+| **「有沒有元素用到它」也分 App**（`UsedIn`：App 的樣式只算自己 App 的元素；共用區的樣式任何地方用到都算） | — | 別的 App 有 `Entry`，這個 App 的隱含 `Entry` 樣式（底是 Transparent）就被當成「有人用」，定義處該記的 unresolved 被吞掉 —— 每個 App 差 6～8 筆。⚠ **共用區的元素不算給 App 的樣式**：第一版算了，一筆都沒少（maui-samples 有一堆不在任何 App 底下的檔） |
 | `ApplyToDerivedTypes` 的複製在整個迴圈**之後**做 | — | 迴圈先走父元素，提早複製的話複本裡的 Setter 還沒降（寫死主題那一步沒套到） |
 
 ⚠ **平台預設一律不補**（各平台預設字色與頁面底色不同），同 XamlFit 明文不做 MAUI 版面的理由。
@@ -1248,7 +1250,16 @@ x 的 2009 版 URI → 2006 版。`{AppThemeBinding}` 不降，`ColorResolver` �
 （坑 98 的形狀）。七個公開 MAUI repo（maui、maui-samples、mauitoolkit、mauisland…）的 sparse 樣式是
 `*.xaml`、`App.xaml.cs`、`*.xaml.cs`。
 
-⚠ WPF／WinUI／Avalonia 一個位元都不能動：`Lower` 只在 `MauiContext` 非 null（這次稽核的方言是 MAUI）時跑。
+⚠ **驗法是「每個 App 單獨跑 = 整包跑時它那一份」**（2026-12-22，maui-samples 118 個 App 逐個跑、逐筆比 finding 與 unresolved）：
+117 個完全一致，剩下 1 個（`Packaging/…/PackageConsumerApp`）的色票定義在旁邊的套件資料夾裡，單獨跑看不到 —— 整包跑才是對的。
+⚠ 這套驗法抓到第二個 bug，而那個 bug 單看程式碼看不出來：`Auditor` 把**報告用的相對路徑**（`file`）傳給索引，
+而索引用完整路徑判斷「屬於哪個 App」—— 相對路徑一律落到共用區，上面那一列的修正等於沒生效（改了一版、數字一筆都沒動才去查）。
+**問索引的時候一律傳 `_curFile`（完整路徑）**，`file` 只拿來寫報告。
+⚠ 分 App 之後 maui-samples 的配對 395 → 2158（覆蓋率 38.5% → 71.4%）：以前一百多個 App 的範本 `Styles.xaml` 各給一份
+隱含 Label 樣式、內容不一致，`Agree` 回 null 就整批不套；現在每個 App 拿到自己那一份。那是**解開**，不是新的誤報 —— 上面那套驗法就是證據。
+
+⚠ WPF／WinUI／Avalonia 一個位元都不能動：`Lower` 只在 `MauiContext` 非 null（這次稽核的方言是 MAUI）時跑；
+`_appOf` 也只在 MAUI 時非 null，其他方言的鍵一個字都沒變。
 23 個語料專案與 3 份快照逐筆一致驗過。
 
 ### `--rules` 要講它讀哪些框架

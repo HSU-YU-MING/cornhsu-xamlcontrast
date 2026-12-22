@@ -281,6 +281,68 @@ public class MauiTests
         Assert.Equal("#212121", f.ColorsDark!.Bg);
     }
 
+    /// <summary>別的 App 的 Styles.xaml，內容自訂（同一個 repo 的另一個 App）。</summary>
+    private static void OtherApp(Fixture fx, string dir, string styles)
+    {
+        fx.File(dir + "/Resources/Styles/Colors.xaml", File.ReadAllText(Path.Combine(fx.Root, "Z/Resources/Styles/Colors.xaml")))
+          .File(dir + "/App.xaml", File.ReadAllText(Path.Combine(fx.Root, "Z/App.xaml")))
+          .File(dir + "/Resources/Styles/Styles.xaml", $$"""
+              <ResourceDictionary xmlns="{{M}}" xmlns:x="{{X}}">{{styles}}</ResourceDictionary>
+              """);
+    }
+
+    [Fact] // PointOfSale 的形狀（2.2）：兩個 App 都有 Headline，別的 App 那一份不能蓋掉自己的
+    public void ANamedStyleIsLookedUpInItsOwnAppFirst()
+    {
+        // 別的 App 排在前面（A < Z）：全域表「先到先贏」的時候，Z 的 Label 會拿到 A 的黑字
+        using var fx = App("Z");
+        OtherApp(fx, "A", """<Style x:Key="Headline" TargetType="Label"><Setter Property="TextColor" Value="Black"/></Style>""");
+        fx.File("Z/Resources/Styles/Styles.xaml", $$"""
+              <ResourceDictionary xmlns="{{M}}" xmlns:x="{{X}}">
+                <Style x:Key="Headline" TargetType="Label"><Setter Property="TextColor" Value="White"/></Style>
+              </ResourceDictionary>
+              """)
+          .File("Z/MainPage.xaml", Page("""<Label Text="hi" Style="{StaticResource Headline}"/>""", """BackgroundColor="{StaticResource Primary}" """));
+        var f = Only(fx.Run(), "Z/MainPage.xaml");
+
+        Assert.Equal("#FFFFFF", f.ColorsDark!.Fg);
+    }
+
+    [Fact] // 共用區（不在任何 App 底下）的樣式每個 App 都看得到
+    public void ASharedNamedStyleIsStillFound()
+    {
+        using var fx = App("Z");
+        fx.File("Shared/Styles.xaml", $$"""
+              <ResourceDictionary xmlns="{{M}}" xmlns:x="{{X}}">
+                <Style x:Key="Headline" TargetType="Label"><Setter Property="TextColor" Value="White"/></Style>
+              </ResourceDictionary>
+              """)
+          .File("Z/MainPage.xaml", Page("""<Label Text="hi" Style="{StaticResource Headline}"/>""", """BackgroundColor="{StaticResource Primary}" """));
+        var f = Only(fx.Run(), "Z/MainPage.xaml");
+
+        Assert.Equal("#FFFFFF", f.ColorsDark!.Fg);
+    }
+
+    [Fact] // maui-samples 每個 App 都差 6～8 筆（2.2）：別的 App 有 Entry，不代表這個 App 的隱含 Entry 樣式有人用
+    public void AnImplicitStyleIsOnlyUsedByItsOwnAppsElements()
+    {
+        using var fx = App("Z");
+        OtherApp(fx, "A", "");
+        fx.File("A/MainPage.xaml", Page("""<Entry Text="hi"/>"""))
+          .File("Z/Resources/Styles/Styles.xaml", $$"""
+              <ResourceDictionary xmlns="{{M}}" xmlns:x="{{X}}">
+                <Style TargetType="Entry">
+                  <Setter Property="TextColor" Value="Black"/>
+                  <Setter Property="BackgroundColor" Value="Transparent"/>
+                </Style>
+              </ResourceDictionary>
+              """);
+        var r = fx.Run();
+
+        var site = Assert.Single(r.UnresolvedSites, u => u.File == "Z/Resources/Styles/Styles.xaml");
+        Assert.Equal(UnresolvedReason.TranslucentUncomposited, site.Reason);
+    }
+
     // ── 視覺狀態 Normal ──
 
     private const string NormalWhiteOnPrimary = """
