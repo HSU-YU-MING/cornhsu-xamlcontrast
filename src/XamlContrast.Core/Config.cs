@@ -305,7 +305,7 @@ public sealed class ToolConfig
     }
 
     /// <summary>config 的 <c>dialect</c> 收得的值（不分大小寫；封閉集）。</summary>
-    internal static readonly string[] DialectNames = ["wpf", "avalonia"];
+    internal static readonly string[] DialectNames = ["wpf", "avalonia", "maui"];
 
     private static List<string> FindUnknown(string json)
     {

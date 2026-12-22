@@ -957,8 +957,8 @@ xamlcontrast --rules      # the frameworks section is in here, next to what it c
 
 | | |
 |---|---|
-| **reads** | WPF, WinUI/UWP, Avalonia |
-| **found, named, not audited** | .NET MAUI, Xamarin.Forms |
+| **reads** | WPF, WinUI/UWP, Avalonia, .NET MAUI |
+| **found, named, not audited** | Xamarin.Forms |
 
 Both `.xaml` and `.axaml` are scanned. `.axaml` is Avalonia's own extension — a tool that never
 looks at it reports `files 0` for an Avalonia project, which reads exactly like *you pointed me at
@@ -966,7 +966,7 @@ the wrong folder*.
 
 **One dialect is audited per run, and the report says which.** The dialect with more files wins;
 a tie goes to WPF. Every file in another dialect is listed individually, so "not audited" never
-looks like "audited and fine". Declare it yourself with `"dialect": "wpf"` or `"avalonia"` in the
+looks like "audited and fine". Declare it yourself with `"dialect": "wpf"`, `"avalonia"` or `"maui"` in the
 config file when a mixed project guesses wrong. Each number in the report is computed with that
 dialect's semantics, which is why they are not mixed in one run.
 
@@ -995,8 +995,23 @@ operating system supplies it — so it would carry no value anyway. What limits 
 project is `ControlTheme` and template structure, not the built-in palette. Keys those themes define
 and your project does not are reported as `unknown-palette-key`.
 
-**.NET MAUI** needs `AppThemeBinding` first — a different mechanism from `ThemeDictionaries` —
-before dark and light even mean anything there.
+**What .NET MAUI support does and does not reach.** Each rule below was checked against the
+dotnet/maui source, not carried over from WPF:
+
+- `{AppThemeBinding}` resolves per theme: dark uses `Dark`, falling back to `Default`; light uses
+  `Light`, falling back to `Default`. A side with neither is the platform default and is reported
+  unresolved — it is never filled with the other theme's value.
+- `TextColor` and `BackgroundColor` are the text and backdrop colours. A non-empty `Background` brush
+  beats `BackgroundColor`, whether on the element or in its style; on a page, `BackgroundImageSource`
+  beats `BackgroundColor`, so that backdrop is a picture and the pair is unresolved.
+- A visual state's `Normal` colour is the base appearance and beats the element's own value —
+  **except** the `Normal` state an implicit style declares itself, which MAUI ranks below a local value
+  ([dotnet/maui#18103](https://github.com/dotnet/maui/issues/18103)).
+- An app that sets `UserAppTheme` to one literal theme in code is graded in that theme only.
+- Styles are scoped per `Application`: in a repo with many sample apps, one app's page style does not
+  leak into another app's pages.
+- Platform defaults (text and page colours differ between Android, iOS and Windows) are **never filled
+  in**: text with no colour is not graded, and a backdrop nobody set is `no-ancestor-background`.
 
 ## Known limitations
 
@@ -1101,8 +1116,8 @@ Honest list — full blind-spot table with per-case evidence in the
   many there are. What the control looks like in that state is only knowable at runtime; the base state is
   graded as usual. `Opacity` animations are not counted (focus and shadow fades would bury the signal).
   Measured: WinUI Gallery 44 sites, wpfui 18, HandyControl 15, Playnite 8 — and 0 in all four maintainer apps
-- **XAML outside the dialect being audited is not audited, and is named.** .NET MAUI and
-  Xamarin.Forms files are identified by the root element's namespace, skipped, and listed
+- **XAML outside the dialect being audited is not audited, and is named.** Xamarin.Forms files
+  (and .NET MAUI files in a run that audits another dialect) are identified by the root element's namespace, skipped, and listed
   (`summary.nonWpfFiles` and `summary.nonWpfFileList` in `report.json`; one line each on the
   console and in the Markdown and HTML reports). Until 1.12 they were walked as WPF with no mention
   anywhere in the report: the contrast arithmetic on literal hex is framework-independent, so those

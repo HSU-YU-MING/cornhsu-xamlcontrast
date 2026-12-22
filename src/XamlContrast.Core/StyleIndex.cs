@@ -1019,7 +1019,7 @@ internal sealed partial class StyleIndex
         {
             XDocument doc;
             // SetLineInfo：隱含樣式的作用範圍用行號表示（見 Record.FromLine）
-            try { doc = XDocument.Load(f, LoadOptions.SetLineInfo); }
+            try { doc = scope.Load(f, LoadOptions.SetLineInfo); }
             catch { continue; }
             if (doc.Root is null) continue;
             var isGlobal = doc.Root.Name.LocalName == "ResourceDictionary" || PaletteDetector.IsApplicationRoot(doc.Root); // 含 Application 子類別

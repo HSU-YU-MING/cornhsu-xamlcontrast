@@ -3,6 +3,39 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Upgrading
+- **.NET MAUI files are audited now.** Until this release they were found, named and skipped
+  (`summary.nonWpfFiles`), so a MAUI project resolved `0 pairs` and exited 3. A project whose XAML
+  is mostly MAUI — or one that sets `"dialect": "maui"` — now gets pairs, findings and an exit code
+  from those files, **so a CI run that used to stop at exit 3 can now go red with exit 1.**
+  A mixed repo only switches when MAUI files outnumber the WPF and Avalonia ones (ties stay WPF).
+- **WPF, WinUI/UWP and Avalonia output is unchanged**: the 23-project corpus and the three local
+  snapshots match finding for finding. CLI flags, JSON fields, Action inputs and `schemaVersion`
+  are unchanged; `Baseline.KeyVersion` stays 2.
+
+### Added
+- **.NET MAUI** (each rule checked against the dotnet/maui source):
+  - `{AppThemeBinding}` resolves per theme — dark is `Dark`, else `Default`; light is `Light`,
+    else `Default`. A side with neither is the platform default and is unresolved; it is never
+    filled with the other theme's value.
+  - `TextColor`／`BackgroundColor` are the text and backdrop. A non-empty `Background` brush beats
+    `BackgroundColor` (on the element or in its style); a page's `BackgroundImageSource` beats
+    `BackgroundColor` and makes the backdrop a picture (unresolved).
+  - A visual state's `Normal` colour is the base appearance and beats the element's own value —
+    except the `Normal` state an implicit style declares itself, which MAUI ranks below a local
+    value (dotnet/maui#18103).
+  - An app that sets `UserAppTheme` to one literal theme in code is graded in that theme only.
+  - Styles are scoped per `Application`, so in a repo of many sample apps one app's page style
+    does not leak into another's pages.
+  - Platform defaults are never filled in.
+- Config: `"dialect"` accepts `"maui"`.
+
+*簡單說：MAUI 的檔以前只點名、不稽核；現在照 MAUI 自己的規則評（AppThemeBinding、Background 的優先序、
+視覺狀態 Normal、寫死的 UserAppTheme、每個 App 各自一個樣式範圍）。WPF、WinUI、Avalonia 的結果一個字都沒動。
+純 MAUI 專案以前是 exit 3，現在可能變成 exit 1。*
+
 ## 2.1.1 — 2026-12-17
 
 ### Fixed

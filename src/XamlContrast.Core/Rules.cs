@@ -187,10 +187,10 @@ public static class Rules
         // ⚠ 左欄補到 28 欄寬。中文一個字佔兩欄，所以空白數不一樣：
         //   「讀取」4 欄、「找到、點名、不稽核」18 欄 —— 兩種語言各自算過
         Para(lang.T(
-            "reads                       WPF, WinUI/UWP, Avalonia\n"
-            + "found, named, not audited   .NET MAUI, Xamarin.Forms",
-            "讀取                        WPF, WinUI/UWP, Avalonia\n"
-            + "找到、點名、不稽核          .NET MAUI, Xamarin.Forms"));
+            "reads                       WPF, WinUI/UWP, Avalonia, .NET MAUI\n"
+            + "found, named, not audited   Xamarin.Forms",
+            "讀取                        WPF, WinUI/UWP, Avalonia, .NET MAUI\n"
+            + "找到、點名、不稽核          Xamarin.Forms"));
         Para(lang.T(
             "Both .xaml and .axaml are scanned. .axaml is Avalonia's own extension, and a tool that\n"
             + "never looks at it reports 'files 0' for an Avalonia project — which reads exactly like\n"
@@ -201,11 +201,11 @@ public static class Rules
         Para(lang.T(
             "ONE dialect is audited per run, and the report says which. The dialect with more files\n"
             + "wins; a tie goes to WPF. Files in another dialect are listed one by one, so 'not\n"
-            + "audited' never looks like 'audited and fine'. Declare it with \"dialect\": \"wpf\" or\n"
-            + "\"avalonia\" in the config file when a mixed project guesses wrong.",
+            + "audited' never looks like 'audited and fine'. Declare it with \"dialect\": \"wpf\",\n"
+            + "\"avalonia\" or \"maui\" in the config file when a mixed project guesses wrong.",
             "一跑只稽核**一種**方言，而報告會說是哪一種。檔案多的那一種贏；平手歸 WPF。\n"
             + "別的方言的檔會逐一列出來，所以「沒有稽核」永遠不會長得像「稽核過而且沒問題」。\n"
-            + "混合專案猜錯的時候，在設定檔寫 \"dialect\": \"wpf\" 或 \"avalonia\" 明講。"));
+            + "混合專案猜錯的時候，在設定檔寫 \"dialect\": \"wpf\"、\"avalonia\" 或 \"maui\" 明講。"));
         o.WriteLine();
         Para(lang.T(
             "The contrast maths itself is framework-independent, so a hex colour would compute the\n"
@@ -228,9 +228,7 @@ public static class Rules
             + "palettes are deliberately NOT bundled: measured key by key against six Avalonia projects,\n"
             + "such a table would supply 2 keys across all five third-party ones, and the key blocking the\n"
             + "most positions resolves to SystemAccentColor, which the OS supplies and the themes never\n"
-            + "define. Keys only those themes define read as unknown-palette-key.\n"
-            + ".NET MAUI needs AppThemeBinding first — a different mechanism from ThemeDictionaries —\n"
-            + "before dark and light even mean anything there.",
+            + "define. Keys only those themes define read as unknown-palette-key.",
             "Avalonia：<Style Selector=\"…\"> 讀得到，含 ^ 嵌套、Classes 與 ControlTheme。\n"
             + "畫上去的那個值算不出來的時候 —— 兩條選擇器不一致、選擇器讀不懂、它畫在模板裡面，\n"
             + "或者那個 ControlTheme 是靠名字而不是靠型別被引用到 —— 那一組配對記成未解析、不評分，\n"
@@ -240,9 +238,24 @@ public static class Rules
             + "（MahApps 解得開 3.9%），不是失敗。Avalonia 內建的 Fluent 與 Simple 色票表\n"
             + "**刻意不收**：拿它們的鍵跟六個 Avalonia 專案逐一對過，那張表對五個第三方專案合計\n"
             + "只補得到 2 個鍵，而阻擋最多位置的那個鍵指向 SystemAccentColor —— 那是作業系統給的，\n"
-            + "主題檔從頭到尾沒有定義它。只有那些主題定義的鍵會記成 unknown-palette-key。\n"
-            + ".NET MAUI 要先解 AppThemeBinding —— 那跟 ThemeDictionaries 是完全不同的機制 ——\n"
-            + "在那之前「深色」與「淺色」在那裡根本還不成立。"));
+            + "主題檔從頭到尾沒有定義它。只有那些主題定義的鍵會記成 unknown-palette-key。"));
+        o.WriteLine();
+        Para(lang.T(
+            ".NET MAUI: {AppThemeBinding} resolves per theme (Dark or Light, else Default); a side with\n"
+            + "neither is the platform default and is unresolved, never borrowed from the other theme.\n"
+            + "TextColor and BackgroundColor are the text and backdrop; a Background brush beats\n"
+            + "BackgroundColor, and a page's BackgroundImageSource makes the backdrop a picture\n"
+            + "(unresolved). A visual state's Normal colour beats the element's own value, except the\n"
+            + "Normal state an implicit style declares itself (dotnet/maui#18103). An app that sets\n"
+            + "UserAppTheme to one literal theme is graded in that theme only. Styles are scoped per\n"
+            + "Application. Platform defaults differ per platform and are never filled in.",
+            ".NET MAUI：{AppThemeBinding} 依主題各解一次（Dark 或 Light，沒寫就用 Default）；\n"
+            + "兩個都沒寫的那一側是平台預設，記成未解析，不會拿另一個主題的值去填。\n"
+            + "TextColor 與 BackgroundColor 就是字色與底色；Background 筆刷贏過 BackgroundColor，\n"
+            + "頁面的 BackgroundImageSource 讓底變成一張圖（未解析）。視覺狀態 Normal 的顏色贏過\n"
+            + "元素自己寫的值，例外是隱含樣式自己宣告的 Normal（dotnet/maui#18103）。程式碼裡把\n"
+            + "UserAppTheme 寫死成某一個主題的 App 只評那一個主題。樣式以 Application 為範圍。\n"
+            + "平台預設各平台不同，一律不補。"));
         o.WriteLine();
 
         Head(lang.T("exit codes", "退出碼"));
