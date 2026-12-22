@@ -20,9 +20,8 @@ namespace XamlContrast.Core;
 ///
 /// <para>⚠ <b>WPF 與 WinUI／UWP 算同一組</b>，因為這支工具兩種都讀（<c>{ThemeResource}</c>、
 /// <c>ThemeDictionaries</c>、內建的 <see cref="WinUiTheme"/> 表）。要分的只有「這一組」對
-/// 「Avalonia」—— 而 .NET MAUI 與 Xamarin.Forms **永遠不會被選為稽核對象**：
-/// MAUI 換主題用的是 <c>AppThemeBinding</c>，跟 <c>ThemeDictionaries</c> 是完全不同的機制，
-/// 深／淺兩欄在那裡還沒有意義。它們照舊被點名。</para>
+/// 「Avalonia」對「.NET MAUI」（2.2 起；MAUI 的檔載入之後先經 <see cref="Core.Maui.Lower"/> 降成
+/// WPF 的形狀，所以下游一個字都不必認得 MAUI）。Xamarin.Forms **永遠不會被選為稽核對象**，照舊被點名。</para>
 ///
 /// <para>⚠ <b>讀不出根元素的檔算 WPF 這一組</b>，不是算「別的方言」。那條路上
 /// <see cref="Auditor"/> 會喊 parse failed 並記進 <c>ParseErrors</c> —— 把壞檔排到「別的方言」
@@ -37,6 +36,20 @@ public sealed class DialectScope
 {
     /// <summary>Avalonia 的方言名（<see cref="Dialect.NotOursNamespace"/> 回傳的字樣）。</summary>
     public const string Avalonia = "Avalonia";
+
+    /// <summary>.NET MAUI 的方言名（同上）。</summary>
+    public const string Maui = ".NET MAUI";
+
+    /// <summary>稽核 MAUI 時，載入文件之後要做的改名（<see cref="Core.Maui.Lower"/>）的專案資訊；其餘方言是 null。</summary>
+    public Core.Maui.Context? MauiContext { get; private init; }
+
+    /// <summary>載入一份這次稽核的 XAML：稽核 MAUI 時順便降成這支工具讀得懂的形狀，其餘原樣。</summary>
+    internal System.Xml.Linq.XDocument Load(string file, System.Xml.Linq.LoadOptions options = System.Xml.Linq.LoadOptions.None)
+    {
+        var doc = System.Xml.Linq.XDocument.Load(file, options);
+        if (MauiContext is not null && Includes(file)) Core.Maui.Lower(doc, MauiContext, file);
+        return doc;
+    }
 
     /// <summary>報告裡怎麼稱呼 WPF 這一組（兩種都讀，所以是一個名字）。</summary>
     public const string WpfGroup = "WPF or WinUI/UWP";
@@ -79,19 +92,28 @@ public sealed class DialectScope
         foreach (var f in files) of[Path.GetFullPath(f)] = DialectOfFile(f);
 
         var avalonia = of.Values.Count(v => v == Avalonia);
+        var maui = of.Values.Count(v => v == Maui);
         var wpf = of.Values.Count(v => v is null);
 
-        // 使用者宣告的優先；沒宣告時看檔案數，**平手歸 WPF**（1.12 以前的行為）
+        // 使用者宣告的優先；沒宣告時看檔案數，**平手歸 WPF**（1.12 以前的行為），Avalonia 與 MAUI 平手歸 Avalonia
+        // ⚠ Xamarin.Forms 永遠不會被選上：它有 AppThemeBinding（5.0 起），但預設控制項與樣式那一套沒查過
         var audited = forced is not null
-            ? forced.Equals(Avalonia, StringComparison.OrdinalIgnoreCase) ? Avalonia : null
-            : avalonia > wpf ? Avalonia : null;
+            ? forced.Equals(Avalonia, StringComparison.OrdinalIgnoreCase) ? Avalonia
+              : forced.Equals("maui", StringComparison.OrdinalIgnoreCase) ? Maui : null
+            : avalonia > wpf && avalonia >= maui ? Avalonia
+            : maui > wpf && maui > avalonia ? Maui : null;
 
         var others = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (f, d) in of)
             if (d != audited)
                 others[f] = d ?? WpfGroup;
 
-        return new DialectScope { Audited = audited, Others = others };
+        return new DialectScope
+        {
+            Audited = audited,
+            Others = others,
+            MauiContext = audited == Maui ? Core.Maui.Context.Build(of.Where(p => p.Value == Maui).Select(p => p.Key)) : null,
+        };
     }
 
     /// <summary>

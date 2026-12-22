@@ -83,7 +83,7 @@ public sealed partial class Auditor
     private readonly List<Finding> _findings = new();
     private readonly List<string> _parseErrors = new();
     private readonly List<string> _invalidIgnores = new();
-    /// <summary>不是 WPF 也不是 WinUI／UWP 的 XAML（Avalonia、MAUI、Xamarin.Forms）：沒有稽核，但要點名。
+    /// <summary>不是這次稽核那個方言的 XAML（Avalonia、MAUI、Xamarin.Forms 之中這次沒選到的）：沒有稽核，但要點名。
     ///
     /// ⚠ 2026-12-09 實跑查出來的：一份 Avalonia 的 MainWindow.xaml，這支工具照 WPF 走完、報出 1 筆 fail、
     ///   exit 1，而且整份報告沒有一個字提到那是 Avalonia。十六進位色碼的對比算法本身不分框架，所以
@@ -424,7 +424,7 @@ public sealed partial class Auditor
                 auditor._nonWpf.Add($"{name}: {scope.Others[Path.GetFullPath(f)]}");
                 continue;
             }
-            try { doc = XDocument.Load(f, LoadOptions.SetLineInfo); }
+            try { doc = scope.Load(f, LoadOptions.SetLineInfo); }
             catch (Exception ex)
             {
                 // 解析失敗不能靜默跳過 —— 檔案從報告裡消失就是靜默退化（規劃書 8.1 規則 3）

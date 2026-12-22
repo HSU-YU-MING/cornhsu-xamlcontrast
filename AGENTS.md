@@ -1222,12 +1222,41 @@ WPF 逐位元組不變是這一版的硬條件，而 `StyleIndex` 是整支工�
   ⚠ **27.9% 對一個控制項函式庫來說不是異常**：這支工具在 WPF 的控制項函式庫上本來就是
   MahApps 3.9%、QuickLook 1.8%、v2rayN 0%。覺得這個數字太低而想放寬判定的人，看的是錯的比較基準。
 
+### .NET MAUI（2.2，`Maui.cs` + `DialectScope.MauiContext`）
+
+**做法是「載入之後降成 WPF 的形狀」，不是在下游每一段各認一次 MAUI。** `DialectScope.Load` 在稽核 MAUI 時
+把每份文件交給 `Maui.Lower`：`TextColor` → `Foreground`、`BackgroundColor` → `Background`（或丟掉）、
+x 的 2009 版 URI → 2006 版。`{AppThemeBinding}` 不降，`ColorResolver` 直接認（那個寫法只有 MAUI／Xamarin 有）。
+⚠ `AvaloniaStyleIndex.cs`、`ConverterIndex.cs` 的載入點沒走 `scope.Load`：前者在 MAUI 時回 Empty，後者讀的是 `.cs`。
+
+每一條都對過 dotnet/maui 的原始碼（`gh api` 讀的），不是從 WPF 推的：
+
+| 規則 | 來源 | 漏了會怎樣 |
+|---|---|---|
+| `AppThemeBinding`：深色 `Dark ?? Default`、其餘 `Light ?? Default`；位置引數是 `Default` | `AppThemeBinding.GetValue` | 缺一側拿另一側填 = 編造 |
+| 非空的 `Background` 筆刷贏過 `BackgroundColor`（樣式設的也算） | `VisualElement` 的 `IView.Background` | 照字面改名會讓本地值反過來贏 |
+| Page：`Background` > `BackgroundImageSource` > `BackgroundColor` | 同上 | ⚠ **要在 `BackgroundColor` 改名之前判斷**：第一版改名之後 `Background` 就有值了，圖片被當成沒寫（`ABackgroundImageIsUnresolved` 抓到的） |
+| 視覺狀態 `Normal` 的顏色贏過元素自己寫的值 | `SetterSpecificity`（VSM 在最高的位元組） | PointOfSale 的按鈕底只寫在 Normal 裡，字被配到頁面的底 |
+| ⚠ **隱含樣式自己宣告的 `Normal` 例外**：降到元素自己寫的值底下；`BasedOn` 繼承來的保有全權 | 同一個檔（#18103、#27202） | 第一版一律當成贏，dotnet/maui 語料 **409 → 99 組**，元素自己寫的 `BackgroundColor="Red"` 被丟掉 —— 配對消失而 unresolved 也跟著少，**最糟的方向**。`AnImplicitStylesNormalStateLosesToALocalValue` 守著（變異驗過） |
+| 程式碼把 `UserAppTheme` 寫死成一個主題 → 只評那一邊 | PointOfSale `App.xaml.cs` | 兩個主題各評一次，深色 App 會冒出淺色主題的假 fail |
+| 樣式以 `Application` 為範圍（`Context` 的 `Scope`，App 目錄最長前綴；沒有 App 的檔進共用範圍） | — | maui-samples 一個 repo 幾十個 App：別的 App 的隱含 ContentPage 樣式把這個 App 的頁面底換掉 |
+| `ApplyToDerivedTypes` 的複製在整個迴圈**之後**做 | — | 迴圈先走父元素，提早複製的話複本裡的 Setter 還沒降（寫死主題那一步沒套到） |
+
+⚠ **平台預設一律不補**（各平台預設字色與頁面底色不同），同 XamlFit 明文不做 MAUI 版面的理由。
+
+⚠ **語料要連 `.cs` 一起抓**：只抓 `*.xaml` 的話 `UserAppTheme` 偵測不到，而那看起來跟「沒有寫死主題」一模一樣
+（坑 98 的形狀）。七個公開 MAUI repo（maui、maui-samples、mauitoolkit、mauisland…）的 sparse 樣式是
+`*.xaml`、`App.xaml.cs`、`*.xaml.cs`。
+
+⚠ WPF／WinUI／Avalonia 一個位元都不能動：`Lower` 只在 `MauiContext` 非 null（這次稽核的方言是 MAUI）時跑。
+23 個語料專案與 3 份快照逐筆一致驗過。
+
 ### `--rules` 要講它讀哪些框架
 
 使用者問一次就該知道這支讀不讀他的專案，不用去 README 找。`--rules` 的 frameworks 一節寫「讀 WPF、WinUI／UWP、
-Avalonia」、「找到、點名、不稽核 .NET MAUI、Xamarin.Forms」，並寫出理由：對比的算法本身不分框架，不能移植的是
-它周圍的一切（Avalonia 的選擇器樣式與 `ControlTheme` 是另一套，所以一跑只稽核一種方言）。同一節也記下還沒做的
-那一格的成本 —— MAUI 要先解 `AppThemeBinding`。**這一節跟 README 的「它讀哪些框架」要一起改**，兩邊講的是同一件事。
+Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並寫出理由：對比的算法本身不分框架，不能移植的是
+它周圍的一切（Avalonia 的選擇器樣式與 `ControlTheme` 是另一套，所以一跑只稽核一種方言）。同一節也寫 MAUI
+讀到哪裡（AppThemeBinding、Background 的優先序、VSM 的 Normal、寫死的 UserAppTheme）。**這一節跟 README 的「它讀哪些框架」要一起改**，兩邊講的是同一件事。
 
 ### 規則目錄是雙語的，而它不走 `Zh` 的樣式表
 

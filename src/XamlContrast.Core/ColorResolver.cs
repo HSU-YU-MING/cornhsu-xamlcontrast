@@ -169,10 +169,15 @@ public static partial class ColorResolver
     /// ⚠ 對應的是**既有的** <see cref="UnresolvedReason.TemplatePainted"/>，不是新原因。</summary>
     internal const string TemplateLayerMark = "\u0003template:";
 
-    public static Resolved? Resolve(string? value, Palette palette)
+    public static Resolved? Resolve(string? value, Palette palette) => Resolve(value, palette, 0);
+
+    internal static Resolved? Resolve(string? value, Palette palette, int depth)
     {
         if (string.IsNullOrWhiteSpace(value)) return null;
         var v = value.Trim();
+        // .NET MAUI 的 {AppThemeBinding Light=…, Dark=…}：深淺各解一次（Maui.ResolveAppTheme）。
+        // 這個寫法只有 MAUI／Xamarin.Forms 有，WPF 的值不會長這樣，所以不必看方言
+        if (Maui.AppTheme(v) is { } atb) return Maui.ResolveAppTheme(atb, palette, depth);
 
         if (IsTransparent(v)) return new Resolved(ColorKind.Transparent);
         // 工具自己放的記號：底下墊的是內容元素（Image 等）。標記樹是直接造 Resolved（Auditor.SiblingBackdrop），
