@@ -800,7 +800,23 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   - 量出來的代價：25 個語料專案只動一筆 —— Flow Launcher `HotkeyControl.xaml:8` 的原因從
     `no-ancestor-background` 換成 `template-painted`（它的祖先剛好沒底，所以之前就已經是不知道，只是原因講錯）。
     3 份本機快照逐筆一致。⚠ **不要讀成死碼**：三條測試在拿掉 `BackgroundOf` 那個分支時都紅。
-  - ⚠ **Style 那份模板（`ch.TemplateLayers`）沒有套這道門**，那是另一件事，沒有實查證據之前不動。
+  - ⚠ **Style 那份模板（`ch.TemplateLayers`、隱含樣式的 `im.TemplateLayers`、`GradeChain` 的 `stLayers`）
+    刻意不套這道門 —— 量過了，套了是假綠燈**（2026-12-23）。做法：三個地方在「內容自己畫底」時改回傳記號，
+    跑 25 個語料專案。
+    - **ScreenToGif 少 28 組配對、其中 14 筆是真 fail**（`Editor.xaml` 的 `AwareTabItem`）。標記裡那個畫
+      `Level2` 的 `Grid` 是**分頁本身**（TabControl 畫在內容區），TabItem 模板的 `ContentPresenter` 寫的是
+      `ContentSource="Header"` —— 標題文字確實疊在模板那一層上，那 14 筆是對的。
+    - **Playnite 22 筆**從 `unknown-palette-key WindowBackgourndBrush` 換成 `template-painted`：
+      前者點名的是 Playnite 自己的**真打字錯誤**，換掉等於把有資訊的點名蓋成沒資訊的。
+    - wpfui 46 筆只是原因換名字（`translucent-uncomposited` → `template-painted`），沒有配對變動。
+    - 唯一變得比較對的是 Flow Launcher `SettingsPanePluginStore.xaml` 的 5 筆 ok —— 但那幾段字在
+      `ui:FlyoutService.Flyout` 裡（彈出層，跟按鈕的底本來就無關），是別的盲區碰巧被蓋到，不是這道門的功勞。
+  - ⚠ **那次量測順便證明這道門自己有一個洞：它只看標記裡的內容，不看模板放的是 `Content` 還是 `Header`。**
+    `HeaderedContentControl`（TabItem、Expander、GroupBox…）的模板若用 `ContentSource="Header"`，
+    標記裡的子元素根本不在那個位置上。元素自己帶模板的那條路（1.13 的門、2.3 的 `ownHidden`）
+    也吃同一個判斷，所以「自帶 TabItem 模板 ＋ 分頁內容畫底」會把**標題**那一格誤判成被擋住 ——
+    2.3 起記不知道（之前穿透到祖先，一樣是錯的，方向是編造）。25 個語料專案 **0 處**，所以不動；
+    要修的話是讓 `ContentPaintsItsOwnBackdrop` 照放內容那一格的 `ContentSource` 去看對應的那個屬性。
 ### 觸發態不能拿「已經被蓋掉的底」去評（1.6，`StyleIndex.State.UnknownLayer`）
 
 逐狀態路徑一直有一個會編造數值的洞：**觸發器把模板內部那一層重畫了，而那個 Setter 被丟掉**
