@@ -815,8 +815,21 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
     `HeaderedContentControl`（TabItem、Expander、GroupBox…）的模板若用 `ContentSource="Header"`，
     標記裡的子元素根本不在那個位置上。元素自己帶模板的那條路（1.13 的門、2.3 的 `ownHidden`）
     也吃同一個判斷，所以「自帶 TabItem 模板 ＋ 分頁內容畫底」會把**標題**那一格誤判成被擋住 ——
-    2.3 起記不知道（之前穿透到祖先，一樣是錯的，方向是編造）。25 個語料專案 **0 處**，所以不動；
-    要修的話是讓 `ContentPaintsItsOwnBackdrop` 照放內容那一格的 `ContentSource` 去看對應的那個屬性。
+    2.3 起記不知道（之前穿透到祖先，一樣是錯的，方向是編造）。25 個語料專案 **0 處**。
+  - **2.4 修了**（`TemplateLayer.Shows` + `StyleIndex.ShownProp`）：每一層記下放內容的那一格放的是宿主的
+    哪個屬性（`ContentPresenter` 照 `ContentSource`，預設 Content；寫了 `Content="{TemplateBinding X}"` 就是 X；
+    其餘寫法記 `?`）。**每一層都確定只放 Header** 時，那道門只看 `.Header` 屬性元素，標記裡的子元素與
+    `.Content` 不看。
+    - ⚠ **只有「全部都是 Header」才收窄**：有一格放 Content、或看不出放什麼（Binding、沒綁宿主的
+      `ContentControl`、只靠字色接宿主的文字元素與圖形），照舊全部都看。收窄錯了是**假綠燈**那一邊
+      （拿模板那一層算出一個篤定的比值，而字其實在內容自己的底上）。
+    - ⚠ **同一層被兩個位置共用時 `Shows` 要合併**（`ContentLayers` 的 `byBg` 那一支）：TabItem／Expander
+      常把 Header 與 Content 放在同一個 Border 裡，只記第一個的話那一層看起來「只放 Header」。
+    - ⚠ **具名模板的候選比對（`KeyedTemplateLayers` 的 `Shape`）也比 `Shows`**：兩份定義只差放 Header 還是
+      Content 時算不一致、不挑一份 —— 挑了只放 Header 的那份，門會照它收窄，而執行期贏的可能是另一份。
+    - 量出來的代價：25 個語料專案與 3 份本機快照逐筆一致（語料本來就 0 處）。⚠ **不要讀成死碼**：
+      四個變異各自驗過（門不收窄 → 3 條紅、不讀 `ContentSource` → 2 條、候選比對不看 `Shows` → 1 條、
+      合併層不收 `Shows` → 1 條）。
 ### 觸發態不能拿「已經被蓋掉的底」去評（1.6，`StyleIndex.State.UnknownLayer`）
 
 逐狀態路徑一直有一個會編造數值的洞：**觸發器把模板內部那一層重畫了，而那個 Setter 被丟掉**
