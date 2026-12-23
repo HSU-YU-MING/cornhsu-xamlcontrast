@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## [Unreleased]
+## 2.4.0 — 2026-12-23
 
 ### Upgrading
 - **A control with its own template that shows only its header (`<ContentPresenter ContentSource="Header"/>`,

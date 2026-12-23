@@ -569,7 +569,7 @@ jobs:
       - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2   # follows the latest 2.x
         with:
           root: src/MyApp
-          # version: 2.3.0        # optional: pin the tool exactly; empty installs the latest 2.x
+          # version: 2.4.0        # optional: pin the tool exactly; empty installs the latest 2.x
 ```
 
 > **`pull-requests: write` is what makes the PR comment work.** Without it that step gets a 403.
