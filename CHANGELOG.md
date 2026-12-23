@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Upgrading
+- **A control with its own template that shows only its header (`<ContentPresenter ContentSource="Header"/>`,
+  or `Content="{TemplateBinding Header}"`) no longer treats its body content as covering the header.** On a
+  TabItem or Expander the body is drawn elsewhere, so a body that paints its own backdrop says nothing about where
+  the header text sits. Since 2.3 such a header was reported as unresolved (`template-painted`); it is now graded
+  against the template layer it actually sits on. The narrowing applies only when **every** content slot of the
+  template is known to show the header — a template that also shows the content, or whose slot cannot be read,
+  keeps the 2.3 answer. Two keyed templates that differ only in what they show count as disagreeing and are not
+  guessed.
+- Measured: the 25-project corpus and the three local snapshots match finding for finding (the shape does not
+  occur in them). Projects that have it may see a `template-painted` entry turn into a graded pair; with
+  `--fail-on-new-unresolved` that is one gone unresolved entry and possibly one new fail or warn.
+- CLI flags, JSON fields, Action inputs and `schemaVersion` are unchanged; `Baseline.KeyVersion` stays 2.
+
+*簡單說：分頁、展開區的模板如果只放標題，分頁內容畫在別的地方，跟標題底下是什麼無關。之前內容自己畫了底，
+就把標題也判成「不知道」；現在照標題真正疊的那一層算。*
+
 ## 2.3.0 — 2026-12-23
 
 ### Upgrading
