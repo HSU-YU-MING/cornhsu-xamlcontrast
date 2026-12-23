@@ -472,7 +472,7 @@ jobs:
       - uses: HSU-YU-MING/cornhsu-xamlcontrast@v2   # 跟隨最新的 2.x
         with:
           root: src/MyApp
-          # version: 2.3.0        # 選填：把工具釘在確切版本；留空裝最新的 2.x
+          # version: 2.4.0        # 選填：把工具釘在確切版本；留空裝最新的 2.x
 ```
 
 > **`pull-requests: write` 是 PR 留言能不能貼的關鍵。** 沒有它那一步會 403。
