@@ -516,6 +516,11 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   只有一個主題定義的區域鍵，另一個主題記讀不懂，不拿另一個主題的值補。`{ThemeResource K}`
   在五個地方跟 Dynamic／StaticResource 並列（ColorResolver、PaletteDetector、StyleIndex、Auditor 的 Style 鍵、IconFonts），
   新增解析資源引用的地方要一起認。⚠ 四個驗證專案都是 WPF，測不到這條；動它要靠 `ThemeDictionaryTests`。
+  ⚠ **Avalonia 的鍵可以寫成 `{x:Static ThemeVariant.Dark}`**（2.2，`PaletteDetector.ThemeKey`，可帶前綴）。2.1 只認字串，
+  那種寫法兩份都對不上 → 整段被剔除、兩個主題的色票一起消失、整次跑安靜地退成單一主題：最小重現對深色 1.23:1 報 ok、exit 0
+  （**假綠燈**）。語料原本的六個 Avalonia 專案 88 個 ThemeDictionaries 檔全是字串鍵，所以一個都測不到 —— 補了
+  LittleBigMouse、Everywhere 兩個（`App.axaml`、`Assets/StudioPalette.axaml` 用 x:Static 寫法），配對 0 → 18、0 → 3。
+  自訂主題變體（`{x:Static pages:ThemePage.Pink}`）照舊不評，同 HighContrast。
 - **WinUI 的框架預設主題色（1.4，`WinUiTheme.cs` + 內嵌的 `WinUiTheme.json`）**：只在專案用到 `{ThemeResource` 時補（WPF 的
   Wpf.Ui 借用同名鍵、值不一定一樣），當最底層 —— 專案定義的鍵、讀不懂而剔除的鍵、區域鍵、MissingRefs 一律優先。
   資料**不是手抄**：`WinUiThemeTests.Regenerate` 拿 microsoft-ui-xaml 的 `Common_themeresources_any.xaml`（先）與

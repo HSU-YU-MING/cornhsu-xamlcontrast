@@ -86,3 +86,12 @@ sukiui | https://github.com/kikipoulet/SukiUI | a7ce56d527eda5e796daa823f324cec8
 semi-avalonia | https://github.com/irihitech/Semi.Avalonia | ec2ac0f9562cf16ae6bfbb948773df9893739f44
 fluentavalonia | https://github.com/amwx/FluentAvalonia | e6def96e6281b79cb859e7984c7807e911e90878
 ursa | https://github.com/irihitech/Ursa.Avalonia | 68b7fbbc196f63ba6f724e2508e8decd621bb67b
+#
+# ── Avalonia 的 {x:Static ThemeVariant.Dark}（2.2 加，2026-12-23）───────────────
+# 為什麼要有：上面六個 Avalonia 專案的 ThemeDictionaries 全部寫成字串鍵（x:Key="Dark"，88 個檔），
+# 而 Avalonia 文件的另一種正式寫法 x:Key="{x:Static ThemeVariant.Dark}" 一個樣本都沒有。
+# 2.1 對那種寫法把深色那一份整個丟掉、只評淺色 —— 深色 1.23:1 報 ok、exit 0（假綠燈）。
+# GitHub 程式碼搜尋 41 個以上的 repo 在 .axaml 裡用到 ThemeVariant.Dark；這兩個是真的拿它當
+# ThemeDictionaries 鍵的 App：LittleBigMouse 的 App.axaml、Everywhere 的 Assets/StudioPalette.axaml。
+littlebigmouse | https://github.com/mgth/LittleBigMouse | 46ebf48a75ddf799d44568a15c18d8a469bfa21d
+everywhere | https://github.com/Sylinko/Everywhere | f49c087cee1e5d6936b8c4ef6a0f31895091587c

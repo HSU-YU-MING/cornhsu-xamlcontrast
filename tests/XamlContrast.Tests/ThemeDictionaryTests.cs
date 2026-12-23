@@ -210,4 +210,63 @@ public class ThemeDictionaryTests
         Assert.Equal(new ContrastColors("#767676", "#FFFFFF"), text.ColorsLight);
         Assert.Equal(0, r.Unresolved);
     }
+
+    [Theory] // 2.2：Avalonia 的 x:Static 寫法（可以帶前綴、大括號內可以有空白）跟字串寫法是同一個主題
+    [InlineData("{x:Static ThemeVariant.Dark}", "Dark")]
+    [InlineData("{x:Static ThemeVariant.Light}", "Light")]
+    [InlineData("{x:Static ThemeVariant.Default}", "Default")]
+    [InlineData("{x:Static styling:ThemeVariant.Dark}", "Dark")]
+    [InlineData("{ x:Static ThemeVariant.Light }", "Light")]
+    [InlineData("Dark", "Dark")]                                              // 字串寫法原樣
+    [InlineData("{x:Static pages:ThemePage.Pink}", "{x:Static pages:ThemePage.Pink}")] // 自訂主題：認不得、不評
+    [InlineData("{x:Static ThemeVariant.Darker}", "{x:Static ThemeVariant.Darker}")]   // 錨定：不是前綴比對
+    public void AvaloniaStaticThemeVariantKeysNameTheTheme(string key, string expected) =>
+        Assert.Equal(expected, PaletteDetector.ThemeKey(key));
+
+    /// <summary>
+    /// 2.1 的假綠燈（2026-12-23 實跑）：<c>x:Key="{x:Static ThemeVariant.Dark}"</c> 兩份都對不上，深色那一份整個不見，
+    /// 深色 1.23:1 報 ok、exit 0。同一份內容只把鍵換成字串寫法就正確地報 dark-fails —— 兩個寫法要給同一個答案。
+    /// </summary>
+    [Theory]
+    [InlineData("{x:Static ThemeVariant.Dark}", "{x:Static ThemeVariant.Light}")]
+    [InlineData("Dark", "Light")]
+    public void AvaloniaThemeDictionariesKeyedByThemeVariantArePaired(string darkKey, string lightKey)
+    {
+        using var fx = new Fixture();
+        fx.File("App.axaml", $$"""
+            <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <Application.Resources>
+                <ResourceDictionary>
+                  <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="{{darkKey}}">
+                      <SolidColorBrush x:Key="Bg" Color="#202020"/>
+                      <SolidColorBrush x:Key="Fg" Color="#303030"/>
+                      <SolidColorBrush x:Key="Muted" Color="#404040"/>
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="{{lightKey}}">
+                      <SolidColorBrush x:Key="Bg" Color="#FFFFFF"/>
+                      <SolidColorBrush x:Key="Fg" Color="#000000"/>
+                      <SolidColorBrush x:Key="Muted" Color="#EEEEEE"/>
+                    </ResourceDictionary>
+                  </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+              </Application.Resources>
+            </Application>
+            """).File("MainWindow.axaml", """
+            <Window xmlns="https://github.com/avaloniaui">
+              <Border Background="{DynamicResource Bg}">
+                <TextBlock Foreground="{DynamicResource Fg}" Text="hello"/>
+              </Border>
+            </Window>
+            """);
+
+        var r = fx.Run();
+
+        Assert.Equal(PaletteMode.Pair, r.Detection.Mode);
+        var f = Assert.Single(r.Findings);
+        Assert.Equal(new ContrastColors("#303030", "#202020"), f.ColorsDark);
+        Assert.Equal(new ContrastColors("#000000", "#FFFFFF"), f.ColorsLight);
+        Assert.Equal(Wcag.Contrast("#303030", "#202020"), f.RatioDark);
+        Assert.True(f.RatioDark < 4.5);
+    }
 }

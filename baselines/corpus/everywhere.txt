@@ -1,0 +1,262 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: everywhere
+repo: https://github.com/Sylinko/Everywhere
+commit: f49c087cee1e5d6936b8c4ef6a0f31895091587c
+tool-commit: a7a149e+dirty
+frozen: 2026-12-23
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 52
+single-theme: False
+files: 140
+pairs: 3
+coverage: 1.4
+unresolved: 208
+skipped: 0
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 0
+warn: 0
+ok: 1
+decorative: 2
+unresolved-by.avalonia-selector: 18
+unresolved-by.bound-or-gradient: 4
+unresolved-by.no-ancestor-background: 7
+unresolved-by.translucent-uncomposited: 26
+unresolved-by.unknown-palette-key: 153
+unknown-keys.BadgeForegroundColor: 14
+unknown-keys.DestructiveColor: 8
+unknown-keys.ErrorColor60: 6
+unknown-keys.ForegroundColor: 18
+unknown-keys.ForegroundLeadColor: 6
+unknown-keys.MutedColor: 33
+unknown-keys.OobeIntroBlueGlowBrush: 1
+unknown-keys.OobeIntroPinkGlowBrush: 1
+unknown-keys.OobeIntroVioletGlowBrush: 1
+unknown-keys.PrimaryColor: 19
+unknown-keys.PrimaryForegroundColor: 5
+unknown-keys.SecondaryForegroundColor: 11
+unknown-keys.SuccessColor: 11
+unknown-keys.SuccessColor60: 1
+unknown-keys.WarningColor: 15
+unknown-keys.WarningColor60: 3
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  decorative  src/Everywhere.Core/Views/OOBE/AssistantPreview.axaml:66  Ellipse  {DynamicResource BrandPinkBrush} on {OobeNodeSurfaceBrush}  5.21/4.24  
+F  decorative  src/Everywhere.Core/Views/OOBE/ContextPreview.axaml:96  Ellipse  {DynamicResource BrandCyanBrush} on {OobeNodeSurfaceBrush}  7.45/3.78  
+F  ok  src/Everywhere.Core/Views/OOBE/ModelPreview.axaml:78  TablerIcon  {DynamicResource OobeIntroVioletAccentBrush} on {OobeNodeSurfaceBrush}  5.98/5.25  
+# U  原因  檔案:行  值
+U  avalonia-selector  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:316  SmoothBorder
+U  avalonia-selector  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:320  SmoothBorder
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:310  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:515  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:542  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:578  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:608  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:671  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:691  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:721  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:729  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:753  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:761  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:517  Button
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:819  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:855  Border
+U  avalonia-selector  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:931  Border
+U  avalonia-selector  src/Everywhere.Core/Views/Pages/HomePage.axaml:298  Button
+U  bound-or-gradient  mods/Everywhere.Mods.Themes/Controls/ThemeSelectorControl.axaml:18  {Binding BadgeForeground}
+U  bound-or-gradient  src/Everywhere.Core/Views/Configuration/McpPluginLogsView.axaml:79  {Binding Level, Converter={StaticResource LogLevelToBrushConverter}}
+U  bound-or-gradient  src/Everywhere.Core/Views/Configuration/McpPluginLogsView.axaml:85  {Binding Level, Converter={StaticResource LogLevelToBrushConverter}}
+U  bound-or-gradient  src/Everywhere.Core/Views/OOBE/ChangeLogView.axaml:144  {Binding $parent[Button].Foreground}
+U  no-ancestor-background  src/Everywhere.Core/Views/Chat/ChatTurnPreviewItemPresenter.axaml:14  #A1A1AA
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:578  {DynamicResource BrandCyanBrush}
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:582  {DynamicResource BrandCyanBrush}
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:586  {DynamicResource BrandCyanBrush}
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:696  {DynamicResource BrandCyanBrush}
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:700  {DynamicResource BrandCyanBrush}
+U  no-ancestor-background  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:704  {DynamicResource BrandCyanBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:104  {DynamicResource BrandCyanTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:115  {DynamicResource ChipPurpleTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:126  {DynamicResource ChipIndigoTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:137  {DynamicResource BrandPinkTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:148  {DynamicResource ChipOrangeTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:159  {DynamicResource BrandGoldTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:170  {DynamicResource ChipGreenTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:181  {DynamicResource ChipTealTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:192  {DynamicResource ChipRedTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:93  {DynamicResource ChipBlueTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/AssistantPreview.axaml:17  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/AssistantPreview.axaml:20  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/AssistantPreview.axaml:23  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/ContextPreview.axaml:26  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/ContextPreview.axaml:29  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/ContextPreview.axaml:32  StudioWellBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:542  {DynamicResource BrandCyanTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:548  {DynamicResource BrandGoldTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:554  {DynamicResource OobeOwnHoverTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:560  {DynamicResource BrandPinkTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:156  {DynamicResource ChipPurpleTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:166  {DynamicResource ChipPurpleTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:219  {DynamicResource ChipPurpleTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:393  {DynamicResource ChipPurpleTintBrush}
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:671  StudioElevatedSurfaceBrush
+U  translucent-uncomposited  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:734  StudioSubtleSurfaceBrush
+U  unknown-palette-key  src/Everywhere.Core/Assets/MarkdownStyles.axaml:362  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Assets/MarkdownStyles.axaml:367  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Assets/MarkdownStyles.axaml:417  ForegroundLeadColor
+U  unknown-palette-key  src/Everywhere.Core/Assets/MarkdownStyles.axaml:964  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Assets/MarkdownStyles.axaml:993  ForegroundLeadColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatHistoryListBox.axaml:104  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatHistoryListBox.axaml:117  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatHistoryListBox.axaml:158  WarningColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatHistoryListBox.axaml:91  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatMessageControl.axaml:15  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatMessageOperationPanel.axaml:11  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1085  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1143  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1151  WarningColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1159  SuccessColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1281  WarningColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1339  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1345  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:1585  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ChatWindow.axaml:944  PrimaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Chat/ToolApprovalIntroduction.axaml:31  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/ChatPluginDetailView.axaml:155  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/HostsStatusControl.axaml:19  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/HostsStatusControl.axaml:27  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/HostsStatusControl.axaml:32  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/HostsStatusControl.axaml:41  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/HostsStatusControl.axaml:46  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Configuration/TerminalUpdateGuidance.axaml:1  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:19  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Controls/PromptRecipeEditor.axaml:200  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Effects/PickVisualElementParticle.axaml:52  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDependencyErrorDialog.axaml:27  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDependencyErrorDialog.axaml:34  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:115  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:220  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:268  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:327  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:345  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:361  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:368  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:375  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:382  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:648  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:698  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:704  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:760  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:785  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModDetailPage.axaml:845  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:162  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:188  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:268  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:274  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:279  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:366  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:393  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:408  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:422  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:466  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:471  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:481  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModInstallConfirmForm.axaml:92  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModRestartDetailsDialog.axaml:40  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModRestartDetailsDialog.axaml:45  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModSourcesDialog.axaml:100  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModSourcesDialog.axaml:51  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModSourcesDialog.axaml:66  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModSourcesDialog.axaml:72  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModSourcesDialog.axaml:78  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Modding/ModdingIntroduction.axaml:32  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/AssistantPreview.axaml:46  OobeIntroPinkGlowBrush
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/ChangeLogView.axaml:101  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/ChangeLogView.axaml:173  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/ChangeLogView.axaml:94  PrimaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/ContextPreview.axaml:9  OobeIntroBlueGlowBrush
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/ModelPreview.axaml:10  OobeIntroVioletGlowBrush
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:517  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:536  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeCardControls.axaml:566  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:173  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:417  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:485  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:782  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeConfigureCard.axaml:88  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeShortcutCard.axaml:269  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/OobeTextSelectionCard.axaml:62  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:489  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:538  ForegroundLeadColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:567  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:595  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:599  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:603  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:684  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:713  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:717  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:721  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:753  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeDecisionView.axaml:757  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeView.axaml:282  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeView.axaml:493  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/OOBE/WelcomeView.axaml:498  ErrorColor60
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:279  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:297  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:428  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:475  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:503  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:611  SuccessColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:624  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:659  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:687  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ChatPluginPage.axaml:92  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/CustomAssistantPage.axaml:110  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/CustomAssistantPage.axaml:53  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:136  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:145  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:154  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:321  WarningColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:354  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:382  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:403  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:440  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:458  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:479  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/HomePage.axaml:495  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:1088  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:1138  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:127  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:151  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:193  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:370  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:426  PrimaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:456  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:488  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:519  PrimaryColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:597  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:612  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:750  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/ModPage.axaml:755  MutedColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/PromptPage.axaml:136  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/PromptPage.axaml:163  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/PromptPage.axaml:96  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/SkillPage.axaml:248  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/SkillPage.axaml:267  SecondaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Pages/SkillPage.axaml:286  BadgeForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionApplicationsControl.axaml:98  DestructiveColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionToolbar.axaml:117  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionToolbar.axaml:191  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionToolbar.axaml:259  PrimaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionToolbar.axaml:281  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/TextSelection/TextSelectionToolbarPreview.axaml:23  PrimaryForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Windows/TransientWindow.axaml:33  ForegroundLeadColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Windows/ViewerWindow.axaml:134  ForegroundColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Windows/ViewerWindow.axaml:184  ForegroundLeadColor
+U  unknown-palette-key  src/Everywhere.Core/Views/Windows/ViewerWindow.axaml:31  ForegroundLeadColor
