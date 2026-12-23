@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## [Unreleased]
+## 2.2.0 — 2026-12-23
 
 ### Upgrading
 - **.NET MAUI files are audited now.** Until this release they were found, named and skipped
