@@ -1282,6 +1282,127 @@ public class TemplateLayerTests
         Assert.Contains(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
     }
 
+    [Fact] // 2.4：模板只放 Header（ContentSource="Header"）時，標記裡的子元素不在模板裡 ——
+           // 分頁內容由 TabControl 畫在別的地方。那道門以前不分，內容自己畫底就把**標題**那一格判成被擋住、
+           // 記 template-painted，而標題其實就疊在模板那一層上（2026-12-23 量 Style 模板那道門時發現的洞）。
+    public void AnOwnTemplateThatShowsOnlyTheHeaderIgnoresTheContentsBackdrop()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#777777">
+              <TabItem Header="Tab" Foreground="#000000">
+                <TabItem.Template>
+                  <ControlTemplate TargetType="TabItem">
+                    <Border Background="#FFFFFF"><ContentPresenter ContentSource="Header"/></Border>
+                  </ControlTemplate>
+                </TabItem.Template>
+                <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="body"/></Border>
+              </TabItem>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#000000" && f.Bg == "#FFFFFF");
+        Assert.DoesNotContain(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 同上，寫成 Content="{TemplateBinding Header}" 也是只放 Header
+    public void AContentPresenterBoundToTheHeaderAlsoShowsOnlyTheHeader()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#777777">
+              <TabItem Header="Tab" Foreground="#000000">
+                <TabItem.Template>
+                  <ControlTemplate TargetType="TabItem">
+                    <Border Background="#FFFFFF"><ContentPresenter Content="{TemplateBinding Header}"/></Border>
+                  </ControlTemplate>
+                </TabItem.Template>
+                <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="body"/></Border>
+              </TabItem>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#000000" && f.Bg == "#FFFFFF");
+        Assert.DoesNotContain(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 具名模板那條路吃同一個判斷（行內與具名共用 ContentLayers）
+    public void AKeyedTemplateThatShowsOnlyTheHeaderIgnoresTheContentsBackdrop()
+    {
+        using var fx = new Fixture()
+            .File("Dict.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tab" TargetType="TabItem">
+                    <Border Background="#FFFFFF"><ContentPresenter ContentSource="Header"/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#777777">
+                  <TabItem Header="Tab" Foreground="#000000" Template="{StaticResource Tab}">
+                    <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="body"/></Border>
+                  </TabItem>
+                </Border>
+                """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#000000" && f.Bg == "#FFFFFF");
+        Assert.DoesNotContain(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 只有**每一格**都放 Header 才收窄：同一份模板也放 Content 的話（Expander 那種），
+           // 內容自己畫底照舊擋住，宿主那一格照舊記不知道 —— 收窄錯了是假綠燈那一邊
+    public void ATemplateThatShowsHeaderAndContentStillLooksAtTheContent()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#777777">
+              <TabItem Header="Tab" Foreground="#000000">
+                <TabItem.Template>
+                  <ControlTemplate TargetType="TabItem">
+                    <Border Background="#FFFFFF">
+                      <StackPanel>
+                        <ContentPresenter ContentSource="Header"/>
+                        <ContentPresenter/>
+                      </StackPanel>
+                    </Border>
+                  </ControlTemplate>
+                </TabItem.Template>
+                <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="body"/></Border>
+              </TabItem>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#000000" && f.Bg == "#FFFFFF");
+        Assert.Contains(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 兩份具名定義的分層一樣、只差放的是 Header 還是 Content → 照樣算候選不一致，不挑一份。
+           // 挑了第一份（只放 Header）的話，那道門會照它收窄，而執行期贏的可能是另一份
+    public void TwoDefinitionsThatDifferOnlyInWhatTheyShowAreNotGuessed()
+    {
+        using var fx = new Fixture()
+            .File("A.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tab" TargetType="TabItem">
+                    <Border Background="#FFFFFF"><ContentPresenter ContentSource="Header"/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("B.xaml", """
+                <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <ControlTemplate x:Key="Tab" TargetType="TabItem">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </ResourceDictionary>
+                """)
+            .File("Main.xaml", """
+                <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#777777">
+                  <TabItem Header="Tab" Foreground="#000000" Template="{StaticResource Tab}">
+                    <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="body"/></Border>
+                  </TabItem>
+                </Border>
+                """);
+        var r = fx.Run();
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#000000" && f.Bg == "#FFFFFF");
+    }
+
     [Fact] // 同一個鍵有好幾份全域定義、而且分層不一樣 → 執行期由合併字典的順序決定誰贏，靜態不可知。
            // 候選不一致時維持 1.6 起的答案（穿透到祖先），**不挑一個** —— 同 Agree 對互相競爭的
            // 全域隱含樣式的處理。⚠ 語料裡那 41 處其實是 HandyControl 把同一份模板複製進聚合檔，

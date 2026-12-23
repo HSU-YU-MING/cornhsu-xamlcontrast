@@ -84,7 +84,7 @@ internal sealed partial class StyleIndex
     /// 觸發器重畫的元素對得上這兩格時，那個狀態的底就算得出來（<c>Auditor.TemplateChoices</c>）。</summary>
     internal sealed record TemplateLayer(string? Bg, bool Primary, bool Root,
         string? Name = null, IReadOnlyList<string>? Above = null, IReadOnlyList<string>? ContentNames = null,
-        IReadOnlySet<string>? ChainNames = null);
+        IReadOnlySet<string>? ChainNames = null, IReadOnlySet<string>? Shows = null);
 
     /// <summary>把宿主的內容整個接過去的自訂元素（<c>Content="{TemplateBinding Content}"</c>）——
     /// 不是 ContentPresenter 也一樣在畫宿主的內容，標記裡的子元素就落在這裡。
@@ -568,7 +568,10 @@ internal sealed partial class StyleIndex
     ///   重畫了」會拿基礎狀態的底評分 —— 正是 1.6 修掉的那個編造。
     /// </summary>
     public List<TemplateLayer> OwnTemplateLayers(XElement el, string file)
-        => ContentPaintsItsOwnBackdrop(el) ? [] : OwnTemplateLayersUngated(el, file);
+    {
+        var layers = OwnTemplateLayersUngated(el, file);
+        return ContentPaintsItsOwnBackdrop(el, layers) ? [] : layers;
+    }
 
     /// <summary>
     /// 元素自己那份模板**有**一層畫在內容底下，但被 <see cref="ContentPaintsItsOwnBackdrop"/> 擋掉了嗎（2.3）。
@@ -582,7 +585,10 @@ internal sealed partial class StyleIndex
     ///   照舊穿透（ScreenToGif 的 163 組靠那條路，<c>AnOwnTemplateThatPaintsNothingStillFallsThroughToTheAncestor</c>）。
     /// </summary>
     public bool OwnTemplateHiddenByContent(XElement el, string file)
-        => ContentPaintsItsOwnBackdrop(el) && OwnTemplateLayersUngated(el, file).Any(l => l.Bg is not null);
+    {
+        var layers = OwnTemplateLayersUngated(el, file);
+        return layers.Any(l => l.Bg is not null) && ContentPaintsItsOwnBackdrop(el, layers);
+    }
 
     private List<TemplateLayer> OwnTemplateLayersUngated(XElement el, string file)
     {
@@ -637,7 +643,7 @@ internal sealed partial class StyleIndex
         var cands = Scoped(file, key).Select(_keyedTemplatesGlobal.GetValueOrDefault).FirstOrDefault(c => c is { Count: > 0 });
         if (cands is null) return [];
         static string Shape(List<TemplateLayer> ls) =>
-            string.Join("|", ls.Select(l => $"{l.Bg}/{l.Primary}/{l.Root}/{l.Name}"));
+            string.Join("|", ls.Select(l => $"{l.Bg}/{l.Primary}/{l.Root}/{l.Name}/{string.Join(",", (l.Shows ?? new HashSet<string>()).Order(StringComparer.Ordinal))}"));
         var first = Shape(cands[0]);
         return cands.All(c => Shape(c) == first) ? cands[0] : [];
     }
@@ -661,12 +667,23 @@ internal sealed partial class StyleIndex
     /// 祖先有底的話就是拿一個被模板蓋住的顏色算出篤定的比值。
     ///
     /// ⚠ 往嚴格那邊錯：看不懂的寫法（<c>{Binding}</c>、漸層）一律算「有畫」，寧可少認一層底。
+    ///
+    /// ⚠ **模板放的只有 Header 時，只看 Header**（2.4，<see cref="TemplateLayer.Shows"/>）。
+    /// TabItem、Expander 這類 HeaderedContentControl 的模板常寫 <c>&lt;ContentPresenter ContentSource="Header"/&gt;</c>，
+    /// 那一格放的是標題、不是標記裡的子元素 —— 分頁內容由 TabControl 畫在別的地方。2.3 之前不分，
+    /// 於是「自帶 TabItem 模板 ＋ 分頁內容自己畫底」會把**標題**那一格誤判成被擋住、記不知道，
+    /// 而標題其實就疊在模板那一層上（2026-12-23 量 Style 模板那道門時發現的洞；語料 0 處）。
+    /// 只有每一格都確定放 Header 時才收窄；有一格放 Content、或看不出放什麼（<c>Content="{Binding …}"</c>、
+    /// 沒有綁宿主的 <c>ContentControl</c>、只靠字色接宿主的那幾種），照舊全部都看 —— 收窄錯了是假綠燈那一邊。
     /// </summary>
-    private static bool ContentPaintsItsOwnBackdrop(XElement el)
+    private static bool ContentPaintsItsOwnBackdrop(XElement el, IReadOnlyList<TemplateLayer> layers)
     {
+        var headerOnly = layers.Count > 0 && layers.All(l => l.Shows is { Count: > 0 } s && s.All(x => x == "Header"));
         foreach (var child in el.Elements())
         {
             var ln = child.Name.LocalName;
+            // 模板只放 Header：標記裡的子元素與 .Content 那幾格不在模板裡，只剩 .Header
+            if (headerOnly && !ln.EndsWith(".Header", StringComparison.Ordinal)) continue;
             // 屬性元素裡只有 Content／Header 那幾格是內容；Template／Resources／Style／Triggers 不是
             if (ln.Contains('.') && !ContentProps.Any(p => ln.EndsWith("." + p, StringComparison.Ordinal))) continue;
             foreach (var e in child.DescendantsAndSelf())
@@ -678,6 +695,23 @@ internal sealed partial class StyleIndex
     }
 
     private static readonly string[] ContentProps = ["Content", "Header", "Items", "Child"];
+
+    /// <summary>這個放內容的位置放的是宿主的哪一個屬性（2.4）。看不出來回 <c>"?"</c>。
+    /// <c>ContentPresenter</c> 沒寫 <c>Content</c> 時照 <c>ContentSource</c>（預設 Content）；
+    /// 寫了 <c>Content="{TemplateBinding X}"</c> 就是 X；其餘寫法（Binding、字面值）不知道。</summary>
+    private static string ShownProp(XElement host, string localName, bool primary)
+    {
+        if (!primary) return "?";
+        var content = host.Attribute("Content")?.Value.Trim();
+        if (content is not null)
+            return TemplateBindingOf().Match(content) is { Success: true } m ? m.Groups["p"].Value : "?";
+        if (localName == "ContentPresenter")
+            return host.Attribute("ContentSource")?.Value.Trim() is { Length: > 0 } src ? src : "Content";
+        return "?";
+    }
+
+    [GeneratedRegex(@"^\{TemplateBinding\s+(?:Path=)?(?<p>\w+)\s*\}$")]
+    private static partial Regex TemplateBindingOf();
 
     private List<TemplateLayer> ContentLayers(XElement tmpl, IReadOnlySet<string> repainted, HashSet<string> chainNames)
     {
@@ -714,9 +748,11 @@ internal sealed partial class StyleIndex
             // 放內容的那個元素自己的名字（1.8）：狀態換掉「它的」字色時，這一層的字色就是那個值。
             // ⚠ 合併成同一層的位置會有好幾個名字，全部留著 —— 評分處再看它們是不是指向同一個字色。
             var hostName = NameOf(host);
+            var shows = ShownProp(host, ln, primary);
             if (byBg.TryGetValue(key, out var at))
             {
                 if (primary) layers[at] = layers[at] with { Primary = true };
+                if (layers[at].Shows is HashSet<string> sh) sh.Add(shows);
                 if (hostName is not null && layers[at].ContentNames is List<string> cn && !cn.Contains(hostName))
                     cn.Add(hostName);
                 continue;
@@ -725,7 +761,7 @@ internal sealed partial class StyleIndex
             layers.Add(new TemplateLayer(bg, primary, root, name,
                 above.Count > 0 ? above : null,
                 hostName is null ? new List<string>() : new List<string> { hostName },
-                own));
+                own, new HashSet<string>(StringComparer.Ordinal) { shows }));
         }
         return layers;
     }
