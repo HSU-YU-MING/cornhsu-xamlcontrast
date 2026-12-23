@@ -785,9 +785,22 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
     而那兩種的意思正是「宿主自己沒設底 → 穿透到祖先」，答案跟改之前一樣。
     **路徑真的被跑到是另外證明的**：oracle 的 `keyed-template` 拿真的 WPF 視窗對過
     （把這條路變異回 1.13 前半 → `WRONG 1`），六條新測試裡三條在同一個變異下紅。
-- ⚠ **也還沒做**：「帶模板的宿主，內容自己畫的那一層查不到」時照舊落到祖先（1.13 之前就有的行為，
-  拿 1.13 之前的建置實跑對過，答案一模一樣）。嚴格講那一筆該是 unresolved，但那是「帶模板的宿主
-  拿祖先當底」這個更舊的模型的事，會動到既有計數。
+- **模板那一層被內容擋掉時，宿主那一格記 `template-painted`，不穿透到祖先**（2.3，
+  `StyleIndex.OwnTemplateHiddenByContent` + `BackgroundOf` 的 `ownHidden`）。上面那道門擋掉模板那一層是對的，
+  但擋掉之後原本**穿透到祖先** —— 而祖先那一層執行期被模板整個蓋住，拿它算出來的是一個很篤定、
+  螢幕上不存在的比值（1.13 之前就有的行為）。真正的底是「模板那一層，或內容自己那一層，看字落在哪」，
+  靜態分不出來，所以記不知道，不是挑一層。
+  - ⚠ **只在模板真的有一層畫在內容底下時才這樣**：模板什麼都沒畫的話，內容底下本來就是祖先，照舊穿透
+    （ScreenToGif 的 163 組，`AnOwnTemplateThatPaintsNothingStillFallsThroughToTheAncestor`）。
+  - ⚠ **只動宿主那一格**：內容那棵子樹照樣走到自己的底（樹走訪在那顆 Border 上更新），
+    `TextInsideContentThatPaintsAReadableBackdropIsStillGraded` 守著。
+  - ⚠ **`GradeChain` 那條路刻意沒有對應的分支**：那裡落空之後退回樹走訪算好的底，而那一處已經是記號。
+    第一版兩邊各寫一個，變異拿掉 `GradeChain` 那個之後整套測試照樣綠 —— 一條跑不出差別的死碼（1.8 的教訓），
+    所以拿掉了。有 Style 的宿主由 `AHiddenOwnTemplateLayerIsUnknownOnTheStylePathToo` 守結果。
+  - 量出來的代價：25 個語料專案只動一筆 —— Flow Launcher `HotkeyControl.xaml:8` 的原因從
+    `no-ancestor-background` 換成 `template-painted`（它的祖先剛好沒底，所以之前就已經是不知道，只是原因講錯）。
+    3 份本機快照逐筆一致。⚠ **不要讀成死碼**：三條測試在拿掉 `BackgroundOf` 那個分支時都紅。
+  - ⚠ **Style 那份模板（`ch.TemplateLayers`）沒有套這道門**，那是另一件事，沒有實查證據之前不動。
 ### 觸發態不能拿「已經被蓋掉的底」去評（1.6，`StyleIndex.State.UnknownLayer`）
 
 逐狀態路徑一直有一個會編造數值的洞：**觸發器把模板內部那一層重畫了，而那個 Setter 被丟掉**

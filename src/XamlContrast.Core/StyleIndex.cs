@@ -568,6 +568,23 @@ internal sealed partial class StyleIndex
     ///   重畫了」會拿基礎狀態的底評分 —— 正是 1.6 修掉的那個編造。
     /// </summary>
     public List<TemplateLayer> OwnTemplateLayers(XElement el, string file)
+        => ContentPaintsItsOwnBackdrop(el) ? [] : OwnTemplateLayersUngated(el, file);
+
+    /// <summary>
+    /// 元素自己那份模板**有**一層畫在內容底下，但被 <see cref="ContentPaintsItsOwnBackdrop"/> 擋掉了嗎（2.3）。
+    ///
+    /// 那道門擋掉模板那一層是對的（Flow Launcher 的假紅燈），但擋掉之後呼叫端原本**穿透到祖先** ——
+    /// 而祖先那一層執行期被模板那一層整個蓋住了，拿它算出來的比值一樣是編的，只是方向可能是假綠燈。
+    /// 真正的底是「模板那一層，或內容自己畫的那一層，看字落在哪」，靜態分不出來，所以呼叫端改記
+    /// <c>template-painted</c>（不知道），不是挑一層。
+    ///
+    /// ⚠ 只在模板真的有一層畫在內容底下時才回 true：模板什麼都沒畫的話，內容底下本來就是祖先，
+    ///   照舊穿透（ScreenToGif 的 163 組靠那條路，<c>AnOwnTemplateThatPaintsNothingStillFallsThroughToTheAncestor</c>）。
+    /// </summary>
+    public bool OwnTemplateHiddenByContent(XElement el, string file)
+        => ContentPaintsItsOwnBackdrop(el) && OwnTemplateLayersUngated(el, file).Any(l => l.Bg is not null);
+
+    private List<TemplateLayer> OwnTemplateLayersUngated(XElement el, string file)
     {
         var holder = el.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith(".Template", StringComparison.Ordinal));
         var tmpl = holder?.Elements().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
@@ -575,7 +592,6 @@ internal sealed partial class StyleIndex
         var keyed = tmpl is null && el.Attribute("Template")?.Value is { } tv
                     && ResourceRef().Match(tv.Trim()) is { Success: true } tm ? tm.Groups["k"].Value : null;
         if (tmpl is null && keyed is null) return [];
-        if (ContentPaintsItsOwnBackdrop(el)) return [];
         return tmpl is not null
             ? ContentLayers(tmpl, RepaintedIn(tmpl), new HashSet<string>(StringComparer.Ordinal))
             : KeyedTemplateLayers(keyed!, file);
@@ -639,8 +655,10 @@ internal sealed partial class StyleIndex
     /// 工具會把宿主的 <c>Color01B</c> 配到模板那一層、報一筆 1.37／1.10 的 <b>fail</b>，
     /// 而螢幕上那個組合**不存在** —— 那是假紅燈，憲法唯一不容忍的方向。
     /// 而且工具自己同一個檔就記著 <c>unknown-palette-key AccentButtonBackground</c>：
-    /// 真正的那一層它承認自己查不到，所以這裡要維持「不知道」（<c>no-ancestor-background</c>），
-    /// 不是換一個查得到的層硬算。
+    /// 真正的那一層它承認自己查不到，所以這裡要維持「不知道」，不是換一個查得到的層硬算。
+    /// 2.3 起那個「不知道」記成 <c>template-painted</c>（<see cref="OwnTemplateHiddenByContent"/>）：
+    /// 之前是穿透到祖先，Flow Launcher 剛好祖先沒底才落成 <c>no-ancestor-background</c>，
+    /// 祖先有底的話就是拿一個被模板蓋住的顏色算出篤定的比值。
     ///
     /// ⚠ 往嚴格那邊錯：看不懂的寫法（<c>{Binding}</c>、漸層）一律算「有畫」，寧可少認一層底。
     /// </summary>

@@ -492,12 +492,55 @@ public class TemplateLayerTests
         var r = fx.Run();
         // 模板那一層不是這組配對的底 —— 這一條就是這道門在守的事
         Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF");
-        // ⚠ 它照舊落到祖先（#000000），而那是 1.13 **之前就有**的行為、不是這一版造成的：
-        //   同一份 XAML 拿 1.13 的建置跑過，答案一模一樣（ok，#FFFFFF on #000000）。
-        //   真正的底（內容那顆 Border 的 {DynamicResource NotInAnyDictionary}）查不到，
-        //   所以嚴格講這一筆該是 unresolved —— 那是「帶模板的宿主拿祖先當底」這個更舊的模型的事，
-        //   會動到既有計數，**不夾帶在這一版**（記在 CLAUDE.md 的明文盲區）。
-        Assert.Contains(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#000000");
+        // 2.3 起也**不落到祖先**：祖先的黑底執行期被模板那一層整個蓋住，拿它算出 21:1、報 ok 是編的。
+        //   2.2 之前這一筆就是那樣（1.13 之前也是）；真正的底是「模板那一層，或內容自己那顆 Border」，
+        //   字落在哪一層靜態分不出來 → 記 template-painted
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#000000");
+        Assert.Contains(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 同上，宿主有 Style 時走 GradeChain 那條路 —— 兩條路要給同一個答案（2.3）
+    public void AHiddenOwnTemplateLayerIsUnknownOnTheStylePathToo()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+              <Border.Resources>
+                <Style x:Key="B" TargetType="Button">
+                  <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Style>
+              </Border.Resources>
+              <Button Style="{StaticResource B}">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </Button.Template>
+                <Border Background="{DynamicResource NotInAnyDictionary}"><TextBlock Text="hi"/></Border>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg is "#000000" or "#FFFFFF");
+        Assert.Contains(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
+    }
+
+    [Fact] // 內容自己畫的那一層**讀得懂**時，裡面的字照樣配到它 —— 這一刀只動宿主那一格，不動內容的子樹
+    public void TextInsideContentThatPaintsAReadableBackdropIsStillGraded()
+    {
+        using var fx = new Fixture().File("Main.xaml", """
+            <Border xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#000000">
+              <Button>
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="#FFFFFF"><ContentPresenter/></Border>
+                  </ControlTemplate>
+                </Button.Template>
+                <Border Background="#1A1A1A"><TextBlock Foreground="#2A2A2A" Text="hi"/></Border>
+              </Button>
+            </Border>
+            """);
+        var r = fx.Run();
+        Assert.Contains(r.Findings, f => f.Fg == "#2A2A2A" && f.Bg == "#1A1A1A" && f.Category == Category.Fail);
     }
 
     [Fact] // 模板裡沒有一層畫底時照舊穿透到祖先 —— 這一格是純加法，不是換掉 1.5 的優先序。
@@ -1234,6 +1277,9 @@ public class TemplateLayerTests
         var r = fx.Run();
         // 字落在內容自己那顆 Border 上，不是模板的白底 —— 白底白字那一筆不可以出現
         Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#FFFFFF");
+        // 宿主那一格也不落到祖先的黑底（2.3）：那一層執行期被模板蓋住了
+        Assert.DoesNotContain(r.Findings, f => f.Fg == "#FFFFFF" && f.Bg == "#000000");
+        Assert.Contains(r.UnresolvedSites, u => u.Reason == UnresolvedReason.TemplatePainted);
     }
 
     [Fact] // 同一個鍵有好幾份全域定義、而且分層不一樣 → 執行期由合併字典的順序決定誰贏，靜態不可知。
