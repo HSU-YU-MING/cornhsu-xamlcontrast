@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Upgrading
+- **A control with its own template, whose content paints its own backdrop, no longer borrows the
+  ancestor's backdrop for the control's own text colour.** Since 1.13 the template's layer is (rightly)
+  not used there — the text sits on the content's layer — but the tool then fell through to the
+  ancestor, whose colour is entirely covered by the template at run time, and graded against it. That
+  pair is now unresolved (`template-painted`). A template that paints nothing still falls through to
+  the ancestor, as before.
+- Measured: the 25-project corpus moves by one site (Flow Launcher `HotkeyControl.xaml:8` changes reason
+  from `no-ancestor-background` to `template-painted`; no pair, fail or warn changes), and the three
+  local snapshots match finding for finding. If you use `--fail-on-new-unresolved`, such a site shows up
+  as one new and one gone unresolved entry; elsewhere a fail or warn graded against the ancestor may
+  turn into an unresolved site and be reported as paid off.
+- CLI flags, JSON fields, Action inputs and `schemaVersion` are unchanged; `Baseline.KeyVersion` stays 2.
+
 ## 2.2.0 — 2026-12-23
 
 ### Upgrading

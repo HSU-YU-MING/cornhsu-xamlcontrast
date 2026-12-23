@@ -673,6 +673,8 @@ public sealed partial class Auditor
         var ownTemplateEl = HasOwnTemplate(el);
         // 元素自己那份模板的分層（1.13）。只在真的有 <X.Template> 時非空，算一次給下面用
         var ownLayers = ownTemplateEl ? _styles.OwnTemplateLayers(el, _curFile) : [];
+        // 模板有一層畫在內容底下、而內容自己也畫底（2.3）：字落在哪一層靜態分不出來 → 不知道，不穿透
+        var ownHidden = ownTemplateEl && ownLayers.Count == 0 && _styles.OwnTemplateHiddenByContent(el, _curFile);
         // 宿主自己的那個屬性（同 GradeChain 的 HostProp，少了觸發 Setter —— 樹走訪只看穩態）
         string? HostPropFor(StyleIndex.Merged? ch, string p) => XamlBrush.Read(el, p)
             ?? (ch is not null && ch.Props.TryGetValue(p, out var v) ? v.V : null);
@@ -695,6 +697,11 @@ public sealed partial class Auditor
             //   （見 StyleIndex.OwnTemplateLayers）。模板裡沒有一層畫底時回空清單，照舊穿透。
             else if (ownLayers.Count > 0)
                 return PrimaryTemplateLayer(ownLayers, p => XamlBrush.Read(el, p));
+            // 模板那一層被內容擋掉了（StyleIndex.OwnTemplateHiddenByContent）。⚠ 2.2 之前這裡穿透到祖先，
+            //   而祖先那一層執行期被模板整個蓋住 —— 拿它算出來的是一個很篤定、但螢幕上不存在的比值。
+            //   內容自己畫底的那棵子樹照樣走到自己的底（樹走訪會在那顆 Border 上更新 bd），不受這一刀影響
+            else if (ownHidden)
+                return ColorResolver.TemplateLayerMark + el.Name.LocalName;
             // 隱含樣式的底（元素沒有自己的 Style 時才套 —— im 只在那種情況下非 null）。
             // ⚠ `{TemplateBinding Background}` 不算「一個看不懂的顏色」：它的意思是「控制項自己的 Background」，
             //   而那一格上面已經查過了（Props["Background"]）。沒設就是 WPF 的預設（實質上沒有底），
@@ -1356,6 +1363,10 @@ public sealed partial class Auditor
                 {
                     bgV = PrimaryTemplateLayer(ownChainLayers, HostProp); bgSrc = "tmpl";
                 }
+                // ⚠ 模板那一層被內容擋掉的情形（樹走訪的 ownHidden，2.3）這裡**刻意不寫一個分支**：
+                //   bgV 落空之後退回樹走訪算好的底，而那一處已經是 template-painted。2026-12-23 變異過：
+                //   這裡另寫一個同樣回傳記號的分支，拿掉它整套測試照樣綠 —— 那是一條跑不出差別的死碼（1.8 的教訓）。
+                //   結果由 AHiddenOwnTemplateLayerIsUnknownOnTheStylePathToo 守著（有 Style 的宿主）。
                 else if (!ownTemplate && chain.TemplateRootBg is not null)
                 {
                     // 模板根元素自帶的背景（CellDeleteBtn 形狀）—— 模板裡找不到放內容的位置時的退路
