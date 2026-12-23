@@ -11,8 +11,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   is mostly MAUI — or one that sets `"dialect": "maui"` — now gets pairs, findings and an exit code
   from those files, **so a CI run that used to stop at exit 3 can now go red with exit 1.**
   A mixed repo only switches when MAUI files outnumber the WPF and Avalonia ones (ties stay WPF).
-- **WPF, WinUI/UWP and Avalonia output is unchanged**: the 23-project corpus and the three local
-  snapshots match finding for finding. CLI flags, JSON fields, Action inputs and `schemaVersion`
+- **WPF and WinUI/UWP output is unchanged, and so is Avalonia's apart from the fix below**: the 23-project
+  corpus and the three local snapshots match finding for finding (the two projects added for that fix are
+  the only ones that move). CLI flags, JSON fields, Action inputs and `schemaVersion`
   are unchanged; `Baseline.KeyVersion` stays 2.
 
 ### Added
@@ -40,6 +41,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 *簡單說：MAUI 的檔以前只點名、不稽核；現在照 MAUI 自己的規則評（AppThemeBinding、Background 的優先序、
 視覺狀態 Normal、寫死的 UserAppTheme、每個 App 各自一個樣式範圍：具名樣式、隱含樣式、具名模板、「有沒有元素用到它」都先找自己的 App，再找共用區）。WPF、WinUI、Avalonia 的結果一個字都沒動。
 純 MAUI 專案以前是 exit 3，現在可能變成 exit 1。*
+
+### Fixed
+- **Avalonia: `x:Key="{x:Static ThemeVariant.Dark}"` theme dictionaries were dropped — a dark-theme
+  failure could pass with exit 0.** Avalonia's `<ResourceDictionary.ThemeDictionaries>` may key its
+  dictionaries by string (`x:Key="Dark"`) or by the `ThemeVariant` static (`{x:Static ThemeVariant.Dark}`,
+  optionally namespace-prefixed). Only the string form was recognised, so with the static form neither half
+  matched, the colours of both themes fell out of the palette, and the run quietly became a single-theme one.
+  A minimal project (dark text 1.23:1) reported `ok` and exit 0; with string keys the same project reports
+  `dark-fails` and exit 1. Both forms now give the same answer. `Dark`／`Light`／`Default` are recognised;
+  a custom variant (`{x:Static pages:ThemePage.Pink}`) is still not graded, like `HighContrast`.
+  - Corpus: the existing Avalonia projects all use string keys (88 files), so none of them could see this.
+    Two apps that use the static form were added (LittleBigMouse, Everywhere; .axaml／.xaml only, pinned).
+    LittleBigMouse: palette 1 → 11 keys in dark／light pairs, pairs 0 → 18, coverage 0% → 20.7%,
+    `unknown-palette-key` 54 → 30. Everywhere: palette 26 single-theme keys → 52 paired, pairs 0 → 3.
+    Two of the new ratios were checked by hand against the colours in the source (7.86／2.03 and,
+    through a translucent card, 5.70／5.85). The other 23 projects are unchanged.
+
+*簡單說：Avalonia 的主題字典有兩種寫鍵的方式，只認得其中一種；另一種（`{x:Static ThemeVariant.Dark}`）
+深色那一份會整個不見，深色主題不合格也照樣過關。現在兩種都認得。*
 
 ## 2.1.1 — 2026-12-17
 

@@ -1103,7 +1103,7 @@ public static partial class PaletteDetector
         foreach (Match block in blocks)
             foreach (Match d in KeyedDictionary().Matches(block.Groups["body"].Value))
             {
-                var key = Attr(KeyAttr(), d.Groups["attrs"].Value);
+                var key = ThemeKey(Attr(KeyAttr(), d.Groups["attrs"].Value));
                 var body = d.Groups["body"].Value;
                 if (string.Equals(key, "Dark", StringComparison.OrdinalIgnoreCase)) dark += body;
                 else if (string.Equals(key, "Light", StringComparison.OrdinalIgnoreCase)) light += body;
@@ -1112,6 +1112,20 @@ public static partial class PaletteDetector
             }
         return (dark ?? fallback, light ?? fallback, ThemeDictionariesBlock().Replace(text, ""));
     }
+
+    /// <summary>
+    /// 主題字典的鍵 → <c>Dark</c>／<c>Light</c>／<c>Default</c>（2.2）。WinUI 只有字串寫法；Avalonia 另外有
+    /// <c>x:Key="{x:Static ThemeVariant.Dark}"</c>（它的文件兩種都用，可以帶命名空間前綴）。
+    /// ⚠ 2.1 只認字串：那種寫法的深淺兩份都對不上，整段 ThemeDictionaries 被剔除、兩個主題的色票一起消失 ——
+    /// 實跑（2026-12-23）一份最小重現對深色 1.23:1 的真 fail 報 ok、exit 0（假綠燈），
+    /// LittleBigMouse 的 App.axaml 兩個主題各 10 多個鍵只讀到 1 個。
+    /// 自訂主題（<c>{x:Static pages:ThemePage.Pink}</c>）與高對比照舊不評：認不得的鍵原樣回傳，落到不比對的那一格。
+    /// </summary>
+    internal static string? ThemeKey(string? key) =>
+        key is not null && ThemeVariantKey().Match(key) is { Success: true } m ? m.Groups["v"].Value : key;
+
+    [GeneratedRegex(@"^\{\s*x:Static\s+(?:\w+:)?ThemeVariant\.(?<v>Dark|Light|Default)\s*\}$")]
+    private static partial Regex ThemeVariantKey();
 
     [GeneratedRegex(@"<(?:\w+:)?ResourceDictionary\.ThemeDictionaries\b[^>]*>(?<body>.*?)</(?:\w+:)?ResourceDictionary\.ThemeDictionaries\s*>", RegexOptions.Singleline)]
     private static partial Regex ThemeDictionariesBlock();

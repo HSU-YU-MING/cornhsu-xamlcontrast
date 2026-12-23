@@ -151,7 +151,9 @@ ControlTemplate 子樹、Style setter 配對、觸發態、死 setter 過濾、�
    蓋掉 brush，把 Style 放到檔名沒有主題字眼的字典（`Styles/Controls.xaml`）、主題字典只留色票，它們就會兩個主題都評。
    **WinUI／UWP：** 字典裡的 `<ResourceDictionary.ThemeDictionaries>` 依 `x:Key` 拆開 —— `Dark`（沒有 `Dark` 時用
    `Default`）是深色主題、`Light`（或 `Default`）是淺色主題，`HighContrast…` 不評（那是使用者的系統色）；
-   檔案其他部分照舊兩個主題共用。`{ThemeResource Key}` 跟 `{DynamicResource Key}` 一樣查色盤；1.8 起**帶命名空間
+   檔案其他部分照舊兩個主題共用。**Avalonia** 用的是同一個元素，鍵也可以寫成
+   `{x:Static ThemeVariant.Dark}`／`.Light`／`.Default`（2.2 起；之前兩份都對不上、深色那一份整個不見，深色主題的不合格會被放過）；
+   自訂的主題變體不評。`{ThemeResource Key}` 跟 `{DynamicResource Key}` 一樣查色盤；1.8 起**帶命名空間
    前綴的也一樣**（`{ui:ThemeResource Key}` —— WPF-UI 把這個 markup extension 宣告在自己的命名空間裡。不認前綴的話，
    這種專案的底與字色全變成「執行期才知道」，Bloxstrap 實測 0 組配對）。用到 `{ThemeResource`
    的專案，**WinUI 內建的 Fluent 主題資源**（`TextFillColorPrimaryBrush`、`SolidBackgroundFillColorBaseBrush`、舊名的

@@ -1,0 +1,126 @@
+# XamlContrast 公開語料摘要 —— 由 scripts/verify-corpus.ps1 -Update 產生，不要手改。
+# 語料釘死（corpus.txt 的 commit）+ 這份凍結 = 紅燈只有一個可能：工具自己變了。
+project: littlebigmouse
+repo: https://github.com/mgth/LittleBigMouse
+commit: 46ebf48a75ddf799d44568a15c18d8a469bfa21d
+tool-commit: a7a149e+dirty
+frozen: 2026-12-23
+exit: 3
+palette-mode: pair
+palette-degraded: False
+palette-keys: 11
+single-theme: False
+files: 36
+pairs: 18
+coverage: 20.7
+unresolved: 69
+skipped: 0
+dead-foreground: 0
+disabled-exempt: 0
+converter-pairs: 0
+ui-component-pairs: 0
+parse-errors: 0
+suppressed: 0
+state-colors: 0
+fail: 0
+warn: 0
+ok: 15
+decorative: 3
+unresolved-by.avalonia-selector: 19
+unresolved-by.bound-or-gradient: 10
+unresolved-by.no-ancestor-background: 9
+unresolved-by.translucent-uncomposited: 1
+unresolved-by.unknown-palette-key: 30
+unknown-keys.HLab.Brushes.Background: 3
+unknown-keys.HLab.Brushes.Foreground: 24
+unknown-keys.SystemAccentColor: 2
+unknown-keys.ThemeForegroundBrush: 1
+# F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
+F  decorative  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:16  Path  #E0A030 on {Lbm.Brushes.Pane.Background}  7.86/2.03  
+F  decorative  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/UnsavedChangesDialog.axaml:16  Path  #E0A030 on {Lbm.Brushes.Pane.Background}  7.86/2.03  
+F  decorative  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/BootFailureView.axaml:16  Path  #E0A030 on {Lbm.Brushes.Pane.Background}  7.86/2.03  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:19  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:26  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:34  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Card.Background} over {Lbm.Brushes.Pane.Background}  12.72/16.60  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:38  TextBlock  {DynamicResource Lbm.Brushes.Text.Secondary} on {Lbm.Brushes.Card.Background} over {Lbm.Brushes.Pane.Background}  5.70/5.85  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:41  TextBlock  {DynamicResource Lbm.Brushes.Text.Secondary} on {Lbm.Brushes.Card.Background} over {Lbm.Brushes.Pane.Background}  5.70/5.85  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:44  TextBlock  {DynamicResource Lbm.Brushes.Text.Secondary} on {Lbm.Brushes.Card.Background} over {Lbm.Brushes.Pane.Background}  5.70/5.85  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:50  CheckBox  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/MonitorWarningDialog.axaml:54  CheckBox  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/UnsavedChangesDialog.axaml:19  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/UnsavedChangesDialog.axaml:26  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/UnsavedChangesDialog.axaml:32  TextBlock  {DynamicResource Lbm.Brushes.Text.Secondary} on {Lbm.Brushes.Pane.Background}  6.84/5.41  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/BootFailureView.axaml:19  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/BootFailureView.axaml:25  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Pane.Background}  15.29/15.37  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/BootFailureView.axaml:33  TextBlock  {DynamicResource Lbm.Brushes.Text.Primary} on {Lbm.Brushes.Card.Background} over {Lbm.Brushes.Pane.Background}  12.72/16.60  
+F  ok  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/BootFailureView.axaml:41  TextBlock  {DynamicResource Lbm.Brushes.Text.Secondary} on {Lbm.Brushes.Pane.Background}  6.84/5.41  
+# U  原因  檔案:行  值
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:218  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:229  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:324  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:369  Button
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:446  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:448  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:595  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:637  Button
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:671  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:689  Border
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:896  Expander
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:897  Expander
+U  avalonia-selector  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:898  Expander
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:18  Border
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:187  ListBox
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:189  ListBox
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:407  ListBox
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:409  ListBox
+U  avalonia-selector  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Options/LayoutOptions.axaml:44  Button
+U  bound-or-gradient  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:178  {TemplateBinding Foreground}
+U  bound-or-gradient  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:68  {Binding TickBrush}
+U  bound-or-gradient  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:99  {Binding TickBrush}
+U  bound-or-gradient  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderSideStrip.axaml:46  {Binding Fill}
+U  bound-or-gradient  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderSideStrip.axaml:54  {Binding Grip}
+U  bound-or-gradient  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderSideStrip.axaml:61  {Binding Grip}
+U  bound-or-gradient  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:902  {Binding VerdictBrush}
+U  bound-or-gradient  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorExpandedFrameView.axaml:176  <LinearGradientBrush>
+U  bound-or-gradient  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorFrameView.axaml:175  <LinearGradientBrush>
+U  bound-or-gradient  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorFrameView.axaml:284  {Binding Fill}
+U  no-ancestor-background  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:133  LawnGreen
+U  no-ancestor-background  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:331  #FFFFFFFF
+U  no-ancestor-background  HLab.Sys/HLab.Sys.Windows.MonitorVcp.Avalonia/Luminance.axaml:361  White
+U  no-ancestor-background  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderSideStrip.axaml:18  #18000000
+U  no-ancestor-background  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/LocationControlView.axaml:16  Black
+U  no-ancestor-background  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorExpandedFrameView.axaml:199  LightGray
+U  no-ancestor-background  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorExpandedFrameView.axaml:211  LightGray
+U  no-ancestor-background  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorFrameView.axaml:198  LightGray
+U  no-ancestor-background  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/MonitorFrameView.axaml:210  LightGray
+U  translucent-uncomposited  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:174  #E6F0F0F2
+U  unknown-palette-key  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderResistanceView.axaml:121  HLab.Brushes.Background
+U  unknown-palette-key  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/BorderResistancePlugin/BorderResistanceView.axaml:209  HLab.Brushes.Background
+U  unknown-palette-key  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Layout.Avalonia/LocationPlugin/MonitorLocationView.axaml:261  HLab.Brushes.Background
+U  unknown-palette-key  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpScreenView.axaml:874  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Plugins/LittleBigMouse.Plugin.Vcp.Avalonia/VcpSlider.axaml:57  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Controls/LocationControlView.axaml:21  ThemeForegroundBrush
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/PluginsControlsView.axaml:25  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Main/UIiCommandButton.axaml:16  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/ListItemMonitorView.axaml:1  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/ListItemMonitorView.axaml:27  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/ListItemMonitorView.axaml:38  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/ListItemMonitorView.axaml:51  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/MonitorFrame/ListItemMonitorView.axaml:68  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:1  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:134  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:141  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:149  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:157  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:163  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:169  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:179  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:185  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:208  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:213  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:221  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:49  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Plugins/Default/DefaultMonitorView.axaml:70  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Styles/LbmStyles.axaml:158  HLab.Brushes.Foreground
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Updater/ApplicationUpdaterView.axaml:51  SystemAccentColor
+U  unknown-palette-key  LittleBigMouse.Ui/LittleBigMouse.Ui.Avalonia/Updater/ApplicationUpdaterView.axaml:53  SystemAccentColor

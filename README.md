@@ -203,7 +203,9 @@ tried in this order, and the one that ran is always named on the first line of t
    **WinUI / UWP:** a dictionary's `<ResourceDictionary.ThemeDictionaries>` is split by `x:Key` —
    `Dark` (or `Default` when there is no `Dark`) is the dark theme, `Light` (or `Default`) the light one,
    `HighContrast…` is not graded (it is the user's system colours); the rest of the file is shared by both
-   themes as before. `{ThemeResource Key}` is read like `{DynamicResource Key}`, and since 1.8 so is a
+   themes as before. **Avalonia** uses the same element, and its keys may also be written
+   `{x:Static ThemeVariant.Dark}`／`.Light`／`.Default` (since 2.2 — before that both halves were missed and the
+   dark colours dropped out, so a dark-theme failure could pass); a custom theme variant is not graded. `{ThemeResource Key}` is read like `{DynamicResource Key}`, and since 1.8 so is a
    namespace-prefixed one (`{ui:ThemeResource Key}` — WPF-UI declares the extension in its own namespace;
    without this, every background and foreground in such a project was "only knowable at runtime", and
    Bloxstrap audited 0 pairs). In a project that uses
