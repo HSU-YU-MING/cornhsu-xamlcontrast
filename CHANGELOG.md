@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## [Unreleased]
+## 2.3.0 — 2026-12-23
 
 ### Upgrading
 - **A control with its own template, whose content paints its own backdrop, no longer borrows the
@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   as one new and one gone unresolved entry; elsewhere a fail or warn graded against the ancestor may
   turn into an unresolved site and be reported as paid off.
 - CLI flags, JSON fields, Action inputs and `schemaVersion` are unchanged; `Baseline.KeyVersion` stays 2.
+
+*簡單說：按鈕自己帶模板、而裡面的內容又自己畫了底時，字到底疊在模板那一層還是內容那一層，靜態看不出來。
+以前工具改拿外層（祖先）的底去算，而那一層執行時被模板整個蓋住，算出來的比值是編的。現在記成「不知道」。*
 
 ## 2.2.0 — 2026-12-23
 
