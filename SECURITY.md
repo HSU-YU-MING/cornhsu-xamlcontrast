@@ -38,6 +38,14 @@ skipped a file would report health it hadn't verified.
 If you find a way to make the parser resolve an external entity, read a file outside the
 scanned root, or hang on a crafted input, that is a vulnerability. Please report it.
 
+### Which files are read
+
+The scan walks the folder you name and nothing else. It does not follow symbolic links or Windows
+junctions, and it does not read a file that is a symbolic link (since 2.5; before that the walk
+followed them, so a link committed to a scanned branch could pull files from outside the folder into
+the report, and a link pointing back up made the walk loop). `bin`, `obj` and folders whose name starts
+with `.` are skipped.
+
 ### File writes
 
 `--json`, `--sarif`, `--md`, `--html` and `--write-baseline` write exactly where you point them.

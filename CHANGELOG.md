@@ -38,6 +38,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   one theme); a second theme that could not be read at all left it unchanged (a fully read light theme
   plus an all-`readFailed` dark one: 50.0% and exit 1, now 0.0% and exit 3). The pairs from the themes
   that were read are still graded and gated. The not-graded breakdown counts controls per reason.
+- **The scan no longer follows symbolic links or junctions, and does not read a file that is a link**
+  (security). A link committed to a scanned branch could point outside the folder you named, and the
+  files behind it were audited and named in the report; a link pointing back up made the walk loop until
+  the path was too long (exit 2). A project that deliberately links shared XAML in from elsewhere now
+  audits only what is really under its root: audit the shared folder in its own run, or point the
+  root at a folder that contains both. Nothing changes for a tree without links.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
