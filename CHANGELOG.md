@@ -64,6 +64,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   defaults. The behaviour is unchanged and now documented in all three places.
 - The README's path-filter section says that `--exclude` means something different in XamlKeys and
   XamlFit (they do not read the excluded files at all), with a link to the four-tool comparison.
+- `docs/report.schema.json`: the descriptions of `auditedDialect`, `nonWpfFiles` and the `avalonia-selector`
+  reason named 1.12 and 1.13, versions that were never released (that work shipped as 2.0), and
+  `auditedDialect` did not list `.NET MAUI` (2.2). Descriptions only; no field, type or value changed.
 
 ## 2.4.0 — 2026-12-23
 
