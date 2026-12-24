@@ -272,6 +272,14 @@ public class ConfigTests
     [InlineData("lightFile", """\\\\xc-test.invalid\\share\\Light.xaml""", "pair")]
     [InlineData("csharpFile", """\\\\?\\UNC\\xc-test.invalid\\share\\Colors.cs""", "csharp")]
     [InlineData("darkFile", "/\\\\xc-test.invalid/share/Dark.xaml", "auto")]
+    // NT 物件前綴：開頭只有一個分隔符，上一稿的「開頭兩個分隔符」放過了它（自動資安審查）
+    [InlineData("darkFile", """\\??\\UNC\\xc-test.invalid\\share\\Dark.xaml""", "pair")]
+    [InlineData("lightFile", "/??/UNC/xc-test.invalid/share/Light.xaml", "pair")]
+    [InlineData("darkFile", "//?/UNC/xc-test.invalid/share/Dark.xaml", "single")]
+    // 本機磁碟的裝置寫法也擋（理由寫在 ToolConfig.RequireLocalPath）：寫 C:/… 就讀得到同一個檔
+    [InlineData("csharpFile", """\\\\?\\C:\\Colors.cs""", "csharp")]
+    [InlineData("csharpFile", """\\??\\C:\\Colors.cs""", "csharp")]
+    [InlineData("darkFile", """\\\\.\\pipe\\xc-test""", "single")]
     public void APaletteFileOnTheNetworkIsAConfigError(string field, string jsonPath, string mode)
     {
         using var fx = new Fixture().File("Main.xaml", "<Grid/>");
@@ -284,11 +292,25 @@ public class ConfigTests
         fx.File(ToolConfig.FileName, $$"""{ "palette": { "mode": "{{mode}}", {{others}}"{{field}}": "{{jsonPath}}" } }""");
 
         var ex = Assert.Throws<ConfigException>(() => ToolConfig.Load(fx.Root));
-        Assert.Contains($"palette.{field} is a network path", ex.Message, StringComparison.Ordinal);
+        Assert.Contains($"palette.{field} is a network or device path", ex.Message, StringComparison.Ordinal);
 
         var r = Cli.Run(fx.Root);   // 也在 CLI 上：exit 2，不是去連那台主機
         Assert.True(r.Exit == 2, r.ToString());
-        Assert.Contains("network path", r.Err + r.Out, StringComparison.Ordinal);
+        Assert.Contains("network or device path", r.Err + r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 組完的完整路徑再看一次：專案根目錄在本機、結果卻是網路或裝置路徑 → 設定錯誤。
+           // 根目錄本身就在網路共用上（跑的人自己選的）不擋。只比字串，不碰檔案系統
+    public void AResolvedPaletteFileIsCheckedAgain()
+    {
+        using var fx = new Fixture().File("Main.xaml", "<Grid/>");
+        var ex = Assert.Throws<ConfigException>(() =>
+            ToolConfig.RequireLocalResolved(fx.Root, @"\\xc-test.invalid\share\Dark.xaml", "darkFile"));
+        Assert.Contains("palette.darkFile resolves to a network or device path", ex.Message, StringComparison.Ordinal);
+        Assert.Throws<ConfigException>(() => ToolConfig.RequireLocalResolved(fx.Root, @"\??\UNC\xc-test.invalid\s\D.xaml", "darkFile"));
+
+        ToolConfig.RequireLocalResolved(fx.Root, Path.Combine(fx.Root, "Dark.xaml"), "darkFile");
+        ToolConfig.RequireLocalResolved(@"\\xc-test.invalid\share\proj", @"\\xc-test.invalid\share\proj\Dark.xaml", "darkFile");
     }
 
     [Fact] // 本機的絕對路徑與 ../ 照收：monorepo 把色盤放在專案外的共用資料夾是正常用法

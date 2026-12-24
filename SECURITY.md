@@ -55,9 +55,13 @@ with `.` are skipped.
 
 The config file can name palette files outside that folder (`palette.darkFile`, `lightFile`,
 `csharpFile`): a path relative to the root, `../`, or an absolute path on the same machine. A network
-path there (`\\server\share`, `//server/share`, `\\?\…`, `\\.\…`) is a config error, exit 2, since 2.5 —
-the config travels with the branch being scanned, and merely checking that such a file exists makes
-the CI machine connect to that host, on Windows offering its credentials.
+or device path there is a config error, exit 2, since 2.5: any value that starts with a slash or
+backslash followed by another slash, backslash or `?` (`\\server\share`, `//server/share`, `\\?\…`,
+`\\.\…`, `\??\…`), on every OS, checked before anything touches the file system; the path the
+value resolves to against the root is checked again. The config travels with the branch being
+scanned, and merely checking that such a file exists makes the CI machine connect to that host, on
+Windows offering its credentials. Device forms of a local disk (`\\?\C:\…`) are refused too — write
+`C:/…` instead.
 
 ### File writes
 

@@ -309,20 +309,44 @@ public sealed class ToolConfig
     }
 
     /// <summary>
-    /// 色盤檔的路徑不能是網路路徑（<c>\\server\share</c>、<c>//server/share</c>，以及 <c>\\?\</c>、<c>\\.\</c> 開頭的形式）。
+    /// 色盤檔的路徑不能是網路或裝置路徑（<c>\\server\share</c>、<c>//server/share</c>，以及 <c>\\?\</c>、<c>\\.\</c>、<c>\??\</c> 開頭的形式）。
     ///
     /// ⚠ 為什麼要擋：設定檔跟著被掃的 repo 走，而被掃的常常是陌生人推的分支。路徑指到網路共用，
     ///   CI 機器光是檢查檔案在不在（<c>File.Exists</c>）就會對那台主機發 SMB 連線，Windows 上會順手送出
     ///   這台機器的 NTLM 認證（2026-12-24 稽核）。本機的絕對路徑與 <c>../</c> 照收 —— 那是 monorepo 的正常用法，
     ///   而且讀的是 CI 自己的磁碟。2.5 起擋；四件套同一條。
-    /// ⚠ 比的是「開頭兩個字元都是斜線或反斜線」，不分作業系統：同一份設定檔在 Linux 的 CI 上也要被同樣拒收，
-    ///   不然它換一台機器就換一個答案。
+    /// ⚠ 比的是「開頭是斜線或反斜線，而且第二個字也是斜線、反斜線或 <c>?</c>」，不分作業系統：同一份設定檔在
+    ///   Linux 的 CI 上也要被同樣拒收，不然它換一台機器就換一個答案。
+    /// ⚠ <c>?</c> 那一半是自動資安審查抓到的：NT 物件前綴 <c>\??\UNC\server\share\…</c> 開頭只有一個反斜線，
+    ///   繞得過「開頭兩個分隔符」，.NET 在 Windows 上照樣把它當裝置路徑、連到那台主機。
+    /// ⚠ 本機磁碟的裝置寫法（<c>\\?\C:\…</c>、<c>\\.\C:\…</c>、<c>\??\C:\…</c>）也一併擋，是刻意的：
+    ///   裝置路徑跳過正規化（<c>..</c>、結尾的點與空白都不處理），而且 <c>\\.\</c> 後面可以接任何裝置（具名管道、
+    ///   串列埠、實體磁碟）—— 要在裡面分出「哪些是本機檔案」就是在重寫一次 Windows 的路徑解析，而設定檔寫
+    ///   <c>C:/…</c> 就讀得到同一個檔。這三種在 2.5 的上一稿裡前兩種本來就擋了（開頭兩個分隔符）。
     /// </summary>
     internal static void RequireLocalPath(string? value, string field)
     {
-        if (value is { Length: >= 2 } && value[0] is '\\' or '/' && value[1] is '\\' or '/')
+        if (value is not null && IsNetworkOrDevicePath(value))
             throw new ConfigException(
-                $"palette.{field} is a network path ({value}) — use a path on this machine, relative to the project root or absolute");
+                $"palette.{field} is a network or device path ({value}) — use a path on this machine, relative to the project root or absolute");
+    }
+
+    /// <summary>開頭是分隔符，而且第二個字是分隔符或 <c>?</c>：UNC（<c>\\server</c>、<c>//server</c>）與裝置路徑
+    /// （<c>\\?\</c>、<c>\\.\</c>、<c>\??\</c>）。見 <see cref="RequireLocalPath"/>。</summary>
+    internal static bool IsNetworkOrDevicePath(string path) =>
+        path.Length >= 2 && path[0] is '\\' or '/' && path[1] is '\\' or '/' or '?';
+
+    /// <summary>
+    /// 組完的完整路徑再看一次：設定檔裡的值過了 <see cref="RequireLocalPath"/>，不代表跟專案根目錄組起來、
+    /// 正規化之後不會變成網路或裝置路徑。根目錄本身就在網路共用上時不擋 —— 那是跑的人自己選的，
+    /// 設定檔沒有把任何東西帶到別的地方。
+    /// </summary>
+    internal static void RequireLocalResolved(string root, string full, string field)
+    {
+        // 根目錄看原字串也看完整路徑：Unix 的 GetFullPath 會把開頭的 // 併成一個
+        if (IsNetworkOrDevicePath(full) && !IsNetworkOrDevicePath(root) && !IsNetworkOrDevicePath(Path.GetFullPath(root)))
+            throw new ConfigException(
+                $"palette.{field} resolves to a network or device path ({full}) — use a path on this machine, relative to the project root or absolute");
     }
 
     /// <summary>config 的 <c>dialect</c> 收得的值（不分大小寫；封閉集）。</summary>

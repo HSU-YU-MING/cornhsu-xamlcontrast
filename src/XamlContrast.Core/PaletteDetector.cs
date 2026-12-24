@@ -1258,6 +1258,7 @@ public static partial class PaletteDetector
         try { full = Path.GetFullPath(Path.Combine(root, rel)); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         { throw new ConfigException($"palette.{field} is not a valid path: {ex.Message}"); }
+        ToolConfig.RequireLocalResolved(root, full, field);   // 同樣在 File.Exists 之前
         if (!File.Exists(full))
             throw new ConfigException($"palette.{field} not found: {rel}");
         return full;

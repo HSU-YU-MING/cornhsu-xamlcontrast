@@ -50,9 +50,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   machine's and the user's NuGet sources. A workflow that relied on a `nuget.config` in the repository
   to install the tool from a private feed must add that feed to the user-level config in an earlier
   step instead (see the README). No input changed.
-- **A palette file on a network path is a config error, exit 2** (security): `palette.darkFile`,
-  `lightFile` and `csharpFile` refuse `\\server\share\…`, `//server/share/…` and the `\\?\`/`\\.\` forms,
-  in every mode and on every OS. The config travels with the branch being scanned, and checking that
+- **A palette file on a network or device path is a config error, exit 2** (security): `palette.darkFile`,
+  `lightFile` and `csharpFile` refuse any value that starts with a slash or backslash followed by another
+  one or by `?` — `\\server\share\…`, `//server/share/…`, and the `\\?\`, `\\.\` and `\??\` forms, including
+  device forms of a local disk such as `\\?\C:\…` (write `C:/…`) — in every mode and on every OS, and
+  check the resolved path again before touching the file system. The config travels with the branch being scanned, and checking that
   such a file exists made the CI machine connect to that host — on Windows, offering its credentials.
   Paths relative to the root, `../` and local absolute paths are accepted as before.
 
