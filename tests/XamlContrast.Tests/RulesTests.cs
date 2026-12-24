@@ -177,6 +177,50 @@ public class RulesTests
         Assert.Contains("config file not found", r.Err, StringComparison.Ordinal);
     }
 
+    [Theory] // 設定檔讀得到、內容不合法：一樣是 exit 2 而且說出哪裡錯 —— 不能印一份預設門檻的目錄然後 exit 0
+             // （那份目錄會掛著 WCAG 的條號，而使用者的設定檔其實沒被讀進來）。2026-12-24 稽核補的
+    [InlineData("""{ "bogus": 1 }""", "unknown property 'bogus'")]
+    [InlineData("""{ "thresholds": { "normalText": 3.0, "largeText": 4.5 } }""", "largeText")]
+    [InlineData("{ not json", "is not valid JSON")]
+    public void A_config_that_cannot_be_used_is_an_error(string content, string says)
+    {
+        var dir = Directory.CreateTempSubdirectory("xc-rules-badcfg");
+        try
+        {
+            var cfg = Path.Combine(dir.FullName, "c.json");
+            File.WriteAllText(cfg, content);
+
+            var r = Cli.Run("--rules", "--config", cfg);
+            Assert.True(r.Exit == 2, r.ToString());
+            Assert.Contains(says, r.Err, StringComparison.Ordinal);
+            Assert.DoesNotContain("Unhandled exception", r.Err, StringComparison.Ordinal);
+            Assert.DoesNotContain("WCAG 1.4.3", r.Out, StringComparison.Ordinal);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact] // 改過的門檻在中文目錄裡一樣要說「不是 WCAG 的門檻」，而且不掛條號
+    public void A_changed_threshold_does_not_claim_wcag_in_chinese_either()
+    {
+        var dir = Directory.CreateTempSubdirectory("xc-rules-cfg-zh");
+        try
+        {
+            var cfg = Path.Combine(dir.FullName, "c.json");
+            File.WriteAllText(cfg, """{ "thresholds": { "normalText": 7.0, "largeText": 4.5 } }""");
+
+            var zh = Cli.Run("--rules", "--config", cfg, "--lang", "zh-Hant");
+            var en = Cli.Run("--rules", "--config", cfg);
+            Assert.Equal(0, zh.Exit);
+            Assert.Contains("7.0:1", zh.Out, StringComparison.Ordinal);
+            // 英文那份有警告、條號不在門檻那一行；中文那份的警告行數與英文一樣，而且不是英文原句
+            Assert.Contains("NOT the WCAG 1.4.3 (AA) thresholds", en.Out, StringComparison.Ordinal);
+            Assert.DoesNotContain("NOT the WCAG 1.4.3 (AA) thresholds", zh.Out, StringComparison.Ordinal);
+            Assert.DoesNotContain("7.0:1        WCAG", zh.Out, StringComparison.Ordinal);
+            Assert.Equal(en.Out.Count(c => c == '⚠'), zh.Out.Count(c => c == '⚠'));
+        }
+        finally { dir.Delete(true); }
+    }
+
     [Theory] // 默默忽略更糟：打 `. --rules --json r.json` 的人會以為報告寫出來了
     [InlineData("--json", "r.json")]
     [InlineData("--sarif", "r.sarif")]
