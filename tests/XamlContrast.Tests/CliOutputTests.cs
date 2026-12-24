@@ -89,6 +89,21 @@ public class CliOutputTests
         Assert.Contains(verdict, File.ReadAllText(md));
     }
 
+    [Theory] // exit 3 是「結果不可信」，不是 FAIL：寫成 FAIL 讀的人會去找不存在的違規（2026-12-24 稽核）
+    [InlineData("en", "⚠️ **NOT TRUSTWORTHY**")]
+    [InlineData("zh-Hant", "⚠️ **結果不可信**")]
+    public void MarkdownForAnUntrustworthyRunDoesNotSayFail(string lang, string verdict)
+    {
+        using var fx = CliProjects.ZeroPairs();
+        var md = Path.Combine(fx.Root, "report.md");
+        var r = Cli.Run(fx.Root, "--md", md, "--lang", lang);
+        Assert.True(r.Exit == 3, r.ToString());
+        var text = File.ReadAllText(md);
+        Assert.Contains(verdict, text);
+        Assert.DoesNotContain("**FAIL**", text);
+        Assert.DoesNotContain("**不通過**", text);
+    }
+
     [Fact] // --baseline 模式的 Markdown：已知的債不能寫成「PASS · 1 fail」—— 讀的人分不出那 1 筆是新的還是早就知道的
     public void MarkdownInBaselineModeCountsWhatIsNew()
     {

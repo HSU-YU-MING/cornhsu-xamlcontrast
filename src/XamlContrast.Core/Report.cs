@@ -700,7 +700,14 @@ public static partial class Report
         sb.AppendLine(L.Note("## XamlContrast — WCAG contrast audit"));
         sb.AppendLine();
         // ⚠ 判定先算好再帶進去：L.Note 不能套在 L.Note 的參數裡面（漏翻測試會把兩句看成一句）
-        var verdict = exitCode == 0 ? L.Note("✅ **PASS**") : L.Note("❌ **FAIL**");
+        // ⚠ exit 3 不是 FAIL：那是「這份結果不可信」（0 組配對、覆蓋率或讀得進來的 XAML 低於下限、--strict-palette 下色盤退化），
+        //   寫成 FAIL 讀的人會去找不存在的違規。跟 HTML 的 NOT TRUSTED、四件套的 Markdown 同一個說法（2.5）
+        var verdict = exitCode switch
+        {
+            0 => L.Note("✅ **PASS**"),
+            3 => L.Note("⚠️ **NOT TRUSTWORTHY**"),
+            _ => L.Note("❌ **FAIL**"),
+        };
         sb.AppendLine(L.Note(string.Create(inv,
             $"{verdict} · {Counts()} · " +
             $"{r.Pairs} text-on-background pair(s) across {r.FileCount} file(s)")));

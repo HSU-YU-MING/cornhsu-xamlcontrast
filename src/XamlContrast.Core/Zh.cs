@@ -61,6 +61,7 @@ public static class Zh
         ("## XamlContrast — WCAG contrast audit", "## XamlContrast —— WCAG 對比度稽核"),
         ("✅ **PASS**", "✅ **通過**"),
         ("❌ **FAIL**", "❌ **不通過**"),
+        ("⚠️ **NOT TRUSTWORTHY**", "⚠️ **結果不可信**"),
         ("@ · @ · @ text-on-background pair(s) across @ file(s)", "@ · @ · @ 組文字疊底的配對，分佈在 @ 個檔"),
         ("> ⚠️ **Palette detection degraded** — @", "> ⚠️ **色盤偵測退化** —— @"),
         ("> Only hard-coded colors were evaluated; theme-driven colors are not covered by this run.", "> 這次只評了寫死的顏色；由主題決定的顏色不在這次的範圍內。"),

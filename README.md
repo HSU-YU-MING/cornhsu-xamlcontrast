@@ -838,7 +838,9 @@ are base-state borders such as HandyControl's `#E0E0E0` on white (1.32:1). It is
 kind of pair widens the audit's scope, which 2.x only does when you ask.
 
 `--md report.md` writes the human-readable Markdown version — this is what the Action posts as a
-PR comment, and you can use it directly too.
+PR comment, and you can use it directly too. Its first line is the verdict: **PASS** for exit 0,
+**FAIL** for exit 1, and **NOT TRUSTWORTHY** for exit 3 (since 2.5; before that exit 3 also said FAIL,
+which sent readers looking for violations that were not there).
 
 ### HTML report
 

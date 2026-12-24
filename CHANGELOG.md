@@ -53,6 +53,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   scenario list — instead of "could not read the screen data" for all three, and its exit-3 reasons
   are translated under `--lang zh-Hant` like the static entry's.
 
+- **The Markdown report says NOT TRUSTWORTHY for exit 3**, not FAIL — the same distinction the HTML
+  report already makes. Exit 3 means the result cannot be trusted (zero pairs, coverage or parsed XAML
+  below the floor, a degraded palette under `--strict-palette`), not that a pair failed. The Markdown
+  layout is presentation, not a frozen interface.
+
 ### Documentation
 - **`--rules` and `--screen` read `xamlcontrast.config.json` from the current folder** when `--config` is
   not given. They always have; the README, `--help` and the code comment said they printed or used the
