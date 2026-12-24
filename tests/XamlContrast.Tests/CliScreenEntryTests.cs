@@ -163,8 +163,13 @@ public class CliScreenEntryTests
         var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
             "--expectations", Path.Combine(fx.Root, "zh.json"), "--lang", "zh-Hant");
         Assert.True(r.Exit == 3, r.ToString());
-        Assert.Contains("is missing 1 control(s)", r.Out, StringComparison.Ordinal);
-        Assert.Contains("儲存🔒", r.Out, StringComparison.Ordinal);
+        // 只釘「結論行點名了它、字沒被切壞」，不釘結論行的措辭：--screen 的 exit 行目前不論 --lang 都印英文
+        // （Measured.cs 直接 Say，不走 L.Note），靜態入口的 exit 行卻會翻成中文。這個不一致沒有記成刻意的設計，
+        // 2026-12-24 稽核已當成產品問題回報、還沒定案 —— 測試不替任何一邊背書，翻或不翻這條都要綠。
+        var verdict = r.Out.Split('\n').Select(line => line.TrimEnd('\r'))
+            .Where(line => line.StartsWith("exit 3", StringComparison.Ordinal)).ToList();
+        Assert.True(verdict.Count == 1, r.ToString());
+        Assert.Contains("儲存🔒", verdict[0], StringComparison.Ordinal);
     }
 
     // ── 輸出 ──

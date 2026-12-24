@@ -17,7 +17,9 @@ namespace XamlContrast.Tests;
 ///   - 布林綱要 <c>true</c> -> 對一個 True 元素 TryGetProperty 會丟例外（只實作了 <c>false</c>）；
 ///   - <c>minLength</c>／<c>pattern</c> 不在 string 底下、<c>minimum</c> 系列不在數字底下、<c>minItems</c> 不在 array 底下
 ///     -> 驗證器只在對應的 type 分支裡看它們，其他地方寫了等於沒寫；
-///   - <c>$ref</c> 不是 <c>#/$defs/…</c> 或指到不存在的定義。
+///   - <c>$ref</c> 不是 <c>#/$defs/…</c> 或指到不存在的定義；
+///   - **根上**除了 <c>type: object</c>／<c>required</c>／<c>properties</c> 以外的任何規則（包括巢狀規則裡有實作的
+///     <c>anyOf</c>／<c>oneOf</c>／<c>$ref</c>／<c>const</c>）-> <c>CheckScreen</c> 從不對根呼叫 <c>Matches</c>，那些在根上等於沒有。
 ///
 /// 要讓這條變綠的正確做法是**兩份驗證器（這支與 XamlA11y）一起實作那個關鍵字**，然後加進下面的清單 ——
 /// 不是把關鍵字加進清單了事。
@@ -29,6 +31,12 @@ public class ScreenSchemaKeywordTests
     {
         "$ref", "const", "enum", "oneOf", "anyOf", "required", "properties", "type",
         "items", "minItems", "minLength", "pattern", "minimum", "exclusiveMinimum", "maximum",
+    };
+
+    /// <summary><c>ScreenSchema.CheckScreen</c> 在**根**上會看的關鍵字（它不對根呼叫 <c>Matches</c>）。</summary>
+    private static readonly HashSet<string> RootImplemented = new(StringComparer.Ordinal)
+    {
+        "type", "required", "properties",
     };
 
     /// <summary>不影響驗證的註解欄位，與根上那幾格。</summary>
@@ -111,7 +119,21 @@ public class ScreenSchemaKeywordTests
                 }
         }
 
-        Walk(root, "#");
+        // 根不是一般規則：CheckScreen 在根上只看 ValueKind 是不是物件、required、properties（逐欄 Matches），
+        // **從不對根呼叫 Matches** —— 根上的 $ref／const／enum／oneOf／anyOf／minItems 在這裡等於沒有。
+        // 所以根要用比 Implemented 更窄的清單走，不能跟巢狀規則共用一個 Walk。
+        foreach (var keyword in root.EnumerateObject())
+            if (!RootImplemented.Contains(keyword.Name) && !Annotations.Contains(keyword.Name))
+                problems.Add($"#: keyword '{keyword.Name}' at the root is silently skipped by ScreenSchema.CheckScreen (it applies only type/required/properties there)");
+        if (root.TryGetProperty("type", out var rootType)
+            && !(rootType.ValueKind == JsonValueKind.String && rootType.GetString() == "object"))
+            problems.Add($"#: root type {rootType.GetRawText()} — CheckScreen only accepts an object");
+        foreach (var needed in new[] { "required", "properties" })
+            if (!root.TryGetProperty(needed, out _))
+                problems.Add($"#: no root '{needed}' — CheckScreen reads it unconditionally and would throw");
+        if (root.TryGetProperty("properties", out var rootProperties))
+            foreach (var p in rootProperties.EnumerateObject()) Walk(p.Value, $"#.properties.{p.Name}");
+
         foreach (var d in defs.EnumerateObject()) Walk(d.Value, $"#/$defs/{d.Name}");
         return problems;
     }
@@ -133,6 +155,12 @@ public class ScreenSchemaKeywordTests
     [InlineData("""{ "$defs": {}, "properties": { "a": { "pattern": "^x$" } } }""", "'pattern' only takes effect")]
     [InlineData("""{ "$defs": {}, "properties": { "a": { "$ref": "#/$defs/gone" } } }""", "$ref '#/$defs/gone'")]
     [InlineData("""{ "$defs": {}, "properties": { "a": { "oneOf": [ { "not": {} } ] } } }""", "keyword 'not'")]
+    // 根：巢狀規則裡實作了的關鍵字，放在根上 CheckScreen 一樣不看
+    [InlineData("""{ "$defs": {}, "required": [], "properties": {}, "anyOf": [ { "required": ["x"] } ] }""", "keyword 'anyOf' at the root")]
+    [InlineData("""{ "$defs": {}, "required": [], "properties": {}, "oneOf": [ { "required": ["x"] } ] }""", "keyword 'oneOf' at the root")]
+    [InlineData("""{ "$defs": { "s": {} }, "required": [], "properties": {}, "$ref": "#/$defs/s" }""", "keyword '$ref' at the root")]
+    [InlineData("""{ "$defs": {}, "required": [], "properties": {}, "type": "array", "items": {} }""", "root type \"array\"")]
+    [InlineData("""{ "$defs": {}, "properties": {} }""", "no root 'required'")]
     public void TheCheckNamesEachShapeItGuards(string schema, string says)
     {
         var problems = Problems(JsonDocument.Parse(schema).RootElement);
