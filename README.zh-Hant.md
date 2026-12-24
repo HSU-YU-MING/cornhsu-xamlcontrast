@@ -79,7 +79,7 @@ exit 1: 3 pair(s) below threshold x 0.67 (0 warn)
 
 （欄寬有收窄以配合頁面，其餘逐字照實際輸出。）
 
-工具的輸出是英文（跨語言使用者共用同一份 CI log）；這份說明文件是中文。
+工具的輸出預設是英文（跨語言使用者共用同一份 CI log）；要中文就加 `--lang zh-Hant`（見[中文輸出](#中文輸出)）。這份說明文件是中文。
 
 ## 開發時它幫你什麼
 
@@ -162,7 +162,7 @@ ControlTemplate 子樹、Style setter 配對、觸發態、死 setter 過濾、�
    資料來自 microsoft/microsoft-ui-xaml（MIT，見 THIRD-PARTY-NOTICES.md），色盤那一行會點名是哪個 commit。WPF 專案不受影響。
    頁面的底色通常來自視窗（Mica 或預設的頁面 brush），工具看不到 —— 那一層請設 `rootBackground`。
    **主題函式庫：** 引用 WPF-UI、MaterialDesignInXamlToolkit 或 HandyControl 的專案會拿到那個函式庫的內建色票
-   （各 310／124／27 個 brush，來自各函式庫自己的主題檔、釘住的 commit，都是 MIT）。規則相同：只在專案真的引用它
+   （各 310／155／27 個 brush，來自各函式庫自己的主題檔、釘住的 commit，都是 MIT）。規則相同：只在專案真的引用它
    時補、當最底層、專案自己定義的一律優先、跟強調色走的鍵不猜、高對比主題不收，色盤那一行會點名 commit。
    實測（Bloxstrap，公開的 WPF-UI 系 App）：查不到的鍵 111 → 37，再照工具現在的提示設一行 `rootBackground`，
    0 組配對 → 55 組、覆蓋率 46.2%。
@@ -210,6 +210,8 @@ WPF 前端：757 組全過；真 App 裡那顆主要按鈕是黑字疊紫底，2
 xamlcontrast --screen screen-light.json --screen screen-dark.json \
              --expect-fingerprint fingerprint.json --expectations expectations.json
 ```
+
+對樣本紀錄 `samples/shared-screens/colours-measured.json`（一份檔、只有淺色主題）跑一次：
 
 ```text
 scenario preferences: 1 required control(s) present in every recording
@@ -346,7 +348,7 @@ baseline: unresolved known 40, resolved 0, new 1
 exit 1: 1 new unresolved pair(s) vs baseline
 ```
 
-預設關閉（改預設要等 2.0）；沒打開時同一行照樣報數字，後面標 `(not gated)`。這個旗標要搭 `--baseline`。
+預設關閉（改預設要等 3.0）；沒打開時同一行照樣報數字，後面標 `(not gated)`。這個旗標要搭 `--baseline`。
 1.3 之前寫的 baseline 沒有 unresolved 的紀錄，打開檢查時會被拒絕（exit 2）—— 在通過的 build 上重跑
 `--write-baseline`。`--json` 的每一筆 `unresolvedSites[]` 都帶 `baseline`（`known`／`new`／`worsened`）。
 
@@ -595,6 +597,7 @@ fail／warn 另標 `symmetry: single-theme`。
 | `inherited-foreground` | 文字元素有自己的 `Style`，而那條鏈（連同 `BasedOn` 與觸發器）一個 `Foreground` 都沒設、元素自己也沒寫 —— 字色是從祖先繼承來的，最後落到控制項的系統預設（`ControlText`）。元素有自己的 `Style` 就**完全不套**隱含樣式，所以專案裡的隱含 `TextBlock` 樣式也救不了這一格。本工具不模擬繼承、也不模擬控制項預設值，所以這一組不評分；值點名的是要去修的那個樣式（`TextBlock⊕Style[inline]`、`TextBlock⊕Style[Caption]`）。1.10 新增 —— 在那之前這種位置**什麼都不會留下**：沒有 finding、沒有 unresolved、覆蓋率照樣算滿。逼出這一條的形狀在畫面上是近黑色的字疊 `#1A1A1A`、1.21:1，而報告說每一組都過。元素**連樣式都沒有**的那一種還沒計（同一個問題、範圍更廣，見已知限制） |
 | `content-style-trigger` | 宿主的字串內容由 `ContentPresenter` 產生的那顆 `TextBlock` 畫，而它套得到的隱含樣式**自己的觸發器**也會設 `Foreground` —— 哪一個狀態在執行期成立靜態不可知（條件多半是 Binding）。1.11 新增：只看觸發前那個 Setter 的話，工具會對**已經修好**的程式碼報 fail —— 逼出這一條的形狀是用 `DataTrigger` 把強調色按鈕上的字翻成白色（畫出來 6.93:1），而 1.10 照舊報 2.66:1。值點名要去看的那個樣式（`Style[implicit TextBlock]`）。只在 `IsEnabled=False` 時觸發的不算：那個狀態本來就是 WCAG 1.4.3 豁免的 |
 | `bound-content` | 宿主的 `Content`／`Header` 是 markup extension（`{Binding Label}`、`{x:Static res:Strings.Go}`、`{DynamicResource GoText}`），**而且**專案有一個會把字串內容換成別的顏色的隱含樣式。值是字串時 `ContentPresenter` 會產生一顆 `TextBlock`，隱含樣式生效；是一整棵子樹時不會，字色照舊從宿主繼承 —— 兩種的答案不一樣，而靜態分不出是哪一種，所以這一組不評分，值是那個內容的寫法。1.11 新增 —— 在那之前是拿宿主宣告的字色評分，於是**對一段畫出來是別的顏色的文字回報「過關」**。這在多語言專案上影響最大：每一句話都是 `{x:Static res:Strings.…}`，1.10 那條規則只抓到少數直接寫在標記裡的字。隱含樣式的字色跟宿主**一樣**時沒有不確定，照舊評分；宿主自己宣告 `ContentTemplate` 的也照舊（內容由那份模板畫，不是產生出來的 `TextBlock`） |
+| `avalonia-selector` | Avalonia 的選擇器樣式（`<Style Selector="^.Flat">`）可能畫了這一層，但畫的是哪個值靜態看不出來：選擇器讀不懂、好幾條選擇器的值不一致、畫在控制項的模板裡面，或者那份 `ControlTheme` 是靠名字引用而不是靠型別。這一類**不退回祖先的底** —— 那樣會對一個執行期沒有人看得到的顏色給出很篤定的比值。偽類（`:pointerover`）不算在這裡：那些是狀態，不是基礎外觀。2.0 新增（見[它讀哪些框架](#它讀哪些框架)） |
 
 `summary.coverage` 是解析成功的比例。**低於 `--min-coverage`(預設 50%)會 exit 3** ——
 只掃到一小部分的「通過」不算通過,這是「0 組配對不算通過」那條不可設定規則的推廣。
@@ -769,8 +772,8 @@ ZeroCel（原 CelFlow）破 1／偏低 6、Kindling 破 1／偏低 1、QuillNest
 
 - **兩套獨立實作互證**：v0.1.0 時 PowerShell 原型（規格）與 .NET 版在四個驗證專案上
   數字完全一致 —— 精確到每筆 fail 的 `file:line` 與退出碼。之後原型凍結，
-  .NET 版改以自己凍結的四專案快照做回歸（`scripts/verify-baselines.ps1`，
-  受測的四個 App 未公開，只有維護者能跑）。
+  .NET 版改以自己凍結的快照做回歸（其中三個專案；`scripts/verify-baselines.ps1`，
+  受測的 App 未公開，只有維護者能跑）。
 - **十七條解析規則沒有一條是在白板上設計的** —— 每條都來自真實的假警報或漏報實查
   (前十三條來自四個上線產品,後四條來自八個公開 WPF 專案、1909 個 XAML 檔的批次掃描),
   第 12 條（模板根背景）甚至是在驗收工具自己促成的修正時挖出來的。
@@ -810,7 +813,7 @@ Avalonia 的選擇器樣式與 `ControlTheme` 是另一套，而一次悄悄拿 
 偽類（`:pointerover`）刻意不算進「不可知」：那些是狀態，不是基礎外觀。
 
 Avalonia 的**控制項函式庫**解析覆蓋率會很低，這是正常的 —— 它的顏色大半住在 `ControlTheme`
-與模板裡。那跟 WPF 的控制項函式庫是同一個形狀（MahApps 解析 3.9%、QuickLook 1.8%），
+與模板裡。那跟 WPF 的控制項函式庫是同一個形狀（MahApps 解析 3.9%、QuickLook 2.1%），
 不是 Avalonia 這條路壞掉。
 
 Avalonia 內建的 Fluent 與 Simple 色票**刻意不收**，這是量出來的決定、不是缺口。拿六個 Avalonia

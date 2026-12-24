@@ -1,0 +1,250 @@
+using System.Text.Json.Nodes;
+
+namespace XamlContrast.Tests;
+
+/// <summary>
+/// 畫面量測入口（<c>--screen</c>）在 CLI 這一層還沒人守的幾條路（2026-12-24 全面稽核補的）：
+/// <c>--config</c> 真的接到量測的分級、三個輸入檔各自讀不到、<c>--show-ok</c>、<c>--lang zh-Hant</c>、
+/// 覆蓋率下限的邊界，以及清單點名這個版本沒有的規則。
+///
+/// ⚠ <c>CliExitDecisionTests</c> 守的是退出碼的順序；這裡守的是**旗標真的有接上**。
+///   <c>MeasuredColourTests</c> 直接呼叫 <c>MeasuredAudit.Run</c> 並自己傳 config 與 gate，
+///   所以「CLI 讀了 config 卻沒傳下去」在那邊一條都不會紅。
+/// </summary>
+public class CliScreenEntryTests
+{
+    private static string Screen => Repo.PathOf("samples/shared-screens/colours-measured.json");
+    private static string Fingerprint => Repo.PathOf("samples/shared-screens/expected-fingerprint.json");
+    private static string Expect => Repo.PathOf("samples/shared-screens/expectations.json");
+
+    private static Cli.Result RunScreen(params string[] extra) =>
+        Cli.Run(["--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect, .. extra]);
+
+    // ── --config 接到量測入口 ──
+
+    [Fact] // 樣本的 cancel 是 2.81:1：預設門檻（4.5／3.0）兩個都擋 -> exit 1。
+           // 設定檔把門檻降到 2.5／2.0 -> 兩個都過 -> exit 0，而且印的 needs 是設定檔那一個。
+           // 這條紅了 = --screen 讀了設定檔卻沒拿它分級（或根本沒讀）
+    public void TheConfigThresholdsReachTheMeasuredGrader()
+    {
+        using var fx = new Fixture().File("low.json", """{ "thresholds": { "normalText": 2.5, "largeText": 2.0 } }""");
+
+        var before = RunScreen();
+        Assert.True(before.Exit == 1, before.ToString());
+
+        var after = RunScreen("--config", Path.Combine(fx.Root, "low.json"), "--show-ok");
+        Assert.True(after.Exit == 0, after.ToString());
+        Assert.Contains("ok cancel  2.81:1 (needs 2.5)", after.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("FAIL", after.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 設定檔的 minCoverage 也走到量測入口；旗標蓋過設定檔（同靜態入口的優先序）
+    public void TheConfigCoverageFloorAppliesAndTheFlagOverridesIt()
+    {
+        using var fx = new Fixture().File("floor.json", """{ "minCoverage": 60 }""");
+        var cfg = Path.Combine(fx.Root, "floor.json");
+
+        var strict = RunScreen("--config", cfg);
+        Assert.True(strict.Exit == 3, strict.ToString());
+        Assert.Contains("below the 60% floor", strict.Out, StringComparison.Ordinal);
+
+        var flag = RunScreen("--config", cfg, "--min-coverage", "0");
+        Assert.True(flag.Exit == 1, flag.ToString());   // 下限放掉之後照舊報那一組真的 fail
+    }
+
+    [Fact] // 設定檔的 failOn 也走到量測入口：fail 的 gate 底下 2.81 落在兩個門檻之間 -> 字級不確定 -> 覆蓋率掉到下限以下。
+           // 旗標 --fail-on warn 蓋過設定檔 -> 回到 exit 1
+    public void TheConfigGateAppliesAndTheFlagOverridesIt()
+    {
+        using var fx = new Fixture().File("gate.json", """{ "failOn": "fail" }""");
+        var cfg = Path.Combine(fx.Root, "gate.json");
+
+        var byConfig = RunScreen("--config", cfg);
+        Assert.True(byConfig.Exit == 3, byConfig.ToString());
+        Assert.Contains("threshold-needs-font-size", byConfig.Out, StringComparison.Ordinal);
+
+        var byFlag = RunScreen("--config", cfg, "--fail-on", "warn");
+        Assert.True(byFlag.Exit == 1, byFlag.ToString());
+    }
+
+    // ── 三個輸入檔各自讀不到：一律 exit 2，而且不是堆疊 ──
+
+    [Theory]
+    [InlineData("screen")]
+    [InlineData("fingerprint")]
+    [InlineData("expectations")]
+    public void AnInputFileThatDoesNotExistIsExitTwo(string which)
+    {
+        using var fx = new Fixture();
+        var missing = Path.Combine(fx.Root, "no-such-file.json");
+        var r = Cli.Run("--screen", which == "screen" ? missing : Screen,
+            "--expect-fingerprint", which == "fingerprint" ? missing : Fingerprint,
+            "--expectations", which == "expectations" ? missing : Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("could not read the screen data", r.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("Unhandled exception", r.Err, StringComparison.Ordinal);
+    }
+
+    [Theory] // 空檔、不是物件、物件但缺必填欄位：都是輸入檔錯誤，不是「0 組評出」的 exit 3
+    [InlineData("")]
+    [InlineData("[]")]
+    [InlineData("{}")]
+    [InlineData("null")]
+    public void AScreenFileThatIsNotAScreenIsExitTwo(string content)
+    {
+        using var fx = new Fixture().File("s.json", content);
+        var r = Cli.Run("--screen", Path.Combine(fx.Root, "s.json"),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("could not read the screen data", r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 同一個控制項交兩次：合併邏輯分不出哪一筆才是真的，拒收
+    public void DuplicateControlIdsAreAnInputError()
+    {
+        var screen = JsonNode.Parse(File.ReadAllText(Screen))!;
+        var controls = screen["controls"]!.AsArray();
+        controls.Add(controls[0]!.DeepClone());
+        using var fx = new Fixture().File("dup.json", screen.ToJsonString());
+
+        var r = Cli.Run("--screen", Path.Combine(fx.Root, "dup.json"),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("duplicate controls.id", r.Out, StringComparison.Ordinal);
+    }
+
+    [Theory] // 控制項 id 在共用格式裡只能是 ASCII（nodeId 的 pattern）。中文、emoji、換行都要在讀的時候擋下來，
+             // 不是吞掉那一筆（吞掉 = 少一個控制項，而覆蓋率那道門結構上抓不到短紀錄）
+    [InlineData("儲存")]
+    [InlineData("save💾")]
+    [InlineData("save\n")]
+    public void AControlIdOutsideTheSharedPatternIsAnInputError(string id)
+    {
+        var screen = JsonNode.Parse(File.ReadAllText(Screen))!;
+        screen["controls"]![0]!["id"] = id;
+        using var fx = new Fixture().File("bad-id.json", screen.ToJsonString());
+
+        var r = Cli.Run("--screen", Path.Combine(fx.Root, "bad-id.json"),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("could not read the screen data", r.Out, StringComparison.Ordinal);
+    }
+
+    // ── 情境清單 ──
+
+    [Fact] // 清單點名這支要跑一條這個版本沒有的規則 = 清單與工具版本對不上 -> exit 2，而且說出這版有哪一條。
+           // ExpectationsTests 只守到 UnsupportedRules() 的回傳值；這條守 CLI 真的拿它擋
+    public void AListAskingForARuleThisVersionDoesNotHaveIsExitTwo()
+    {
+        using var fx = new Fixture().File("rules.json",
+            """{ "scenario": "preferences", "requiredRules": { "XamlContrast": ["text-contrast", "focus-contrast"] } }""");
+        var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+            "--expectations", Path.Combine(fx.Root, "rules.json"));
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("focus-contrast", r.Out, StringComparison.Ordinal);
+        Assert.Contains("this version has text-contrast", r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 別支工具的規則不能讓這支拒收清單（四支共用同一張表）
+    public void AnotherToolsUnknownRuleDoesNotStopThisTool()
+    {
+        using var fx = new Fixture().File("rules.json",
+            """{ "scenario": "preferences", "requiredRules": { "XamlFit": ["a-rule-from-the-future"] } }""");
+        var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+            "--expectations", Path.Combine(fx.Root, "rules.json"));
+        Assert.True(r.Exit == 1, r.ToString());   // 照舊報樣本裡那一組真的 fail
+    }
+
+    [Fact] // 清單點名的必要控制項是中文與 emoji：訊息要原樣點名（UTF-8 輸出、代理對不能被切壞）
+    public void AMissingRequiredControlWithAChineseNameIsNamedIntact()
+    {
+        using var fx = new Fixture().File("zh.json",
+            """{ "scenario": "preferences", "requiredControls": ["save", "儲存🔒"] }""");
+        var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+            "--expectations", Path.Combine(fx.Root, "zh.json"), "--lang", "zh-Hant");
+        Assert.True(r.Exit == 3, r.ToString());
+        // 只釘「結論行點名了它、字沒被切壞」，不釘結論行的措辭：--screen 的 exit 行目前不論 --lang 都印英文
+        // （Measured.cs 直接 Say，不走 L.Note），靜態入口的 exit 行卻會翻成中文。這個不一致沒有記成刻意的設計，
+        // 2026-12-24 稽核已當成產品問題回報、還沒定案 —— 測試不替任何一邊背書，翻或不翻這條都要綠。
+        var verdict = r.Out.Split('\n').Select(line => line.TrimEnd('\r'))
+            .Where(line => line.StartsWith("exit 3", StringComparison.Ordinal)).ToList();
+        Assert.True(verdict.Count == 1, r.ToString());
+        Assert.Contains("儲存🔒", verdict[0], StringComparison.Ordinal);
+    }
+
+    // ── 輸出 ──
+
+    [Fact] // --show-ok 才印通過的那幾列；不帶時只印 gate 擋的。兩種都要有「沒評分」的明細與覆蓋率
+    public void ShowOkAddsThePassingRowsAndNothingElseChanges()
+    {
+        var plain = RunScreen();
+        var all = RunScreen("--show-ok");
+        Assert.Equal(plain.Exit, all.Exit);
+
+        Assert.DoesNotContain("ok save", plain.Out, StringComparison.Ordinal);
+        Assert.Contains("     ok save  16.29:1 (needs 4.5)", all.Out, StringComparison.Ordinal);
+        foreach (var r in new[] { plain, all })
+        {
+            Assert.Contains("!! FAIL cancel", r.Out, StringComparison.Ordinal);
+            Assert.Contains("background-not-uniform", r.Out, StringComparison.Ordinal);
+            Assert.Contains("colour-read-failed", r.Out, StringComparison.Ordinal);
+            Assert.Contains("coverage: 50.0% of the controls were graded (2 of 4)", r.Out, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact] // --lang zh-Hant：說明的句子翻成中文；判定列、原因代號、色碼不翻（識別字，CI 腳本 match 的就是它們）
+    public void TheChineseOutputTranslatesTheNotesAndKeepsTheIdentifiers()
+    {
+        var zh = RunScreen("--lang", "zh-Hant", "--show-ok");
+        var en = RunScreen("--show-ok");
+        Assert.Equal(en.Exit, zh.Exit);
+
+        Assert.Contains("量測：2 組配對評得出來，2 組沒有", zh.Out, StringComparison.Ordinal);
+        Assert.Contains("覆蓋率：50.0% 的控制項評得出來（2／4）", zh.Out, StringComparison.Ordinal);
+        Assert.Contains("沒有評分：", zh.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("measured: 2 pair(s) graded", zh.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("coverage: 50.0%", zh.Out, StringComparison.Ordinal);
+
+        // 不翻的那幾欄，兩種語言逐字一樣
+        foreach (var same in new[]
+        {
+            "!! FAIL cancel  2.81:1 (needs 4.5)  #9A9A9A on #FFFFFF  [light]",
+            "     ok save  16.29:1 (needs 4.5)",
+            "background-not-uniform",
+            "colour-read-failed",
+        })
+        {
+            Assert.Contains(same, en.Out, StringComparison.Ordinal);
+            Assert.Contains(same, zh.Out, StringComparison.Ordinal);
+        }
+    }
+
+    // ── 覆蓋率下限的邊界 ──
+
+    [Theory] // 印的與跟下限比的是同一個值（四捨五入到一位）：50.0% 剛好等於下限 50 -> 不算低於
+    [InlineData("50", 1)]
+    [InlineData("50.1", 3)]
+    [InlineData("100", 3)]
+    [InlineData("0", 1)]
+    public void TheCoverageFloorIsInclusiveAtTheBoundary(string floor, int exit)
+    {
+        var r = RunScreen("--min-coverage", floor);
+        Assert.True(r.Exit == exit, r.ToString());
+    }
+
+    [Fact] // 2/3 = 66.666…%，印 66.7%。下限給 66.7 不能 exit 3：拿未四捨五入的值去比，
+           // 會印出「only 66.7% … below the 66.7% floor」這種自相矛盾的話
+    public void TheRoundedCoverageIsWhatTheFloorCompares()
+    {
+        var screen = JsonNode.Parse(File.ReadAllText(Screen))!;
+        var controls = screen["controls"]!.AsArray();
+        for (var i = controls.Count - 1; i >= 0; i--)
+            if ((string?)controls[i]!["id"] == "hero") controls.RemoveAt(i);
+        using var fx = new Fixture().File("short.json", screen.ToJsonString());
+
+        var r = Cli.Run("--screen", Path.Combine(fx.Root, "short.json"), "--expect-fingerprint", Fingerprint,
+            "--expectations", Expect, "--min-coverage", "66.7");
+        Assert.Contains("66.7%", r.Out, StringComparison.Ordinal);
+        Assert.True(r.Exit == 1, r.ToString());
+    }
+}

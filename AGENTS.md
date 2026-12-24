@@ -9,7 +9,7 @@
 **`schemas/screen.schema.json` 是別人的檔案，不要在這裡改。** 共用畫面格式的真相源在
 `cornhsu-xaml-audit`，這份是逐位元組相同的副本，`scripts/verify-shared-format.sh`（CI 會跑）
 拿上游的 main 比對，漂了就紅。要改格式就去那個 repo 改，四個消費者一起換。
-`samples/shared-screens/*.json`（三份）也是上游抄來的，同一支腳本盯著 —— 而且**測試真的拿它們
+`samples/shared-screens/*.json` 除了下面那一份以外也是上游抄來的（`expectations.json` 加上它 `samples` 表點名的每一份，2026-12-24 是 8 份），同一支腳本盯著 —— 而且**測試真的拿它們
 跑判定**，不是只比位元組，所以格式改了而這支沒跟上，`MeasuredColourTests` 會紅。
 **`samples/shared-screens/expected-fingerprint.json` 不是抄來的**（上游的 `samples/screens/` 沒有這個檔），
 所以沒有漂移把關盯著它，由 `TheCommittedFingerprintMatchesTheSamples` 守著它跟樣本對得上。
@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-15 實跑（Windows）：1653 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1755 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -60,7 +60,7 @@ powershell -File .\scripts\verify-screen-sample.ps1  # 畫面入口的示範輸�
 | README 示範輸出 | `scripts/verify-readme-sample.ps1` | CI（Linux 上以 pwsh 跑）＋本機 | 文件裡貼的輸出跟實跑對不上 |
 | 畫面入口示範輸出 | `scripts/verify-screen-sample.ps1` | 同上 | 同上，但守的是 `--screen` 那一段（1.12）。測試裡也有斷言，那是挑字串比；這支凍整段，所以「多一行、少一行、順序換了」才擋得到 |
 | 三專案快照回歸 | `scripts/verify-baselines.ps1` + `baselines/*.json` + `baselines/*.project.txt`（對象指紋） | **只有維護者本機**，發版前 | 稽核行為在真實專案上悄悄變了；指紋負責分辨「工具變了」還是「被稽核的 App 自己改了」 |
-| 十三個公開專案語料 | `scripts/verify-corpus.ps1` + `baselines/corpus/`（清單釘 commit＋逐筆摘要） | **只有維護者本機**（要網路、約 52 MB clone），動到色盤偵測／解析規則時 | 自家四個專案測不到的形狀：控制項函式庫、WinUI、ThemeDictionaries、建置時產生的主題檔 |
+| 二十五個公開專案語料 | `scripts/verify-corpus.ps1` + `baselines/corpus/`（清單釘 commit＋逐筆摘要） | **只有維護者本機**（要網路、約 85 MB clone，2026-12-24 量），動到色盤偵測／解析規則時 | 自家四個專案測不到的形狀：控制項函式庫、WinUI、ThemeDictionaries、建置時產生的主題檔 |
 
 ### 為什麼要有這一套
 
@@ -120,7 +120,7 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
     - 用旗標不用 `push` 子指令：`xamlcontrast push` 今天是「稽核名叫 push 的目錄」，子指令會打破第 1 面。
     - **不加 Action input**：input 一加就凍結（第 4 面）。README 教使用者在 action 之後自己接一步
       `xamlcontrast --push "$RUNNER_TEMP/xamlcontrast-report.json"`。⚠ 那一步靠 `action.yml` 的兩件事：Install 那步把
-      `~/.dotnet/tools` 寫進 `GITHUB_PATH`、Run audit 的 `--json` 落點固定在 `$RUNNER_TEMP/xamlcontrast-report.json`。
+      `$RUNNER_TEMP/xamlcontrast-tool`（1.8.3 起不裝成全域工具）寫進 `GITHUB_PATH`、Run audit 的 `--json` 落點固定在 `$RUNNER_TEMP/xamlcontrast-report.json`。
       改了任何一個，README 的那一步就安靜失效。
     - 協定跟 Parity repo 的伺服器端一起定，**不要單方面改**（伺服器照這個形狀實作，`CliPushTests` 釘住線上的樣子）。
   - **1.11 的新增（凍結面，minor）**：unresolved 原因多兩個 `content-style-trigger`、`bound-content`
@@ -1391,12 +1391,12 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
 
 ## 開工慣例
 
-- **改了稽核邏輯** → `dotnet test` + `verify-baselines.ps1`。四個專案的計數變動要能解釋，
+- **改了稽核邏輯** → `dotnet test` + `verify-baselines.ps1`。三個專案的計數變動要能解釋，
   解釋不了就是回歸。
 - **改了 console 輸出**（包含只是換個字）→ `verify-readme-sample.ps1`，不一致就 `-Update`
   重貼並把 README 的 diff 一起 commit。CI 會擋，但本機先看一眼省一趟。
-- **改了 JSON 輸出的形狀** → 1.x 只能新增：`docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表
-  一起加（`schemaVersion` 不動）；改名或刪除要等 2.0。並確認 `action.yml` 裡那幾段 `jq`
+- **改了 JSON 輸出的形狀** → 同一個 major 內只能新增（現在是 2.x）：`docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表
+  一起加（`schemaVersion` 不動）；改名或刪除要等下一個 major（3.0）。並確認 `action.yml` 裡那幾段 `jq`
   （行內註記、SARIF 路徑改寫）還讀得到欄位（`ActionContractTests` 會驗）。
 - **改了 `action.yml`** → input 一律經 `env:` 進 run 區塊，不直接 `${{ }}` 內插；布林／列舉 input 在
   Validate inputs 那一步驗。`ActionContractTests` 用 bash 實跑 step（dotnet／xamlcontrast 換成 stub）。

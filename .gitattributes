@@ -1,7 +1,7 @@
 # 共用畫面格式的副本必須跟 XamlAudit 逐位元組相同，所以它的行尾不能被轉換。
 # 這個 repo 沒有全域的行尾規則（autocrlf=true，工作副本是 CRLF），只釘這兩種：
 # schema 要能逐位元組比對，bash 腳本在 Linux 上用 CRLF 會壞，
-# samples/shared-screens/ 的三份樣本也是上游抄來的、也逐位元組比對（expected-fingerprint.json
+# samples/shared-screens/ 的樣本也是上游抄來的（expectations.json 與它點名的每一份）、也逐位元組比對（expected-fingerprint.json
 # 不是抄來的，一起釘只是讓那個目錄一致）。
 # 整個 schemas/ 都釘，不是逐檔列 —— 上游多一份綱要（scenario.schema.json 就是）
 # 而這裡忘了加的話，Windows 重新 clone 之後它是 CRLF，逐位元組比對會假紅，而那個紅燈看起來

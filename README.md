@@ -218,7 +218,7 @@ tried in this order, and the one that ran is always named on the first line of t
    A page's background usually comes from the window (Mica or the default page brush), which the tool can't see —
    set `rootBackground` for that.
    **Theme libraries:** a project that references WPF-UI, MaterialDesignInXamlToolkit or HandyControl gets that
-   library's built-in theme colours the same way (310 / 124 / 27 brushes, read from each library's own theme files
+   library's built-in theme colours the same way (310 / 155 / 27 brushes, read from each library's own theme files
    at a pinned commit, MIT). Same rules: only for the projects that reference it, lowest layer, the project's own
    definition always wins, accent-derived keys are not guessed, high-contrast themes are not included, and the
    palette line names the commit. Measured on a public WPF-UI app (Bloxstrap): unresolvable keys 111 → 37, and with
@@ -276,6 +276,8 @@ it only reads the export. Give one file per theme.
 xamlcontrast --screen screen-light.json --screen screen-dark.json \
              --expect-fingerprint fingerprint.json --expectations expectations.json
 ```
+
+Run against the sample recording `samples/shared-screens/colours-measured.json` (one file, light theme only):
 
 ```text
 scenario preferences: 1 required control(s) present in every recording
@@ -431,7 +433,7 @@ baseline: unresolved known 40, resolved 0, new 1
 exit 1: 1 new unresolved pair(s) vs baseline
 ```
 
-It's off by default (changing a default waits for 2.0); without it, the same line still reports the
+It's off by default (changing a default waits for 3.0); without it, the same line still reports the
 count with `(not gated)`. The flag needs `--baseline`. A baseline written before 1.3 has no record of
 unresolved pairs, so turning the check on with one is refused (exit 2) — regenerate it with
 `--write-baseline` on a passing build. In `--json`, every `unresolvedSites[]` entry carries
@@ -720,6 +722,7 @@ doesn't tell you whether anything can be done about it:
 | `inherited-foreground` | a text element has its own `Style`, and neither that chain (`BasedOn` and triggers included) nor the element sets `Foreground` — so the colour is inherited from an ancestor and finally from the control's system default (`ControlText`). An element with its own `Style` takes **no** implicit style, so a project-wide implicit `TextBlock` style does not supply it either. The tool models neither inheritance nor control defaults, so the pair isn't graded; the value names the style to fix (`TextBlock⊕Style[inline]`, `TextBlock⊕Style[Caption]`). New in 1.10 — before that these sites produced **nothing at all**: no finding, no unresolved entry, no effect on coverage. The shape that prompted it rendered near-black on `#1A1A1A` at 1.21:1 while the report said every pair passed. A text element with **no** style at all is not counted yet (same problem, one level wider — see Known limitations) |
 | `content-style-trigger` | the host's string content is painted by a `TextBlock` the `ContentPresenter` generates, and the implicit style that element picks up has a **trigger of its own** that sets `Foreground` — which state holds at runtime isn't knowable statically (the condition is usually a binding). New in 1.11: grading the pre-trigger setter reported a fail against code that was **already correct** — the shape that prompted it flips the ink to white on an accent button through a `DataTrigger`, renders at 6.93:1, and 1.10 still called it 2.66:1. The value names the style to look at (`Style[implicit TextBlock]`). A trigger that only fires on `IsEnabled=False` doesn't count: that state is exempt from WCAG 1.4.3 anyway |
 | `bound-content` | the host's `Content`/`Header` is a markup extension — `{Binding Label}`, `{x:Static res:Strings.Go}`, `{DynamicResource GoText}` — **and** the project has an implicit style that would repaint string content in a different colour. A string makes `ContentPresenter` generate a `TextBlock`, so the implicit style applies; a whole subtree does not, so the colour stays inherited from the host. The two answers differ and can't be told apart statically, so the pair isn't graded and the value is the content expression. New in 1.11 — before that the host's declared colour was used, which **reported a pass** for text that renders in another colour. That matters most in localized projects, where every caption is `{x:Static res:Strings.…}`: the 1.10 rule only caught the few strings written straight into the markup. When the implicit style's colour **equals** the host's there is no ambiguity and the pair is graded as before; so is a host that declares its own `ContentTemplate` (the content is drawn by that template, not by a generated `TextBlock`) |
+| `avalonia-selector` | an Avalonia selector style (`<Style Selector="^.Flat">`) may paint this layer, but which value it paints is not knowable statically: the selector cannot be read, several selectors disagree, it paints inside the control's template, or the `ControlTheme` is reached by name rather than by type. The ancestor's colour is **not** a fallback here, because that gives a confident ratio for a colour nobody sees at runtime. Pseudo-classes (`:pointerover`) are not counted: they are states, not the base appearance. New in 2.0 (see [Which frameworks it reads](#which-frameworks-it-reads)) |
 
 `summary.coverage` is the share of pairs that resolved. **A run below `--min-coverage`
 (default 50%) exits 3**, because a pass over a fraction of the project is not a pass — the same
@@ -937,8 +940,8 @@ How that trust was earned — the highlights, with the full story in the
 - **Two independent implementations cross-verified.** At v0.1.0 the PowerShell prototype (the spec)
   and this .NET port agreed on every number across all four validation projects —
   down to each failing pair's `file:line` and the exit code. The prototype has been frozen
-  since; the .NET port is regression-checked against its own frozen snapshots of those projects
-  (`scripts/verify-baselines.ps1` — maintainer-only, the four apps' source isn't public).
+  since; the .NET port is regression-checked against its own frozen snapshots of three of those
+  projects (`scripts/verify-baselines.ps1` — maintainer-only, the apps' source isn't public).
 - **Every parsing rule came from a real false alarm or a real miss** — none were designed
   at a whiteboard. The 12th (template-root backgrounds) was found while verifying the
   fixes the tool itself had driven.
@@ -987,7 +990,7 @@ deliberately not treated as unknowns: they are states, not the base appearance.
 
 Expect low resolved-pair coverage on an Avalonia **control library** — most of its colour lives in
 `ControlTheme` and templates. That is the same shape as a WPF control library (MahApps resolves
-3.9%, QuickLook 1.8%), not a failure specific to Avalonia.
+3.9%, QuickLook 2.1%), not a failure specific to Avalonia.
 
 Avalonia's built-in Fluent and Simple palettes are **deliberately not bundled** — this is a measured
 decision, not a gap. Checked key by key against six Avalonia projects, such a table would supply

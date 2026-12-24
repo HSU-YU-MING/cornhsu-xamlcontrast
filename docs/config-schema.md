@@ -10,8 +10,9 @@
 > 優先序：CLI 旗標 > config > 內建預設（見文末「CLI 對應」）。
 > 非預設門檻會在輸出中標明（`!! non-default thresholds`）。
 >
-> **1.0 凍結**：這裡的每個屬性、型別、範圍與預設值在 1.x 期間只增不改（新增屬性 = minor）。
-> 不承諾向前相容：用到 1.y 新屬性的設定檔，在較舊的 1.x 上會因為「不認得的屬性」exit 2 並點名。
+> **1.0 起凍結**：這裡的每個屬性、型別、範圍與預設值在同一個 major 裡只增不改（新增屬性 = minor）。
+> 現在是 2.x：改名、刪除、改預設要等 3.0。
+> 不承諾向前相容：用到 2.y 新屬性的設定檔，在較舊的 2.x 上會因為「不認得的屬性」exit 2 並點名。
 
 > 2026-07-30。零設定是預設路徑；這個檔只在自動偵測猜錯或猜不到時用。
 > 原則：**config 是逃生口，不是必經之路。** 四個驗證專案全部零設定可跑。
@@ -45,6 +46,7 @@
   "failOnNewUnresolved": false,
   "minCoverage": 50,
   "rootBackground": null,
+  "dialect": null,
   "ignore": {
     "requireReason": true
   },
@@ -76,7 +78,7 @@
 自動偵測順序（與 README「Zero-config palette detection」同一份；最初四種形狀是
 2026-07-30 用四個真實專案定下來的，兩條合併字典路徑是外部專案實查後加的）。
 括號裡的專案名是該路徑**最初的出處**，不代表那個專案現在走這條路——兩條合併字典路徑加入後，
-目前的凍結快照裡 QuillNest 走 (1)、CelFlow 走 (4)：
+目前的凍結快照裡 QuillNest 走 (1)（CelFlow 那份快照 2026-11-15 已移除，移除前走 (4)）：
 
 1. **合併字典・深淺俱全**：專案裡所有定義了具 `x:Key` 的 `Color`／`SolidColorBrush` 的 XAML 併成一份色盤，每個鍵深淺兩套值都有（`pair`）。
    通常就是各個 `ResourceDictionary`；視窗在 `Window.Resources` 之類放的區域 brush 也會併進色盤，
@@ -179,7 +181,7 @@ ratchet 會把「不見了」讀成「還清了」而放行 —— 弄壞主題�
 `{Binding}`（從 findings 消失、算成還債），或新寫了 binding、引用了色盤裡沒有的鍵。baseline 一律記 `unresolved` 段
 （鍵 = 檔案｜原因｜值，不含行號，跟 fail／warn 的鍵一樣怕行號漂移），打開之後新的鍵、同鍵處數變多都 exit 1；
 沒打開時 console 照樣印數字（`(not gated)`）。工具照樣不猜這些配對的顏色 —— 擋的是「看不到的地方變多了」，不是給它們評分。
-⚠ 預設關：改預設是 2.0 的事。原因的分類屬稽核語意（可以在 minor 改，寫在 CHANGELOG 的 Upgrading）：
+⚠ 預設關：改預設是下一個 major（3.0）的事。原因的分類屬稽核語意（可以在 minor 改，寫在 CHANGELOG 的 Upgrading）：
 分類變了，被改分類的位置在打開時會以新的鍵出現，照 Upgrading 的說明重跑 `--write-baseline`。
 用到 `failOnNewUnresolved` 的設定檔在 1.2.x 以前會因為「不認得的屬性」exit 2。
 
@@ -188,6 +190,21 @@ ratchet 會把「不見了」讀成「還清了」而放行 —— 弄壞主題�
 不會進色盤（以前會被截前六位默默採用，算出一個看起來很篤定的錯比值）；
 用到該鍵的地方改走 `summary.unresolved` 喊出來。合併式色盤裡，某個主題的值讀不懂時**整個鍵剔除**
 （不拿另一個主題的值補上），偵測描述那行會點名（`!! N key(s) dropped — …`）。註解掉的定義不算數。
+
+### dialect（2.0 新增）
+
+| 欄位 | 預設 | 說明 |
+|---|---|---|
+| `dialect` | 不寫（`null`） | 這次稽核哪一種方言：`"wpf"`（含 WinUI／UWP）、`"avalonia"`，或 `"maui"`（2.2 起）。不分大小寫 |
+
+- 一次只稽核一種方言。不寫的時候檔案多的那一種贏、平手歸 WPF；寫了就照寫的。其他方言的檔逐一點名、不稽核
+  （`summary.nonWpfFiles`／`nonWpfFileList`）。
+- 只有一種方言的專案**不需要設**，設了也是同一個答案。混合專案（同一個 repo 裡 WPF 與 Avalonia 各有一份前端）才需要：
+  檔案數會漂，搬進一批 `.axaml` 就可能讓整批 WPF 的檔從稽核裡消失。
+- 認不得的值是設定錯誤（exit 2，`dialect must be one of 'wpf', 'avalonia', 'maui', got 'avalonai'`）——
+  不會默默退回 `wpf`：那樣整個 Avalonia 專案會被當成「別的方言」點名、0 組配對，而使用者以為自己已經宣告過了。
+  `null` 等於沒寫。
+- 用到 `dialect` 的設定檔在 1.x 上會因為「不認得的屬性」exit 2；`"maui"` 在 2.1.x 以前是設定錯誤。
 
 ### exclude（1.12 新增）
 
@@ -240,7 +257,7 @@ ratchet 會把「不見了」讀成「還清了」而放行 —— 弄壞主題�
   字與底都來自轉換器（哪個配哪個不知道）；半透明的一層疊在轉換器的底上。半透明、`Transparent` 的候選會疊在後面的底上評；元素的 `Opacity` 照算。
 - **計數**：`summary.converterPairs` 是這樣評出來的配對數（含在 `pairs` 裡）；console 列出用到的轉換器，不是固定顏色的點名原因。
 - 這是讀 `*.cs` 的文字分析（不編譯、不執行）：看不懂的寫法一律「不是固定的」，往 unresolved 那邊錯。
-- ⚠ 預設關：讀 `*.cs` 找轉換器是擴大稽核範圍（1.x 凍結面第 9 面），改預設要等 2.0。`"converters": null` 是設定錯誤；
+- ⚠ 預設關：讀 `*.cs` 找轉換器是擴大稽核範圍（凍結面第 9 面），改預設要等下一個 major（3.0）。`"converters": null` 是設定錯誤；
   用到 `converters` 的設定檔在 1.1.x 以前會因為「不認得的屬性」exit 2。
 
 ### nonText（1.4 新增）
@@ -261,7 +278,7 @@ ratchet 會把「不見了」讀成「還清了」而放行 —— 弄壞主題�
   對著控制項平常的底評；那個元素的 `Margin` 有負值（畫在控制項外面）時對著周圍的底。任何元素都看，不限上面的清單。
 - **報告**：`findings[].component` 是 `border`／`fill`／`focus-visual`（文字是 `null`），`threshold` 3，`isText` false；
   元素欄寫成 `TextBox border⊕Style[implicit TextBox]/focus`。`summary.uiComponentPairs` 是這樣評的配對數（含在 `pairs` 裡）。
-- ⚠ 預設關：多評一類配對是擴大稽核範圍（1.x 凍結面第 9 面），改預設要等 2.0。`"nonText": null` 是設定錯誤；
+- ⚠ 預設關：多評一類配對是擴大稽核範圍（凍結面第 9 面），改預設要等下一個 major（3.0）。`"nonText": null` 是設定錯誤；
   用到 `nonText` 的設定檔在 1.3.x 以前會因為「不認得的屬性」exit 2。
 
 ## CLI 對應
