@@ -5,7 +5,8 @@ using XamlContrast.Core;
 //
 // 退出碼契約（1.0 凍結；判定順序見 DecideExit 與 CLAUDE.md「退出碼契約與檢查順序」）：
 //   0 通過 ／ 1 找到違規（低於 gate 的配對）／ 2 用法、設定或輸入檔錯誤 ／ 3 結果不可信
-//   （0 組配對、--strict-palette 且色盤退化、覆蓋率低於下限 —— 「工具沒看到」與「看到了有問題」
+//   （0 組配對、--strict-palette 且色盤退化、覆蓋率低於下限、讀得進來的 XAML 檔低於同一個下限（2.5）——
+//   「工具沒看到」與「看到了有問題」
 //   在 CI 上的處置不同：前者要修設定，後者要修顏色。比照 Parity 的 exit 3）
 // --push（實驗性，不在凍結面內）另有自己的兩個碼：0 送出、2 其他一切（見 Push.cs）
 // 匿名使用統計（1.1，Stats.cs）在判定與所有輸出之後才送，送不出去不改退出碼、不改任何輸出
@@ -596,7 +597,21 @@ int DecideExit()
         return 3;
     }
 
-    // --write-baseline：通過三道保險就是 0（檔案在判定之後寫，見上面）
+    // ⚠ 剖析成功率（2.5）—— 覆蓋率那道門結構上看不到的洞：讀不進來的檔不在配對也不在 unresolved 裡，
+    //   所以 21 個檔 20 個壞、剩下那一個看得懂，覆蓋率照樣 100%、exit 0「all pairs meet AA」（2026-12-24 稽核實跑）。
+    //   門檻、比法與說法照 XamlKeys 那道門（四件套站在同一個位子）：讀得進來的比例低於 --min-coverage 的下限 → 3，
+    //   --min-coverage 0 一併關掉。排在覆蓋率之後、模式分支之前（XamlKeys 也是最後一道），baseline 模式一樣適用。
+    if (result.ParsedPercent < minCov)
+    {
+        Console.WriteLine(lang.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"exit 3: {result.XamlFilesUnparsed} of {result.XamlFilesWalked} XAML file(s) could not be parsed " +
+            $"(only {result.ParsedPercent:F1}% parsed, minimum {minCov}%) — the pairs inside them were not seen, " +
+            $"so this result does not represent the project. Fix the parse errors listed above; " +
+            $"pass --min-coverage 0 to proceed anyway.")));
+        return 3;
+    }
+
+    // --write-baseline：通過四道保險就是 0（檔案在判定之後寫，見上面）
     if (writeBaselinePath is not null) return 0;
 
     if (known is not null)
@@ -690,7 +705,8 @@ static void PrintUsage(TextWriter w)
           --strict-palette         fail the run when palette detection degrades
           --min-coverage <0-100>   fail when fewer than N% of colour pairs could be
                                    resolved (default 50; a pass over a fraction of the
-                                   project is not a pass). 0 disables.
+                                   project is not a pass); the same floor applies to the
+                                   share of XAML files that could be parsed. 0 disables both.
           --baseline <path>        ratchet mode: only fail on NEW or WORSENED pairs below the gate
           --write-baseline <path>  freeze every pair below AA as known debt (run once, commit the
                                    file); cannot be combined with --baseline
@@ -760,7 +776,8 @@ static void PrintUsage(TextWriter w)
 
         exit codes: 0 pass; 1 pairs below the gate; 2 usage, config or input-file error;
                     3 the result cannot be trusted (0 pairs, degraded palette with
-                    --strict-palette, coverage below --min-coverage)
+                    --strict-palette, coverage below --min-coverage, or fewer than
+                    --min-coverage % of the XAML files parsed)
                     --push: 0 uploaded; 2 anything else (never 1 or 3)
         """);
 }

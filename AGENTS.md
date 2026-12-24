@@ -239,9 +239,12 @@ WCAG 的算術由 `WcagTests` 釘著（21.0、1.0、邊界的 4.54）；「這�
 - **不猜。** `{Binding}` / `{TemplateBinding}` / 漸層的顏色只有執行期才知道，一律計入
   `unresolved` 並點名位置，**永不推測**。拿誠實的不確定去換一個看起來很篤定的數字，
   是這個工具唯一不能做的事。
-- **靜默退化等於謊報健康。** 所以 `Program.cs` 的退出碼有三道「結果不可信」的保險（exit 3）：
-  0 組配對、色盤退化（`--strict-palette`）、覆蓋率低於下限（預設 50%）；之後才是 gate（exit 1）。
-  豁免、壓抑、跳過、解析失敗全部有計數器且一律印出來。
+- **靜默退化等於謊報健康。** 所以 `Program.cs` 的退出碼有四道「結果不可信」的保險（exit 3）：
+  0 組配對、色盤退化（`--strict-palette`）、覆蓋率低於下限（預設 50%）、讀得進來的 XAML 檔低於同一個下限（2.5）；
+  之後才是 gate（exit 1）。豁免、壓抑、跳過、解析失敗全部有計數器且一律印出來。
+  ⚠ 第四道是 2026-12-24 稽核實跑出來的洞：讀不進來的檔**既不在配對也不在 unresolved 裡**，覆蓋率結構上看不到它 ——
+  21 個檔 20 個壞，照樣「coverage 100%」「exit 0: all pairs meet AA」。分母是 `XamlFilesWalked`（這次方言、沒被篩掉、
+  色盤檔也算），**不是** `ParseErrors.Count`（那份清單還收色盤偵測讀不到的 `.cs`）。
   **「更乾淨的報告」不是改進**——把沒看過的東西藏起來的報告是更糟的報告。
 - **對稱不是設計意圖的證據。** 舊版把「深淺兩邊都低而且差不多」判成「刻意低對比」藏起來，
   在 CelFlow 與 Kindling 上實證是錯的：兩邊一樣糟就只是兩邊都糟。
@@ -299,6 +302,7 @@ WCAG 的算術由 `WcagTests` 釘著（21.0、1.0、邊界的 4.54）；「這�
 | 7 | 0 組配對 | 3 |
 | 8 | `--strict-palette`（或 config）且色盤退化 | 3 |
 | 9 | 覆蓋率（`CoveragePercent`，四捨五入到一位）< 下限 | 3 |
+| 9b | 讀得進來的 XAML 檔（`ParsedPercent`，同上取整）< 同一個下限（2.5，照 XamlKeys 那道門；`--min-coverage 0` 一併關掉） | 3 |
 | 10 | `--write-baseline` | 0（檔案在判定之後寫；寫不出去 → 2） |
 | 11 | `--baseline`：有新增或惡化（只看目前 gate 擋的）；打開 `--fail-on-new-unresolved`／`failOnNewUnresolved`（1.3）時，unresolved 比 baseline 多也算 | 1，否則 0 |
 | 12 | fail > 0 | 1 |

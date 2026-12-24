@@ -313,9 +313,9 @@ xamlcontrast src/MyApp --msbuild             # 另印成 MSBuild 診斷（Visual
 | `0` | 通過 |
 | `1` | 有配對低於 gate —— 預設是任何 `fail` 或 `warn`（`--fail-on fail` 時只看 `fail`），或 `--baseline` 下有新增或惡化（加了 `--fail-on-new-unresolved` 時，unresolved 比 baseline 記的多也算） |
 | `2` | 用法、設定或輸入檔錯誤 —— 旗標錯、config 不合法、報告或 baseline 檔寫不出／讀不到 |
-| `3` | **這份結果不可信** —— 解析出 0 組配對（空掃不是通過）、覆蓋率低於 `--min-coverage`、`--strict-palette` 下色盤退化 |
+| `3` | **這份結果不可信** —— 解析出 0 組配對（空掃不是通過）、覆蓋率低於 `--min-coverage`、`--strict-palette` 下色盤退化、讀得進來的 XAML 檔不到 `--min-coverage` %（2.5；讀不進來的檔既不在配對也不在未解析裡，覆蓋率自己看不到它） |
 
-gate 的優先序：`--fail-on` > config 的 `failOn` > 預設 `warn`。三道「不可信」的檢查排在兩個 baseline 模式之前，
+gate 的優先序：`--fail-on` > config 的 `failOn` > 預設 `warn`。四道「不可信」的檢查排在兩個 baseline 模式之前，
 弄壞的色盤不會被當成「債還清了」。
 
 **既有專案導入（baseline ratchet）**：第一天全紅的門會被關掉。先凍結既有債（每一組沒達到 AA 的），

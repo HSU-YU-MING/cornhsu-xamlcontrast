@@ -160,7 +160,9 @@ public static partial class Report
                                   : L.Note("exit 1 — pairs below the fail line (threshold × fail factor)."),
             3 when r.Pairs == 0 => L.Note("exit 3 — the result cannot be trusted: 0 pairs resolved, nothing was audited."),
             3 when strict && r.Detection.IsDegraded => L.Note("exit 3 — the result cannot be trusted: palette detection degraded and strict palette is on."),
-            3 => L.Note(string.Create(inv, $"exit 3 — the result cannot be trusted: only {r.CoveragePercent:F1}% of colour pairs could be resolved, below the {minCoverage}% floor.")),
+            3 when r.CoveragePercent < minCoverage => L.Note(string.Create(inv, $"exit 3 — the result cannot be trusted: only {r.CoveragePercent:F1}% of colour pairs could be resolved, below the {minCoverage}% floor.")),
+            // 2.5：剖析成功率那道門（判定順序在覆蓋率之後，同 Program.DecideExit）
+            3 => L.Note(string.Create(inv, $"exit 3 — the result cannot be trusted: only {r.ParsedPercent:F1}% of the XAML files could be parsed ({r.XamlFilesUnparsed} of {r.XamlFilesWalked} could not), below the {minCoverage}% floor.")),
             _ => "",
         };
     }

@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Upgrading
+- **A project whose XAML mostly cannot be parsed now exits 3 instead of passing.** A file that fails
+  to parse is in neither side of the coverage ratio (it has no pairs and no unresolved sites), so the
+  coverage floor could not see it: 20 of 21 files unreadable still printed `coverage 100.0%` and
+  `exit 0: all pairs meet AA`. When fewer than `--min-coverage` percent (default 50) of the XAML files
+  this run walks could be parsed, the run now stops at exit 3 and says how many could not; it is the
+  fourth trust check, after the coverage floor and before both baseline modes, so `--write-baseline`
+  does not freeze such a run either. `--min-coverage 0` turns it off together with the coverage floor.
+  The threshold and the wording follow XamlKeys' gate, so the four tools agree. Files excluded by
+  `--exclude`/`--only` and files of another XAML dialect are not counted.
+  Effect on the validation projects: the frozen summaries of the 25-project corpus and the three local
+  snapshots record at most one parse error (HandyControl, 1 of 477 files), so none of them can reach the
+  floor and no exit code there changes.
+
 ## 2.4.0 — 2026-12-23
 
 ### Upgrading

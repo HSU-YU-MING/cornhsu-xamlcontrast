@@ -392,9 +392,9 @@ Exit codes:
 | `0` | pass |
 | `1` | pairs below the gate — any `fail` or `warn` by default (only `fail` with `--fail-on fail`), or new / worsened pairs vs `--baseline` (with `--fail-on-new-unresolved`, also more unresolved pairs than the baseline recorded) |
 | `2` | usage, configuration or input-file error — bad flags, invalid config, a report or baseline file that can't be written or read |
-| `3` | **the result can't be trusted** — zero pairs resolved (an empty scan is not a pass), coverage below `--min-coverage`, or a degraded palette with `--strict-palette` |
+| `3` | **the result can't be trusted** — zero pairs resolved (an empty scan is not a pass), coverage below `--min-coverage`, a degraded palette with `--strict-palette`, or fewer than `--min-coverage` % of the XAML files parsed (2.5; a file that can't be parsed is in neither side of the coverage ratio, so coverage alone can't see it) |
 
-The gate is `--fail-on`, else the config's `failOn`, else `warn`. The three trust checks run before
+The gate is `--fail-on`, else the config's `failOn`, else `warn`. The four trust checks run before
 either baseline mode, so a broken palette can't pass itself off as paid-off debt.
 
 ### Adopting on an existing project (baseline ratchet)
