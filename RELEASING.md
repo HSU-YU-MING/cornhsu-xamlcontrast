@@ -6,7 +6,7 @@
    `release.yml` 會核對 tag 與 CHANGELOG 頂端的版號，不一致就不發。
    - `scripts/verify-baselines.ps1` 綠燈。**不一致時不要為了變綠就跑 `-Update`**：快照不一致 = 行為變了，
      先逐項說明每一個差異是哪個 commit 造成的，給維護者看過、同意之後才重新凍結
-   - 改過 console 輸出的話，`scripts/verify-readme-sample.ps1` 也要綠（CI 會擋，但發版前先看一眼比較快；
+   - 改過 console 輸出的話，`scripts/verify-readme-sample.ps1` 與 `scripts/verify-screen-sample.ps1` 也要綠（CI 會擋，但發版前先看一眼比較快；
      確認新輸出是對的之後才跑 `-Update` 重貼）
    - 兩份 README 引用的是移動式 `@v2`、引言寫的是 2.x —— 2.x 期間發版**不必**改 README 的版號
    - **1.1.0（第一個送匿名統計的版本）已發佈（2026-10-28）**：發版前研究倫理對「預設打開」的確認已取得、收集站

@@ -166,8 +166,8 @@ xamlcontrast --help | -h | --version
 | # | 條件 | 碼 | 輸出 |
 |---|---|---|---|
 | 1 | 旗標錯誤（含缺兩個必填、帶靜態稽核的輸入、同檔兩次） | 2 | stderr |
-| 2 | `ToolConfig.Load` 丟 `IOException`／`JsonException`／`InvalidDataException` | 2 | stderr |
-| 2' | `ToolConfig.Load` 丟 `ConfigException`（`--config` 指的檔不在、未知屬性、範圍錯誤…） | 未處理例外（契約外） | 見 2.3 實測 |
+| 2 | ~~`ToolConfig.Load` 丟 `IOException`／`JsonException`／`InvalidDataException`~~ | （2） | 走不到：`Program.cs:305` 的 catch 是死碼。`Load` 不會丟這三種 —— 讀檔失敗與 JSON 錯誤在 `Config.cs:184-188` 就轉成 `ConfigException`，整支 `Load` 也沒有丟 `InvalidDataException` 的地方。所以 `--screen` 下每一種設定檔錯誤都是 2' |
+| 2' | `ToolConfig.Load` 丟 `ConfigException`（`--config` 指的檔不在、讀不到、JSON 壞、未知屬性、範圍錯誤…） | 未處理例外（契約外） | 見 2.3 實測 |
 | 3 | 指紋、清單、畫面讀不了／JSON 壞／版本不認得／已知欄位不合法 | 2 | **stdout** `could not read the screen data: <msg>` |
 | 4 | 清單點名這個版本沒有的規則 | 2 | stdout `exit 2: the scenario list asks XamlContrast for rule(s) this version does not have: …` |
 | 5 | 畫面的 `combination.scenario` ≠ 清單的 `scenario` | 2 | stdout `exit 2: <path> records scenario …` |
@@ -225,7 +225,7 @@ xamlcontrast --help | -h | --version
 | `paletteMode` | `pair`、`csharp`、`single`、`none` | 開放 |
 | `failOn` | `warn`、`fail` | 開放 |
 | `theme` | `dark`、`light`、`null` | 開放 |
-| `auditedDialect` | 這次稽核的方言（`wpf`／`avalonia`／`maui`） | — |
+| `auditedDialect` | `WPF or WinUI/UWP`、`Avalonia`、`.NET MAUI`（`DialectScope.cs:38-64` 的顯示名稱，**不是** config `dialect` 收的 `wpf`／`avalonia`／`maui`；沒選方言時是 `WPF or WinUI/UWP`） | 開放（`report.schema.json:48` 寫明 open set） |
 
 ### 4.3 SARIF（`--sarif`，`Report.ToSarif`，`Report.cs:457-516`）
 
@@ -449,7 +449,7 @@ console 輸出（stdout）：`scenario <id>: …`、`screen <id>: N theme(s) mea
 
 | 東西 | 守什麼 | 本機能不能跑 |
 |---|---|---|
-| `tests/XamlContrast.Tests`（xUnit，2026-12-24 本機：1710 綠、3 略過） | 全部 | 能 |
+| `tests/XamlContrast.Tests`（xUnit，2026-12-24 本機：1755 綠、3 略過） | 全部 | 能 |
 | `.github/workflows/ci.yml` 的 demo 自我把關 | `samples/demo` exit 1 且 `fail == 3`、`disabledExempt == 1`、`suppressed == 1`、`exitCode == 1` | 能（要 `jq`） |
 | `scripts/verify-readme-sample.ps1`、`verify-screen-sample.ps1` | README 兩份的兩段示範輸出 | 能（pwsh） |
 | `scripts/verify-shared-format.sh` | `schemas/*.json` 與 `samples/shared-screens/` 跟 XamlAudit 上游逐位元組相同 | 不能：要從 GitHub 抓上游 |

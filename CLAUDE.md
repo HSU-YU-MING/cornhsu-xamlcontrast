@@ -9,7 +9,7 @@
 **`schemas/screen.schema.json` 是別人的檔案，不要在這裡改。** 共用畫面格式的真相源在
 `cornhsu-xaml-audit`，這份是逐位元組相同的副本，`scripts/verify-shared-format.sh`（CI 會跑）
 拿上游的 main 比對，漂了就紅。要改格式就去那個 repo 改，四個消費者一起換。
-`samples/shared-screens/*.json`（三份）也是上游抄來的，同一支腳本盯著 —— 而且**測試真的拿它們
+`samples/shared-screens/*.json` 除了下面那一份以外也是上游抄來的（`expectations.json` 加上它 `samples` 表點名的每一份，2026-12-24 是 8 份），同一支腳本盯著 —— 而且**測試真的拿它們
 跑判定**，不是只比位元組，所以格式改了而這支沒跟上，`MeasuredColourTests` 會紅。
 **`samples/shared-screens/expected-fingerprint.json` 不是抄來的**（上游的 `samples/screens/` 沒有這個檔），
 所以沒有漂移把關盯著它，由 `TheCommittedFingerprintMatchesTheSamples` 守著它跟樣本對得上。
@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1750 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1755 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -1395,8 +1395,8 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   解釋不了就是回歸。
 - **改了 console 輸出**（包含只是換個字）→ `verify-readme-sample.ps1`，不一致就 `-Update`
   重貼並把 README 的 diff 一起 commit。CI 會擋，但本機先看一眼省一趟。
-- **改了 JSON 輸出的形狀** → 1.x 只能新增：`docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表
-  一起加（`schemaVersion` 不動）；改名或刪除要等 2.0。並確認 `action.yml` 裡那幾段 `jq`
+- **改了 JSON 輸出的形狀** → 同一個 major 內只能新增（現在是 2.x）：`docs/report.schema.json` 與 `JsonReportContractTests` 的形狀表
+  一起加（`schemaVersion` 不動）；改名或刪除要等下一個 major（3.0）。並確認 `action.yml` 裡那幾段 `jq`
   （行內註記、SARIF 路徑改寫）還讀得到欄位（`ActionContractTests` 會驗）。
 - **改了 `action.yml`** → input 一律經 `env:` 進 run 區塊，不直接 `${{ }}` 內插；布林／列舉 input 在
   Validate inputs 那一步驗。`ActionContractTests` 用 bash 實跑 step（dotnet／xamlcontrast 換成 stub）。
