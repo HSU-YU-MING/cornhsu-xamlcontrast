@@ -626,6 +626,13 @@ Inputs: `root` (required), `working-directory`, `version` (empty = the latest 2.
 `false`; an unknown value fails the job and names the input instead of quietly falling back to the
 default. `root` and `baseline` must not start with `-` (write `./-name`).
 
+The tool is installed from an empty folder under `$RUNNER_TEMP`, so a `nuget.config` in the repository
+— which, on a pull request, is the branch being audited — does not decide where the tool comes from
+(since 2.5). It is installed from the machine's and the user's NuGet sources, which on a GitHub-hosted
+runner means nuget.org. To install from a feed of your own, add it to the user-level config in an
+earlier step (`~/.nuget/NuGet/NuGet.Config`, or `%APPDATA%\NuGet\NuGet.Config` on Windows — for example
+`dotnet nuget add source <url> --name <name> --configfile <that file>`), not to the repository.
+
 **Running the action more than once in a workflow run** (a matrix, or two calls in one job)? Give
 each call its own `artifact-name` — it names the uploaded artifact and keys the PR comment, so each
 name keeps its own comment. With `sarif: true`, a non-default name is also passed as the code-scanning

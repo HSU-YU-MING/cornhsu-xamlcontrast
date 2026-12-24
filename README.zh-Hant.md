@@ -518,6 +518,11 @@ JSON、Markdown、HTML 三份報告會上傳成這次 run 的 `xamlcontrast-repo
 `artifact-name`（預設 `xamlcontrast-report`）。開關類只收 `true` 或 `false`；
 不認得的值會讓 job 失敗並點名是哪個 input，不會悄悄退回預設值。`root` 與 `baseline` 不能以 `-` 開頭（寫成 `./-name`）。
 
+工具是在 `$RUNNER_TEMP` 底下一個空資料夾裡安裝的，所以 repo 裡的 `nuget.config`（在 PR 上，那就是被稽核的分支）
+決定不了工具從哪裡來（2.5 起）。來源只看機器層與使用者層的 NuGet 設定，GitHub 提供的 runner 上就是 nuget.org。
+要從自己的來源裝，在前面的步驟把來源加進使用者層的設定（`~/.nuget/NuGet/NuGet.Config`，Windows 是
+`%APPDATA%\NuGet\NuGet.Config`；例如 `dotnet nuget add source <url> --name <name> --configfile <那個檔>`），不是加進 repo。
+
 **同一個 workflow run 裡用到兩次以上**（matrix，或同一個 job 呼叫兩次）？每一次給不同的 `artifact-name` ——
 它是上傳的 artifact 名稱，也是 PR 留言的標記，各名稱各自一則留言。開 `sarif: true` 時，不是預設值的名稱也會當成
 code scanning 的 `category` 傳出去，兩份分析不會互相取代。同一個名稱用兩次，第二次上傳會撞名、留言（與 SARIF 分析）會互相蓋掉。

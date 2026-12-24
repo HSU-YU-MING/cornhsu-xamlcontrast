@@ -126,6 +126,14 @@ runs:
         #   - Windows runner 上 $HOME 是 Git Bash 的路徑，寫進 GITHUB_PATH 不可靠 —— RUNNER_TEMP 是 runner 自己的格式。
         dir="$RUNNER_TEMP/xamlcontrast-tool"
         rm -rf -- "$dir"
+        # 2.5 起在 $RUNNER_TEMP 底下一個空資料夾裡裝：`dotnet tool install` 會從目前資料夾往上讀 nuget.config，
+        # 而 workspace 是被稽核的那個分支 —— PR 只要放一份 nuget.config，就能決定這支工具從哪個套件來源下載
+        # （2026-12-24 稽核）。來源只剩機器層與使用者層的設定（runner 上就是 nuget.org）。
+        # 要從自己的來源裝的人，把來源寫進使用者層的 NuGet.Config（`dotnet nuget add source`），不是 repo 裡
+        work="$RUNNER_TEMP/xamlcontrast-install"
+        rm -rf -- "$work"
+        mkdir -p -- "$work"
+        cd -- "$work"
         if [ -n "$XC_VERSION" ]; then
           dotnet tool install --tool-path "$dir" Cornhsu.XamlContrast --version "$XC_VERSION"
         else

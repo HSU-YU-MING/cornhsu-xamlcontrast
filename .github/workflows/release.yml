@@ -69,19 +69,30 @@ jobs:
           echo "✓ CHANGELOG 頂端 $top 與 tag 一致,Release 內容已備妥($(printf '%s\n' "$notes" | wc -l) 行)"
 
       - run: dotnet restore XamlContrast.slnx
-      - run: dotnet build XamlContrast.slnx -c Release --no-restore -p:Version=${{ steps.ver.outputs.version }}
+      # 版號、金鑰、tag 名一律經 env: 進 run:，不直接 ${{ }} 內插（2.5，2026-12-24 稽核；同 action.yml 的規矩）。
+      # 內插是 shell 看到指令之前的字串替換：tag 只受 'v[0-9]*.[0-9]*.[0-9]*' 的 glob 限制，後面可以接任何字，
+      # 而這個 job 拿得到 OIDC 換來的 NuGet 金鑰與 contents: write
+      - run: dotnet build XamlContrast.slnx -c Release --no-restore "-p:Version=$XC_VERSION"
+        env:
+          XC_VERSION: ${{ steps.ver.outputs.version }}
       - run: dotnet test XamlContrast.slnx -c Release --no-build
 
-      # 發佈前的最後一道守門：示範專案必須如預期 exit 1（3 組 fail）。
+      # 發佈前的最後一道守門：示範專案必須如預期 exit 1（3 組 fail）。計數跟 ci.yml 的 demo 守門同一組（2.5 起；
+      # 之前這裡只看退出碼 —— 少披一組 fail、豁免或壓掉的計數壞了，退出碼照樣是 1）。
       # 1.0 的退出碼變動（預設 gate warn、「結果不可信」改 exit 3）不影響 demo：它沒有 warn、覆蓋率 100%，
       # 照樣是「找到違規」的 1。跑出 3 = 工具沒看到 demo（偵測或解析壞了），一樣中止
       - name: Audit demo (預期 fail, exit 1)
         run: |
           set +e
-          dotnet run --project src/XamlContrast.Cli -c Release --no-build -- samples/demo
+          dotnet run --project src/XamlContrast.Cli -c Release --no-build -- samples/demo --json "$RUNNER_TEMP/demo-report.json"
           [ "$?" -eq 1 ] || { echo "✗ demo 未如預期 exit 1，中止發佈"; exit 1; }
+          jq -e '.exitCode == 1 and .summary.counts.fail == 3 and .summary.disabledExempt == 1 and .summary.suppressed == 1' \
+            "$RUNNER_TEMP/demo-report.json" > /dev/null \
+            || { echo "✗ demo 報告計數與預期不符，中止發佈"; jq .summary "$RUNNER_TEMP/demo-report.json"; exit 1; }
 
-      - run: dotnet pack XamlContrast.slnx -c Release --no-build -p:Version=${{ steps.ver.outputs.version }} -o ./artifacts
+      - run: dotnet pack XamlContrast.slnx -c Release --no-build "-p:Version=$XC_VERSION" -o ./artifacts
+        env:
+          XC_VERSION: ${{ steps.ver.outputs.version }}
 
       # Trusted Publishing：用 GitHub OIDC 向 nuget.org 換一把只活 1 小時的臨時金鑰，
       # 不需保管長效 API key、也不需 repo secret（需先在 nuget.org 設定 trusted publisher policy）
@@ -92,9 +103,11 @@ jobs:
           user: Cornhsu   # nuget.org 使用者名稱（不是 email）
 
       - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: >
           dotnet nuget push "./artifacts/*.nupkg"
-          -k ${{ steps.login.outputs.NUGET_API_KEY }}
+          -k "$NUGET_API_KEY"
           -s https://api.nuget.org/v3/index.json
           --skip-duplicate
 
@@ -104,9 +117,10 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          XC_VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
-          v="${{ steps.ver.outputs.version }}"
+          v="$XC_VERSION"
           # 內容在「Assert CHANGELOG top entry matches the tag」那一步就抽好了,這裡只負責發。
           # 抽取刻意不放在這裡:這一步跑到的時候套件已經推上 nuget.org,不可逆了——
           # 那時才發現 CHANGELOG 那一節是空的,失敗也救不回任何東西,只會變成「套件出去了但沒有 Release」。

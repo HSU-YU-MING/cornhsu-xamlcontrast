@@ -44,6 +44,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   the path was too long (exit 2). A project that deliberately links shared XAML in from elsewhere now
   audits only what is really under its root: audit the shared folder in its own run, or point the
   root at a folder that contains both. Nothing changes for a tree without links.
+- **The Action installs the tool from an empty folder under `$RUNNER_TEMP`** (security). `dotnet tool install` reads
+  `nuget.config` from the current folder upward, and the Action ran it in the workspace — on a pull
+  request, the branch being audited, which could name its own package source. It now sees only the
+  machine's and the user's NuGet sources. A workflow that relied on a `nuget.config` in the repository
+  to install the tool from a private feed must add that feed to the user-level config in an earlier
+  step instead (see the README). No input changed.
 - **A palette file on a network path is a config error, exit 2** (security): `palette.darkFile`,
   `lightFile` and `csharpFile` refuse `\\server\share\…`, `//server/share/…` and the `\\?\`/`\\.\` forms,
   in every mode and on every OS. The config travels with the branch being scanned, and checking that
@@ -64,6 +70,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   itself. Every XML read now goes through one reader with `DtdProcessing.Prohibit`; a file with a
   `<!DOCTYPE>` is a parse error, named and counted in `summary.parseErrors` like any other. XAML has no
   use for a DTD. SECURITY.md said this was already the case; its sample output is now the real one.
+- The release workflow passes the version, the NuGet key and other step outputs to its scripts through
+  `env:` rather than expanding them inside `run:`, and its demo gate checks the same report counts as
+  CI (3 fail, 1 disabled-state exemption, 1 suppressed), not only the exit code. CI's Action job checks
+  the first call's report before the second call replaces it, and runs with a workspace `nuget.config`
+  that would break the install if the Action still read it.
 - **A file whose name contains `%xx` is read from itself.** The path was handed to the XML reader as a
   URI, so `A%41.xaml` was read from `AA.xaml` — that file was audited twice and the other one never.
 
