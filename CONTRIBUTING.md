@@ -82,24 +82,26 @@ dotnet test XamlContrast.slnx -c Release
 
 ```bash
 pwsh scripts/verify-readme-sample.ps1
+pwsh scripts/verify-screen-sample.ps1
 ```
 
 The format check is its own CI job: a formatting difference turns the PR red even when every
 test passes. Drop `--verify-no-changes` to have it fix the formatting for you.
 
-The script re-runs `samples/demo` and diffs it against the sample output in both READMEs.
-If you changed console output, run it with `-Update` to re-paste, and include that in your PR.
+The first script re-runs `samples/demo`, the second the `--screen` sample in `samples/shared-screens`, and
+each diffs the result against the sample output in both READMEs. If you changed console output, run the
+matching one with `-Update` to re-paste, and include that in your PR.
 
 There is one more script, `scripts/verify-baselines.ps1`. **You cannot run it** — it audits
-four closed-source applications on the maintainer's machine and compares against frozen
+three closed-source applications on the maintainer's machine and compares against frozen
 snapshots. It runs before every release. If your change moves those numbers I will see it
 there, so don't be surprised if I come back with questions about a project you can't see.
 
-`scripts/verify-corpus.ps1` you *can* run, if you have the network and about 52 MB of disk:
-it sparse-clones thirteen public projects at the commits pinned in
+`scripts/verify-corpus.ps1` you *can* run, if you have the network and about 85 MB of disk:
+it sparse-clones twenty-five public projects at the commits pinned in
 `baselines/corpus/corpus.txt`, audits each one, and diffs every finding and unresolved site
 against the frozen digests next to it. **Run it for any change to palette detection or a
-resolution rule** — those four closed-source apps are all WPF *applications*, so they cannot
+resolution rule** — those three closed-source apps are all WPF *applications*, so they cannot
 show you what your change does to a control library, to WinUI, or to a theme built at build time.
 The digests are plain text, one line per site, so `git diff baselines/corpus/` tells you which
 finding moved. If the new behaviour is right, re-freeze with `-Update` and include that diff
@@ -125,13 +127,13 @@ XamlContrast audits **colour contrast in XAML source**. Other accessibility chec
 screen reader names, keyboard order, focus visuals — are real problems and share almost no
 machinery with this one; they belong in a different tool.
 
-Platforms beyond WPF (WinUI 3, Uno, Avalonia) are on the roadmap and gated on the same rule
-as everything else: **there has to be a real project to validate against.** If you maintain
-one and would be willing to be the guinea pig, say so in an issue — that unblocks it.
+It reads WPF, WinUI/UWP, Avalonia and .NET MAUI today. Further platforms (Uno, for one) are on the
+roadmap and gated on the same rule as everything else: **there has to be a real project to validate
+against.** If you maintain one and would be willing to be the guinea pig, say so in an issue — that unblocks it.
 
 ## Interfaces and versions
 
-1.0 froze the public interface's **syntax** — nine surfaces that change only by addition within 1.x:
+1.0 froze the public interface's **syntax** — nine surfaces that change only by addition within a major version (today 2.x, until 3.0):
 
 1. CLI flags (names, value forms, defaults) and `--` before the project root
 2. exit codes (`0` pass, `1` below the gate, `2` usage/config/input error, `3` result can't be trusted) and the order they are decided in
@@ -141,7 +143,7 @@ one and would be willing to be the guinea pig, say so in an issue — that unblo
 6. the baseline file's format: `schemaVersion`, `keyVersion`, the fields and the `file|element|fg|bg` key
 7. the SARIF `wcag-contrast` rule and its level mapping (more rules may be added)
 8. the `xamlcontrast-ignore` comment syntax
-9. the hard scope rules, as default behaviour: `*.xaml` under the root, `bin`/`obj` skipped, `*.cs` read only for a C# palette, the config read from the root only (opt-in extensions such as extra exclude paths are minor; changing the default scope is 2.0)
+9. the hard scope rules, as default behaviour: `*.xaml` and `*.axaml` under the root (`*.axaml` since 2.0), one dialect audited per run, `bin`/`obj` skipped, `*.cs` read only for a C# palette, the config read from the root only (opt-in extensions such as extra exclude paths are minor; changing the default scope needs a major version, which is why 2.0 was one)
 
 The console, Markdown and HTML output are presentation, not frozen — programs should read the JSON report.
 The anonymous usage statistics payload is not one of the nine surfaces either: it follows the shared
@@ -162,7 +164,7 @@ descriptions). The full declaration and the evolution rules are in the
   new value in an open set (an `unresolved` reason, a palette mode). Adding a JSON field does **not**
   change `schemaVersion`; consumers are required to ignore fields and open-set values they don't know.
 - **Renaming, removing, changing a default, or tightening what is accepted** on any of the nine
-  surfaces is a 2.0 change, however small it looks. It waits. (Changing a default is 2.0 on purpose:
+  surfaces needs a major version (the next is 3.0), however small it looks. It waits. (Changing a default needs one on purpose:
   a default is the gate itself. An audit-semantics improvement can still turn a build red in a minor;
   its *Upgrading* note says so.)
 - **A change to audit semantics** — more pairs found, a confident ratio turned into an honest

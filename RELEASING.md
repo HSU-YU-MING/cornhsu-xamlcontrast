@@ -2,7 +2,7 @@
 
 ## 流程
 
-1. 確認 `CHANGELOG.md` 最上面的版本段落完整（標題寫 `## 1.2.0` 或 `## 1.2.0 — 2026-11-03` 都可以，別加方括號）。
+1. 確認 `CHANGELOG.md` 最上面的版本段落完整（標題寫 `## 2.5.0` 或 `## 2.5.0 — 2026-12-24` 都可以，別加方括號）。
    `release.yml` 會核對 tag 與 CHANGELOG 頂端的版號，不一致就不發。
    - `scripts/verify-baselines.ps1` 綠燈。**不一致時不要為了變綠就跑 `-Update`**：快照不一致 = 行為變了，
      先逐項說明每一個差異是哪個 commit 造成的，給維護者看過、同意之後才重新凍結
@@ -16,8 +16,8 @@
 2. 推版號 tag：
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v2.5.0
+git push origin v2.5.0
 ```
 
 3. `.github/workflows/release.yml` 接手：核對 CHANGELOG → build → test → demo 守門（exit 1）→
@@ -26,7 +26,7 @@ git push origin v1.2.0
 4. 發完之後把移動式 major tag 前移到這一版（見下一節）：
 
 ```bash
-git tag -f v1 v1.2.0 && git push -f origin v1
+git tag -f v2 v2.5.0 && git push -f origin v2
 ```
 
 ## 移動式 major tag（`v2`）
@@ -67,9 +67,9 @@ git tag v2 v2.0.0 && git push origin v2      # @v2 的使用者從這裡開始�
   - 只新增（新旗標、新 input、JSON 新欄位、config 新屬性、開放集的新值）= minor
   - **稽核語意的改進 = minor**（計數會動，所以不是 patch），CHANGELOG 開頭寫 Upgrading 與四個驗證專案的實測影響；
     baseline 的鍵因此改變時遞增 `Baseline.KeyVersion`
-  - 改名、刪除、改預設值、收緊驗證（凍結的語法）= 2.0。預設值決定 gate 本身，不在 minor 改；
+  - 改名、刪除、改預設值、收緊驗證（凍結的語法）= 下一個 major（3.0）。預設值決定 gate 本身，不在 minor 改；
     語意改進仍可能讓 build 變紅，那一版的 Upgrading 要寫明
-  - 稽核範圍凍的是預設行為：opt-in 的擴充（`--config`、額外排除路徑、`.axaml`）= minor，改內建範圍 = 2.0
+  - 稽核範圍凍的是預設行為：opt-in 的擴充（`--config`、額外排除路徑）= minor，改內建範圍 = major（2.0 把 `.axaml` 改成預設就稽核，就是因為這一條）
   - 輸出完全不變的修正 = patch
   - JSON 的 `schemaVersion` 只在破壞性變更時遞增（也就是只在 major）；新增欄位不遞增，消費端必須忽略不認得的欄位與開放集的新值
 
@@ -98,8 +98,8 @@ dotnet tool install Cornhsu.XamlContrast --tool-path /tmp/xc-rc-tool --add-sourc
   （同一個工具在全域只能有一份）；暫存資料夾用完整個刪掉即可，全域的正式版不受影響。
 
 真的需要發預覽版到 nuget.org 時，要一起改的是：守門接受「CHANGELOG 頂端 = tag 去掉
-預發行標籤」、GitHub Release 標成 prerelease、而且**不前移 `v1`**（`@v1` 只能指向正式版；`action.yml` 的
-`[1.*,2.0.0)` 本來就不會裝到預覽版）。
+預發行標籤」、GitHub Release 標成 prerelease、而且**不前移 `v2`**（`@v2` 只能指向正式版；`action.yml` 的
+`[2.*,3.0.0)` 本來就不會裝到預覽版）。
 
 ## 首次發佈前的一次性設定
 

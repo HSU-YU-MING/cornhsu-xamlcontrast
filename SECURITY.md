@@ -28,7 +28,7 @@ processing is prohibited and the resolver is null by default. A file declaring a
 entity is refused:
 
 ```
-!! parse failed: Evil.xaml: External entity 'xxe' reference cannot appear in the attribute value.
+!! parse failed: Evil.xaml: External entity 'xxe' reference cannot appear in the attribute value. Line 3, position 83.
 ```
 
 Note that the refusal is **loud** — the file is named, and it is counted in
