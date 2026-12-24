@@ -1251,6 +1251,9 @@ public static partial class PaletteDetector
     private static string RequireFile(string root, string rel, string field)
     {
         string full;
+        // 網路路徑在碰檔案系統之前擋（File.Exists 本身就會連線）。Config.Load 已經擋過一次，這裡擋的是
+        // 沒走 Load 建出來的設定（程式庫的呼叫端自己 new 一個 ToolConfig）
+        ToolConfig.RequireLocalPath(rel, field);
         // 路徑含 NUL 之類的字元：GetFullPath 丟 ArgumentException —— 設定錯誤，不是 .NET 堆疊
         try { full = Path.GetFullPath(Path.Combine(root, rel)); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)

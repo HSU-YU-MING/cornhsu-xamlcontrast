@@ -46,6 +46,12 @@ followed them, so a link committed to a scanned branch could pull files from out
 the report, and a link pointing back up made the walk loop). `bin`, `obj` and folders whose name starts
 with `.` are skipped.
 
+The config file can name palette files outside that folder (`palette.darkFile`, `lightFile`,
+`csharpFile`): a path relative to the root, `../`, or an absolute path on the same machine. A network
+path there (`\\server\share`, `//server/share`, `\\?\…`, `\\.\…`) is a config error, exit 2, since 2.5 —
+the config travels with the branch being scanned, and merely checking that such a file exists makes
+the CI machine connect to that host, on Windows offering its credentials.
+
 ### File writes
 
 `--json`, `--sarif`, `--md`, `--html` and `--write-baseline` write exactly where you point them.

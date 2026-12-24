@@ -44,6 +44,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   the path was too long (exit 2). A project that deliberately links shared XAML in from elsewhere now
   audits only what is really under its root: audit the shared folder in its own run, or point the
   root at a folder that contains both. Nothing changes for a tree without links.
+- **A palette file on a network path is a config error, exit 2** (security): `palette.darkFile`,
+  `lightFile` and `csharpFile` refuse `\\server\share\…`, `//server/share/…` and the `\\?\`/`\\.\` forms,
+  in every mode and on every OS. The config travels with the branch being scanned, and checking that
+  such a file exists made the CI machine connect to that host — on Windows, offering its credentials.
+  Paths relative to the root, `../` and local absolute paths are accepted as before.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three

@@ -242,6 +242,8 @@ public sealed class ToolConfig
             throw new ConfigException("palette.mode 'single' requires darkFile");
         if (cfg.Palette.Mode == "csharp" && cfg.Palette.CsharpFile is null)
             throw new ConfigException("palette.mode 'csharp' requires csharpFile");
+        foreach (var (value, field) in new[] { (cfg.Palette.DarkFile, "darkFile"), (cfg.Palette.LightFile, "lightFile"), (cfg.Palette.CsharpFile, "csharpFile") })
+            RequireLocalPath(value, field);
         if (cfg.Thresholds.NormalText <= 1 || cfg.Thresholds.LargeText <= 1 ||
             cfg.Thresholds.FailFactor is <= 0 or > 1)
             throw new ConfigException("thresholds out of range (contrast ratios > 1, failFactor in (0,1])");
@@ -304,6 +306,23 @@ public sealed class ToolConfig
         if (names is null) throw new ConfigException($"{field} must be an array of element names, got null");
         if (names.Any(string.IsNullOrWhiteSpace))
             throw new ConfigException($"{field} must not contain null or empty element names");
+    }
+
+    /// <summary>
+    /// 色盤檔的路徑不能是網路路徑（<c>\\server\share</c>、<c>//server/share</c>，以及 <c>\\?\</c>、<c>\\.\</c> 開頭的形式）。
+    ///
+    /// ⚠ 為什麼要擋：設定檔跟著被掃的 repo 走，而被掃的常常是陌生人推的分支。路徑指到網路共用，
+    ///   CI 機器光是檢查檔案在不在（<c>File.Exists</c>）就會對那台主機發 SMB 連線，Windows 上會順手送出
+    ///   這台機器的 NTLM 認證（2026-12-24 稽核）。本機的絕對路徑與 <c>../</c> 照收 —— 那是 monorepo 的正常用法，
+    ///   而且讀的是 CI 自己的磁碟。2.5 起擋；四件套同一條。
+    /// ⚠ 比的是「開頭兩個字元都是斜線或反斜線」，不分作業系統：同一份設定檔在 Linux 的 CI 上也要被同樣拒收，
+    ///   不然它換一台機器就換一個答案。
+    /// </summary>
+    internal static void RequireLocalPath(string? value, string field)
+    {
+        if (value is { Length: >= 2 } && value[0] is '\\' or '/' && value[1] is '\\' or '/')
+            throw new ConfigException(
+                $"palette.{field} is a network path ({value}) — use a path on this machine, relative to the project root or absolute");
     }
 
     /// <summary>config 的 <c>dialect</c> 收得的值（不分大小寫；封閉集）。</summary>

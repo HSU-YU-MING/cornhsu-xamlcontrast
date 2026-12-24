@@ -73,6 +73,10 @@
 | `mode` | `"auto"` | `auto` / `pair` / `csharp` / `single` / `none`。後四個是強制模式，對應自動偵測各路徑回報的模式（見下） |
 | `darkFile` / `lightFile` | 自動 | `mode: "pair"` 時指定兩份字典；`mode: "single"` 只給 `darkFile`。其他模式下忽略 |
 | `csharpFile` | 自動 | `mode: "csharp"` 時指定真相源檔案。其他模式下忽略 |
+
+這三格的路徑相對於專案根目錄，也收本機的絕對路徑與 `../`（monorepo 的共用色盤）。**網路路徑是設定錯誤**
+（2.5 起，exit 2，不論 mode、不論作業系統）：`\\server\share\…`、`//server/share/…`，以及 `\\?\`、`\\.\` 開頭的形式。
+設定檔跟著被掃的分支走，CI 光是檢查那個檔在不在就會連到那台主機（Windows 上還會送出這台機器的認證）。
 | `csharpPattern` | 內建三元組 | 具名群組 `key` / `dark` / `light` 的 regex（沒有這三個名字時退回 `k` / `d` / `l`）。內建值就是 Kindling 形狀：`("Key", "#深", "#淺")`。**只在 `mode: "csharp"` 生效**，自動偵測一律用內建樣式 |
 
 自動偵測順序（與 README「Zero-config palette detection」同一份；最初四種形狀是

@@ -261,6 +261,60 @@ public class ConfigTests
         Assert.Contains(expectInMessage, ex.Message);
     }
 
+    /// <summary>
+    /// 色盤檔指到網路共用 = 設定錯誤（2.5，2026-12-24 稽核）。設定檔跟著被掃的分支走，CI 光是檢查檔案在不在
+    /// 就會對那台主機發 SMB 連線、在 Windows 上送出 NTLM 認證。主機名用 <c>.invalid</c>（保留網域，不會解析成真的主機）。
+    /// 三個欄位都擋、不論 mode（其他模式下這幾格被忽略，但寫著網路路徑的設定檔本身就是可疑的），也不論作業系統。
+    /// </summary>
+    [Theory]
+    [InlineData("darkFile", """\\\\xc-test.invalid\\share\\Dark.xaml""", "single")]
+    [InlineData("darkFile", "//xc-test.invalid/share/Dark.xaml", "single")]
+    [InlineData("lightFile", """\\\\xc-test.invalid\\share\\Light.xaml""", "pair")]
+    [InlineData("csharpFile", """\\\\?\\UNC\\xc-test.invalid\\share\\Colors.cs""", "csharp")]
+    [InlineData("darkFile", "/\\\\xc-test.invalid/share/Dark.xaml", "auto")]
+    public void APaletteFileOnTheNetworkIsAConfigError(string field, string jsonPath, string mode)
+    {
+        using var fx = new Fixture().File("Main.xaml", "<Grid/>");
+        var others = field switch
+        {
+            "lightFile" => "\"darkFile\": \"Dark.xaml\", ",
+            "csharpFile" => "",
+            _ => mode == "pair" ? "\"lightFile\": \"Light.xaml\", " : "",
+        };
+        fx.File(ToolConfig.FileName, $$"""{ "palette": { "mode": "{{mode}}", {{others}}"{{field}}": "{{jsonPath}}" } }""");
+
+        var ex = Assert.Throws<ConfigException>(() => ToolConfig.Load(fx.Root));
+        Assert.Contains($"palette.{field} is a network path", ex.Message, StringComparison.Ordinal);
+
+        var r = Cli.Run(fx.Root);   // 也在 CLI 上：exit 2，不是去連那台主機
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("network path", r.Err + r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 本機的絕對路徑與 ../ 照收：monorepo 把色盤放在專案外的共用資料夾是正常用法
+    public void APaletteFileOutsideTheRootOnThisMachineIsStillAccepted()
+    {
+        const string dict = """
+            <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <SolidColorBrush x:Key="Bg" Color="#FFFFFF"/>
+              <SolidColorBrush x:Key="Fg" Color="#000000"/>
+              <SolidColorBrush x:Key="Dim" Color="#777777"/>
+            </ResourceDictionary>
+            """;
+        using var shared = new Fixture().File("Dark.xaml", dict).File("Light.xaml", dict);
+        using var fx = new Fixture().File("Main.xaml", "<Grid/>");
+        var relative = Path.GetRelativePath(fx.Root, shared.Root).Replace('\\', '/');
+        var absolute = Path.Combine(shared.Root, "Light.xaml").Replace('\\', '/');
+        fx.File(ToolConfig.FileName,
+            $$"""{ "palette": { "mode": "pair", "darkFile": "{{relative}}/Dark.xaml", "lightFile": "{{absolute}}" } }""");
+
+        var cfg = ToolConfig.Load(fx.Root);
+        Assert.Equal(absolute, cfg.Palette.LightFile);
+        var r = Cli.Run(fx.Root);
+        Assert.True(r.Exit != 2, r.ToString());
+    }
+
     [Theory] // 1.1 的 stats（匿名使用統計，PROTOCOL.md 第 3、7.1 節）：share 只收布林；projectId 16–64 個 A-Z a-z 0-9 _ -，
              // 格式不對是設定錯誤（exit 2）—— 不是安靜丟掉（使用者以為帶了 ID，資料卻對不起來），也不是照送（收集站拒收整筆）
     [InlineData("""{ "stats": { "projectId": "too-short" } }""", "stats.projectId must be 16-64 characters, got 9")]
