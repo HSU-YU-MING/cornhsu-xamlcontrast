@@ -301,14 +301,25 @@ a version-controlled scenario list, and a recording missing one is exit 3.
 
 The coverage floor does not catch that, and not by accident: drop a control that could not be
 measured and coverage **goes up** -- measured on the sample above, 50.0% to 66.7%. A shorter
-recording can look better by that metric. If the list names no required controls at all, the first
-line of the report says so, so you can see that nothing is checking.
+recording can look better by that metric. So the list must have `requiredControls` and
+`"scenarioFormatVersion": 1`, as the shared scenario schema requires: a list without either, or with
+another version, is exit 2 (since 2.5; before that it was accepted). Writing `"requiredControls": []`
+names none on purpose; it is accepted, and the first line of the report says so, so you can see that
+nothing is checking. A `controls` entry that only has another tool's fields (`ellipsisAllowed`,
+`singleLine`) is not an error: this tool's field is missing, so it takes the strict default.
+
+Coverage counts **controls**, once per screen however many themes were measured: a control is graded
+if any theme graded it. Before 2.5 the not-graded side was counted once per recording, so measuring a
+second theme lowered coverage (the sample above, recorded in two themes, went from 50.0% to 33.3%).
+The read errors name which file could not be read -- the screen data, the expected fingerprint or the
+scenario list -- and the exit-3 reasons are translated under `--lang zh-Hant` like the static entry's.
 
 The same list is where you declare **which contrast requirement a control's text is under**, with
 `controls.<id>.textContrast`:
 
 ```json
 {
+  "scenarioFormatVersion": 1,
   "scenario": "preferences",
   "requiredControls": ["save", "cancel"],
   "controls": {

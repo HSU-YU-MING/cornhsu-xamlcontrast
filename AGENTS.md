@@ -351,8 +351,14 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
     「覆蓋率 100%、exit 0」。
   - **情境對不上 = exit 2**（檔案都讀得起來，只是配錯對）；**點名這個版本沒有的規則 = exit 2**。
     別支工具那幾欄刻意不碰 —— 一張表加一條別支的規則就讓這支整個不跑的話，四支共用就不可能。
-  - ⚠ **清單裡沒有 `requiredControls` 不能做成 exit 3**（上游這份檔沒有綱要、也沒宣告它必填），
-    改成**報告第一行直接說出來**：沒有東西在擋短紀錄。理由跟覆蓋率是比例那條一樣（憲法第 4 條）。
+  - **清單缺 `requiredControls` 或 `scenarioFormatVersion`、或版本不是 1 = exit 2**（2.5，四件套同一個決定）。
+    之前缺 `requiredControls` 照收、只在報告第一行說，理由是「上游這份檔沒有綱要、也沒宣告它必填」——
+    上游 2026-12-15 定了綱要（`required: [scenarioFormatVersion, scenario, requiredControls]`），那個理由已經不成立。
+    ⚠ **空陣列照收**（綱要 `minItems: 0`，那是刻意不點名），**報告第一行直接說出來**：沒有東西在擋短紀錄。
+    不要把空陣列做成 exit 3 —— 綱要允許它，擋它等於拒收合法的清單（憲法第 4 條）。
+    `controls` 裡只有別支欄位的項目不是錯誤，缺的那一格取最嚴的預設（`required`）。
+  - **覆蓋率的單位是控制項**（2.5）：(畫面不含主題, id) 一次，任何主題評到就算評到；`GapSites` 照舊逐份紀錄留著給細目。
+    之前分子是合併後的配對、分母多加逐份紀錄的缺口，多量一個主題覆蓋率就變低（共用樣本錄兩個主題：50.0% → 33.3%、exit 1 → 3）。
   - **`controls[id].textContrast` 讀了（1.14）。** 上游（XamlAudit #19）定了情境清單自己的綱要
     （`schemas/scenario.schema.json`，`scenarioFormatVersion` 1）與這一格的五個值：
     `required`／`non-text`／`exempt-inactive`／`exempt-decorative`／`exempt-logotype`。

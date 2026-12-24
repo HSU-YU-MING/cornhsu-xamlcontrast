@@ -25,6 +25,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   are now exit 2, like the list `--push` already refused. `--rules` takes `--config` and `--lang`.
 - **A config file whose whole content is JSON `null` is exit 2** in every entry. It was read as "no
   settings" and the run went ahead with the defaults, while a `null` section was already an error.
+- **`--screen`: a scenario list must have `scenarioFormatVersion` 1 and `requiredControls`**, as the
+  shared scenario schema (`schemas/scenario.schema.json`) has required since it was published. A list
+  missing either, or with another version, is exit 2; before, a list without `requiredControls` was
+  accepted with a note on the first line and the version was not read at all. `"requiredControls": []`
+  is still accepted (it names none on purpose, and the note still says so). A `controls` entry that only
+  has another tool's fields is not an error. The four tools made the same change.
+- **`--screen` coverage counts controls, not recordings.** A control is graded if any theme graded it;
+  the not-graded side used to be counted once per recording, so measuring a second theme lowered
+  coverage. On the shared sample recorded in two themes this was 33.3% and exit 3; it is now 50.0% and
+  exit 1, the same as one theme. The not-graded breakdown counts controls in the same way.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
@@ -36,6 +46,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   twice and could turn exit 1 into exit 3. It is now "given the same file twice", exit 2.
 - `--help` lists `--lang` among the flags `--screen` takes, and `--rules`' exit-code section names every
   exit-3 case (it left out the degraded palette under `--strict-palette`).
+- `--screen` says which file it could not read — the screen data, the expected fingerprint or the
+  scenario list — instead of "could not read the screen data" for all three, and its exit-3 reasons
+  are translated under `--lang zh-Hant` like the static entry's.
 
 ### Documentation
 - **`--rules` and `--screen` read `xamlcontrast.config.json` from the current folder** when `--config` is

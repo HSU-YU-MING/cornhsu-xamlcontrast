@@ -21,13 +21,13 @@ namespace XamlContrast.Tests;
 public class ExpectationsTests
 {
     private const string Full = """
-        {"scenario":"preferences","requiredControls":["save","cancel"],
+        {"scenarioFormatVersion":1,"scenario":"preferences","requiredControls":["save","cancel"],
          "requiredRules":{"XamlContrast":["text-contrast"],"XamlFit":["text-fits"]}}
         """;
 
     /// <summary>一份只替 <c>save</c> 宣告 <c>textContrast</c> 的清單。</summary>
     private static string ListWith(string value) =>
-        "{\"scenario\":\"s\",\"controls\":{\"save\":{\"textContrast\":\"" + value + "\"}}}";
+        "{\"scenarioFormatVersion\":1,\"scenario\":\"s\",\"requiredControls\":[],\"controls\":{\"save\":{\"textContrast\":\"" + value + "\"}}}";
 
     private static Expectations Read(string json) =>
         Expectations.Read(new MemoryStream(Encoding.UTF8.GetBytes(json)), "list.json");
@@ -54,20 +54,53 @@ public class ExpectationsTests
     }
 
     [Fact]
-    public void AListWithoutRequiredControlsSaysSo()
+    public void AListWithoutRequiredControlsIsAnInputError()
     {
-        // ⚠ 這一格不能是例外或 exit 3：上游沒有綱要、也沒宣告那一段必填，拒收等於拒收合法的清單，
-        //   而天天紅的閘門會被關掉（憲法第 4 條，同覆蓋率那條的理由）。
-        var list = Read("""{"scenario":"preferences"}""");
-        Assert.True(list.NamesNoRequiredControls);
-        Assert.Empty(list.MissingFrom([]));
+        // 2.5 起照上游綱要（scenario.schema.json 的 required）：缺這一段 = exit 2。
+        // 之前照收、只在報告第一行說「沒有東西在擋短紀錄」，理由是「上游沒有綱要、也沒宣告必填」——
+        // 上游 2026-12-15 定了綱要之後那個理由已經不成立。四件套同一個做法。
+        var ex = Assert.Throws<InvalidDataException>(() => Read("""{"scenarioFormatVersion":1,"scenario":"preferences"}"""));
+        Assert.Contains("needs 'requiredControls'", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("write [] to name none on purpose", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void AnEmptyRequiredControlsArrayCountsAsNamingNone()
     {
-        // 寫了空陣列跟整段不寫，實際效果一樣：沒有東西在擋。不要讓前者看起來像「檢查過了」。
-        Assert.True(Read("""{"scenario":"x","requiredControls":[]}""").NamesNoRequiredControls);
+        // 空陣列是綱要允許的（minItems 0）：刻意不點名。照收，但不要讓它看起來像「檢查過了」。
+        var list = Read("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":[]}""");
+        Assert.True(list.NamesNoRequiredControls);
+        Assert.Empty(list.MissingFrom([]));
+    }
+
+    [Theory] // 版本必填而且只認 1（上游綱要從第一版就定成必填）：缺了、不是 1、不是數字都是輸入錯誤
+    [InlineData("""{"scenario":"x","requiredControls":[]}""", "needs \"scenarioFormatVersion\": 1")]
+    [InlineData("""{"scenarioFormatVersion":2,"scenario":"x","requiredControls":[]}""", "scenarioFormatVersion is 2")]
+    [InlineData("""{"scenarioFormatVersion":"1","scenario":"x","requiredControls":[]}""", "scenarioFormatVersion is \"1\"")]
+    [InlineData("""{"scenarioFormatVersion":null,"scenario":"x","requiredControls":[]}""", "scenarioFormatVersion is null")]
+    public void TheFormatVersionIsRequiredAndOnlyOneIsRead(string json, string says)
+    {
+        var ex = Assert.Throws<InvalidDataException>(() => Read(json));
+        Assert.Contains(says, ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact] // JSON Schema 的 const 1 也收 1.0：比的是數值
+    public void TheFormatVersionIsComparedAsANumber()
+    {
+        Assert.Equal("x", Read("""{"scenarioFormatVersion":1.0,"scenario":"x","requiredControls":[]}""").Scenario);
+    }
+
+    [Fact] // 只寫了別支工具欄位的 entry 不是錯誤：上游說「每一欄都選填、每一個預設都是最嚴的答案」，
+           // 這支沒寫的那一格（textContrast）就是 required
+    public void AnEntryWithOnlyAnotherToolsFieldsIsTheStrictDefault()
+    {
+        var list = Read("""
+            {"scenarioFormatVersion":1,"scenario":"s","requiredControls":["save"],
+             "controls":{"save":{"ellipsisAllowed":true,"singleLine":true},"cancel":{}}}
+            """);
+        Assert.Equal(TextContrast.Required, list.PolicyFor("save"));
+        Assert.Equal(TextContrast.Required, list.PolicyFor("cancel"));
+        Assert.Empty(list.ControlPolicies);
     }
 
     [Fact]
@@ -81,21 +114,21 @@ public class ExpectationsTests
     public void ARuleThisVersionDoesNotHaveIsNamed()
     {
         var list = Read("""
-            {"scenario":"x","requiredRules":{"XamlContrast":["text-contrast","text-fits"]}}
+            {"scenarioFormatVersion":1,"scenario":"x","requiredControls":[],"requiredRules":{"XamlContrast":["text-contrast","text-fits"]}}
             """);
         Assert.Equal(["text-fits"], list.UnsupportedRules());
     }
 
     [Theory]
     [InlineData("[]", "must be a JSON object")]
-    [InlineData("""{"requiredControls":["a"]}""", "needs a string")]
-    [InlineData("""{"scenario":""}""", "is empty")]
-    [InlineData("""{"scenario":42}""", "needs a string")]
-    [InlineData("""{"scenario":"x","requiredControls":"save"}""", "array of strings")]
-    [InlineData("""{"scenario":"x","requiredControls":[7]}""", "array of strings")]
-    [InlineData("""{"scenario":"x","requiredControls":[""]}""", "empty entry")]
-    [InlineData("""{"scenario":"x","requiredRules":[]}""", "must be a JSON object")]
-    [InlineData("""{"scenario":"x","requiredRules":{"XamlContrast":"r"}}""", "array of strings")]
+    [InlineData("""{"scenarioFormatVersion":1,"requiredControls":["a"]}""", "needs a string")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":""}""", "is empty")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":42}""", "needs a string")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":"save"}""", "array of strings")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":[7]}""", "array of strings")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":[""]}""", "empty entry")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":[],"requiredRules":[]}""", "must be a JSON object")]
+    [InlineData("""{"scenarioFormatVersion":1,"scenario":"x","requiredControls":[],"requiredRules":{"XamlContrast":"r"}}""", "array of strings")]
     public void AListThatCannotBeReadIsAnInputError(string json, string says)
     {
         // 讀不懂就丟 InvalidDataException，呼叫端轉成 exit 2（輸入檔錯誤，不是判定）。
@@ -152,13 +185,13 @@ public class ExpectationsTests
         Assert.Equal(TextContrast.Required, Read(Full).PolicyFor("save"));
         // 有 controls，但沒有這個控制項
         Assert.Equal(TextContrast.Required,
-            Read("""{"scenario":"s","controls":{"other":{"textContrast":"exempt-decorative"}}}""").PolicyFor("save"));
+            Read("""{"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"other":{"textContrast":"exempt-decorative"}}}""").PolicyFor("save"));
         // 有這個控制項，但沒有 textContrast 那一格
         Assert.Equal(TextContrast.Required,
-            Read("""{"scenario":"s","controls":{"save":{"ellipsisAllowed":true}}}""").PolicyFor("save"));
+            Read("""{"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"save":{"ellipsisAllowed":true}}}""").PolicyFor("save"));
         // 明寫 required 也是 required
         Assert.Equal(TextContrast.Required,
-            Read("""{"scenario":"s","controls":{"save":{"textContrast":"required"}}}""").PolicyFor("save"));
+            Read("""{"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"save":{"textContrast":"required"}}}""").PolicyFor("save"));
     }
 
     /// <summary>五個值都讀得出來，而且拼法跟上游綱要逐字相同。</summary>
@@ -200,7 +233,7 @@ public class ExpectationsTests
     [Fact]
     public void ANonStringPolicyIsAnInputError() =>
         Assert.Throws<InvalidDataException>(() =>
-            Read("""{"scenario":"s","controls":{"save":{"textContrast":true}}}"""));
+            Read("""{"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"save":{"textContrast":true}}}"""));
 
     /// <summary>
     /// ⚠ **別支工具的鍵刻意不碰，連「不認得的鍵」都不檢查** —— 同 <c>requiredRules</c> 的理由：
@@ -214,7 +247,7 @@ public class ExpectationsTests
     public void AnotherToolsPolicyKeysAreLeftAlone()
     {
         var list = Read("""
-            {"scenario":"s","controls":{"save":{"ellipsisAllowed":true,"singleLine":false,
+            {"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"save":{"ellipsisAllowed":true,"singleLine":false,
              "textContrast":"non-text","somethingThisVersionHasNeverHeardOf":42}}}
             """);
         Assert.Equal(TextContrast.NonText, list.PolicyFor("save"));
@@ -228,7 +261,7 @@ public class ExpectationsTests
     public void APolicyForAControlThatIsNotHereIsReported()
     {
         var list = Read("""
-            {"scenario":"s","controls":{"save":{"textContrast":"non-text"},
+            {"scenarioFormatVersion":1,"scenario":"s","requiredControls":[],"controls":{"save":{"textContrast":"non-text"},
              "gone":{"textContrast":"exempt-logotype"}}}
             """);
         Assert.Equal(["gone"], list.PoliciesNotInRecording(["save", "cancel"]));

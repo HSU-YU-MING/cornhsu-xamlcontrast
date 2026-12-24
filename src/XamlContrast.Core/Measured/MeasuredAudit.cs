@@ -67,11 +67,25 @@ public sealed class MeasuredResult
     /// <summary>每一個畫面組合（除了主題以外全部相同的那一組）量到的主題。</summary>
     public required IReadOnlyDictionary<string, IReadOnlyList<string>> ThemesByScreen { get; init; }
 
+    /// <summary>評出比值的控制項數。單位是「一個畫面上的一個控制項」：同一個控制項在幾個主題下量到都合併成一組。</summary>
     public int Graded => Pairs.Count;
-    public int Gaps => GapSites.Count;
 
-    public IReadOnlyDictionary<MeasuredGap, int> GapsBy => GapSites
-        .GroupBy(s => s.Reason).ToDictionary(g => g.Key, g => g.Count());
+    /// <summary>
+    /// 一個主題都沒評出比值的控制項數 —— **跟 <see cref="Graded"/> 同一個單位**（畫面上的控制項，不分主題）。
+    ///
+    /// <para>⚠ 不是 <see cref="GapSites"/> 的筆數：那份是逐份紀錄記的（一個控制項在深淺兩份裡各量不到 = 兩筆）。
+    /// 舊版拿它當分母，而分子是跨主題合併過的配對 —— 單位混用，多量一個主題覆蓋率反而**下降**：
+    /// 共用樣本自己 50.0%（2／4），加一份只換了主題的副本變 33.3%（2／6），exit 1 變 exit 3。
+    /// 那個畫面只有 4 個控制項。反過來的不平衡也會把覆蓋率灌高（2026-12-24 稽核）。</para>
+    ///
+    /// <para>在某個主題評得出、另一個主題評不出的控制項算評出來的（它的配對標 <see cref="MeasuredPair.OneThemeOnly"/>），
+    /// 評不出的那一筆照樣留在 <see cref="GapSites"/> 與 <see cref="GapsBy"/> 裡印出來。</para>
+    /// </summary>
+    public int Gaps { get; init; }
+
+    /// <summary>沒評出比值的原因 → 有這個原因的控制項數（同 <see cref="Gaps"/> 的單位：同一個控制項在兩個主題下同一個原因只算一個）。
+    /// 一律印出來。</summary>
+    public IReadOnlyDictionary<MeasuredGap, int> GapsBy { get; init; } = new Dictionary<MeasuredGap, int>();
 
     public int CountOf(Category c) => Pairs.Count(p => p.Category == c);
 
@@ -126,6 +140,14 @@ public static class MeasuredAudit
         var factor = config.Thresholds.FailFactor;
 
         var gaps = new List<MeasuredGapSite>();
+        // 覆蓋率的單位：一個畫面上的一個控制項（不分主題），同配對的合併條件。見 MeasuredResult.Gaps
+        var gapControls = new Dictionary<MeasuredGap, HashSet<(ScreenKey Screen, string Id)>>();
+        void Gap(MeasuredGap reason, ScreenRecording screen, string id)
+        {
+            gaps.Add(new MeasuredGapSite(reason, screen.Path, id));
+            if (!gapControls.TryGetValue(reason, out var set)) gapControls[reason] = set = [];
+            set.Add((screen.Combination.WithoutTheme, id));
+        }
         // 同一個東西在不同主題下量到的那幾組
         var byControl = new Dictionary<(ScreenKey Screen, string Id),
             List<(string Theme, double Ratio, ContrastColors Colors, double? FontSize, int? Weight)>>();
@@ -135,19 +157,19 @@ public static class MeasuredAudit
             {
                 if (control.Colour is null)
                 {
-                    gaps.Add(new MeasuredGapSite(control.HasUncompositedColours
+                    Gap(control.HasUncompositedColours
                         ? MeasuredGap.UncompositedColours
-                        : MeasuredGap.NoColourMeasurement, screen.Path, control.Id));
+                        : MeasuredGap.NoColourMeasurement, screen, control.Id);
                     continue;
                 }
                 if (control.Colour.State != ColourState.Measured)
                 {
-                    gaps.Add(new MeasuredGapSite(control.Colour.State switch
+                    Gap(control.Colour.State switch
                     {
                         ColourState.BackgroundNotUniform => MeasuredGap.BackgroundNotUniform,
                         ColourState.RunsDisagree => MeasuredGap.RunsDisagree,
                         _ => MeasuredGap.ColourReadFailed,
-                    }, screen.Path, control.Id));
+                    }, screen, control.Id);
                     continue;
                 }
 
@@ -161,6 +183,7 @@ public static class MeasuredAudit
             }
 
         var pairs = new List<MeasuredPair>();
+        var graded = new HashSet<(ScreenKey Screen, string Id)>();
         foreach (var (key, readings) in byControl.OrderBy(e => e.Key.Id, StringComparer.Ordinal))
         {
             var worst = readings.OrderBy(r => r.Ratio).ThenBy(r => r.Theme, StringComparer.Ordinal).First();
@@ -208,13 +231,14 @@ public static class MeasuredAudit
                 {
                     foreach (var screen in screens.Where(s => s.Combination.WithoutTheme == key.Screen
                         && s.Controls.Any(c => c.Id == key.Id)))
-                        gaps.Add(new MeasuredGapSite(MeasuredGap.ThresholdNeedsFontSize, screen.Path, key.Id));
+                        Gap(MeasuredGap.ThresholdNeedsFontSize, screen, key.Id);
                     continue;
                 }
                 (need, category) = (normal, strict);
             }
 
             pairs.Add(new MeasuredPair(key.Id, worst.Ratio, worst.Theme, worst.Colors, need, sizeMeasured, category, themes, policy));
+            graded.Add(key);
         }
 
         return new MeasuredResult
@@ -222,6 +246,9 @@ public static class MeasuredAudit
             GateWarn = gateWarn,
             Screens = screens.Select(s => s.Path).ToList(),
             Pairs = pairs,
+            // 一個主題都沒評出來的控制項才算沒評出（同 Graded 的單位）；原因細目照樣列出只有某個主題量不到的那一筆
+            Gaps = gapControls.Values.SelectMany(s => s).Where(k => !graded.Contains(k)).Distinct().Count(),
+            GapsBy = gapControls.ToDictionary(e => e.Key, e => e.Value.Count),
             GapSites = gaps.OrderBy(g => g.ControlId, StringComparer.Ordinal).ThenBy(g => g.Screen, StringComparer.Ordinal).ToList(),
             Config = config,
             ThemesByScreen = screens.GroupBy(s => s.Combination.Scenario, StringComparer.Ordinal)

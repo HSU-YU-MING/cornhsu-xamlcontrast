@@ -120,11 +120,12 @@ public class CliScreenEntryTests
 
     // ── 三個輸入檔各自讀不到：一律 exit 2，而且不是堆疊 ──
 
-    [Theory]
-    [InlineData("screen")]
-    [InlineData("fingerprint")]
-    [InlineData("expectations")]
-    public void AnInputFileThatDoesNotExistIsExitTwo(string which)
+    [Theory] // 訊息要說是**哪一種檔**讀不到（2.5 之前三種都說「could not read the screen data」，
+             // 情境清單寫錯的人會去翻畫面資料 —— 2026-12-24 稽核）
+    [InlineData("screen", "could not read the screen data")]
+    [InlineData("fingerprint", "could not read the expected fingerprint")]
+    [InlineData("expectations", "could not read the scenario list")]
+    public void AnInputFileThatDoesNotExistIsExitTwo(string which, string says)
     {
         using var fx = new Fixture();
         var missing = Path.Combine(fx.Root, "no-such-file.json");
@@ -132,8 +133,25 @@ public class CliScreenEntryTests
             "--expect-fingerprint", which == "fingerprint" ? missing : Fingerprint,
             "--expectations", which == "expectations" ? missing : Expect);
         Assert.True(r.Exit == 2, r.ToString());
-        Assert.Contains("could not read the screen data", r.Out, StringComparison.Ordinal);
+        Assert.Contains(says, r.Out, StringComparison.Ordinal);
+        Assert.Contains("no-such-file.json", r.Out, StringComparison.Ordinal);
         Assert.DoesNotContain("Unhandled exception", r.Err, StringComparison.Ordinal);
+    }
+
+    [Theory] // 讀得到、內容不對：一樣要說是哪一種檔，而且帶路徑（驗證訊息本身不帶）
+    [InlineData("fingerprint", "{}", "could not read the expected fingerprint")]
+    [InlineData("expectations", "{}", "could not read the scenario list")]
+    public void AnInvalidFileIsNamedByKindAndPath(string which, string content, string says)
+    {
+        using var fx = new Fixture().File("bad.json", content);
+        var bad = Path.Combine(fx.Root, "bad.json");
+        var r = Cli.Run("--screen", Screen,
+            "--expect-fingerprint", which == "fingerprint" ? bad : Fingerprint,
+            "--expectations", which == "expectations" ? bad : Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains(says, r.Out, StringComparison.Ordinal);
+        Assert.Contains("bad.json", r.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("could not read the screen data", r.Out, StringComparison.Ordinal);
     }
 
     [Theory] // 空檔、不是物件、物件但缺必填欄位：都是輸入檔錯誤，不是「0 組評出」的 exit 3
@@ -188,7 +206,7 @@ public class CliScreenEntryTests
     public void AListAskingForARuleThisVersionDoesNotHaveIsExitTwo()
     {
         using var fx = new Fixture().File("rules.json",
-            """{ "scenario": "preferences", "requiredRules": { "XamlContrast": ["text-contrast", "focus-contrast"] } }""");
+            """{ "scenarioFormatVersion": 1, "scenario": "preferences", "requiredControls": [], "requiredRules": { "XamlContrast": ["text-contrast", "focus-contrast"] } }""");
         var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
             "--expectations", Path.Combine(fx.Root, "rules.json"));
         Assert.True(r.Exit == 2, r.ToString());
@@ -200,7 +218,7 @@ public class CliScreenEntryTests
     public void AnotherToolsUnknownRuleDoesNotStopThisTool()
     {
         using var fx = new Fixture().File("rules.json",
-            """{ "scenario": "preferences", "requiredRules": { "XamlFit": ["a-rule-from-the-future"] } }""");
+            """{ "scenarioFormatVersion": 1, "scenario": "preferences", "requiredControls": [], "requiredRules": { "XamlFit": ["a-rule-from-the-future"] } }""");
         var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
             "--expectations", Path.Combine(fx.Root, "rules.json"));
         Assert.True(r.Exit == 1, r.ToString());   // 照舊報樣本裡那一組真的 fail
@@ -210,17 +228,92 @@ public class CliScreenEntryTests
     public void AMissingRequiredControlWithAChineseNameIsNamedIntact()
     {
         using var fx = new Fixture().File("zh.json",
-            """{ "scenario": "preferences", "requiredControls": ["save", "儲存🔒"] }""");
+            """{ "scenarioFormatVersion": 1, "scenario": "preferences", "requiredControls": ["save", "儲存🔒"] }""");
         var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
             "--expectations", Path.Combine(fx.Root, "zh.json"), "--lang", "zh-Hant");
         Assert.True(r.Exit == 3, r.ToString());
-        // 只釘「結論行點名了它、字沒被切壞」，不釘結論行的措辭：--screen 的 exit 行目前不論 --lang 都印英文
-        // （Measured.cs 直接 Say，不走 L.Note），靜態入口的 exit 行卻會翻成中文。這個不一致沒有記成刻意的設計，
-        // 2026-12-24 稽核已當成產品問題回報、還沒定案 —— 測試不替任何一邊背書，翻或不翻這條都要綠。
+        // 結論行點名了它、字沒被切壞，而且結論行本身是中文（2.5 起 --screen 的 exit 3 理由跟靜態入口一樣走 L.Note）
         var verdict = r.Out.Split('\n').Select(line => line.TrimEnd('\r'))
             .Where(line => line.StartsWith("exit 3", StringComparison.Ordinal)).ToList();
         Assert.True(verdict.Count == 1, r.ToString());
         Assert.Contains("儲存🔒", verdict[0], StringComparison.Ordinal);
+        Assert.Contains("少了 1 個", verdict[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("is missing", verdict[0], StringComparison.Ordinal);
+    }
+
+    [Fact] // 其餘三種 exit 3 理由（指紋不符、0 組評出、覆蓋率低於下限）在 zh-Hant 下也是中文
+    public void EveryExitThreeReasonIsTranslated()
+    {
+        var other = JsonNode.Parse(File.ReadAllText(Fingerprint))!;
+        other["appCommit"] = new string('b', 40);
+        using var fx = new Fixture().File("fp.json", other.ToJsonString());
+
+        var mismatch = Cli.Run("--screen", Screen, "--expect-fingerprint", Path.Combine(fx.Root, "fp.json"),
+            "--expectations", Expect, "--lang", "zh-Hant");
+        Assert.True(mismatch.Exit == 3, mismatch.ToString());
+        Assert.Contains("跟期望的指紋對不上", mismatch.Out, StringComparison.Ordinal);
+
+        var floor = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+            "--expectations", Expect, "--min-coverage", "90", "--lang", "zh-Hant");
+        Assert.True(floor.Exit == 3, floor.ToString());
+        Assert.Contains("的控制項評得出來（", floor.Out, StringComparison.Ordinal);
+        Assert.Contains("低於 90% 的下限", floor.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("below the", floor.Out, StringComparison.Ordinal);
+
+        var none = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/missing.json"),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect, "--lang", "zh-Hant");
+        Assert.True(none.Exit == 3, none.ToString());
+        Assert.Contains("exit 3：0 組配對評得出來", none.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("graded 0 pairs", none.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 缺 requiredControls 或 scenarioFormatVersion、版本不是 1：照上游綱要是輸入錯誤（2.5 之前照收）
+    public void AListMissingWhatTheSchemaRequiresIsExitTwo()
+    {
+        using var fx = new Fixture()
+            .File("no-required.json", """{ "scenarioFormatVersion": 1, "scenario": "preferences" }""")
+            .File("no-version.json", """{ "scenario": "preferences", "requiredControls": ["save"] }""")
+            .File("v2.json", """{ "scenarioFormatVersion": 2, "scenario": "preferences", "requiredControls": ["save"] }""")
+            .File("other-tools.json", """
+                { "scenarioFormatVersion": 1, "scenario": "preferences", "requiredControls": ["save"],
+                  "controls": { "save": { "ellipsisAllowed": true, "singleLine": true } } }
+                """);
+        foreach (var (file, says) in new[]
+                 {
+                     ("no-required.json", "needs 'requiredControls'"),
+                     ("no-version.json", "needs \"scenarioFormatVersion\": 1"),
+                     ("v2.json", "scenarioFormatVersion is 2"),
+                 })
+        {
+            var r = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+                "--expectations", Path.Combine(fx.Root, file));
+            Assert.True(r.Exit == 2, $"{file}: {r}");
+            Assert.Contains("could not read the scenario list", r.Out, StringComparison.Ordinal);
+            Assert.Contains(says, r.Out, StringComparison.Ordinal);
+        }
+
+        // 只寫了別支工具欄位的 entry 不是錯誤：缺的那一格取最嚴的預設，照舊報樣本裡那一組真的 fail
+        var ok = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint,
+            "--expectations", Path.Combine(fx.Root, "other-tools.json"));
+        Assert.True(ok.Exit == 1, ok.ToString());
+    }
+
+    [Fact] // 覆蓋率的分子分母要同一個單位：多量一個主題不能讓覆蓋率變低（2.5 之前分子數控制項、分母多加一次每份紀錄的缺口）
+    public void MeasuringASecondThemeDoesNotLowerCoverage()
+    {
+        var dark = JsonNode.Parse(File.ReadAllText(Screen))!;
+        dark["combination"]!["theme"] = "dark";
+        dark["runId"] = "colours-measured-dark";
+        using var fx = new Fixture().File("dark.json", dark.ToJsonString());
+
+        var one = Cli.Run("--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        var two = Cli.Run("--screen", Screen, "--screen", Path.Combine(fx.Root, "dark.json"),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+
+        string Coverage(Cli.Result r) => r.Out.Split('\n').Select(line => line.TrimEnd('\r'))
+            .Single(line => line.StartsWith("coverage:", StringComparison.Ordinal));
+        Assert.Equal(one.Exit, two.Exit);
+        Assert.Equal(Coverage(one), Coverage(two));
     }
 
     // ── 輸出 ──
