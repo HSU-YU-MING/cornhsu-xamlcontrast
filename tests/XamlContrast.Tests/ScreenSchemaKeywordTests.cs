@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using XamlContrast.Core.Measured;
 
 namespace XamlContrast.Tests;
@@ -181,5 +182,62 @@ public class ScreenSchemaKeywordTests
     {
         var onDisk = JsonDocument.Parse(File.ReadAllText(Repo.PathOf("schemas/screen.schema.json"))).RootElement;
         Assert.True(JsonElement.DeepEquals(onDisk, Embedded()));
+    }
+    // ── 實作了的關鍵字真的在擋 ──
+    // 上面只證明「驗證器認得這個關鍵字」。minItems、exclusiveMinimum、maximum 三個一個失敗的例子都沒有
+    // （2026-12-24 稽核）：上限或下限寫反、比較寫成 >= 的話，共用樣本照樣合格、這裡照樣綠。
+    // 每一組都配一個「剛好在邊界上、要收」的對照，不然「什麼都擋」也會綠。
+
+    private static JsonObject Sample(string name) =>
+        JsonNode.Parse(File.ReadAllText(Repo.PathOf($"samples/shared-screens/{name}.json")))!.AsObject();
+
+    private static void Read(JsonObject screen)
+    {
+        using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(screen.ToJsonString()));
+        ScreenRecording.Read(input, "screen.json");
+    }
+
+    public static TheoryData<string, string, double, bool> Bounds() => new()
+    {
+        // (樣本, 欄位路徑, 值, 要不要收)
+        { "colours-measured", "combination.scale", 0, false },                  // exclusiveMinimum 0：0 不收
+        { "colours-measured", "combination.scale", 0.01, true },
+        { "colours-measured", "combination.size.width", 0, false },
+        { "colours-measured", "combination.size.width", -1, false },
+        { "pass", "controls.0.text.fontSize", 0, false },
+        { "pass", "controls.0.text.fontSize", 0.5, true },
+        { "pass", "controls.0.text.fontWeight", 1001, false },                 // maximum 1000：1000 收、1001 不收
+        { "pass", "controls.0.text.fontWeight", 1000, true },
+        { "pass", "controls.0.text.fontWeight", 0, false },                    // minimum 1
+    };
+
+    [Theory]
+    [MemberData(nameof(Bounds))]
+    public void NumericBoundsAreEnforced(string sample, string path, double value, bool accepted)
+    {
+        var screen = Sample(sample);
+        var parts = path.Split('.');
+        JsonNode node = screen;
+        foreach (var part in parts[..^1]) node = int.TryParse(part, out var i) ? node[i]! : node[part]!;
+        node[parts[^1]] = value == Math.Floor(value) ? JsonValue.Create((long)value) : JsonValue.Create(value);
+
+        if (accepted) Read(screen);
+        else Assert.Throws<InvalidDataException>(() => Read(screen));
+    }
+
+    [Fact] // minItems 1：指紋的 inputs 至少一筆（空的指紋說不出「哪一份輸入」）。跟獨立供應的期望指紋走同一條規則
+    public void AnEmptyFingerprintInputListIsRefused()
+    {
+        var screen = Sample("colours-measured");
+        var inputs = screen["fingerprint"]!["inputs"]!.AsArray();
+        while (inputs.Count > 1) inputs.RemoveAt(inputs.Count - 1);
+        Read(screen);   // 一筆：收
+
+        inputs.Clear();
+        Assert.Throws<InvalidDataException>(() => Read(screen));
+
+        var fingerprint = screen["fingerprint"]!.DeepClone();
+        using var alone = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(fingerprint.ToJsonString()));
+        Assert.Throws<InvalidDataException>(() => ScreenRecording.ReadFingerprint(alone));
     }
 }
