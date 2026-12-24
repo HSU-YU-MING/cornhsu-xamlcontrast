@@ -288,6 +288,9 @@ exit 3 也就不再代表任何事。
 採集失敗是讓覆蓋率下降，不是一筆就各自逼出 exit 3。三個真 App 實測下來分別有 20 之 4、99 之 19、
 350 之 282 評不出比值 —— 一筆就開火的閘門會天天紅，然後被關掉。
 
+門檻、`failOn`、`minCoverage` 跟靜態入口一樣來自設定檔。這個入口沒有專案根，所以沒給 `--config` 時
+讀的是**目前資料夾**的 `xamlcontrast.config.json`（有的話）。兩個地方的設定檔不能用，都是 exit 2。
+
 ### 還沒做：報告與 baseline
 
 這個入口只有 console 輸出與退出碼。`--json`、`--sarif`、`--md`、`--html`、`--baseline`、
@@ -394,12 +397,14 @@ slug 留英文，`[fix]`／`[hard]`、選項名、框架名與 `XC0001` 也是�
 `--json`、SARIF、baseline 的鍵與 CI 腳本比對的就是它們，而且那幾欄是對齊的，
 中文是雙寬字、翻了欄就歪了。
 
-加 `--config <路徑>` 會改印那份設定的門檻 —— 而且只要跟預設不同，就**拿掉 WCAG 1.4.3 的條號**、
-講明這次的結果不算 AA。把門檻調到 7.0 卻還印著 `WCAG 1.4.3 (AA)`，那是 AAA 的數字；
+它印的是它找到的那份設定的門檻：有給 `--config <路徑>` 就是那份，沒給就是**目前資料夾**的
+`xamlcontrast.config.json`（有的話；`--rules` 沒有專案根可以找），都沒有才是預設值。只要跟預設不同，
+就**拿掉 WCAG 1.4.3 的條號**、講明這次的結果不算 AA。把門檻調到 7.0 卻還印著 `WCAG 1.4.3 (AA)`，那是 AAA 的數字；
 調低更危險：報告會掛著 AA 的名字，實際上比 AA 鬆。
 
-任何稽核的輸入都會被拒收，不是忽略：`xamlcontrast --rules --json r.json` 是 exit 2，
-不是「印了規則，報告你沒拿到」。
+它只收 `--config` 與 `--lang`。任何稽核的輸入都會被拒收，不是忽略：`xamlcontrast --rules --json r.json` 是 exit 2，
+不是「印了規則，報告你沒拿到」；gate 類的旗標（`--fail-on`、`--min-coverage`、`--strict-palette`…）2.5 起也是 ——
+之前是安靜忽略，印出來的目錄並沒有反映它們。
 
 ### 縮小掃描範圍
 
@@ -418,6 +423,10 @@ xamlcontrast src/MyApp --config ci/strict.json                 # 設定檔在別
 **篩的是「稽核什麼」，不是「讀什麼」。** 色盤偵測、具名 Style 索引與轉換器索引照舊掃全專案，
 所以排掉 `Themes/` **不會**讓那裡定義的色票解不出來 —— 反過來做的話，覆蓋率會無聲崩掉，
 而使用者以為自己只是少看一個資料夾。
+
+旗標的名字四支一樣，意思不一樣：XamlKeys 與 XamlFit 的 `--exclude` 連樣式都不讀，跟這支不同 ——
+同一個值，這支照樣評那裡的樣式，另外兩支根本沒看到。四支的差異列在
+[four-tools.md](https://github.com/HSU-YU-MING/cornhsu-xamla11y/blob/main/docs/four-tools.md)（英文）。
 
 兩件反直覺、但值得知道的事：
 

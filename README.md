@@ -366,6 +366,10 @@ each forcing exit 3 on its own. Measured across three real apps, 4 of 20, 19 of 
 controls could not be graded — a gate that fires on one of those would fire every day and then be
 switched off.
 
+The thresholds, `failOn` and `minCoverage` come from a config as in the static entry. This entry has
+no project root, so without `--config` it reads `xamlcontrast.config.json` **in the current folder**,
+if there is one. A config that cannot be used — from either place — is exit 2.
+
 ### Not yet: reports and baselines
 
 This entry writes console output and an exit code. `--json`, `--sarif`, `--md`, `--html`,
@@ -483,6 +487,11 @@ the converter index still scan the whole project, so excluding `Themes/` does **
 colours it defines unresolvable — if it did, coverage would collapse quietly and you would think you
 had merely skipped a folder.
 
+The flag's name is shared across the four tools, its meaning is not: XamlKeys' and XamlFit's
+`--exclude` do not read the excluded files at all, styles included, so the same value can leave this
+tool grading styles the other two never saw. The differences between the four are listed in
+[four-tools.md](https://github.com/HSU-YU-MING/cornhsu-xamla11y/blob/main/docs/four-tools.md).
+
 Two consequences worth knowing:
 
 - A named style is graded **where it is defined**, not at each element that uses it (otherwise one
@@ -519,13 +528,16 @@ and so do `[fix]`/`[hard]`, the option names, the framework names and `XC0001`: 
 outward names `--json`, SARIF, baseline keys and CI scripts match on, and the columns are aligned
 around them.
 
-With `--config <path>` it prints that file's thresholds instead of the defaults — and if they differ,
-it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
+It prints the thresholds of the config it finds: `--config <path>` if you give one, otherwise
+`xamlcontrast.config.json` **in the current folder** if there is one (`--rules` has no project root to
+look next to), otherwise the defaults. If they differ from the defaults, it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
 threshold to 7.0 would otherwise print `WCAG 1.4.3 (AA)` next to a AAA number; lowering it is worse,
 because the report would carry AA's name while being looser than AA.
 
-Every audit input is rejected rather than ignored: `xamlcontrast --rules --json r.json` is exit 2, not
-a rule listing plus a report you never got.
+It takes `--config` and `--lang` and nothing else. Every audit input is rejected rather than ignored:
+`xamlcontrast --rules --json r.json` is exit 2, not a rule listing plus a report you never got, and so
+are the gate flags (`--fail-on`, `--min-coverage`, `--strict-palette`, …) since 2.5 — before that
+they were quietly ignored, which printed a catalogue that did not reflect them.
 
 ### Visual Studio Error List (MSBuild)
 

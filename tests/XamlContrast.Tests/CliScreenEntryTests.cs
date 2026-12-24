@@ -67,6 +67,57 @@ public class CliScreenEntryTests
         Assert.True(byFlag.Exit == 1, byFlag.ToString());
     }
 
+    // ── 設定檔用不了：一律 exit 2（舊版的 catch 接的是 Load 從來不丟的三種例外，任何設定錯誤都是未處理例外）──
+
+    [Fact]
+    public void AConfigPathThatDoesNotExistIsExitTwoNotACrash()
+    {
+        using var fx = new Fixture();
+        var r = RunScreen("--config", Path.Combine(fx.Root, "nope.json"));
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("config file not found", r.Err, StringComparison.Ordinal);
+        Assert.DoesNotContain("Unhandled exception", r.Err, StringComparison.Ordinal);
+    }
+
+    [Theory] // 沒給 --config 時讀的是目前資料夾那一份 —— 那一份壞了也是 exit 2
+    [InlineData("""{ "bogus": 1 }""", "unknown property 'bogus'")]
+    [InlineData("{ not json", "is not valid JSON")]
+    [InlineData("null", "must be a JSON object, got null")]
+    public void ABadConfigInTheWorkingDirectoryIsExitTwo(string content, string says)
+    {
+        using var fx = new Fixture().File("xamlcontrast.config.json", content);
+        var r = Cli.RunIn(fx.Root, "--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains(says, r.Err, StringComparison.Ordinal);
+        Assert.DoesNotContain("Unhandled exception", r.Err, StringComparison.Ordinal);
+    }
+
+    [Fact] // 行為刻意不改（目前資料夾的設定檔會套用），改的是 --help 與 README：釘住兩邊說的是同一件事
+    public void TheWorkingDirectoryConfigAppliesAndTheHelpSaysSo()
+    {
+        using var fx = new Fixture().File("xamlcontrast.config.json", """{ "thresholds": { "normalText": 2.5, "largeText": 2.0 } }""");
+        var r = Cli.RunIn(fx.Root, "--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 0, r.ToString());
+        var help = Cli.Run("--help").Out;
+        Assert.Contains("--min-coverage, --show-ok and --lang", help, StringComparison.Ordinal);
+        Assert.Contains("Takes --config (else xamlcontrast.config.json in the current", help, StringComparison.Ordinal);
+    }
+
+    [Fact] // 同一個檔換一種寫法還是同一個檔：舊版比的是參數字串，`a.json` 與 `./a.json` 被當成兩份，
+           // 缺口數兩次、覆蓋率被拉低、exit 1 變 exit 3
+    public void TheSameScreenUnderAnotherSpellingIsStillTheSameFile()
+    {
+        var other = Path.Combine(Path.GetDirectoryName(Screen)!, ".", Path.GetFileName(Screen));
+        var r = Cli.Run("--screen", Screen, "--screen", other,
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("the same file twice", r.Err, StringComparison.Ordinal);
+
+        var relative = Cli.RunIn(Repo.Root, "--screen", "samples/shared-screens/colours-measured.json",
+            "--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect);
+        Assert.True(relative.Exit == 2, relative.ToString());
+    }
+
     // ── 三個輸入檔各自讀不到：一律 exit 2，而且不是堆疊 ──
 
     [Theory]

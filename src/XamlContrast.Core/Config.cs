@@ -184,7 +184,9 @@ public sealed class ToolConfig
         try { text = File.ReadAllText(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { throw new ConfigException($"cannot read {shown}: {ex.Message}"); }
-        try { cfg = JsonSerializer.Deserialize<ToolConfig>(text, JsonOpts) ?? new ToolConfig(); }
+        // ⚠ 整份檔是 JSON 的 null 時 Deserialize 回 null —— 舊版接成「預設值」、exit 0，使用者以為設定生效了。
+        //   區段給 null 早就是錯誤（下面那一串），整份給 null 沒有理由比較寬（2026-12-24 稽核）
+        try { cfg = JsonSerializer.Deserialize<ToolConfig>(text, JsonOpts) ?? throw new ConfigException($"{shown} must be a JSON object, got null"); }
         catch (JsonException ex) { throw new ConfigException(DescribeJsonError(ex, text, shown)); }
 
         // 未知屬性是設定錯誤（1.0，決策檔 H5）。⚠ 0.x 靜默忽略：{"strictPallete": true} 載入時沒有任何錯誤，

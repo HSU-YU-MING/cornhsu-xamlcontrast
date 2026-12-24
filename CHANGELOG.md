@@ -18,6 +18,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   Effect on the validation projects: the frozen summaries of the 25-project corpus and the three local
   snapshots record at most one parse error (HandyControl, 1 of 477 files), so none of them can reach the
   floor and no exit code there changes.
+- **`--rules` refuses every audit flag, as the README always said.** Only the outputs and the target were
+  refused; `--fail-on`, `--min-coverage`, `--strict-palette`, `--fail-on-new-unresolved`, `--show-ok`,
+  `--show-unresolved`, `--expect-fingerprint`, `--expectations`, `--server`/`--commit`/`--branch` and a
+  bare `--` were quietly ignored and the run exited 0 with a catalogue that did not reflect them. They
+  are now exit 2, like the list `--push` already refused. `--rules` takes `--config` and `--lang`.
+- **A config file whose whole content is JSON `null` is exit 2** in every entry. It was read as "no
+  settings" and the run went ahead with the defaults, while a `null` section was already an error.
+
+### Fixed
+- **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
+  exception types the config loader never throws, so a missing `--config` file, a JSON error or an
+  unknown property — from `--config` or from `xamlcontrast.config.json` in the current folder — ended in
+  an unhandled exception outside the 0–3 contract.
+- **`--screen` recognises the same file under another spelling** (`a.json` and `./a.json`, or a relative
+  and an absolute path): it compared the argument text, accepted the pair, counted the recording's gaps
+  twice and could turn exit 1 into exit 3. It is now "given the same file twice", exit 2.
+- `--help` lists `--lang` among the flags `--screen` takes, and `--rules`' exit-code section names every
+  exit-3 case (it left out the degraded palette under `--strict-palette`).
+
+### Documentation
+- **`--rules` and `--screen` read `xamlcontrast.config.json` from the current folder** when `--config` is
+  not given. They always have; the README, `--help` and the code comment said they printed or used the
+  defaults. The behaviour is unchanged and now documented in all three places.
+- The README's path-filter section says that `--exclude` means something different in XamlKeys and
+  XamlFit (they do not read the excluded files at all), with a link to the four-tool comparison.
 
 ## 2.4.0 — 2026-12-23
 

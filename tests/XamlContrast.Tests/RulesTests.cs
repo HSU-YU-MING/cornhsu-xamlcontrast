@@ -240,4 +240,92 @@ public class RulesTests
         Assert.Equal(2, r.Exit);
         Assert.Contains("a project root", r.Err, StringComparison.Ordinal);
     }
+
+    [Theory] // README 寫「每一個稽核輸入都拒收」，舊版只擋輸出與目標：gate 類旗標照樣 exit 0，
+             // 印出來的目錄也沒反映它們（2026-12-24 稽核；--push 那條拒收的清單本來就有這些）
+    [InlineData("--fail-on", "fail")]
+    [InlineData("--min-coverage", "90")]
+    [InlineData("--strict-palette", null)]
+    [InlineData("--fail-on-new-unresolved", null)]
+    [InlineData("--show-ok", null)]
+    [InlineData("--show-unresolved", null)]
+    [InlineData("--expectations", "x.json")]
+    [InlineData("--expect-fingerprint", "x.json")]
+    [InlineData("--server", "http://127.0.0.1:1")]
+    [InlineData("--commit", "abc123")]
+    [InlineData("--branch", "main")]
+    [InlineData("--", null)]
+    public void It_rejects_every_audit_input_not_just_the_outputs(string flag, string? value)
+    {
+        var r = value is null ? Cli.Run("--rules", flag) : Cli.Run("--rules", flag, value);
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("audits nothing", r.Err, StringComparison.Ordinal);
+        Assert.Contains(flag, r.Err, StringComparison.Ordinal);
+        Assert.Equal("", r.Out);
+    }
+
+    [Fact] // 只收 --config 與 --lang（四件套同一個做法）
+    public void Config_and_lang_are_the_only_companions()
+    {
+        var dir = Directory.CreateTempSubdirectory("xc-rules-companions");
+        try
+        {
+            var cfg = Path.Combine(dir.FullName, "c.json");
+            File.WriteAllText(cfg, "{}");
+            var r = Cli.Run("--rules", "--config", cfg, "--lang", "zh-Hant");
+            Assert.True(r.Exit == 0, r.ToString());
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Fact] // 沒給 --config 時讀**目前資料夾**的設定檔 —— 行為刻意不改，改的是文件（README、--help、註解原本都說印預設值）。
+           // 這條釘住行為，免得文件與程式再分開一次
+    public void Without_config_it_reads_the_config_in_the_working_directory()
+    {
+        var dir = Directory.CreateTempSubdirectory("xc-rules-cwd");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir.FullName, "xamlcontrast.config.json"),
+                """{ "thresholds": { "normalText": 7.0, "largeText": 4.5 } }""");
+            var r = Cli.RunIn(dir.FullName, "--rules");
+            Assert.True(r.Exit == 0, r.ToString());
+            Assert.Contains("7.0:1", r.Out, StringComparison.Ordinal);
+            Assert.Contains("NOT the WCAG 1.4.3 (AA) thresholds", r.Out, StringComparison.Ordinal);
+
+            var help = Cli.Run("--help").Out;
+            Assert.Contains("xamlcontrast.config.json in the current folder", help, StringComparison.Ordinal);
+        }
+        finally { dir.Delete(true); }
+    }
+
+    [Theory] // 整份設定檔是 JSON 的 null：舊版當成預設值、exit 0（區段給 null 早就是錯誤）。三個入口都要擋
+    [InlineData("rules")]
+    [InlineData("static")]
+    [InlineData("cwd")]
+    public void A_config_that_is_json_null_is_an_error(string entry)
+    {
+        using var fx = CliProjects.Passing();
+        var cfg = Path.Combine(fx.Root, entry == "cwd" ? "xamlcontrast.config.json" : "c.json");
+        File.WriteAllText(cfg, "null");
+        var r = entry switch
+        {
+            "rules" => Cli.Run("--rules", "--config", cfg),
+            "static" => Cli.Run(fx.Root, "--config", cfg),
+            _ => Cli.Run(fx.Root),
+        };
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("must be a JSON object, got null", r.Err, StringComparison.Ordinal);
+    }
+
+    [Fact] // --rules 的退出碼段落要跟 DecideExit 一致：--strict-palette 下的色盤退化與剖析成功率（2.5）也是 exit 3
+    public void The_exit_codes_section_lists_every_untrustworthy_case()
+    {
+        foreach (var lang in new[] { "en", "zh-Hant" })
+        {
+            var r = Cli.Run("--rules", "--lang", lang);
+            var codes = r.Out[r.Out.IndexOf(lang == "en" ? "exit codes" : "退出碼", StringComparison.Ordinal)..];
+            Assert.Contains("--strict-palette", codes, StringComparison.Ordinal);
+            Assert.Contains("XAML", codes, StringComparison.Ordinal);
+        }
+    }
 }

@@ -190,18 +190,29 @@ if (lang != Lang.En)
     catch (Exception) { /* 印得醜，但不改退出碼 */ }
 }
 
-// --rules：什麼都不掃，印完就走。放在最前面是因為它不需要掃描根，也不需要讀設定檔 ——
+// --rules：什麼都不掃，印完就走。放在最前面是因為它不需要掃描根 ——
 // 使用者打這個就是還不知道要掃什麼，叫他先給一個路徑才能看規則表很沒道理。
-// ⚠ 門檻會隨設定檔改，所以指了 --config 就照那份印（並標明不是預設值）；沒指就印預設。
+// ⚠ 門檻會隨設定檔改，所以會讀設定檔：指了 --config 就讀那份，**沒指就讀目前資料夾的 xamlcontrast.config.json**
+//   （有的話；這個入口沒有專案根），兩種都會標明門檻不是預設值。目前資料夾沒有設定檔才印預設。
+// ⚠ 只收 --config 與 --lang（-h／--version 在解析時就走了）。其餘稽核輸入一律 exit 2：README 寫的是
+//   「每一個稽核輸入都拒收、不是默默忽略」，而舊版只擋輸出與目標那幾個 —— `--rules --fail-on fail` 照樣 exit 0，
+//   跟 --push 那條拒收的清單也對不上（2026-12-24 稽核）。四件套同一個做法。
 if (rules)
 {
     var other = new (bool Given, string Name)[]
     {
-        (root is not null, "a project root"), (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"),
+        (root is not null, "a project root"), (doubleDash && root is null, "--"),
+        (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"),
         (mdPath is not null, "--md"), (htmlPath is not null, "--html"), (baselinePath is not null, "--baseline"),
         (writeBaselinePath is not null, "--write-baseline"), (pushPath is not null, "--push"),
+        (failOnFlag is not null, "--fail-on"), (minCoverage is not null, "--min-coverage"),
+        (strictPalette, "--strict-palette"), (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"),
+        (showOk, "--show-ok"), (showUnresolved, "--show-unresolved"),
         (excludeFlags.Count > 0, "--exclude"), (onlyFlags.Count > 0, "--only"),
-        (screenPaths.Count > 0, "--screen"), (msbuild, "--msbuild"), (statsPreview, "--stats-preview"),
+        (screenPaths.Count > 0, "--screen"), (expectFingerprint is not null, "--expect-fingerprint"),
+        (expectationsPath is not null, "--expectations"),
+        (msbuild, "--msbuild"), (statsPreview, "--stats-preview"),
+        (server is not null, "--server"), (commit is not null, "--commit"), (branch is not null, "--branch"),
     }.Where(x => x.Given).Select(x => x.Name).ToArray();
     if (other.Length > 0)
     {
@@ -296,16 +307,23 @@ if (screenPaths.Count > 0)
                                 "also decides how many it hands over");
         return 2;
     }
-    if (screenPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != screenPaths.Count)
+    // ⚠ 比完整路徑，不是比參數的字串：`a.json` 與 `./a.json` 是同一個檔，舊版收下、把同一份紀錄的
+    //   缺口數兩次（覆蓋率被拉低、exit 1 變 exit 3）。大小寫照作業系統：Windows、macOS 不分，Linux 分
+    var sameFile = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+    if (screenPaths.Select(FullOrSelf).Distinct(sameFile).Count() != screenPaths.Count)
     {
         Console.Error.WriteLine("--screen was given the same file twice");
         return 2;
     }
+    // ⚠ 設定檔沒指就讀**目前資料夾**的 xamlcontrast.config.json（這個入口沒有專案根）。
+    //   ToolConfig.Load 的每一種失敗（找不到、讀不到、JSON 壞了、未知屬性、範圍）都包成 ConfigException ——
+    //   舊版這裡只接 IOException／JsonException／InvalidDataException，三個 Load 都不會丟，
+    //   於是任何設定錯誤都是未處理例外、退出碼落在契約外（2026-12-24 稽核）
     ToolConfig screenConfig;
     try { screenConfig = ToolConfig.Load(Environment.CurrentDirectory, configPath); }
-    catch (Exception e) when (e is IOException or System.Text.Json.JsonException or InvalidDataException)
+    catch (ConfigException e)
     {
-        Say(Console.Error, e.Message);
+        Say(Console.Error, $"config error: {e.Message}");
         return 2;
     }
     return Measured.Run(screenPaths, expectFingerprint, expectationsPath, screenConfig,
@@ -504,6 +522,13 @@ return exitCode;
 static string? ToolVersion() => typeof(Program).Assembly
     .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
     is [System.Reflection.AssemblyInformationalVersionAttribute a, ..] ? a.InformationalVersion.Split('+')[0] : null;
+
+// 比較「是不是同一個檔」用的完整路徑；路徑本身不合法就照原字串比（讀檔那一步會說清楚）
+static string FullOrSelf(string p)
+{
+    try { return Path.GetFullPath(p); }
+    catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return p; }
+}
 
 // 帶資料的一行輸出：控制字元換成看得見的跳脫（Report.ConsoleSafe）—— 檔名、鍵名、例外訊息、使用者輸入都可能帶換行，
 // 換行後的內容落在行首就成了 runner 會解析的 workflow command（審查 1.0 最終驗證 S2）
@@ -718,7 +743,9 @@ static void PrintUsage(TextWriter w)
                                    step puts them in the Visual Studio Error List; exit 3 adds
                                    error XC0003
           --config <path>          read the config from here instead of <project-root>/xamlcontrast.config.json
-                                   (a path that does not exist is an error, not a fallback to defaults)
+                                   (a path that does not exist is an error, not a fallback to defaults).
+                                   --rules and --screen have no project root: without --config they
+                                   read xamlcontrast.config.json in the current folder, if there is one
           --exclude <fragment>     do not audit XAML whose project-relative path contains this
                                    (repeatable, case-insensitive). The palette, named styles and
                                    converters are still read from the WHOLE project: excluding a
@@ -736,8 +763,10 @@ static void PrintUsage(TextWriter w)
                                    whether they would be sent, to stderr; sends nothing
           --rules                  print what this tool checks: the thresholds, the two grading
                                    axes and every reason a pair can go ungraded. Audits nothing,
-                                   needs no project root; with --config it prints that file's
-                                   thresholds (and says they are no longer the WCAG ones)
+                                   needs no project root. Prints the thresholds of --config, else of
+                                   xamlcontrast.config.json in the current folder, else the defaults
+                                   (and says when they are no longer the WCAG ones). Takes only
+                                   --config and --lang; any audit flag is a usage error
           --version                print the tool version
           -h, --help               print this help
 
@@ -745,7 +774,8 @@ static void PrintUsage(TextWriter w)
           --screen <path>          grade a screen recording in the shared screen format: the
                                    composited foreground and background another tool measured
                                    while the app was running. Repeatable, one file per theme.
-                                   Takes --config, --fail-on, --min-coverage and --show-ok;
+                                   Takes --config (else xamlcontrast.config.json in the current
+                                   folder), --fail-on, --min-coverage, --show-ok and --lang;
                                    the report flags and both baseline modes are a usage error
                                    (their shape is frozen and the measured result does not
                                    share it — console output and an exit code for now)
