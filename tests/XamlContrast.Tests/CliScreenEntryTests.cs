@@ -316,6 +316,54 @@ public class CliScreenEntryTests
         Assert.Equal(Coverage(one), Coverage(two));
     }
 
+    /// <summary>
+    /// 反過來那一刀：一個主題整個讀不到，不能被另一個主題「評到了」蓋掉。
+    /// 這一版的上一稿把「任何一個主題評到」算成評到，一份全部量到的主題 + 一份全部 <c>readFailed</c>
+    /// 的主題就拿到覆蓋率 100%（2026-12-24 資安審查抓到的假綠燈）。現在要每一份都評到才算。
+    /// </summary>
+    [Fact]
+    public void AThemeThatCouldNotBeReadAtAllIsNotCoveredByTheOtherTheme()
+    {
+        // 淺色：只留量得到的 save、cancel（100%）；深色：同兩個控制項，全部 readFailed
+        var light = JsonNode.Parse(File.ReadAllText(Screen))!;
+        var kept = light["controls"]!.AsArray();
+        for (var i = kept.Count - 1; i >= 0; i--)
+            if ((string?)kept[i]!["id"] is "hero" or "legend") kept.RemoveAt(i);
+        var dark = light.DeepClone();
+        dark["combination"]!["theme"] = "dark";
+        dark["runId"] = "colours-measured-dark-failed";
+        foreach (var control in dark["controls"]!.AsArray())
+            control!["colourMeasurement"] = new JsonObject { ["state"] = "readFailed" };
+        // 深色只有 cancel 讀不到、save 量到了：覆蓋率掉一半，不是不動
+        var partial = light.DeepClone();
+        partial["combination"]!["theme"] = "dark";
+        partial["runId"] = "colours-measured-dark-partial";
+        foreach (var control in partial["controls"]!.AsArray())
+            if ((string?)control!["id"] == "cancel")
+                control["colourMeasurement"] = new JsonObject { ["state"] = "readFailed" };
+
+        using var fx = new Fixture()
+            .File("light.json", light.ToJsonString())
+            .File("dark.json", dark.ToJsonString())
+            .File("partial.json", partial.ToJsonString());
+        Cli.Result Run(params string[] files) => Cli.Run([
+            .. files.SelectMany(f => new[] { "--screen", Path.Combine(fx.Root, f) }),
+            "--expect-fingerprint", Fingerprint, "--expectations", Expect]);
+
+        var alone = Run("light.json");
+        Assert.True(alone.Exit == 1, alone.ToString());   // cancel 2.81:1 那一組真的 fail
+        Assert.Contains("measured: 2 pair(s) graded, 0 not graded", alone.Out, StringComparison.Ordinal);   // 100%：沒有細目、不印覆蓋率
+
+        var failed = Run("light.json", "dark.json");
+        Assert.True(failed.Exit == 3, failed.ToString());
+        Assert.Contains("coverage: 0.0% of the controls were graded (0 of 2)", failed.Out, StringComparison.Ordinal);
+        Assert.Contains("colour-read-failed", failed.Out, StringComparison.Ordinal);
+
+        var half = Run("light.json", "partial.json");
+        Assert.True(half.Exit == 1, half.ToString());     // 50% 沒有低於 50% 的下限
+        Assert.Contains("coverage: 50.0% of the controls were graded (1 of 2)", half.Out, StringComparison.Ordinal);
+    }
+
     // ── 輸出 ──
 
     [Fact] // --show-ok 才印通過的那幾列；不帶時只印 gate 擋的。兩種都要有「沒評分」的明細與覆蓋率

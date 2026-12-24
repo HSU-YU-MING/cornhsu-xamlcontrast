@@ -114,7 +114,7 @@ internal static class Measured
         {
             Say(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"exit 3: only {result.CoveragePercent:F1}% of the controls could be graded " +
-                $"({result.Graded} of {result.Graded + result.Gaps}), below the {minCoverage}% floor — " +
+                $"({result.Covered} of {result.Controls}), below the {minCoverage}% floor — " +
                 $"this result does not represent the screens. See the breakdown above; " +
                 $"pass --min-coverage 0 to proceed anyway.")));
             return 3;
@@ -182,7 +182,7 @@ internal static class Measured
             Console.WriteLine($"    {Slug(reason),-26} {count,4}  {string.Join(", ", ids)}");
         }
         Console.WriteLine(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Graded} of {result.Graded + result.Gaps})")));
+            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Covered} of {result.Controls})")));
     }
 
     /// <summary>報告裡的政策標籤。跟上游情境清單綱要裡的值逐字相同 —— 兩邊寫法不一樣的話，

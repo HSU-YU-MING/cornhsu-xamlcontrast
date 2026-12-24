@@ -31,10 +31,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   accepted with a note on the first line and the version was not read at all. `"requiredControls": []`
   is still accepted (it names none on purpose, and the note still says so). A `controls` entry that only
   has another tool's fields is not an error. The four tools made the same change.
-- **`--screen` coverage counts controls, not recordings.** A control is graded if any theme graded it;
-  the not-graded side used to be counted once per recording, so measuring a second theme lowered
-  coverage. On the shared sample recorded in two themes this was 33.3% and exit 3; it is now 50.0% and
-  exit 1, the same as one theme. The not-graded breakdown counts controls in the same way.
+- **`--screen` coverage counts controls, and a control is covered only if every recording that has it
+  was graded.** The graded side counted merged pairs and the not-graded side counted once per recording,
+  so the ratio moved with the number of themes rather than with what was read. A second, fully readable
+  theme lowered it (the shared sample in two themes: 33.3% and exit 3, now 50.0% and exit 1, the same as
+  one theme); a second theme that could not be read at all left it unchanged (a fully read light theme
+  plus an all-`readFailed` dark one: 50.0% and exit 1, now 0.0% and exit 3). The pairs from the themes
+  that were read are still graded and gated. The not-graded breakdown counts controls per reason.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three

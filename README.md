@@ -308,9 +308,12 @@ names none on purpose; it is accepted, and the first line of the report says so,
 nothing is checking. A `controls` entry that only has another tool's fields (`ellipsisAllowed`,
 `singleLine`) is not an error: this tool's field is missing, so it takes the strict default.
 
-Coverage counts **controls**, once per screen however many themes were measured: a control is graded
-if any theme graded it. Before 2.5 the not-graded side was counted once per recording, so measuring a
-second theme lowered coverage (the sample above, recorded in two themes, went from 50.0% to 33.3%).
+Coverage counts **controls**, once per screen however many themes were measured, and a control counts
+as graded only if **every** recording that has it graded it: a theme that could not be read is never
+covered by another theme that could. (Its pair is still graded and gated from the themes that were
+read.) Before 2.5 the not-graded side was counted once per recording against merged pairs, so measuring
+a second, fully readable theme lowered coverage (the sample above, recorded in two themes, went from
+50.0% to 33.3% and exit 3), while a second theme that could not be read at all left it at 50%.
 The read errors name which file could not be read -- the screen data, the expected fingerprint or the
 scenario list -- and the exit-3 reasons are translated under `--lang zh-Hant` like the static entry's.
 
