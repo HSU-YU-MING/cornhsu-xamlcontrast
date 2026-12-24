@@ -23,13 +23,20 @@ permissions of your CI job.
 
 ### XML external entities
 
-Blocked. XAML is parsed with `XDocument.Load` / `XmlReader.Create` on .NET, where DTD
-processing is prohibited and the resolver is null by default. A file declaring an external
-entity is refused:
+Blocked, together with every other DTD. Every XML file the tool reads — the XAML it audits, palette
+dictionaries, and the files it only opens to look at the root element — goes through one reader with
+DTD processing prohibited and no resolver, opened from a file stream rather than a path. A file with a
+`<!DOCTYPE>` is not parsed at all, so neither external entities nor internal ones (the "billion laughs"
+shape) are expanded:
 
 ```
-!! parse failed: Evil.xaml: External entity 'xxe' reference cannot appear in the attribute value. Line 3, position 83.
+!! parse failed: Evil.xaml: For security reasons DTD is prohibited in this XML document. To enable DTD processing set the DtdProcessing property on XmlReaderSettings to Parse and pass the settings into XmlReader.Create method.
 ```
+
+Before 2.5 the audited XAML was loaded with `XDocument.Load(path)`, whose default parses the DTD: an
+external entity was refused because the resolver is null, but an internal entity was expanded — a file
+could substitute its own background colour through one, or grow a few hundred bytes into gigabytes. The
+path was also read as a URI, so `A%41.xaml` was read from `AA.xaml`.
 
 Note that the refusal is **loud** — the file is named, and it is counted in
 `summary.parseErrors`. That matters as much as the block itself: a scan that silently

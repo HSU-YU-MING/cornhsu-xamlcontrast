@@ -58,7 +58,7 @@ internal sealed class AvaloniaStyleIndex
         foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             XDocument doc;
-            try { doc = XDocument.Load(f, LoadOptions.SetLineInfo); }
+            try { doc = SafeXml.Load(f, LoadOptions.SetLineInfo); }
             catch { continue; }   // 壞檔由 Auditor 喊 parse failed，這裡不重複
             if (doc.Root is null) continue;
             foreach (var el in doc.Descendants())

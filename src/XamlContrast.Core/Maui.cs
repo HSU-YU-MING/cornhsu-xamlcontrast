@@ -218,7 +218,7 @@ public static partial class Maui
             var docs = new List<(string File, XDocument Doc)>();
             foreach (var f in files)
             {
-                try { docs.Add((f, XDocument.Load(f))); }
+                try { docs.Add((f, SafeXml.Load(f))); }
                 catch { continue; }
             }
             ctx._appDirs.AddRange(docs.Where(d => d.Doc.Root?.Name.LocalName == "Application")

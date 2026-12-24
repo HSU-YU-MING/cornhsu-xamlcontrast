@@ -312,7 +312,7 @@ public static partial class PaletteDetector
     {
         try
         {
-            using var r = System.Xml.XmlReader.Create(file);
+            using var r = SafeXml.Reader(file);
             r.MoveToContent();
             return r.LocalName == "ResourceDictionary";
         }
@@ -437,7 +437,7 @@ public static partial class PaletteDetector
     {
         try
         {
-            using var r = System.Xml.XmlReader.Create(file);
+            using var r = SafeXml.Reader(file);
             r.MoveToContent();
             if (r.LocalName == "ResourceDictionary") return RootKind.ResourceDictionary;
             if (r.LocalName.EndsWith("Application", StringComparison.Ordinal)) return RootKind.Application;

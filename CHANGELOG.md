@@ -58,6 +58,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   from a filter. A leading `::` and every `##` are now split, and invisible format characters are
   written as `\uXXXX`. The Markdown report writes the same characters as `\uXXXX` inside its code spans.
   Console and Markdown are presentation; nothing frozen changes.
+- **No XML file is read with DTD processing.** The audited XAML and several indexes were loaded with
+  `XDocument.Load(path)`, which parses the DTD: external entities were refused (no resolver), but
+  internal entities were expanded, so a scanned file could substitute values through one or inflate
+  itself. Every XML read now goes through one reader with `DtdProcessing.Prohibit`; a file with a
+  `<!DOCTYPE>` is a parse error, named and counted in `summary.parseErrors` like any other. XAML has no
+  use for a DTD. SECURITY.md said this was already the case; its sample output is now the real one.
+- **A file whose name contains `%xx` is read from itself.** The path was handed to the XML reader as a
+  URI, so `A%41.xaml` was read from `AA.xaml` — that file was audited twice and the other one never.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
