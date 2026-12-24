@@ -418,7 +418,7 @@ public class ActionContractTests
         string pwd = "", ls = "x";
         var r = RunStep("Install XamlContrast", inspectTemp: t =>
         {
-            pwd =File.ReadAllText(Path.Combine(t, "dotnet-pwd")).Trim();
+            pwd = File.ReadAllText(Path.Combine(t, "dotnet-pwd")).Trim();
             ls = File.ReadAllText(Path.Combine(t, "dotnet-ls")).Trim();
         }, prepareTemp: t =>
         {

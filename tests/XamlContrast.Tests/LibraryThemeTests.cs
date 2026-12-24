@@ -78,8 +78,9 @@ public class LibraryThemeTests
         return (entries, colors);
     }
 
-    [RegenerateFact("XAMLCONTRAST_MATERIALDESIGN_SOURCE")] // MaterialDesignInXamlToolkit：Light／Dark 兩份字面值主題檔（各 90 個鍵、沒有佔位符）。
-           // ⚠ 裡面只有「不隨 BundledTheme 的 PrimaryColor 變」的那些 —— 主色是使用者選的，不猜
+    // MaterialDesignInXamlToolkit：Light／Dark 兩份字面值主題檔（各 90 個鍵、沒有佔位符）。
+    // ⚠ 裡面只有「不隨 BundledTheme 的 PrimaryColor 變」的那些 —— 主色是使用者選的，不猜
+    [RegenerateFact("XAMLCONTRAST_MATERIALDESIGN_SOURCE")]
     public void RegenerateMaterialDesign()
     {
         var src = Environment.GetEnvironmentVariable("XAMLCONTRAST_MATERIALDESIGN_SOURCE")!;
@@ -103,8 +104,9 @@ public class LibraryThemeTests
             entries, colors, [], "MaterialDesignTheme.json");
     }
 
-    [RegenerateFact("XAMLCONTRAST_HANDYCONTROL_SOURCE")] // HandyControl：色值在 Basic/Colors/{Colors,ColorsDark}.xaml（各 35 個 Color），
-           // brush 在 Basic/Brushes.xaml 引用它們（33 個，兩個主題共用）—— 正好是工具的三段式
+    // HandyControl：色值在 Basic/Colors/{Colors,ColorsDark}.xaml（各 35 個 Color），
+    // brush 在 Basic/Brushes.xaml 引用它們（33 個，兩個主題共用）—— 正好是工具的三段式
+    [RegenerateFact("XAMLCONTRAST_HANDYCONTROL_SOURCE")]
     public void RegenerateHandyControl()
     {
         var src = Environment.GetEnvironmentVariable("XAMLCONTRAST_HANDYCONTROL_SOURCE")!;
