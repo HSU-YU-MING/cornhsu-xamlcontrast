@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1839 綠、7 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1846 綠、7 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
