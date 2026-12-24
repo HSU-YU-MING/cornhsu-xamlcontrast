@@ -50,6 +50,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   such a file exists made the CI machine connect to that host — on Windows, offering its credentials.
   Paths relative to the root, `../` and local absolute paths are accepted as before.
 
+### Security
+- **Console output escapes more than line breaks.** A line that starts with scanned text — the fail rows
+  start with the file path — could begin with `::` (a GitHub Actions workflow command; a legal file name
+  on Linux), `##vso[` works anywhere on an Azure Pipelines line, and bidirectional overrides and
+  zero-width characters were printed as they are, reordering what the log shows or hiding a command
+  from a filter. A leading `::` and every `##` are now split, and invisible format characters are
+  written as `\uXXXX`. The Markdown report writes the same characters as `\uXXXX` inside its code spans.
+  Console and Markdown are presentation; nothing frozen changes.
+
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
   exception types the config loader never throws, so a missing `--config` file, a JSON error or an

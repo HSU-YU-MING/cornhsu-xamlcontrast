@@ -60,6 +60,14 @@ content to redirect or inject into an output file, that is a vulnerability — S
 Markdown reports get consumed by other tools and rendered into PR comments, so content
 that escapes its encoding there is worth reporting.
 
+Text from the scanned project that reaches the console (and so a CI log) has its control characters,
+line breaks and invisible format characters — bidirectional overrides, zero-width characters — written
+as `\uXXXX`, `##` split so it cannot form an Azure Pipelines `##vso[…]` command, and a leading `::`
+split so it cannot form a GitHub Actions workflow command (since 2.5; before that only control
+characters and line breaks were escaped). The Markdown report shows the same invisible characters as
+`\uXXXX` inside its code spans. Scanned content that starts a CI command, or is displayed reordered,
+is a vulnerability.
+
 The HTML report is opened in a browser straight from a CI artifact, so it gets the same care: every
 piece of text from the scanned project is escaped (control and bidirectional-override characters are
 shown as `\uXXXX`), none of it is placed in an attribute, the only inline styles are validated
