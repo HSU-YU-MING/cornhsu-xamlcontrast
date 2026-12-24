@@ -209,11 +209,54 @@ public static partial class PaletteDetector
     ///   各自排好的清單，而「同名定義取第一個」這類規則跟著順序走。
     /// </summary>
     internal static IEnumerable<string> EnumerateFiles(string root, IReadOnlyList<string> patterns)
-        => patterns
-            .SelectMany(p => Directory.EnumerateFiles(root, p, SearchOption.AllDirectories))
+        => Walk(root, patterns)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(f => !IsExcluded(Path.GetRelativePath(root, f)))
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 走 <paramref name="root"/> 底下的目錄樹，**不進連結**（符號連結、junction），也不讀連結的檔案。
+    ///
+    /// ⚠ 舊版是 <c>Directory.EnumerateFiles(root, p, SearchOption.AllDirectories)</c>，會跟著連結走：
+    ///   公開 repo 的 PR 可以放一個指到 repo 外面（家目錄、別的專案）的 junction，這支就去讀那裡的
+    ///   XAML 與 C#，檔名與內容的片段進到報告、PR 留言與 SARIF；指回自己的連結則讓走樹繞圈子
+    ///   （2026-12-24 稽核；SECURITY.md 把「讀到根目錄外面」列為漏洞）。做法照 XamlA11y 的 XamlFiles.Enumerate：
+    ///   自己的堆疊、走過的目錄記完整路徑、目錄是連結就不進、檔案是連結就不讀。
+    /// ⚠ 萬用字元的比對**刻意沿用** <c>Directory.EnumerateFiles</c>（逐目錄、TopDirectoryOnly）：
+    ///   自己寫比對的話大小寫與萬用字元的細節在 Windows／Linux 上會跟以前不一樣，檔案清單就變了。
+    /// ⚠ 讀不了的目錄照舊丟例外（跟以前一樣），不要在這裡吞掉 —— 吞掉 = 少看一塊而且沒人知道。
+    /// </summary>
+    private static IEnumerable<string> Walk(string root, IReadOnlyList<string> patterns)
+    {
+        var visited = new HashSet<string>(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
+        var stack = new Stack<string>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var dir = stack.Pop();
+            if (!visited.Add(Path.GetFullPath(dir))) continue;
+            foreach (var pattern in patterns)
+                foreach (var file in Directory.EnumerateFiles(dir, pattern, SearchOption.TopDirectoryOnly))
+                    if (!IsLink(new FileInfo(file))) yield return file;
+            foreach (var sub in Directory.EnumerateDirectories(dir))
+                if (!IsLink(new DirectoryInfo(sub))) stack.Push(sub);
+        }
+    }
+
+    /// <summary>
+    /// 是不是連結。目錄：有 LinkTarget 或帶 ReparsePoint 屬性就算（junction 與符號連結都是）。
+    /// 檔案：要**兩個都有**才算 —— OneDrive 的雲端檔也帶 ReparsePoint，那不是連結，跳過它等於少讀真的檔（同 XamlA11y）。
+    /// 讀不到屬性的當成連結：不確定就不進去。
+    /// </summary>
+    private static bool IsLink(FileSystemInfo info)
+    {
+        try
+        {
+            var reparse = info.Attributes.HasFlag(FileAttributes.ReparsePoint);
+            return info is DirectoryInfo ? reparse || info.LinkTarget is not null : reparse && info.LinkTarget is not null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
 
     /// <summary>
     /// 稽核要走的 XAML 檔的萬用字元。<c>.axaml</c> 收進來是為了**看得見** —— 只收 <c>*.xaml</c>
@@ -269,7 +312,7 @@ public static partial class PaletteDetector
     {
         try
         {
-            using var r = System.Xml.XmlReader.Create(file);
+            using var r = SafeXml.Reader(file);
             r.MoveToContent();
             return r.LocalName == "ResourceDictionary";
         }
@@ -394,7 +437,7 @@ public static partial class PaletteDetector
     {
         try
         {
-            using var r = System.Xml.XmlReader.Create(file);
+            using var r = SafeXml.Reader(file);
             r.MoveToContent();
             if (r.LocalName == "ResourceDictionary") return RootKind.ResourceDictionary;
             if (r.LocalName.EndsWith("Application", StringComparison.Ordinal)) return RootKind.Application;
@@ -1208,10 +1251,14 @@ public static partial class PaletteDetector
     private static string RequireFile(string root, string rel, string field)
     {
         string full;
+        // 網路路徑在碰檔案系統之前擋（File.Exists 本身就會連線）。Config.Load 已經擋過一次，這裡擋的是
+        // 沒走 Load 建出來的設定（程式庫的呼叫端自己 new 一個 ToolConfig）
+        ToolConfig.RequireLocalPath(rel, field);
         // 路徑含 NUL 之類的字元：GetFullPath 丟 ArgumentException —— 設定錯誤，不是 .NET 堆疊
         try { full = Path.GetFullPath(Path.Combine(root, rel)); }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         { throw new ConfigException($"palette.{field} is not a valid path: {ex.Message}"); }
+        ToolConfig.RequireLocalResolved(root, full, field);   // 同樣在 File.Exists 之前
         if (!File.Exists(full))
             throw new ConfigException($"palette.{field} not found: {rel}");
         return full;

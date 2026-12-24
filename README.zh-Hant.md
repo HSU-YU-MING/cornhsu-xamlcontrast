@@ -229,13 +229,23 @@ coverage: 50.0% of the controls were graded (2 of 4)
 所以「哪些控制項一定要在」寫在版本控制裡的情境清單，紀錄少一個就是 exit 3。
 
 覆蓋率那道門抓不到這件事，而且不是巧合：砍掉一個**本來就量不到**的控制項，覆蓋率反而**上升**
-—— 拿上面那個樣本實量過，50.0% 變 66.7%。紀錄變短，那個數字看起來更好。清單裡完全沒有點名
-必要控制項時，報告第一行會說出來，讓你看得到「沒有東西在檢查」。
+—— 拿上面那個樣本實量過，50.0% 變 66.7%。紀錄變短，那個數字看起來更好。所以清單一定要有
+`requiredControls` 與 `"scenarioFormatVersion": 1`（共用情境綱要的必填欄位）：缺任何一個、或版本不是 1，
+都是 exit 2（2.5 起；之前照收）。寫 `"requiredControls": []` 是刻意不點名，照收，報告第一行會說出來，
+讓你看得到「沒有東西在檢查」。`controls` 裡只寫了別支工具欄位（`ellipsisAllowed`、`singleLine`）的項目
+不是錯誤：這支的那一格沒寫，就取最嚴的預設。
+
+覆蓋率數的是**控制項**，每個畫面一次，不論量了幾個主題；而且有它的**每一份**紀錄都評得出來才算評到：
+一個主題讀不到，不會被另一個讀得到的主題蓋掉（讀得到的那幾個主題照樣評分、照樣過 gate）。2.5 之前
+「沒評分」那一邊是每份紀錄各算一次、拿去跟合併過的配對比，所以多量一個**全部讀得到**的主題覆蓋率反而變低
+（上面那個樣本錄成兩個主題，50.0% 變 33.3%、exit 3），多一個整個讀不到的主題卻還是 50%。讀檔錯誤會說是**哪一種檔**讀不了（畫面資料、期望指紋、情境清單），exit 3 的理由
+在 `--lang zh-Hant` 下跟靜態入口一樣翻成中文。
 
 同一份清單也是你宣告**某個控制項的文字受哪一種對比要求**的地方（`controls.<id>.textContrast`）：
 
 ```json
 {
+  "scenarioFormatVersion": 1,
   "scenario": "preferences",
   "requiredControls": ["save", "cancel"],
   "controls": {
@@ -288,6 +298,9 @@ exit 3 也就不再代表任何事。
 採集失敗是讓覆蓋率下降，不是一筆就各自逼出 exit 3。三個真 App 實測下來分別有 20 之 4、99 之 19、
 350 之 282 評不出比值 —— 一筆就開火的閘門會天天紅，然後被關掉。
 
+門檻、`failOn`、`minCoverage` 跟靜態入口一樣來自設定檔。這個入口沒有專案根，所以沒給 `--config` 時
+讀的是**目前資料夾**的 `xamlcontrast.config.json`（有的話）。兩個地方的設定檔不能用，都是 exit 2。
+
 ### 還沒做：報告與 baseline
 
 這個入口只有 console 輸出與退出碼。`--json`、`--sarif`、`--md`、`--html`、`--baseline`、
@@ -313,9 +326,9 @@ xamlcontrast src/MyApp --msbuild             # 另印成 MSBuild 診斷（Visual
 | `0` | 通過 |
 | `1` | 有配對低於 gate —— 預設是任何 `fail` 或 `warn`（`--fail-on fail` 時只看 `fail`），或 `--baseline` 下有新增或惡化（加了 `--fail-on-new-unresolved` 時，unresolved 比 baseline 記的多也算） |
 | `2` | 用法、設定或輸入檔錯誤 —— 旗標錯、config 不合法、報告或 baseline 檔寫不出／讀不到 |
-| `3` | **這份結果不可信** —— 解析出 0 組配對（空掃不是通過）、覆蓋率低於 `--min-coverage`、`--strict-palette` 下色盤退化 |
+| `3` | **這份結果不可信** —— 解析出 0 組配對（空掃不是通過）、覆蓋率低於 `--min-coverage`、`--strict-palette` 下色盤退化、讀得進來的 XAML 檔不到 `--min-coverage` %（2.5；讀不進來的檔既不在配對也不在未解析裡，覆蓋率自己看不到它） |
 
-gate 的優先序：`--fail-on` > config 的 `failOn` > 預設 `warn`。三道「不可信」的檢查排在兩個 baseline 模式之前，
+gate 的優先序：`--fail-on` > config 的 `failOn` > 預設 `warn`。四道「不可信」的檢查排在兩個 baseline 模式之前，
 弄壞的色盤不會被當成「債還清了」。
 
 **既有專案導入（baseline ratchet）**：第一天全紅的門會被關掉。先凍結既有債（每一組沒達到 AA 的），
@@ -394,12 +407,14 @@ slug 留英文，`[fix]`／`[hard]`、選項名、框架名與 `XC0001` 也是�
 `--json`、SARIF、baseline 的鍵與 CI 腳本比對的就是它們，而且那幾欄是對齊的，
 中文是雙寬字、翻了欄就歪了。
 
-加 `--config <路徑>` 會改印那份設定的門檻 —— 而且只要跟預設不同，就**拿掉 WCAG 1.4.3 的條號**、
-講明這次的結果不算 AA。把門檻調到 7.0 卻還印著 `WCAG 1.4.3 (AA)`，那是 AAA 的數字；
+它印的是它找到的那份設定的門檻：有給 `--config <路徑>` 就是那份，沒給就是**目前資料夾**的
+`xamlcontrast.config.json`（有的話；`--rules` 沒有專案根可以找），都沒有才是預設值。只要跟預設不同，
+就**拿掉 WCAG 1.4.3 的條號**、講明這次的結果不算 AA。把門檻調到 7.0 卻還印著 `WCAG 1.4.3 (AA)`，那是 AAA 的數字；
 調低更危險：報告會掛著 AA 的名字，實際上比 AA 鬆。
 
-任何稽核的輸入都會被拒收，不是忽略：`xamlcontrast --rules --json r.json` 是 exit 2，
-不是「印了規則，報告你沒拿到」。
+它只收 `--config` 與 `--lang`。任何稽核的輸入都會被拒收，不是忽略：`xamlcontrast --rules --json r.json` 是 exit 2，
+不是「印了規則，報告你沒拿到」；gate 類的旗標（`--fail-on`、`--min-coverage`、`--strict-palette`…）2.5 起也是 ——
+之前是安靜忽略，印出來的目錄並沒有反映它們。
 
 ### 縮小掃描範圍
 
@@ -418,6 +433,10 @@ xamlcontrast src/MyApp --config ci/strict.json                 # 設定檔在別
 **篩的是「稽核什麼」，不是「讀什麼」。** 色盤偵測、具名 Style 索引與轉換器索引照舊掃全專案，
 所以排掉 `Themes/` **不會**讓那裡定義的色票解不出來 —— 反過來做的話，覆蓋率會無聲崩掉，
 而使用者以為自己只是少看一個資料夾。
+
+旗標的名字四支一樣，意思不一樣：XamlKeys 與 XamlFit 的 `--exclude` 連樣式都不讀，跟這支不同 ——
+同一個值，這支照樣評那裡的樣式，另外兩支根本沒看到。四支的差異列在
+[four-tools.md](https://github.com/HSU-YU-MING/cornhsu-xamla11y/blob/main/docs/four-tools.md)（英文）。
 
 兩件反直覺、但值得知道的事：
 
@@ -498,6 +517,11 @@ JSON、Markdown、HTML 三份報告會上傳成這次 run 的 `xamlcontrast-repo
 `upload-report`、`sarif`、`share-stats`（預設 `true`；`false` 不送[匿名使用統計](#匿名使用統計)，並在 job summary 註明）、
 `artifact-name`（預設 `xamlcontrast-report`）。開關類只收 `true` 或 `false`；
 不認得的值會讓 job 失敗並點名是哪個 input，不會悄悄退回預設值。`root` 與 `baseline` 不能以 `-` 開頭（寫成 `./-name`）。
+
+工具是在 `$RUNNER_TEMP` 底下一個空資料夾裡安裝的，所以 repo 裡的 `nuget.config`（在 PR 上，那就是被稽核的分支）
+決定不了工具從哪裡來（2.5 起）。來源只看機器層與使用者層的 NuGet 設定，GitHub 提供的 runner 上就是 nuget.org。
+要從自己的來源裝，在前面的步驟把來源加進使用者層的設定（`~/.nuget/NuGet/NuGet.Config`，Windows 是
+`%APPDATA%\NuGet\NuGet.Config`；例如 `dotnet nuget add source <url> --name <name> --configfile <那個檔>`），不是加進 repo。
 
 **同一個 workflow run 裡用到兩次以上**（matrix，或同一個 job 呼叫兩次）？每一次給不同的 `artifact-name` ——
 它是上傳的 artifact 名稱，也是 PR 留言的標記，各名稱各自一則留言。開 `sarif: true` 時，不是預設值的名稱也會當成
@@ -667,6 +691,8 @@ WPF 專案實跑：文字的 finding 一筆都沒變，新報出低於 3:1 的�
 預設關，因為多評一類配對是擴大稽核範圍 —— 2.x 只在你要求時才這樣做。
 
 `--md report.md` 則產出給人讀的 Markdown（Action 用它貼 PR 留言，也可以自己拿去用）。
+第一行是結論：exit 0 是**通過**、exit 1 是**不通過**、exit 3 是**結果不可信**（2.5 起；之前 exit 3 也寫不通過，
+讀的人會去找不存在的違規）。
 
 ### HTML 報告
 

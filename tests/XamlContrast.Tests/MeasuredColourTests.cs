@@ -51,7 +51,9 @@ public class MeasuredColourTests
 
     // ── 格式自己的回歸資料跑出來的判定 ──
     /// <summary>
-    /// 八個共用樣本，答案一律讀 <c>expectations.json</c> 的 <c>text-contrast</c> 那一欄。
+    /// 每一個共用樣本（現在七個；清單從 <c>expectations.json</c> 的 <c>samples</c> 讀，不寫死），答案一律讀那一格的 <c>text-contrast</c>。
+    /// ⚠ 舊版是七個手寫的 InlineData，註解還寫「八個」—— 上游加一個樣本、這裡不會紅（2026-12-24 稽核）。
+    ///   現在樣本清單跟著表走，而 <see cref="TheTableNamesEverySampleInTheFolder"/> 盯著「表」跟「資料夾」是同一組。
     ///
     /// 上面那幾條 Fact 把每個樣本判出來的細節釘得很緊，但它們的預期是**我寫的**，表只出現在註解裡 ——
     /// 註解不會紅。這一條反過來：預期從那張表讀出來，所以上游改了表（或改了樣本），這裡就會紅。
@@ -62,14 +64,30 @@ public class MeasuredColourTests
     ///   `pass`、`violation`、`missing`、`operation-*` 這五個都有文字、**都沒有 colourMeasurement**，
     ///   而「有字、沒量到顏色」要出來的答案正是這支工具最該守住的那一個 —— 不是通過，是沒量到。
     /// </summary>
+    public static TheoryData<string> SharedSamples()
+    {
+        var data = new TheoryData<string>();
+        foreach (var name in TableSamples()) data.Add(Path.GetFileNameWithoutExtension(name));
+        return data;
+    }
+
+    /// <summary><c>expectations.json</c> 的 <c>samples</c> 鍵（檔名，有序）。</summary>
+    private static List<string> TableSamples() =>
+        Read("expectations")["samples"]!.AsObject().Select(e => e.Key).Order(StringComparer.Ordinal).ToList();
+
+    [Fact] // 資料夾裡每一份畫面資料（情境清單與期望指紋以外的 .json）表上都要有一格，表上的每一格也都要有檔。
+           // 少一邊的話，上面那條 Theory 會靜靜少跑一個樣本
+    public void TheTableNamesEverySampleInTheFolder()
+    {
+        var files = Directory.EnumerateFiles(SharedDir, "*.json").Select(Path.GetFileName)
+            .Where(n => n is not ("expectations.json" or "expected-fingerprint.json"))
+            .Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(files, TableSamples());
+        Assert.True(files.Count >= 7, $"只有 {files.Count} 個樣本 —— 資料夾對嗎？");
+    }
+
     [Theory]
-    [InlineData("colours-measured")]
-    [InlineData("colours-only")]
-    [InlineData("pass")]
-    [InlineData("violation")]
-    [InlineData("missing")]
-    [InlineData("operation-complete")]
-    [InlineData("operation-interrupted")]
+    [MemberData(nameof(SharedSamples))]
     public void EverySharedSampleMatchesTheTablesTextContrastVerdict(string sample)
     {
         var want = Read("expectations")["samples"]![sample + ".json"]!["text-contrast"]!.GetValue<string>();

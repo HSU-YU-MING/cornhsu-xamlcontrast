@@ -23,13 +23,20 @@ permissions of your CI job.
 
 ### XML external entities
 
-Blocked. XAML is parsed with `XDocument.Load` / `XmlReader.Create` on .NET, where DTD
-processing is prohibited and the resolver is null by default. A file declaring an external
-entity is refused:
+Blocked, together with every other DTD. Every XML file the tool reads — the XAML it audits, palette
+dictionaries, and the files it only opens to look at the root element — goes through one reader with
+DTD processing prohibited and no resolver, opened from a file stream rather than a path. A file with a
+`<!DOCTYPE>` is not parsed at all, so neither external entities nor internal ones (the "billion laughs"
+shape) are expanded:
 
 ```
-!! parse failed: Evil.xaml: External entity 'xxe' reference cannot appear in the attribute value. Line 3, position 83.
+!! parse failed: Evil.xaml: For security reasons DTD is prohibited in this XML document. To enable DTD processing set the DtdProcessing property on XmlReaderSettings to Parse and pass the settings into XmlReader.Create method.
 ```
+
+Before 2.5 the audited XAML was loaded with `XDocument.Load(path)`, whose default parses the DTD: an
+external entity was refused because the resolver is null, but an internal entity was expanded — a file
+could substitute its own background colour through one, or grow a few hundred bytes into gigabytes. The
+path was also read as a URI, so `A%41.xaml` was read from `AA.xaml`.
 
 Note that the refusal is **loud** — the file is named, and it is counted in
 `summary.parseErrors`. That matters as much as the block itself: a scan that silently
@@ -38,6 +45,24 @@ skipped a file would report health it hadn't verified.
 If you find a way to make the parser resolve an external entity, read a file outside the
 scanned root, or hang on a crafted input, that is a vulnerability. Please report it.
 
+### Which files are read
+
+The scan walks the folder you name and nothing else. It does not follow symbolic links or Windows
+junctions, and it does not read a file that is a symbolic link (since 2.5; before that the walk
+followed them, so a link committed to a scanned branch could pull files from outside the folder into
+the report, and a link pointing back up made the walk loop). `bin`, `obj` and folders whose name starts
+with `.` are skipped.
+
+The config file can name palette files outside that folder (`palette.darkFile`, `lightFile`,
+`csharpFile`): a path relative to the root, `../`, or an absolute path on the same machine. A network
+or device path there is a config error, exit 2, since 2.5: any value that starts with a slash or
+backslash followed by another slash, backslash or `?` (`\\server\share`, `//server/share`, `\\?\…`,
+`\\.\…`, `\??\…`), on every OS, checked before anything touches the file system; the path the
+value resolves to against the root is checked again. The config travels with the branch being
+scanned, and merely checking that such a file exists makes the CI machine connect to that host, on
+Windows offering its credentials. Device forms of a local disk (`\\?\C:\…`) are refused too — write
+`C:/…` instead.
+
 ### File writes
 
 `--json`, `--sarif`, `--md`, `--html` and `--write-baseline` write exactly where you point them.
@@ -45,6 +70,14 @@ Nothing in the scanned project can influence those paths. If you find a way for 
 content to redirect or inject into an output file, that is a vulnerability — SARIF and
 Markdown reports get consumed by other tools and rendered into PR comments, so content
 that escapes its encoding there is worth reporting.
+
+Text from the scanned project that reaches the console (and so a CI log) has its control characters,
+line breaks and invisible format characters — bidirectional overrides, zero-width characters — written
+as `\uXXXX`, `##` split so it cannot form an Azure Pipelines `##vso[…]` command, and a leading `::`
+split so it cannot form a GitHub Actions workflow command (since 2.5; before that only control
+characters and line breaks were escaped). The Markdown report shows the same invisible characters as
+`\uXXXX` inside its code spans. Scanned content that starts a CI command, or is displayed reordered,
+is a vulnerability.
 
 The HTML report is opened in a browser straight from a CI artifact, so it gets the same care: every
 piece of text from the scanned project is escaped (control and bidirectional-override characters are

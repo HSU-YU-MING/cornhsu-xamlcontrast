@@ -215,6 +215,23 @@ public sealed class AuditResult
     /// <summary>XAML 解析失敗的檔案（檔名: 錯誤）。解析失敗不能讓檔案靜默消失。</summary>
     public required List<string> ParseErrors { get; init; }
     /// <summary>
+    /// 這次真的要走樹的 XAML 檔數（這次稽核的方言、沒被路徑篩選排掉；色盤檔也算，它們一樣走樹）與其中讀不進來的數目。
+    ///
+    /// <para>⚠ 剖析成功率那道門（exit 3，2.5）看的是這兩個數，不是 <see cref="ParseErrors"/> 的長度：那份清單還收了
+    /// 色盤偵測時讀不到的檔（被鎖住的 <c>.cs</c> 之類），拿它當分子會把不是 XAML 的檔算進「XAML 讀不進來」。</para>
+    ///
+    /// <para>⚠ 讀不進來的檔不在 <see cref="Pairs"/> 也不在 <see cref="Unresolved"/> 裡（兩邊都沒有它），所以
+    /// 覆蓋率那道門結構上看不到它 —— 實測 21 個檔 20 個壞，覆蓋率照樣 100%、exit 0「all pairs meet AA」。</para>
+    /// </summary>
+    public int XamlFilesWalked { get; init; }
+    /// <inheritdoc cref="XamlFilesWalked"/>
+    public int XamlFilesUnparsed { get; init; }
+    /// <summary>讀得進來的 XAML 檔佔要走樹的 XAML 檔的百分比，四捨五入到一位；一個都沒有時是 100（沒有東西讀失敗 ——
+    /// 「什麼都沒有」由 0 組配對那道門接住）。</summary>
+    public double ParsedPercent => XamlFilesWalked == 0
+        ? 100
+        : Math.Round(100.0 * (XamlFilesWalked - XamlFilesUnparsed) / XamlFilesWalked, 1, MidpointRounding.AwayFromZero);
+    /// <summary>
     /// 這次稽核的方言的名字（<see cref="DialectScope.AuditedName"/>：<c>WPF or WinUI/UWP</c> 或 <c>Avalonia</c>）。
     ///
     /// <para>⚠ 一定要進報告：少了這一格，一份 Avalonia 專案的報告跟一份 WPF 專案的報告長得一模一樣，

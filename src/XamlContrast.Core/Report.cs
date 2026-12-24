@@ -254,21 +254,56 @@ public static partial class Report
             ? ConsoleSafe($"ThemeMode=\"{value}\"")
             : "a ThemeMode";
 
+    /// <summary>
+    /// 印到 console（CI 日誌、MSBuild、job summary）的不可信文字：
+    /// <list type="bullet">
+    /// <item>控制字元與換行寫成 <c>\uXXXX</c>／<c>\n</c> —— 夾一個換行就能在下一行偽造 workflow 指令或 MSBuild 診斷；</item>
+    /// <item>**看不見的格式字元**也寫成 <c>\uXXXX</c>（2.5）：雙向控制（U+202E…）會把日誌裡的檔名與比值倒過來顯示，
+    ///   零寬字元夾在 <c>##</c> 與 <c>vso[</c> 中間可以躲過比對（同 XamlA11y 的 <c>Text.Safe</c>）；</item>
+    /// <item><c>##</c> 拆成 <c>#\u0023</c>（2.5）：Azure Pipelines 的 <c>##vso[…]</c> 與 <c>##[…]</c> 不限行首；</item>
+    /// <item>開頭（可以有空白）的 <c>::</c> 拆成 <c>:\u003A</c>（2.5）：GitHub Actions 的 workflow 指令。舊版只擋換行，
+    ///   而 fail 列以檔名開頭 —— Linux 上叫 <c>::warning::x.xaml</c> 的檔就是一條指令（2026-12-24 稽核）。</item>
+    /// </list>
+    /// ⚠ 這支只做跳脫，不改其他字：一般的中文、emoji、全形標點原樣輸出。
+    /// </summary>
     public static string ConsoleSafe(string s)
     {
-        static bool Escape(char c) => (char.IsControl(c) && c != '\t') || c is '\u2028' or '\u2029';
-        if (!s.Any(Escape)) return s;
+        if (!NeedsEscaping(s) && !s.Contains("##", StringComparison.Ordinal) && !StartsWithCommand(s)) return s;
         var sb = new StringBuilder(s.Length + 8);
-        foreach (var c in s)
-            sb.Append(c switch
+        foreach (var r in s.EnumerateRunes())
+            sb.Append(r.Value switch
             {
                 '\n' => "\\n",
                 '\r' => "\\r",
-                _ when Escape(c) => $"\\u{(int)c:X4}",
-                _ => c.ToString(),
+                '\t' => "\t",
+                _ when Invisible(r) => Escaped(r),
+                _ => r.ToString(),
             });
-        return sb.ToString();
+        var safe = sb.ToString().Replace("##", "#\\u0023", StringComparison.Ordinal);
+        if (StartsWithCommand(safe))
+        {
+            var at = safe.IndexOf(':', StringComparison.Ordinal);
+            safe = string.Concat(safe.AsSpan(0, at + 1), "\\u003A", safe.AsSpan(at + 2));
+        }
+        return safe;
     }
+
+    private static bool StartsWithCommand(string s) => s.TrimStart(' ', '\t').StartsWith("::", StringComparison.Ordinal);
+
+    /// <summary>控制字元（tab 除外）、格式字元（雙向控制、零寬、軟連字號、標籤字元）、行分隔、沒有字形的諺文填充。</summary>
+    private static bool Invisible(Rune r) =>
+        (Rune.IsControl(r) && r.Value != '\t')
+        || Rune.GetUnicodeCategory(r) == System.Globalization.UnicodeCategory.Format
+        || r.Value is 0x0085 or 0x2028 or 0x2029 or 0x115F or 0x1160 or 0x3164 or 0xFFA0;
+
+    private static bool NeedsEscaping(string s)
+    {
+        foreach (var r in s.EnumerateRunes())
+            if (Invisible(r)) return true;
+        return false;
+    }
+
+    private static string Escaped(Rune r) => r.IsBmp ? $"\\u{r.Value:X4}" : $"\\U{r.Value:X8}";
 
     private static void SafeLine(StringBuilder sb, string line) => sb.AppendLine(ConsoleSafe(line));
 
@@ -700,7 +735,14 @@ public static partial class Report
         sb.AppendLine(L.Note("## XamlContrast — WCAG contrast audit"));
         sb.AppendLine();
         // ⚠ 判定先算好再帶進去：L.Note 不能套在 L.Note 的參數裡面（漏翻測試會把兩句看成一句）
-        var verdict = exitCode == 0 ? L.Note("✅ **PASS**") : L.Note("❌ **FAIL**");
+        // ⚠ exit 3 不是 FAIL：那是「這份結果不可信」（0 組配對、覆蓋率或讀得進來的 XAML 低於下限、--strict-palette 下色盤退化），
+        //   寫成 FAIL 讀的人會去找不存在的違規。跟 HTML 的 NOT TRUSTED、四件套的 Markdown 同一個說法（2.5）
+        var verdict = exitCode switch
+        {
+            0 => L.Note("✅ **PASS**"),
+            3 => L.Note("⚠️ **NOT TRUSTWORTHY**"),
+            _ => L.Note("❌ **FAIL**"),
+        };
         sb.AppendLine(L.Note(string.Create(inv,
             $"{verdict} · {Counts()} · " +
             $"{r.Pairs} text-on-background pair(s) across {r.FileCount} file(s)")));
@@ -822,7 +864,12 @@ public static partial class Report
     /// ⚠ 不是工具自己寫的字串進 Markdown 一律走這裡，沒有「一般文字版」：以前的 Esc 只處理反引號與 |，檔名裡的 [文字](網址)、@帳號 照樣生效。</summary>
     private static string Code(string s, bool table = true)
     {
-        var body = (table ? s.Replace("|", "\\|") : s).Replace("\r", " ").Replace("\n", " ");
+        // 換行換成空白（code span 不能跨行）；其餘看不見的字元寫成 \uXXXX（2.5）：雙向控制會把 PR 留言裡的
+        // 檔名倒過來顯示，code span 裡反斜線不是跳脫字元，所以讀的人看到的就是 \u202E 這幾個字
+        var visible = new StringBuilder(s.Length);
+        foreach (var r in s.EnumerateRunes())
+            visible.Append(r.Value is '\r' or '\n' ? " " : Invisible(r) ? Escaped(r) : r.ToString());
+        var body = table ? visible.ToString().Replace("|", "\\|") : visible.ToString();
         var longest = 0;
         for (int i = 0, run = 0; i < body.Length; i++)
         {

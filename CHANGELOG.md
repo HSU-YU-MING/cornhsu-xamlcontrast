@@ -3,6 +3,112 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Upgrading
+- **A project whose XAML mostly cannot be parsed now exits 3 instead of passing.** A file that fails
+  to parse is in neither side of the coverage ratio (it has no pairs and no unresolved sites), so the
+  coverage floor could not see it: 20 of 21 files unreadable still printed `coverage 100.0%` and
+  `exit 0: all pairs meet AA`. When fewer than `--min-coverage` percent (default 50) of the XAML files
+  this run walks could be parsed, the run now stops at exit 3 and says how many could not; it is the
+  fourth trust check, after the coverage floor and before both baseline modes, so `--write-baseline`
+  does not freeze such a run either. `--min-coverage 0` turns it off together with the coverage floor.
+  The threshold and the wording follow XamlKeys' gate, so the four tools agree. Files excluded by
+  `--exclude`/`--only` and files of another XAML dialect are not counted.
+  Effect on the validation projects: the frozen summaries of the 25-project corpus and the three local
+  snapshots record at most one parse error (HandyControl, 1 of 477 files), so none of them can reach the
+  floor and no exit code there changes.
+- **`--rules` refuses every audit flag, as the README always said.** Only the outputs and the target were
+  refused; `--fail-on`, `--min-coverage`, `--strict-palette`, `--fail-on-new-unresolved`, `--show-ok`,
+  `--show-unresolved`, `--expect-fingerprint`, `--expectations`, `--server`/`--commit`/`--branch` and a
+  bare `--` were quietly ignored and the run exited 0 with a catalogue that did not reflect them. They
+  are now exit 2, like the list `--push` already refused. `--rules` takes `--config` and `--lang`.
+- **A config file whose whole content is JSON `null` is exit 2** in every entry. It was read as "no
+  settings" and the run went ahead with the defaults, while a `null` section was already an error.
+- **`--screen`: a scenario list must have `scenarioFormatVersion` 1 and `requiredControls`**, as the
+  shared scenario schema (`schemas/scenario.schema.json`) has required since it was published. A list
+  missing either, or with another version, is exit 2; before, a list without `requiredControls` was
+  accepted with a note on the first line and the version was not read at all. `"requiredControls": []`
+  is still accepted (it names none on purpose, and the note still says so). A `controls` entry that only
+  has another tool's fields is not an error. The four tools made the same change.
+- **`--screen` coverage counts controls, and a control is covered only if every recording that has it
+  was graded.** The graded side counted merged pairs and the not-graded side counted once per recording,
+  so the ratio moved with the number of themes rather than with what was read. A second, fully readable
+  theme lowered it (the shared sample in two themes: 33.3% and exit 3, now 50.0% and exit 1, the same as
+  one theme); a second theme that could not be read at all left it unchanged (a fully read light theme
+  plus an all-`readFailed` dark one: 50.0% and exit 1, now 0.0% and exit 3). The pairs from the themes
+  that were read are still graded and gated. The not-graded breakdown counts controls per reason.
+- **The scan no longer follows symbolic links or junctions, and does not read a file that is a link**
+  (security). A link committed to a scanned branch could point outside the folder you named, and the
+  files behind it were audited and named in the report; a link pointing back up made the walk loop until
+  the path was too long (exit 2). A project that deliberately links shared XAML in from elsewhere now
+  audits only what is really under its root: audit the shared folder in its own run, or point the
+  root at a folder that contains both. Nothing changes for a tree without links.
+- **The Action installs the tool from an empty folder under `$RUNNER_TEMP`** (security). `dotnet tool install` reads
+  `nuget.config` from the current folder upward, and the Action ran it in the workspace — on a pull
+  request, the branch being audited, which could name its own package source. It now sees only the
+  machine's and the user's NuGet sources. A workflow that relied on a `nuget.config` in the repository
+  to install the tool from a private feed must add that feed to the user-level config in an earlier
+  step instead (see the README). No input changed.
+- **A palette file on a network or device path is a config error, exit 2** (security): `palette.darkFile`,
+  `lightFile` and `csharpFile` refuse any value that starts with a slash or backslash followed by another
+  one or by `?` — `\\server\share\…`, `//server/share/…`, and the `\\?\`, `\\.\` and `\??\` forms, including
+  device forms of a local disk such as `\\?\C:\…` (write `C:/…`) — in every mode and on every OS, and
+  check the resolved path again before touching the file system. The config travels with the branch being scanned, and checking that
+  such a file exists made the CI machine connect to that host — on Windows, offering its credentials.
+  Paths relative to the root, `../` and local absolute paths are accepted as before.
+
+### Security
+- **Console output escapes more than line breaks.** A line that starts with scanned text — the fail rows
+  start with the file path — could begin with `::` (a GitHub Actions workflow command; a legal file name
+  on Linux), `##vso[` works anywhere on an Azure Pipelines line, and bidirectional overrides and
+  zero-width characters were printed as they are, reordering what the log shows or hiding a command
+  from a filter. A leading `::` and every `##` are now split, and invisible format characters are
+  written as `\uXXXX`. The Markdown report writes the same characters as `\uXXXX` inside its code spans.
+  Console and Markdown are presentation; nothing frozen changes.
+- **No XML file is read with DTD processing.** The audited XAML and several indexes were loaded with
+  `XDocument.Load(path)`, which parses the DTD: external entities were refused (no resolver), but
+  internal entities were expanded, so a scanned file could substitute values through one or inflate
+  itself. Every XML read now goes through one reader with `DtdProcessing.Prohibit`; a file with a
+  `<!DOCTYPE>` is a parse error, named and counted in `summary.parseErrors` like any other. XAML has no
+  use for a DTD. SECURITY.md said this was already the case; its sample output is now the real one.
+- The release workflow passes the version, the NuGet key and other step outputs to its scripts through
+  `env:` rather than expanding them inside `run:`, and its demo gate checks the same report counts as
+  CI (3 fail, 1 disabled-state exemption, 1 suppressed), not only the exit code. CI's Action job checks
+  the first call's report before the second call replaces it, and runs with a workspace `nuget.config`
+  that would break the install if the Action still read it.
+- **A file whose name contains `%xx` is read from itself.** The path was handed to the XML reader as a
+  URI, so `A%41.xaml` was read from `AA.xaml` — that file was audited twice and the other one never.
+
+### Fixed
+- **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three
+  exception types the config loader never throws, so a missing `--config` file, a JSON error or an
+  unknown property — from `--config` or from `xamlcontrast.config.json` in the current folder — ended in
+  an unhandled exception outside the 0–3 contract.
+- **`--screen` recognises the same file under another spelling** (`a.json` and `./a.json`, or a relative
+  and an absolute path): it compared the argument text, accepted the pair, counted the recording's gaps
+  twice and could turn exit 1 into exit 3. It is now "given the same file twice", exit 2.
+- `--help` lists `--lang` among the flags `--screen` takes, and `--rules`' exit-code section names every
+  exit-3 case (it left out the degraded palette under `--strict-palette`).
+- `--screen` says which file it could not read — the screen data, the expected fingerprint or the
+  scenario list — instead of "could not read the screen data" for all three, and its exit-3 reasons
+  are translated under `--lang zh-Hant` like the static entry's.
+
+- **The Markdown report says NOT TRUSTWORTHY for exit 3**, not FAIL — the same distinction the HTML
+  report already makes. Exit 3 means the result cannot be trusted (zero pairs, coverage or parsed XAML
+  below the floor, a degraded palette under `--strict-palette`), not that a pair failed. The Markdown
+  layout is presentation, not a frozen interface.
+
+### Documentation
+- **`--rules` and `--screen` read `xamlcontrast.config.json` from the current folder** when `--config` is
+  not given. They always have; the README, `--help` and the code comment said they printed or used the
+  defaults. The behaviour is unchanged and now documented in all three places.
+- The README's path-filter section says that `--exclude` means something different in XamlKeys and
+  XamlFit (they do not read the excluded files at all), with a link to the four-tool comparison.
+- `docs/report.schema.json`: the descriptions of `auditedDialect`, `nonWpfFiles` and the `avalonia-selector`
+  reason named 1.12 and 1.13, versions that were never released (that work shipped as 2.0), and
+  `auditedDialect` did not list `.NET MAUI` (2.2). Descriptions only; no field, type or value changed.
+
 ## 2.4.0 — 2026-12-23
 
 ### Upgrading

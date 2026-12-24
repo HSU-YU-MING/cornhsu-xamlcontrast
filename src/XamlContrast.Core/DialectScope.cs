@@ -46,7 +46,7 @@ public sealed class DialectScope
     /// <summary>載入一份這次稽核的 XAML：稽核 MAUI 時順便降成這支工具讀得懂的形狀，其餘原樣。</summary>
     internal System.Xml.Linq.XDocument Load(string file, System.Xml.Linq.LoadOptions options = System.Xml.Linq.LoadOptions.None)
     {
-        var doc = System.Xml.Linq.XDocument.Load(file, options);
+        var doc = SafeXml.Load(file, options);
         if (MauiContext is not null && Includes(file)) Core.Maui.Lower(doc, MauiContext, file);
         return doc;
     }
@@ -129,7 +129,7 @@ public sealed class DialectScope
 
         try
         {
-            using var r = XmlReader.Create(file, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+            using var r = SafeXml.Reader(file);
             r.MoveToContent();
             if (r.NodeType != XmlNodeType.Element) return null;
 

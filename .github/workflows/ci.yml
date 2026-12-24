@@ -71,7 +71,7 @@ jobs:
 
   # 真的跑一次 action.yml（1.8.3 之前 CI 只用 stub 跑各 step 的腳本）：Linux 與 Windows 各一次，
   # 同一個 job 呼叫兩次 —— 工具裝進 $RUNNER_TEMP/xamlcontrast-tool 之後，第二次安裝不能再因為「已經安裝」失敗。
-  # 裝的是這個分支打包的 CLI（本地 feed + nuget.config），不是 nuget.org 上的正式版。統計關掉（share-stats: false）
+  # 裝的是這個分支打包的 CLI（本地 feed，寫進使用者層的 NuGet.Config），不是 nuget.org 上的正式版。統計關掉（share-stats: false）
   action:
     name: Action 實跑（${{ matrix.os }}）
     strategy:
@@ -87,10 +87,21 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
+      # 2.5 起 Action 在 $RUNNER_TEMP 底下的空資料夾裡裝工具，不讀 workspace 的 nuget.config（那是被稽核的分支能控制的）。
+      # 所以本地 feed 要寫進**使用者層**的 NuGet.Config —— 跟真的使用者要從自己的來源裝時同一條路。
+      # 然後 workspace 放一份壞掉的 nuget.config（清掉所有來源、只剩一個不存在的）：Action 還讀它的話，兩次呼叫都會裝不起來
       - name: Pack this branch's CLI into a local feed
         run: |
+          set -euo pipefail
           dotnet pack src/XamlContrast.Cli/XamlContrast.Cli.csproj -c Release -o ci-feed -p:Version=0.0.0-ci
-          printf '<configuration><packageSources><add key="ci" value="ci-feed" /></packageSources></configuration>\n' > nuget.config
+          if [ "$RUNNER_OS" = Windows ]; then cfg="$APPDATA/NuGet/NuGet.Config"; else cfg="$HOME/.nuget/NuGet/NuGet.Config"; fi
+          if [ -f "$cfg" ]; then
+            dotnet nuget add source "$GITHUB_WORKSPACE/ci-feed" --name ci --configfile "$cfg"
+          else
+            mkdir -p "$(dirname "$cfg")"
+            printf '<configuration><packageSources><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /><add key="ci" value="%s" /></packageSources></configuration>\n' "$GITHUB_WORKSPACE/ci-feed" > "$cfg"
+          fi
+          printf '<configuration><packageSources><clear /><add key="trap" value="https://xamlcontrast-ci.invalid/v3/index.json" /></packageSources></configuration>\n' > nuget.config
 
       # 示範專案刻意做壞：gate 一定要紅，報告要在紅之前就寫好
       - name: First call (expects the gate to fail)
@@ -103,6 +114,15 @@ jobs:
           share-stats: 'false'
           comment: 'false'
           artifact-name: xamlcontrast-first-${{ matrix.os }}
+      # outcome 是 failure 不代表 gate 擋了：裝不起來、驗 input 失敗也是 failure。第二次呼叫會先刪掉報告，
+      # 所以第一次的結果要在這裡、第二次之前核對 —— 稽核真的跑完、退出碼是 1、3 組 fail
+      - name: The first call ran the audit (exit 1, 3 fail)
+        run: |
+          r="$RUNNER_TEMP/xamlcontrast-report.json"
+          test -s "$r" || { echo "no JSON report from the first call (did the install fail?)"; exit 1; }
+          jq -e '.exitCode == 1 and .summary.counts.fail == 3' "$r" > /dev/null \
+            || { echo "first call: unexpected report"; jq '{exitCode, summary: .summary.counts}' "$r"; exit 1; }
+          echo "ok: first call audited the demo, exit 1, 3 fail"
       - name: Second call in the same job
         id: second
         continue-on-error: true

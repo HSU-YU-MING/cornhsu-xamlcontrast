@@ -218,7 +218,7 @@ public static partial class Maui
             var docs = new List<(string File, XDocument Doc)>();
             foreach (var f in files)
             {
-                try { docs.Add((f, XDocument.Load(f))); }
+                try { docs.Add((f, SafeXml.Load(f))); }
                 catch { continue; }
             }
             ctx._appDirs.AddRange(docs.Where(d => d.Doc.Root?.Name.LocalName == "Application")
@@ -294,7 +294,8 @@ public static partial class Maui
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             IEnumerable<string> cs;
-            try { cs = Directory.EnumerateFiles(appDir, "*.cs", SearchOption.AllDirectories).ToList(); }
+            // ⚠ 不進連結、不讀連結的檔（同 PaletteDetector.EnumerateFiles 的理由：指到 repo 外面的 junction）
+            try { cs = PaletteDetector.EnumerateFiles(appDir, "*.cs").ToList(); }
             catch { return null; }
             foreach (var f in cs)
             {

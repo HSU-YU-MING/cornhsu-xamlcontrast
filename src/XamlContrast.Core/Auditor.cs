@@ -402,6 +402,7 @@ public sealed partial class Auditor
         // 色盤檔不是畫面（不算進 files），但裡面的東西一樣要稽核：Style 在定義處檢查（鏈路徑看到「字與底出自
         // 同一個 Style 節點」就略過、交給 WalkStyles），DataTemplate／ControlTemplate 照樣走樹 —— 舊版整檔不走樹，
         // 同一份字典只因為多了一個 keyed brush，裡面的模板就從報告與所有計數器消失。
+        int walked = 0, unparsed = 0;
         foreach (var f in all)
         {
             var paletteFile = IsPaletteFile(f);
@@ -424,11 +425,15 @@ public sealed partial class Auditor
                 auditor._nonWpf.Add($"{name}: {scope.Others[Path.GetFullPath(f)]}");
                 continue;
             }
+            walked++;
             try { doc = scope.Load(f, LoadOptions.SetLineInfo); }
             catch (Exception ex)
             {
-                // 解析失敗不能靜默跳過 —— 檔案從報告裡消失就是靜默退化（規劃書 8.1 規則 3）
+                // 解析失敗不能靜默跳過 —— 檔案從報告裡消失就是靜默退化（規劃書 8.1 規則 3）。
+                // ⚠ 只列出來還不夠：讀不進來的檔不在配對也不在 unresolved 裡，覆蓋率看不到它 ——
+                //   所以另外數（unparsed），讓剖析成功率那道門（exit 3）擋「幾乎全讀不進來還說全過」
                 auditor._parseErrors.Add($"{name}: {ex.Message}");
+                unparsed++;
                 continue;
             }
             if (doc.Root is not null)
@@ -484,6 +489,8 @@ public sealed partial class Auditor
             DeadForeground = auditor._deadFg,
             DisabledExempt = auditor._disabled,
             ParseErrors = auditor._parseErrors,
+            XamlFilesWalked = walked,
+            XamlFilesUnparsed = unparsed,
             NonWpfFiles = auditor._nonWpf,
             AuditedDialect = scope.AuditedName,
             Suppressed = auditor._suppressed,

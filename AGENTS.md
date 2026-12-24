@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1755 綠、3 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1846 綠、7 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -34,7 +34,8 @@ dotnet run --project src/XamlContrast.Cli -c Release -- samples/demo
 # 畫面量測入口（1.12）。樣本裡有一組真的不合格，exit 1 才是對的
 dotnet run --project src/XamlContrast.Cli -c Release -- \
   --screen samples/shared-screens/colours-measured.json \
-  --expect-fingerprint samples/shared-screens/expected-fingerprint.json
+  --expect-fingerprint samples/shared-screens/expected-fingerprint.json \
+  --expectations samples/shared-screens/expectations.json
 ```
 
 守門腳本兩支（下一節是重點）：
@@ -239,9 +240,12 @@ WCAG 的算術由 `WcagTests` 釘著（21.0、1.0、邊界的 4.54）；「這�
 - **不猜。** `{Binding}` / `{TemplateBinding}` / 漸層的顏色只有執行期才知道，一律計入
   `unresolved` 並點名位置，**永不推測**。拿誠實的不確定去換一個看起來很篤定的數字，
   是這個工具唯一不能做的事。
-- **靜默退化等於謊報健康。** 所以 `Program.cs` 的退出碼有三道「結果不可信」的保險（exit 3）：
-  0 組配對、色盤退化（`--strict-palette`）、覆蓋率低於下限（預設 50%）；之後才是 gate（exit 1）。
-  豁免、壓抑、跳過、解析失敗全部有計數器且一律印出來。
+- **靜默退化等於謊報健康。** 所以 `Program.cs` 的退出碼有四道「結果不可信」的保險（exit 3）：
+  0 組配對、色盤退化（`--strict-palette`）、覆蓋率低於下限（預設 50%）、讀得進來的 XAML 檔低於同一個下限（2.5）；
+  之後才是 gate（exit 1）。豁免、壓抑、跳過、解析失敗全部有計數器且一律印出來。
+  ⚠ 第四道是 2026-12-24 稽核實跑出來的洞：讀不進來的檔**既不在配對也不在 unresolved 裡**，覆蓋率結構上看不到它 ——
+  21 個檔 20 個壞，照樣「coverage 100%」「exit 0: all pairs meet AA」。分母是 `XamlFilesWalked`（這次方言、沒被篩掉、
+  色盤檔也算），**不是** `ParseErrors.Count`（那份清單還收色盤偵測讀不到的 `.cs`）。
   **「更乾淨的報告」不是改進**——把沒看過的東西藏起來的報告是更糟的報告。
 - **對稱不是設計意圖的證據。** 舊版把「深淺兩邊都低而且差不多」判成「刻意低對比」藏起來，
   在 CelFlow 與 Kindling 上實證是錯的：兩邊一樣糟就只是兩邊都糟。
@@ -299,6 +303,7 @@ WCAG 的算術由 `WcagTests` 釘著（21.0、1.0、邊界的 4.54）；「這�
 | 7 | 0 組配對 | 3 |
 | 8 | `--strict-palette`（或 config）且色盤退化 | 3 |
 | 9 | 覆蓋率（`CoveragePercent`，四捨五入到一位）< 下限 | 3 |
+| 9b | 讀得進來的 XAML 檔（`ParsedPercent`，同上取整）< 同一個下限（2.5，照 XamlKeys 那道門；`--min-coverage 0` 一併關掉） | 3 |
 | 10 | `--write-baseline` | 0（檔案在判定之後寫；寫不出去 → 2） |
 | 11 | `--baseline`：有新增或惡化（只看目前 gate 擋的）；打開 `--fail-on-new-unresolved`／`failOnNewUnresolved`（1.3）時，unresolved 比 baseline 多也算 | 1，否則 0 |
 | 12 | fail > 0 | 1 |
@@ -347,8 +352,16 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
     「覆蓋率 100%、exit 0」。
   - **情境對不上 = exit 2**（檔案都讀得起來，只是配錯對）；**點名這個版本沒有的規則 = exit 2**。
     別支工具那幾欄刻意不碰 —— 一張表加一條別支的規則就讓這支整個不跑的話，四支共用就不可能。
-  - ⚠ **清單裡沒有 `requiredControls` 不能做成 exit 3**（上游這份檔沒有綱要、也沒宣告它必填），
-    改成**報告第一行直接說出來**：沒有東西在擋短紀錄。理由跟覆蓋率是比例那條一樣（憲法第 4 條）。
+  - **清單缺 `requiredControls` 或 `scenarioFormatVersion`、或版本不是 1 = exit 2**（2.5，四件套同一個決定）。
+    之前缺 `requiredControls` 照收、只在報告第一行說，理由是「上游這份檔沒有綱要、也沒宣告它必填」——
+    上游 2026-12-15 定了綱要（`required: [scenarioFormatVersion, scenario, requiredControls]`），那個理由已經不成立。
+    ⚠ **空陣列照收**（綱要 `minItems: 0`，那是刻意不點名），**報告第一行直接說出來**：沒有東西在擋短紀錄。
+    不要把空陣列做成 exit 3 —— 綱要允許它，擋它等於拒收合法的清單（憲法第 4 條）。
+    `controls` 裡只有別支欄位的項目不是錯誤，缺的那一格取最嚴的預設（`required`）。
+  - **覆蓋率的單位是控制項**（2.5）：(畫面不含主題, id) 一次，**有它的每一份紀錄都評到**才算評到；`GapSites` 照舊逐份紀錄留著給細目。
+    之前分子是合併後的配對、分母多加逐份紀錄的缺口，多量一個全量到的主題覆蓋率就變低（共用樣本錄兩個主題：50.0% → 33.3%、exit 1 → 3）。
+    ⚠ **不要放寬成「任何一個主題評到就算」**：這一版的上一稿就是那樣，一份全量到 + 一份全 `readFailed` 的主題拿到 100%
+    （資安審查抓到的假綠燈；2.4 是 50%、exit 1，現在 0%、exit 3）。讀到的主題照樣出配對、照樣過 gate，只是不算覆蓋。
   - **`controls[id].textContrast` 讀了（1.14）。** 上游（XamlAudit #19）定了情境清單自己的綱要
     （`schemas/scenario.schema.json`，`scenarioFormatVersion` 1）與這一格的五個值：
     `required`／`non-text`／`exempt-inactive`／`exempt-decorative`／`exempt-logotype`。
@@ -392,10 +405,10 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   那對欄位接受帶 alpha 的八位寫法，而格式裡**沒有任何欄位**說得出「這個值合成過了沒有」—— 合成兩次
   跟不合成都會算出一個看起來正常、實際是錯的比值，而那件事必須是必填欄位、不是靠猜（開工指令 2.1）。
   `colourMeasurement` 有 `composited`，所以只評那一段。
-  ⚠ **這跟上游 XamlAudit 的 `samples/screens/expectations.json` 現在對不上**：那張表寫
-  `colours-only.json → text-contrast: pass`，而這支對那個樣本是 0 組評出、exit 3（`missing-measurement`）。
-  那張表是格式 1.4 時代寫的，那時還沒有帶旗標的那一段 —— **要改的是那張表**（上游一張、兩個消費者的副本各一張），
-  不是這條規則。寫消費端就是為了把這種事逼出來。
+  上游 XamlAudit 的 `expectations.json` 現在也把 `colours-only.json` 的 `text-contrast` 標成 `missing-measurement`（這支對那個樣本是
+  0 組評出、exit 3），`EverySharedSampleMatchesTheTablesTextContrastVerdict` 讀那張表、盯著兩邊一致。
+  那張表早先（格式 1.4 時代）寫的是 `pass`，是這支寫消費端時逼出來、上游改的 —— **哪天它又變回 `pass`，要改的是那張表，
+  不是這條規則**。
 - **採集失敗不是一條獨立的、永遠開火的 exit 3**，它計進覆蓋率的分母、由覆蓋率下限那道門決定。
   實測三個真 App（Cornea 4/20、Kindling 19/99、QuillNest 282/350 沒評出比值）說得很清楚：一筆就 exit 3
   的閘門會天天紅，然後被關掉（憲法第 4 條）。⚠ **這跟 XamlA11y 的 `recording` 入口不一樣**（那邊採集失敗
@@ -526,6 +539,7 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   資料**不是手抄**：`WinUiThemeTests.Regenerate` 拿 microsoft-ui-xaml 的 `Common_themeresources_any.xaml`（先）與
   `generic.xaml`（後）跑工具自己的 `MergedXamlPalette` 產生；重產：sparse checkout 那兩個檔，設
   `XAMLCONTRAST_WINUI_SOURCE`（checkout 目錄）與 `XAMLCONTRAST_WINUI_COMMIT`（完整 SHA）跑那條測試，看 git diff 再 commit。
+  沒設變數時這幾條重產測試是**略過**（`[RegenerateFact("…_SOURCE")]`，2.5 起），不是通過 —— 之前它們開頭 `return`、每次都算成通過。
   brush 引用 `SystemAccentColor…` 的鍵放 `runtime`（使用者的強調色，執行期才知道），不給值。高對比不評。
   授權：MIT，`THIRD-PARTY-NOTICES.md` 由 Directory.Build.props 打進套件 —— 換來源或加資料時要一起改。
   WinUI Gallery（2026-11-10，`6de91fe`）實測：配對 49 → 59、unknown-palette-key 172 → 90，原本的 finding 比值與分類都不變。
@@ -549,7 +563,7 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   「no palette found …; + 124 brush(es)」這種自相矛盾的句子（v2rayN 實測）。`paletteDegraded` 維持 true。⚠ 兩邊鍵名大量重疊、值不一樣 ——
   絕對不要把 WinUI 的表拿給 WPF-UI 專案用或反過來，`AProjectThatDoesNotUseWpfUiGetsNothing` 釘住這條。
   重產：sparse checkout `src/Wpf.Ui/Resources/Theme/{Dark,Light}.xaml`，設 `XAMLCONTRAST_WPFUI_SOURCE`／
-  `XAMLCONTRAST_WPFUI_COMMIT` 跑 `WpfUiThemeTests.Regenerate`，看 git diff 再 commit（同 WinUI）。
+  `XAMLCONTRAST_WPFUI_COMMIT` 跑 `LibraryThemeTests.RegenerateWpfUi`（MaterialDesign、HandyControl 是同一個類別的另兩條，各自的變數名寫在屬性上），看 git diff 再 commit（同 WinUI）。
   高對比的 `HC*.xaml` 不收；強調色來的 27 個鍵進 runtime、不給值。授權 MIT，`THIRD-PARTY-NOTICES.md` 要有。
   ⚠ **補進來的鍵要記進 `PaletteDetection.FrameworkKeys`**：覆蓋率提示會說「你的主題檔有這個鍵」，
   而那個鍵是工具補的時候那句話是假的（Bloxstrap 一個鍵都沒自己定義）。

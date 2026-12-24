@@ -67,7 +67,7 @@ internal sealed partial class ConverterIndex
         foreach (var f in PaletteDetector.EnumerateXaml(root, scope))
         {
             XDocument doc;
-            try { doc = XDocument.Load(f); }
+            try { doc = SafeXml.Load(f); }
             catch { continue; } // 解析失敗由稽核本身點名
             if (doc.Root is null) continue;
             var isGlobal = doc.Root.Name.LocalName == "ResourceDictionary" || PaletteDetector.IsApplicationRoot(doc.Root);

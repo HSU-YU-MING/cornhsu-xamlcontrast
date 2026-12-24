@@ -16,11 +16,10 @@ public class WinUiThemeTests
     private const string CommonFile = "controls/dev/CommonStyles/Common_themeresources_any.xaml";
     private const string GenericFile = "dxaml/xcp/dxaml/themes/generic.xaml";
 
-    [Fact]
+    [RegenerateFact("XAMLCONTRAST_WINUI_SOURCE")]
     public void Regenerate()
     {
-        var src = Environment.GetEnvironmentVariable("XAMLCONTRAST_WINUI_SOURCE");
-        if (string.IsNullOrEmpty(src)) return; // 平常不跑：沒有上游原始碼
+        var src = Environment.GetEnvironmentVariable("XAMLCONTRAST_WINUI_SOURCE")!;
         var sha = Environment.GetEnvironmentVariable("XAMLCONTRAST_WINUI_COMMIT") ?? "unknown";
 
         using var fx = new Fixture();

@@ -301,14 +301,28 @@ a version-controlled scenario list, and a recording missing one is exit 3.
 
 The coverage floor does not catch that, and not by accident: drop a control that could not be
 measured and coverage **goes up** -- measured on the sample above, 50.0% to 66.7%. A shorter
-recording can look better by that metric. If the list names no required controls at all, the first
-line of the report says so, so you can see that nothing is checking.
+recording can look better by that metric. So the list must have `requiredControls` and
+`"scenarioFormatVersion": 1`, as the shared scenario schema requires: a list without either, or with
+another version, is exit 2 (since 2.5; before that it was accepted). Writing `"requiredControls": []`
+names none on purpose; it is accepted, and the first line of the report says so, so you can see that
+nothing is checking. A `controls` entry that only has another tool's fields (`ellipsisAllowed`,
+`singleLine`) is not an error: this tool's field is missing, so it takes the strict default.
+
+Coverage counts **controls**, once per screen however many themes were measured, and a control counts
+as graded only if **every** recording that has it graded it: a theme that could not be read is never
+covered by another theme that could. (Its pair is still graded and gated from the themes that were
+read.) Before 2.5 the not-graded side was counted once per recording against merged pairs, so measuring
+a second, fully readable theme lowered coverage (the sample above, recorded in two themes, went from
+50.0% to 33.3% and exit 3), while a second theme that could not be read at all left it at 50%.
+The read errors name which file could not be read -- the screen data, the expected fingerprint or the
+scenario list -- and the exit-3 reasons are translated under `--lang zh-Hant` like the static entry's.
 
 The same list is where you declare **which contrast requirement a control's text is under**, with
 `controls.<id>.textContrast`:
 
 ```json
 {
+  "scenarioFormatVersion": 1,
   "scenario": "preferences",
   "requiredControls": ["save", "cancel"],
   "controls": {
@@ -366,6 +380,10 @@ each forcing exit 3 on its own. Measured across three real apps, 4 of 20, 19 of 
 controls could not be graded — a gate that fires on one of those would fire every day and then be
 switched off.
 
+The thresholds, `failOn` and `minCoverage` come from a config as in the static entry. This entry has
+no project root, so without `--config` it reads `xamlcontrast.config.json` **in the current folder**,
+if there is one. A config that cannot be used — from either place — is exit 2.
+
 ### Not yet: reports and baselines
 
 This entry writes console output and an exit code. `--json`, `--sarif`, `--md`, `--html`,
@@ -392,9 +410,9 @@ Exit codes:
 | `0` | pass |
 | `1` | pairs below the gate — any `fail` or `warn` by default (only `fail` with `--fail-on fail`), or new / worsened pairs vs `--baseline` (with `--fail-on-new-unresolved`, also more unresolved pairs than the baseline recorded) |
 | `2` | usage, configuration or input-file error — bad flags, invalid config, a report or baseline file that can't be written or read |
-| `3` | **the result can't be trusted** — zero pairs resolved (an empty scan is not a pass), coverage below `--min-coverage`, or a degraded palette with `--strict-palette` |
+| `3` | **the result can't be trusted** — zero pairs resolved (an empty scan is not a pass), coverage below `--min-coverage`, a degraded palette with `--strict-palette`, or fewer than `--min-coverage` % of the XAML files parsed (2.5; a file that can't be parsed is in neither side of the coverage ratio, so coverage alone can't see it) |
 
-The gate is `--fail-on`, else the config's `failOn`, else `warn`. The three trust checks run before
+The gate is `--fail-on`, else the config's `failOn`, else `warn`. The four trust checks run before
 either baseline mode, so a broken palette can't pass itself off as paid-off debt.
 
 ### Adopting on an existing project (baseline ratchet)
@@ -483,6 +501,11 @@ the converter index still scan the whole project, so excluding `Themes/` does **
 colours it defines unresolvable — if it did, coverage would collapse quietly and you would think you
 had merely skipped a folder.
 
+The flag's name is shared across the four tools, its meaning is not: XamlKeys' and XamlFit's
+`--exclude` do not read the excluded files at all, styles included, so the same value can leave this
+tool grading styles the other two never saw. The differences between the four are listed in
+[four-tools.md](https://github.com/HSU-YU-MING/cornhsu-xamla11y/blob/main/docs/four-tools.md).
+
 Two consequences worth knowing:
 
 - A named style is graded **where it is defined**, not at each element that uses it (otherwise one
@@ -519,13 +542,16 @@ and so do `[fix]`/`[hard]`, the option names, the framework names and `XC0001`: 
 outward names `--json`, SARIF, baseline keys and CI scripts match on, and the columns are aligned
 around them.
 
-With `--config <path>` it prints that file's thresholds instead of the defaults — and if they differ,
-it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
+It prints the thresholds of the config it finds: `--config <path>` if you give one, otherwise
+`xamlcontrast.config.json` **in the current folder** if there is one (`--rules` has no project root to
+look next to), otherwise the defaults. If they differ from the defaults, it **drops the WCAG 1.4.3 reference** and says the run is no longer an AA result. Raising the
 threshold to 7.0 would otherwise print `WCAG 1.4.3 (AA)` next to a AAA number; lowering it is worse,
 because the report would carry AA's name while being looser than AA.
 
-Every audit input is rejected rather than ignored: `xamlcontrast --rules --json r.json` is exit 2, not
-a rule listing plus a report you never got.
+It takes `--config` and `--lang` and nothing else. Every audit input is rejected rather than ignored:
+`xamlcontrast --rules --json r.json` is exit 2, not a rule listing plus a report you never got, and so
+are the gate flags (`--fail-on`, `--min-coverage`, `--strict-palette`, …) since 2.5 — before that
+they were quietly ignored, which printed a catalogue that did not reflect them.
 
 ### Visual Studio Error List (MSBuild)
 
@@ -599,6 +625,13 @@ Inputs: `root` (required), `working-directory`, `version` (empty = the latest 2.
 (default `xamlcontrast-report`). The switches take `true` or
 `false`; an unknown value fails the job and names the input instead of quietly falling back to the
 default. `root` and `baseline` must not start with `-` (write `./-name`).
+
+The tool is installed from an empty folder under `$RUNNER_TEMP`, so a `nuget.config` in the repository
+— which, on a pull request, is the branch being audited — does not decide where the tool comes from
+(since 2.5). It is installed from the machine's and the user's NuGet sources, which on a GitHub-hosted
+runner means nuget.org. To install from a feed of your own, add it to the user-level config in an
+earlier step (`~/.nuget/NuGet/NuGet.Config`, or `%APPDATA%\NuGet\NuGet.Config` on Windows — for example
+`dotnet nuget add source <url> --name <name> --configfile <that file>`), not to the repository.
 
 **Running the action more than once in a workflow run** (a matrix, or two calls in one job)? Give
 each call its own `artifact-name` — it names the uploaded artifact and keys the PR comment, so each
@@ -812,7 +845,9 @@ are base-state borders such as HandyControl's `#E0E0E0` on white (1.32:1). It is
 kind of pair widens the audit's scope, which 2.x only does when you ask.
 
 `--md report.md` writes the human-readable Markdown version — this is what the Action posts as a
-PR comment, and you can use it directly too.
+PR comment, and you can use it directly too. Its first line is the verdict: **PASS** for exit 0,
+**FAIL** for exit 1, and **NOT TRUSTWORTHY** for exit 3 (since 2.5; before that exit 3 also said FAIL,
+which sent readers looking for violations that were not there).
 
 ### HTML report
 

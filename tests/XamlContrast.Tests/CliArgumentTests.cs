@@ -84,6 +84,47 @@ public class CliArgumentTests
         Assert.Contains("a\\n::error::INJECTED", bad.Err);
     }
 
+    /// <summary>
+    /// 2.5（2026-12-24 稽核）：只擋換行不夠。
+    /// <list type="bullet">
+    /// <item>fail 列以**檔名**開頭，而 Linux 的檔名可以叫 <c>::warning::x.xaml</c> —— 沒有換行也在行首；</item>
+    /// <item>Azure Pipelines 的 <c>##vso[…]</c> 不限行首；</item>
+    /// <item>雙向控制（U+202E）把日誌與 PR 留言裡的檔名倒過來顯示，零寬字元夾在 <c>##</c> 與 <c>vso[</c> 中間躲過比對。</item>
+    /// </list>
+    /// </summary>
+    [Theory]
+    [InlineData("::warning::x.xaml:3  TextBlock", ":\\u003Awarning::x.xaml:3  TextBlock")]
+    [InlineData("  ::error file=a::b", "  :\\u003Aerror file=a::b")]
+    [InlineData("\t::notice::x", "\t:\\u003Anotice::x")]
+    [InlineData("a.xaml ##vso[task.setvariable variable=x]1", "a.xaml #\\u0023vso[task.setvariable variable=x]1")]
+    [InlineData("##[error]x", "#\\u0023[error]x")]
+    [InlineData("#\u200B#vso[task.complete]", "#\\u200B#vso[task.complete]")]
+    [InlineData("Ev\u202Eil.xaml", "Ev\\u202Eil.xaml")]
+    [InlineData("soft\u00ADhyphen \u2066iso\u2069", "soft\\u00ADhyphen \\u2066iso\\u2069")]
+    [InlineData("tag\U000E0041", "tag\\U000E0041")]
+    [InlineData("a: b :: c", "a: b :: c")]                        // 不在開頭的 :: 不是指令
+    [InlineData("儲存🔒 — 4.5:1 ✅", "儲存🔒 — 4.5:1 ✅")]          // 一般字原樣
+    public void ConsoleTextEscapesCommandsAndInvisibleCharacters(string input, string expected)
+        => Assert.Equal(expected, Report.ConsoleSafe(input));
+
+    [Fact] // 走一趟 CLI：檔名帶 U+202E，console 與 Markdown 都要看得見那個字元，而不是被它倒過來顯示
+    public void ABidiOverrideInAFileNameIsShownNotObeyed()
+    {
+        using var fx = new Fixture().File("Ev\u202Eil.xaml", """
+            <Grid Background="#FFFFFF">
+              <TextBlock Foreground="#EEEEEE" Text="fail"/>
+            </Grid>
+            """);
+        var md = Path.Combine(fx.Root, "report.md");
+        var r = Cli.Run(fx.Root, "--md", md);
+        Assert.True(r.Exit == 1, r.ToString());
+        Assert.DoesNotContain('\u202E', r.Out);
+        Assert.Contains("Ev\\u202Eil.xaml", r.Out, StringComparison.Ordinal);
+        var text = File.ReadAllText(md);
+        Assert.DoesNotContain('\u202E', text);
+        Assert.Contains("Ev\\u202Eil.xaml", text, StringComparison.Ordinal);
+    }
+
     [Fact] // `--` 結束旗標：之後的字一律是位置參數（審查 1.0 A3）。root 以 - 開頭時沒有別的寫法 ——
            // 舊版把 `-weird` 當成未知旗標（exit 2），把 `--version` 當成旗標（印版本、exit 0，什麼都沒稽核）
     public void DoubleDashEndsTheOptions()

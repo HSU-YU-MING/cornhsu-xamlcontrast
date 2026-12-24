@@ -17,7 +17,8 @@ namespace XamlContrast.Core.Measured;
 /// 兩件事都放寬的話，一份只交了一個控制項的紀錄會拿到「覆蓋率 100%、exit 0」。
 ///
 /// ⚠ 上游 2026-12-15 給了這份檔一份綱要（`schemas/scenario.schema.json`，`scenarioFormatVersion` 1），
-/// 而這支**還沒拿它驗**：欄位還是在這裡手驗，不走 <see cref="ScreenSchema"/>。讀不懂就丟
+/// 而這支**沒有拿整份綱要驗**：欄位在這裡手驗，不走 <see cref="ScreenSchema"/>。綱要的三個必填欄位
+/// （<c>scenarioFormatVersion</c> 只認 1、<c>scenario</c>、<c>requiredControls</c>）2.5 起照綱要擋。讀不懂就丟
 /// <see cref="InvalidDataException"/>，呼叫端轉成 exit 2（輸入檔錯誤）。
 ///
 /// ⚠ <c>controls</c> 那一段（每個控制項的政策）這支**還沒讀**，而這一版起原因變了：
@@ -81,7 +82,7 @@ public sealed class Expectations
     /// <summary>清單點名要這支工具跑的規則（<c>requiredRules.XamlContrast</c>）。沒有那一欄就是空的。</summary>
     public required IReadOnlyList<string> RequiredRules { get; init; }
 
-    /// <summary>清單裡沒有有效的 <c>requiredControls</c> —— 等於沒有東西在擋「少交控制項」。</summary>
+    /// <summary>清單的 <c>requiredControls</c> 是空陣列 —— 等於沒有東西在擋「少交控制項」（缺那一段則是輸入錯誤）。</summary>
     public required bool NamesNoRequiredControls { get; init; }
 
     /// <summary>
@@ -121,15 +122,29 @@ public sealed class Expectations
         if (root.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException($"{path}: the scenario list must be a JSON object");
 
+        // ⚠ 版本必填、而且只認 1（上游 scenario.schema.json 從第一版就定成必填：選填的版本欄位沒有消費端能依賴，
+        //   認不得版本的消費端會讀錯而不是拒收）。缺了或不是 1 → exit 2（2.5；之前沒檢查）。
+        //   比的是數值（JSON Schema 的 const 1 也收 1.0），不是字面
+        if (!root.TryGetProperty("scenarioFormatVersion", out var version))
+            throw new InvalidDataException($"{path}: the scenario list needs \"scenarioFormatVersion\": 1");
+        if (version.ValueKind != JsonValueKind.Number || version.GetDouble() != 1)
+            throw new InvalidDataException(
+                $"{path}: scenarioFormatVersion is {version.GetRawText()}, and this version reads only 1");
+
         if (!root.TryGetProperty("scenario", out var scenario) || scenario.ValueKind != JsonValueKind.String)
             throw new InvalidDataException($"{path}: the scenario list needs a string 'scenario'");
         var name = scenario.GetString()!;
         if (name.Length == 0) throw new InvalidDataException($"{path}: 'scenario' is empty");
 
-        // ⚠ 缺這一段不是輸入錯誤 —— 上游沒有綱要，也沒宣告它必填，拒收等於拒收合法的清單。
-        //   但它缺著就沒有東西在擋「匯出端少交一個控制項」，所以要能說出這件事（見呼叫端）。
-        var hasRequired = root.TryGetProperty("requiredControls", out var required);
-        var requiredIds = hasRequired ? ReadStrings(required, $"{path}: requiredControls") : [];
+        // ⚠ 這一段必填（2.5，上游綱要的 required）。之前缺了照收、只在報告第一行說「沒有東西在擋短紀錄」——
+        //   當時的理由是「上游沒有綱要、也沒宣告它必填，拒收等於拒收合法的清單」，上游 2026-12-15 定了綱要之後
+        //   那個理由已經不成立。**空陣列照收**（綱要 minItems 0）：那是明寫出來的「這個情境不點名」，
+        //   呼叫端照舊在第一行說出來。四件套同一個做法。
+        if (!root.TryGetProperty("requiredControls", out var required))
+            throw new InvalidDataException(
+                $"{path}: the scenario list needs 'requiredControls' -- the controls every recording must carry " +
+                "(write [] to name none on purpose)");
+        var requiredIds = ReadStrings(required, $"{path}: requiredControls");
 
         var policies = root.TryGetProperty("controls", out var controls)
             ? ReadPolicies(controls, path)
@@ -145,7 +160,7 @@ public sealed class Expectations
             RequiredControls = requiredIds,
             RequiredRules = rules,
             ControlPolicies = policies,
-            NamesNoRequiredControls = !hasRequired || requiredIds.Count == 0,
+            NamesNoRequiredControls = requiredIds.Count == 0,
         };
     }
 

@@ -261,9 +261,11 @@ public static class Rules
         Head(lang.T("exit codes", "退出碼"));
         Para(lang.T(
             "0 pass   1 findings at or above --fail-on   2 usage, config or input error\n"
-            + "3 result not trustworthy (no pairs at all, or coverage below --min-coverage)",
+            + "3 result not trustworthy (no pairs at all, a degraded palette under --strict-palette,\n"
+            + "  coverage below --min-coverage, or fewer than --min-coverage % of the XAML files parsed)",
             "0 通過   1 有達到 --fail-on 的發現   2 用法、設定或輸入檔錯誤\n"
-            + "3 結果不能信（一組配對都沒有，或覆蓋率低於 --min-coverage）"));
+            + "3 結果不能信（一組配對都沒有、--strict-palette 下色盤退化、覆蓋率低於 --min-coverage，\n"
+            + "  或讀得進來的 XAML 檔不到 --min-coverage %）"));
         o.WriteLine();
         Para(lang.T(
             "With --msbuild: XC0001 error (gated), XC0002 warning (not gated), XC0003 error (not trustworthy).",

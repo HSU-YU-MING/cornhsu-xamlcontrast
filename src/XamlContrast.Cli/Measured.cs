@@ -29,28 +29,18 @@ internal static class Measured
         ToolConfig config, double minCoverage, bool gateWarn, bool showOk, Lang? lang = null)
     {
         var L = lang ?? Lang.En;
-        ScreenFingerprint expected;
-        Expectations list;
-        var screens = new List<ScreenRecording>();
-        try
-        {
-            using var fingerprint = File.OpenRead(fingerprintPath);
-            expected = ScreenRecording.ReadFingerprint(fingerprint);
-
-            using var listFile = File.OpenRead(expectationsPath);
-            list = Expectations.Read(listFile, expectationsPath);
-            foreach (var path in paths)
-            {
-                using var input = File.OpenRead(path);
-                screens.Add(ScreenRecording.Read(input, path));
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException
-            or System.Text.Json.JsonException or InvalidDataException)
-        {
-            // 讀不了、JSON 壞了、版本不認得、已知欄位不合法 —— 全是輸入檔錯誤（第 1.7 條說讀取端回 2）
-            Say($"could not read the screen data: {e.Message}");
+        // 讀不了、JSON 壞了、版本不認得、已知欄位不合法 —— 全是輸入檔錯誤（第 1.7 條說讀取端回 2）。
+        // ⚠ 三種檔分開讀、分開說：舊版一個 catch 包三種，情境清單寫錯也說「could not read the screen data」，
+        //   使用者會去翻畫面資料（2026-12-24 稽核）。訊息後面本來就帶路徑，這裡補的是「哪一種檔」
+        if (Read("the expected fingerprint", fingerprintPath, s => ScreenRecording.ReadFingerprint(s)) is not { } expected)
             return 2;
+        if (Read("the scenario list", expectationsPath, s => Expectations.Read(s, expectationsPath)) is not { } list)
+            return 2;
+        var screens = new List<ScreenRecording>();
+        foreach (var path in paths)
+        {
+            if (Read("the screen data", path, s => ScreenRecording.Read(s, path)) is not { } screen) return 2;
+            screens.Add(screen);
         }
 
         // 清單點名的規則這個版本給不出來 —— 清單與工具版本對不上，是輸入錯誤。
@@ -74,10 +64,11 @@ internal static class Measured
         }
 
         // 指紋對不上 → 不可信。沒有這一步，說不出「這次數字變了是因為工具改了，還是因為被稽核的 App 改了」
+        // ⚠ exit 3 的理由走 L.Note（--lang zh-Hant 翻成中文），同靜態入口的結論行；exit 2 的輸入錯誤照舊英文（給程式讀的那一類）
         foreach (var screen in screens.Where(s => !s.Fingerprint.Matches(expected)))
         {
-            Say($"exit 3: {Report.ConsoleSafe(screen.Path)} does not match the expected fingerprint — " +
-                "the app, the exporter or one of the audited inputs is not the one this run expects");
+            Say(L.Note($"exit 3: {Report.ConsoleSafe(screen.Path)} does not match the expected fingerprint — " +
+                "the app, the exporter or one of the audited inputs is not the one this run expects"));
             return 3;
         }
 
@@ -90,10 +81,10 @@ internal static class Measured
         {
             var missing = list.MissingFrom(screen.Controls.Select(c => c.Id));
             if (missing.Count == 0) continue;
-            Say($"exit 3: {Report.ConsoleSafe(screen.Path)} is missing {missing.Count} control(s) that " +
-                $"{Report.ConsoleSafe(expectationsPath)} requires: " +
-                string.Join(", ", missing.Select(Report.ConsoleSafe)) +
-                $" -- this recording does not cover the scenario, so it does not mean the screens pass");
+            var ids = string.Join(", ", missing.Select(Report.ConsoleSafe));
+            Say(L.Note($"exit 3: {Report.ConsoleSafe(screen.Path)} is missing {missing.Count} control(s) that " +
+                $"{Report.ConsoleSafe(expectationsPath)} requires: {ids}" +
+                $" -- this recording does not cover the scenario, so it does not mean the screens pass"));
             return 3;
         }
 
@@ -108,24 +99,24 @@ internal static class Measured
 
         var result = MeasuredAudit.Run(screens, config, gateWarn, list.PolicyFor);
         Print(result, list, showOk, L);
-        return Decide(result, minCoverage, gateWarn);
+        return Decide(result, minCoverage, gateWarn, L);
     }
 
-    private static int Decide(MeasuredResult result, double minCoverage, bool gateWarn)
+    private static int Decide(MeasuredResult result, double minCoverage, bool gateWarn, Lang L)
     {
         // 0 組就「達標」無意義 —— 空掃綠燈就是謊報健康（同靜態入口的第一道保險）
         if (result.Graded == 0)
         {
-            Say("exit 3: graded 0 pairs — nothing was audited, this result does not mean the screens pass");
+            Say(L.Note("exit 3: graded 0 pairs — nothing was audited, this result does not mean the screens pass"));
             return 3;
         }
         if (result.CoveragePercent < minCoverage)
         {
-            Say(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            Say(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
                 $"exit 3: only {result.CoveragePercent:F1}% of the controls could be graded " +
-                $"({result.Graded} of {result.Graded + result.Gaps}), below the {minCoverage}% floor — " +
+                $"({result.Covered} of {result.Controls}), below the {minCoverage}% floor — " +
                 $"this result does not represent the screens. See the breakdown above; " +
-                $"pass --min-coverage 0 to proceed anyway."));
+                $"pass --min-coverage 0 to proceed anyway.")));
             return 3;
         }
         if (result.CountOf(Category.Fail) > 0) return 1;
@@ -134,10 +125,10 @@ internal static class Measured
 
     private static void Print(MeasuredResult result, Expectations list, bool showOk, Lang L)
     {
-        // ⚠ 清單裡沒有 requiredControls 的時候一定要說出來。缺那一段不是輸入錯誤（上游沒有綱要，
-        //   也沒宣告它必填），但缺著就沒有任何東西在擋「匯出端少交控制項」。不說的話，使用者會
-        //   以為上面那道門有在守。⚠ 不要改成 exit 3：清單沒寫那一段的專案會天天紅，然後把這個
-        //   入口關掉（憲法第 4 條，同覆蓋率那條的理由）。
+        // ⚠ 清單的 requiredControls 是空陣列時一定要說出來。缺那一段是輸入錯誤（2.5 起照上游綱要，exit 2），
+        //   空陣列則是綱要允許的「這個情境刻意不點名」—— 但那樣就沒有任何東西在擋「匯出端少交控制項」。
+        //   不說的話，使用者會以為上面那道門有在守。⚠ 不要改成 exit 3：綱要明文允許空陣列，
+        //   擋它等於拒收合法的清單（憲法第 4 條）。
         Console.WriteLine(list.NamesNoRequiredControls
             ? L.Note($"scenario {Report.ConsoleSafe(list.Scenario)}: the list names no required controls, " +
               "so nothing here checks for a short recording")
@@ -181,7 +172,8 @@ internal static class Measured
                 + $"{(pair.SizeMeasured || pair.Policy != TextContrast.Required ? "" : "  font size not measured")}"));
         }
 
-        if (result.Gaps == 0) return;
+        // ⚠ 看的是逐份紀錄的筆數，不是 Gaps：只有某個主題量不到的控制項算評出來了（Gaps 不數它），細目照樣要印
+        if (result.GapSites.Count == 0) return;
         Console.WriteLine(L.Note("  not graded:"));
         foreach (var (reason, count) in result.GapsBy.OrderByDescending(e => e.Value).ThenBy(e => e.Key.ToString(), StringComparer.Ordinal))
         {
@@ -190,7 +182,7 @@ internal static class Measured
             Console.WriteLine($"    {Slug(reason),-26} {count,4}  {string.Join(", ", ids)}");
         }
         Console.WriteLine(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Graded} of {result.Graded + result.Gaps})")));
+            $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Covered} of {result.Controls})")));
     }
 
     /// <summary>報告裡的政策標籤。跟上游情境清單綱要裡的值逐字相同 —— 兩邊寫法不一樣的話，
@@ -216,4 +208,22 @@ internal static class Measured
     };
 
     private static void Say(string line) => Console.WriteLine(line);
+
+    /// <summary>讀一份輸入檔；讀不了就說是**哪一種檔**、回 null（呼叫端 exit 2）。</summary>
+    private static T? Read<T>(string what, string path, Func<Stream, T> parse) where T : class
+    {
+        try
+        {
+            using var input = File.OpenRead(path);
+            return parse(input);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException
+            or System.Text.Json.JsonException or InvalidDataException)
+        {
+            // 畫面資料與指紋的驗證訊息不帶路徑（「missing runId」），找不到檔與情境清單的訊息帶 —— 沒帶的補上
+            var message = e.Message.Contains(path, StringComparison.Ordinal) ? e.Message : $"{path}: {e.Message}";
+            Say($"could not read {what}: {Report.ConsoleSafe(message)}");
+            return null;
+        }
+    }
 }

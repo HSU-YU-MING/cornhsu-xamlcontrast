@@ -411,6 +411,27 @@ public class ActionContractTests
         Assert.Equal("$RUNNER_TEMP/xamlcontrast-tool", path.Replace(temp, "$RUNNER_TEMP"));
     }
 
+    [Fact] // 2.5（2026-12-24 稽核）：`dotnet tool install` 從目前資料夾往上讀 nuget.config，而 workspace 是被稽核的分支 ——
+           // PR 放一份 nuget.config 就能決定工具從哪個來源下載。裝的時候要在 $RUNNER_TEMP 底下一個空資料夾裡
+    public void InstallRunsInAnEmptyFolderOutsideTheWorkspace()
+    {
+        string pwd = "", ls = "x";
+        var r = RunStep("Install XamlContrast", inspectTemp: t =>
+        {
+            pwd = File.ReadAllText(Path.Combine(t, "dotnet-pwd")).Trim();
+            ls = File.ReadAllText(Path.Combine(t, "dotnet-ls")).Trim();
+        }, prepareTemp: t =>
+        {
+            // 上一次呼叫留下的東西不算「空」
+            Directory.CreateDirectory(Path.Combine(t, "xamlcontrast-install"));
+            File.WriteAllText(Path.Combine(t, "xamlcontrast-install", "nuget.config"), "<configuration/>");
+        });
+        Assert.True(r.Exit == 0, r.ToString());
+        // Git Bash 的 pwd 是 /c/... 形式，只比結尾
+        Assert.EndsWith("/_temp/xamlcontrast-install", pwd, StringComparison.Ordinal);
+        Assert.Equal("", ls);
+    }
+
     [Fact] // 同一個 job 第二次呼叫：上一次留下的資料夾要先清掉，否則 `dotnet tool install` 說「已經安裝」而失敗
     public void InstallClearsAnEarlierCallsFolder()
     {
@@ -667,7 +688,7 @@ public class ActionContractTests
         var output = Path.Combine(temp, "github_output");
         File.WriteAllText(output, "");
         var stub = $$"""
-            dotnet() { printf '%s|' "$@" >> "$RUNNER_TEMP/calls"; printf '\n' >> "$RUNNER_TEMP/calls"; }
+            dotnet() { printf '%s|' "$@" >> "$RUNNER_TEMP/calls"; printf '\n' >> "$RUNNER_TEMP/calls"; pwd > "$RUNNER_TEMP/dotnet-pwd"; ls -A > "$RUNNER_TEMP/dotnet-ls"; }
             gh() { printf '%s|' "$@" >> "$RUNNER_TEMP/calls"; printf '\n' >> "$RUNNER_TEMP/calls"; }
             xamlcontrast() {
               printf '%s|' "$@" >> "$RUNNER_TEMP/calls"; printf '\n' >> "$RUNNER_TEMP/calls"

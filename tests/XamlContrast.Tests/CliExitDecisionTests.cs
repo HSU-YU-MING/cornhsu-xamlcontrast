@@ -374,7 +374,7 @@ public class CliExitDecisionTests
 
         // (1) 清單沒點名必要控制項 = 這個旗標加進來之前的行為。覆蓋率看起來更好，而且報告第一行要說實話。
         var silent = Path.Combine(fx.Root, "no-required.json");
-        File.WriteAllText(silent, "{\"scenario\":\"preferences\"}");
+        File.WriteAllText(silent, "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[]}");
         var before = Cli.Run("--screen", shortScreen, "--expect-fingerprint", fingerprint,
             "--expectations", silent);
         Assert.Contains("66.7%", before.Out);
@@ -384,7 +384,7 @@ public class CliExitDecisionTests
         // (2) 清單點名 hero 必須在 -> exit 3，而且點名少了哪一個。
         var strict = Path.Combine(fx.Root, "needs-hero.json");
         File.WriteAllText(strict,
-            "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"hero\"]}");
+            "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"hero\"]}");
         var after = Cli.Run("--screen", shortScreen, "--expect-fingerprint", fingerprint,
             "--expectations", strict);
         Assert.True(after.Exit == 3, after.ToString());
@@ -397,7 +397,7 @@ public class CliExitDecisionTests
     {
         using var fx = new Fixture();
         var other = Path.Combine(fx.Root, "other.json");
-        File.WriteAllText(other, "{\"scenario\":\"main-window\",\"requiredControls\":[\"save\"]}");
+        File.WriteAllText(other, "{\"scenarioFormatVersion\":1,\"scenario\":\"main-window\",\"requiredControls\":[\"save\"]}");
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
             "--expect-fingerprint", Fingerprint(fx), "--expectations", other);
         Assert.True(r.Exit == 2, r.ToString());
@@ -454,7 +454,7 @@ public class CliExitDecisionTests
 
         // 樣本裡 cancel 是 #9A9A9A 疊白底 ≈ 2.81，一般文字與大字級兩個門檻都擋得下 -> 確定的 fail
         var plain = Path.Combine(fx.Root, "plain.json");
-        File.WriteAllText(plain, "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]}");
+        File.WriteAllText(plain, "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]}");
         var before = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", plain);
         Assert.True(before.Exit == 1, before.ToString());
         Assert.Contains("cancel", before.Out, StringComparison.Ordinal);
@@ -462,7 +462,7 @@ public class CliExitDecisionTests
 
         // 同一份紀錄，清單把 cancel 宣告成商標字樣 -> 不設門檻 -> exit 0
         var exempt = Path.Combine(fx.Root, "exempt.json");
-        File.WriteAllText(exempt, "{\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]," +
+        File.WriteAllText(exempt, "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[\"save\",\"cancel\"]," +
             "\"controls\":{\"cancel\":{\"textContrast\":\"exempt-logotype\"}}}");
         var after = Cli.Run("--screen", screen, "--expect-fingerprint", fingerprint, "--expectations", exempt);
         Assert.True(after.Exit == 0, after.ToString());
@@ -482,7 +482,7 @@ public class CliExitDecisionTests
         using var fx = new Fixture();
         var fingerprint = Fingerprint(fx);
         var list = Path.Combine(fx.Root, "typo.json");
-        File.WriteAllText(list, "{\"scenario\":\"preferences\"," +
+        File.WriteAllText(list, "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[]," +
             "\"controls\":{\"cancel\":{\"textContrast\":\"exempt-brand\"}}}");
 
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
@@ -503,7 +503,7 @@ public class CliExitDecisionTests
         using var fx = new Fixture();
         var fingerprint = Fingerprint(fx);
         var list = Path.Combine(fx.Root, "stale.json");
-        File.WriteAllText(list, "{\"scenario\":\"preferences\"," +
+        File.WriteAllText(list, "{\"scenarioFormatVersion\":1,\"scenario\":\"preferences\",\"requiredControls\":[]," +
             "\"controls\":{\"gone\":{\"textContrast\":\"exempt-decorative\"}}}");
 
         var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
