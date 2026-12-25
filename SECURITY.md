@@ -63,6 +63,22 @@ scanned, and merely checking that such a file exists makes the CI machine connec
 Windows offering its credentials. Device forms of a local disk (`\\?\C:\…`) are refused too — write
 `C:/…` instead.
 
+### Network paths: what is refused and what is not
+
+**Refused (exit 2):** a network or device path in the config file's `palette.darkFile`, `palette.lightFile` or `palette.csharpFile` (see above). Such a value is refused if it starts with a slash or backslash
+followed by another slash, backslash or `?` (`\\server\share`, `//server/share`, `\\?\…`, `\\.\…`,
+`\??\…`), on every OS, before anything touches the file system. On CI that file is part of the pull
+request, and merely opening such a path makes a Windows runner connect to that host and offer its
+credentials.
+
+**Not refused:** a path you give on the command line or as an Action input — the folder to scan,
+`--config`, `--baseline`, `--screen`, `--expect-fingerprint`, `--expectations`, `--push`, and the
+report outputs (`--json`, `--sarif`, `--md`, `--html`, `--write-baseline`). Those come from whoever runs the tool, not from the branch being scanned: a pull request that
+can change them can already change the workflow itself. Scanning a project on a network share is a
+normal thing to do, so refusing them would only get in the way. If your workflow builds one of these
+paths from something an outside contributor controls (a branch name, a pull request title), check it
+there.
+
 ### File writes
 
 `--json`, `--sarif`, `--md`, `--html` and `--write-baseline` write exactly where you point them.
