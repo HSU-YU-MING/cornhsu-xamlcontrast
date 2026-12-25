@@ -17,7 +17,7 @@ namespace XamlContrast.Tests;
 /// <item>**準備的那一段不計時**：<c>prepare(n)</c> 回傳要量的那個動作。</item>
 /// </list>
 /// <para>⚠ <c>threadCpu: true</c> 量這條執行緒自己用掉的 CPU（Windows <c>QueryThreadCycleTime</c>、Linux
-/// <c>CLOCK_THREAD_CPUTIME_ID</c>），計時那段前後清記憶體、盡量不准整理 —— 短的工作量用它，不然大的那一輪
+/// 與 macOS 的 <c>CLOCK_THREAD_CPUTIME_ID</c>，兩邊常數不同），計時那段前後清記憶體、盡量不准整理 —— 短的工作量用它，不然大的那一輪
 /// 每次都要排隊、小的那一輪不用，乾淨的程式碼加壓量到過 2.91。**只能給單執行緒的工作用。**</para>
 /// <para>⚠ 門檻每一處自己訂，而且量到的值寫在呼叫的地方（常數項會把次方往下壓，線性的程式碼量起來不一定剛好是 1）。
 /// 斷言一律寫 <c>&lt; Growth.Quadratic - 餘裕</c>，不要寫裸數字。</para>
@@ -59,7 +59,7 @@ internal static class Growth
                             run();
                             return ThreadCpu()!.Value - before;
                         }
-                        // ⚠ 沒有執行緒 CPU 可讀的系統（macOS）退回牆鐘時，也要在這道鎖與「不准整理」裡面量。
+                        // ⚠ 沒有執行緒 CPU 可讀的系統退回牆鐘時，也要在這道鎖與「不准整理」裡面量。
                         // 第一版在這裡就跳出去、在鎖外面量，macOS 的 CI 量到 1.68（大的那一輪在計時裡整理記憶體）
                         var wall = System.Diagnostics.Stopwatch.StartNew();
                         run();
@@ -84,12 +84,15 @@ internal static class Growth
 
     private static readonly object NoGcGate = new();
 
-    /// <summary>這條執行緒自己用掉的 CPU（Windows 是週期數、Linux 是秒，只拿來相除，單位不重要）；別的系統回 null，退回牆鐘。</summary>
+    /// <summary>這條執行緒自己用掉的 CPU（Windows 是週期數、Linux／macOS 是秒，只拿來相除，單位不重要）；別的系統回 null，退回牆鐘。</summary>
     private static double? ThreadCpu()
     {
         if (OperatingSystem.IsWindows()) return QueryThreadCycleTime(GetCurrentThread(), out var cycles) ? cycles : null;
-        if (!OperatingSystem.IsLinux()) return null;
-        try { return clock_gettime(3 /* CLOCK_THREAD_CPUTIME_ID */, out var t) == 0 ? t.Sec + t.Nsec / 1e9 : null; }
+        // ⚠ macOS 也有執行緒 CPU，只是常數不一樣（<time.h>：Linux 3、macOS 16）。之前 macOS 一律退回牆鐘，
+        //   而 xUnit 平行跑的別的測試會搶走 runner 的核心：CI 量到 classes 1.54、class 2.68（比二次方還陡 —— 是雜訊，不是演算法）
+        var clockId = OperatingSystem.IsLinux() ? 3 : OperatingSystem.IsMacOS() ? 16 : -1;
+        if (clockId < 0) return null;
+        try { return clock_gettime(clockId /* CLOCK_THREAD_CPUTIME_ID */, out var t) == 0 ? t.Sec + t.Nsec / 1e9 : null; }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { return null; }
     }
 

@@ -171,6 +171,7 @@ public class SecurityScanTests
         // ⚠ "classes" 原本 small 10_000（1,000 個類別）：小的那一輪只有約 6 ms，macOS 沒有執行緒 CPU、退回牆鐘，
         //   CI 量到 1.54（2026-12-25）。本機同樣用牆鐘：10_000 是 0.90～1.08、40_000 是 0.95～1.01（約 28 ms 對 110 ms），
         //   執行緒 CPU 0.92～1.10。16,000 個類別配置 61 MB，在「不准整理」的 240 MB 額度內
+        //   真正的原因是 Growth 在 macOS 讀不到執行緒 CPU（常數寫成 Linux 的），同一跑 class 量到 2.68 —— 已改成讀 macOS 的那個
         Assert.True(g < Growth.Quadratic - 0.5, $"{kind}: growth {g:0.00}");
     }
 
