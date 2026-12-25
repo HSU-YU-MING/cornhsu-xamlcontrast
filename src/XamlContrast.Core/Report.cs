@@ -288,7 +288,10 @@ public static partial class Report
         return safe;
     }
 
-    private static bool StartsWithCommand(string s) => s.TrimStart(' ', '\t').StartsWith("::", StringComparison.Ordinal);
+    // ⚠ 修剪的是**所有**空白（char.IsWhiteSpace），不是只有空格與 tab（2026-12-25 資安掃描）：GitHub runner 認指令前
+    //   做的是不帶參數的 TrimStart()，U+00A0、U+3000 之類的空白分隔字元在 Invisible 眼裡是看得見的字，照樣印出來 ——
+    //   以 U+00A0 開頭的檔名就會在行首變成一條指令。兩邊要用同一個定義。
+    private static bool StartsWithCommand(string s) => s.TrimStart().StartsWith("::", StringComparison.Ordinal);
 
     /// <summary>控制字元（tab 除外）、格式字元（雙向控制、零寬、軟連字號、標籤字元）、行分隔、沒有字形的諺文填充。</summary>
     private static bool Invisible(Rune r) =>
@@ -489,6 +492,27 @@ public static partial class Report
     /// ok/decorative 灌進 Security tab 是噪音；退化計數器不屬於 SARIF 的語彙，
     /// machine-readable 的退化資訊仍以 --json 的 summary 為準。
     /// </summary>
+    /// <summary>
+    /// 掃描來的文字放進 SARIF 的 <c>message.text</c> 之前（2026-12-25 資安掃描）：SARIF 2.1.0 §3.11.6 的純文字訊息裡
+    /// <c>[文字](目標)</c> 是內嵌連結，產生端要把字面的 <c>[</c>、<c>]</c> 用反斜線跳脫（反斜線自己也是）——
+    /// 一個 <c>x:Key="[點這裡](https://…)"</c> 原本會在 code scanning 的警示裡變成連結。看不見的字元同 <see cref="ConsoleSafe"/>
+    /// 寫成 <c>\uXXXX</c>。只處理掃描來的那幾格，工具自己寫的字不動；訊息的文字不是凍結面（凍結的是規則與等級）。
+    /// </summary>
+    internal static string SarifText(string s)
+    {
+        var sb = new StringBuilder(s.Length + 8);
+        foreach (var r in s.EnumerateRunes())
+            sb.Append(r.Value switch
+            {
+                '\\' => "\\\\",
+                '[' => "\\[",
+                ']' => "\\]",
+                _ when Invisible(r) => Escaped(r),
+                _ => r.ToString(),
+            });
+        return sb.ToString();
+    }
+
     public static string ToSarif(AuditResult r, string toolVersion)
     {
         var results = r.Findings
@@ -502,7 +526,7 @@ public static partial class Report
                     // InvariantCulture：console 與 Markdown 早就是，這裡漏了 —— de-DE 下會印 "1,92:1 … needs 4,5:1"
                     text = string.Create(CultureInfo.InvariantCulture,
                         $"Contrast {RatioPhrase(f)} — needs {f.Need}:1 " +
-                        $"(fg={f.Fg}, bg={f.Bg}, {SymmetryLabel(f.Symmetry)}, {f.Element})"),
+                        $"(fg={SarifText(f.Fg)}, bg={SarifText(f.Bg)}, {SymmetryLabel(f.Symmetry)}, {SarifText(f.Element)})"),
                 },
                 locations = new[]
                 {

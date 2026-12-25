@@ -262,7 +262,13 @@ runs:
         prefix=$(printf '%s\n' "$path" | awk -F/ '{ n = 0; for (i = 1; i <= NF; i++) { if ($i == "" || $i == ".") continue; if ($i == "..") { if (n > 0) n--; continue }; a[++n] = $i }; for (i = 1; i <= n; i++) printf "%s/", a[i] }')
         # workflow command 的跳脫（GitHub 規格）：訊息跳脫 % \r \n，屬性值（file=…）另外跳脫 : 與 ,。
         # 不跳脫的話，檔名裡一個逗號就把 file 屬性切斷、一個換行就讓後面的內容落在行首變成另一個 workflow command
+        # vis：看不見的字元（控制字元、格式字元 Cf —— 雙向覆寫、零寬、標籤字元 —— 行分隔、諺文填充）寫成 \uXXXX，
+        # 跟 CLI 的 Report.ConsoleSafe 同一條規則；\t \r \n 不在這裡（\r \n 由 esc 照規格跳脫）
         jq -r --arg root "$prefix" '
+          def hexd($ds): . as $n | [$ds[] | (($n / .) | floor) % 16 | "0123456789ABCDEF"[.:(. + 1)]] | join("");
+          def vis: [explode[] | if (. < 32 and . != 9 and . != 10 and . != 13) or (. >= 127 and . < 160) or . == 8232 or . == 8233 or . == 4447 or . == 4448 or . == 12644 or . == 65440 or (. >= 173 and ([.] | implode | test("^\\p{Cf}$")))
+            then (if . < 65536 then "\\u" + hexd([4096, 256, 16, 1]) else "\\U" + hexd([268435456, 16777216, 1048576, 65536, 4096, 256, 16, 1]) end)
+            else ([.] | implode) end] | join("");
           def esc: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
           def prop: esc | gsub(":"; "%3A") | gsub(","; "%2C");
           .summary.failOn as $gate
@@ -270,7 +276,7 @@ runs:
           | select(.category == "fail" or .category == "warn")
           | (if .baseline == "known" then "notice" elif .category == "fail" or $gate == "warn" then "error" else "warning" end) as $level
           | (if .ratioLight == null then "\(.ratioDark):1 (dark theme only)" elif .ratioDark == null then "\(.ratioLight):1 (light theme only)" else "\(.ratioDark):1 dark / \(.ratioLight):1 light" end) as $ratio
-          | "::\($level) file=\(($root + .file) | prop),line=\(.line)::\("contrast \($ratio) (need \(.threshold)) — fg=\(.fg) bg=\(.bg) [\(.symmetry)]\(if .baseline == "known" then " — known debt in the baseline" else "" end)" | esc)"
+          | "::\($level) file=\(($root + .file) | vis | prop),line=\(.line)::\("contrast \($ratio) (need \(.threshold)) — fg=\(.fg) bg=\(.bg) [\(.symmetry)]\(if .baseline == "known" then " — known debt in the baseline" else "" end)" | vis | esc)"
         ' "$report" | tr -d '\r' || true
         # tr：Windows 上的 jq 以 CRLF 換行；訊息裡的 \r 上面已經跳脫成 %0D，這裡只會拿掉行尾那個
 

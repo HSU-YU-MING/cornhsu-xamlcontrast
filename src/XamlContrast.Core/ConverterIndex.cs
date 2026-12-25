@@ -52,7 +52,7 @@ internal sealed partial class ConverterIndex
         foreach (var f in PaletteDetector.EnumerateFiles(root, "*.cs"))
         {
             string text;
-            try { text = File.ReadAllText(f); }
+            try { text = PaletteDetector.ReadAllTextBounded(f); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; } // 讀不到的 .cs 已經由色盤偵測點名
             foreach (var info in Analyze(text, Path.GetRelativePath(root, f).Replace('\\', '/')))
             {
@@ -133,7 +133,12 @@ internal sealed partial class ConverterIndex
 
     // ── C# 的部分：不是編譯器，只認得一小撮寫法；認不得 = 不是固定的 ──
 
-    [GeneratedRegex(@"\bclass\s+(?<name>[A-Za-z_]\w*)(?<rest>[^{;]*)\{")]
+    /// <summary>
+    /// <c>class 名字</c>。等同舊的 <c>\bclass\s+(?&lt;name&gt;[A-Za-z_]\w*)(?&lt;rest&gt;[^{;]*)\{</c>，但 rest 到 <c>{</c> 那一段由
+    /// <see cref="Analyze"/> 自己找（2026-12-25 資安掃描）：舊的那條在 name 與 rest 之間來回退，而且每一個沒接 <c>{</c> 的
+    /// <c>class</c> 都把 rest 掃到下一個 <c>{</c>／<c>;</c>，一長串 <c>class a class a …</c> 是二次方。
+    /// </summary>
+    [GeneratedRegex(@"\bclass\s+(?<name>(?>[A-Za-z_]\w*))")]
     private static partial Regex ClassDecl();
 
     [GeneratedRegex(@"\bIValueConverter\b")]
@@ -146,12 +151,23 @@ internal sealed partial class ConverterIndex
     internal static IEnumerable<ConverterInfo> Analyze(string source, string file)
     {
         var s = Mask(source);
+        var delim = -2;        // 上一次找到的 { 或 ;（之前不會有別的），-1 = 後面沒有了
+        var consumed = 0;      // 上一個宣告吃到哪裡（同舊的正則：一個比對結束之前的 class 不再算）
+        var lineAt = 0;        // 行號一路往前數，不每個類別都從檔頭數一次（同一個資安掃描）
+        var line = 1;
         foreach (Match m in ClassDecl().Matches(s))
         {
-            if (!ImplementsConverter().IsMatch(m.Groups["rest"].Value)) continue;
+            if (m.Index < consumed) continue;
+            var restStart = m.Index + m.Length;
+            if (delim == -2 || (delim >= 0 && delim < restStart)) delim = s.IndexOfAny(['{', ';'], restStart);
+            if (delim < 0) break;                  // 後面再也沒有 { 或 ;：之後的 class 一個都不會是宣告
+            if (s[delim] != '{') continue;
+            consumed = delim + 1;
+            if (!ImplementsConverter().IsMatch(s.AsSpan(restStart, delim - restStart))) continue;
             var name = m.Groups["name"].Value;
-            var line = 1 + s.AsSpan(0, m.Index).Count('\n');
-            var open = m.Index + m.Length - 1;
+            line += s.AsSpan(lineAt, m.Index - lineAt).Count('\n');
+            lineAt = m.Index;
+            var open = delim;
             var close = MatchBracket(s, open);
             if (close < 0) { yield return new(name, file, line, null, "could not read the class body"); continue; }
             var body = s[(open + 1)..close];
@@ -168,6 +184,9 @@ internal sealed partial class ConverterIndex
         var start = s.LastIndexOfAny([';', '{', '}'], Math.Max(0, classAt - 1)) + 1;
         return Regex.IsMatch(s[start..classAt], @"\bpartial\b");
     }
+
+    /// <summary>一個 Convert 最多讀幾個 return（見 <see cref="AnalyzeClass"/>）。</summary>
+    internal const int MaxReturns = 64;
 
     private static (IReadOnlyList<ConverterCandidate>? Candidates, string? Why) AnalyzeClass(string body, string className)
     {
@@ -198,6 +217,9 @@ internal sealed partial class ConverterIndex
             if (HasLambda(methodBody)) return (null, "Convert contains a lambda");
             foreach (Match r in Regex.Matches(methodBody, @"\breturn\b"))
             {
+                // 上限（2026-12-25 資安掃描）：每一個 return 都往後找到下一個 ; 再複製一份，一堆 return 共用一個 ; 是二次方。
+                // 真正的固定色轉換器只有幾個 return；超過就是「讀不懂」，不是猜
+                if (returns.Count >= MaxReturns) return (null, $"Convert has more than {MaxReturns} return statements");
                 var end2 = FindTopLevel(methodBody, r.Index + r.Length, methodBody.Length, ';');
                 if (end2 < 0) return (null, "could not read a return statement");
                 returns.Add(methodBody[(r.Index + r.Length)..end2]);
@@ -241,9 +263,23 @@ internal sealed partial class ConverterIndex
     {
         private const int MaxDepth = 6;
 
+        /// <summary>
+        /// 一個類別最多讀多少字（每一次求值收它那段運算式的長度，2026-12-25 資安掃描）。
+        /// 這個求值器每一層都把運算式重新切一次（三元、??、switch 的每一臂、欄位一層接一層），寫得刁一點的 2 KB 檔
+        /// 就能讓它做 w⁶ 次求值。超過就是「讀不懂」（照舊 bound-or-gradient），不是猜一個答案 ——
+        /// 而且是**數字**不是時間，同一份程式碼在快的與慢的機器上答案一樣。真實的轉換器連一個百分點都用不到。
+        /// </summary>
+        internal const int Budget = 1_000_000;
+
+        private long _spent;
+        private readonly Dictionary<string, (string? Init, bool IsSolidBrush, string? Why)> _members = new(StringComparer.Ordinal);
+
+        private const string TooComplex = "Convert is too complex to read";
+
         public (List<ConverterCandidate>? Values, string? Why) Brush(string expr, int depth, bool targetIsSolidBrush)
         {
             if (depth > MaxDepth) return (null, "the value goes through too many fields");
+            if ((_spent += expr.Length + 1) > Budget) return (null, TooComplex);
             var e = Unwrap(expr);
             if (e.Length == 0) return (null, "returns nothing");
             if (Regex.IsMatch(e, @"^throw\b")) return ([], null); // 丟例外：沒有值
@@ -304,6 +340,7 @@ internal sealed partial class ConverterIndex
         private (string? Hex, string? Label, string? Why) Colour(string expr, int depth)
         {
             if (depth > MaxDepth) return (null, null, "the value goes through too many fields");
+            if ((_spent += expr.Length + 1) > Budget) return (null, null, TooComplex);
             var e = Unwrap(expr);
             if (Regex.Match(e, @"^(?:System\.Windows\.Media\.)?Colors\.(?<n>\w+)$") is { Success: true } named)
                 return NamedColour(named.Groups["n"].Value) is { } hex ? (hex, $"Colors.{named.Groups["n"].Value}", null) : (null, null, $"unknown colour Colors.{named.Groups["n"].Value}");
@@ -350,34 +387,94 @@ internal sealed partial class ConverterIndex
         /// </summary>
         private (string? Init, bool IsSolidBrush, string? Why) FindMember(string name)
         {
+            // 同一個名字只找一次（2026-12-25 資安掃描：每一次引用都把整個類別重掃六遍）
+            if (_members.TryGetValue(name, out var known)) return known;
+            if ((_spent += classBody.Length + 1) > Budget) return (null, false, TooComplex);
+            return _members[name] = FindMemberUncached(name);
+        }
+
+        /// <remarks>
+        /// 等同舊的三條 <c>(?&lt;![\w.]){Mods}{Type}\s+{n}…(?&lt;init&gt;[^;]*);</c>（依序：欄位、只有 get 的自動屬性、=&gt; 屬性；
+        /// 各取類別裡第一個），但**從名字出現的地方往回比**（2026-12-25 資安掃描）：舊的從每一個位置往右試，
+        /// 一長串修飾詞（<c>public public public …</c>）每一個起點都把後面的整串重比一次，二次方。
+        /// 名字的每一次出現只往左看一次（<see cref="MemberPrefix"/>，右到左、錨在名字前面），往右看到下一個 <c>;</c> 為止。
+        /// </remarks>
+        private (string? Init, bool IsSolidBrush, string? Why) FindMemberUncached(string name)
+        {
             var n = Regex.Escape(name);
-            const string Mods = @"(?<mods>(?:(?:public|private|protected|internal|static|readonly|new)\s+)+)";
-            const string Type = @"(?<type>[A-Za-z_][\w.]*(?:<[^;=(){}]*>)?\??)";
             var assignments = Regex.Matches(classBody, $@"(?<![\w.]){n}\s*(?:=(?![=>])|\+=|-=|\?\?=)").Count +
                               Regex.Matches(classBody, $@"\bthis\.{n}\s*=(?![=>])").Count;
 
-            if (Regex.Match(classBody, $@"(?<![\w.]){Mods}{Type}\s+{n}\s*=(?![=>])\s*(?<init>[^;]*);") is { Success: true } field)
+            if (Declaration(name, FieldTail()) is { } field)
             {
-                if (!Regex.IsMatch(field.Groups["mods"].Value, @"\breadonly\b")) return (null, false, $"{name} is not readonly");
+                if (!Regex.IsMatch(field.Mods, @"\breadonly\b")) return (null, false, $"{name} is not readonly");
                 if (assignments != 1) return (null, false, $"{name} is assigned somewhere else too");
-                return (field.Groups["init"].Value, IsSolidBrushType(field.Groups["type"].Value), null);
+                return (field.Init, IsSolidBrushType(field.Type), null);
             }
-            if (Regex.Match(classBody, $@"(?<![\w.]){Mods}{Type}\s+{n}\s*\{{\s*get\s*;\s*\}}\s*=\s*(?<init>[^;]*);") is { Success: true } auto)
+            if (Declaration(name, AutoTail()) is { } auto)
             {
                 if (assignments != 0) return (null, false, $"{name} is assigned somewhere else too");
-                return (auto.Groups["init"].Value, IsSolidBrushType(auto.Groups["type"].Value), null);
+                return (auto.Init, IsSolidBrushType(auto.Type), null);
             }
-            if (Regex.Match(classBody, $@"(?<![\w.]){Mods}{Type}\s+{n}\s*=>\s*(?<init>[^;]*);") is { Success: true } expr)
-                return (expr.Groups["init"].Value, IsSolidBrushType(expr.Groups["type"].Value), null);
+            if (Declaration(name, ExprTail()) is { } expr)
+                return (expr.Init, IsSolidBrushType(expr.Type), null);
             return (null, false, $"{name} is not a readonly field or get-only property of {className}");
+        }
+
+        /// <summary>
+        /// 類別裡第一個「修飾詞 型別 名字 tail 初始值;」：名字的每一次出現（前面不是字元或點、後面不是字元），
+        /// 右邊要接得上 <paramref name="tail"/>（錨在名字後面）、再到下一個 <c>;</c>；左邊要接得上 <see cref="MemberPrefix"/>。
+        /// </summary>
+        private (string Mods, string Type, string Init)? Declaration(string name, Regex tail)
+        {
+            var nextSemi = -2;
+            for (var at = classBody.IndexOf(name, StringComparison.Ordinal); at >= 0;
+                 at = classBody.IndexOf(name, at + 1, StringComparison.Ordinal))
+            {
+                var end = at + name.Length;
+                if (at > 0 && (TypeNames.IsWordChar(classBody[at - 1]) || classBody[at - 1] == '.')) continue;
+                if (end < classBody.Length && TypeNames.IsWordChar(classBody[end])) continue;
+                if (tail.Match(classBody, end) is not { Success: true } t) continue;
+                var initStart = t.Index + t.Length;
+                if (nextSemi == -2 || (nextSemi >= 0 && nextSemi < initStart)) nextSemi = classBody.IndexOf(';', initStart);
+                if (nextSemi < 0) return null;   // 後面沒有 ; 了：再往後的出現也接不上
+                // 只往左看 MaxPrefix 個字：修飾詞＋型別不會那麼長，而沒有這個窗口的話，一段刻意的
+                // 修飾詞 ＋ 一堆 < 會讓右到左的比對在每一個 < 上把修飾詞重比一次
+                var from = Math.Max(0, at - MaxPrefix);
+                if (MemberPrefix().Match(classBody, from, at - from) is not { Success: true } p) continue;
+                return (p.Groups["mods"].Value, p.Groups["type"].Value, classBody[initStart..nextSemi]);
+            }
+            return null;
         }
 
         private static bool IsSolidBrushType(string type) => Regex.IsMatch(type, @"(?:^|\.)SolidColorBrush\??$");
     }
 
+    /// <summary><see cref="MemberPrefix"/> 往左看的窗口。</summary>
+    private const int MaxPrefix = 512;
+
+    /// <summary>名字前面那一段：<c>(?&lt;![\w.])修飾詞+ 型別\s+</c>，由右往左、錨在名字開頭（<c>\G</c>）。</summary>
+    [GeneratedRegex(@"(?<![\w.])(?<mods>(?:(?:public|private|protected|internal|static|readonly|new)\s+)+)(?<type>[A-Za-z_][\w.]*(?:<[^;=(){}]*>)?\??)\s+\G",
+        RegexOptions.RightToLeft)]
+    private static partial Regex MemberPrefix();
+
+    /// <summary>欄位的 <c>\s*=(?![=&gt;])\s*</c>（錨在名字後面）。</summary>
+    [GeneratedRegex(@"\G\s*=(?![=>])\s*")]
+    private static partial Regex FieldTail();
+
+    /// <summary>自動屬性的 <c>\s*\{\s*get\s*;\s*\}\s*=\s*</c>。</summary>
+    [GeneratedRegex(@"\G\s*\{\s*get\s*;\s*\}\s*=\s*")]
+    private static partial Regex AutoTail();
+
+    /// <summary>=&gt; 屬性的 <c>\s*=&gt;\s*</c>。</summary>
+    [GeneratedRegex(@"\G\s*=>\s*")]
+    private static partial Regex ExprTail();
+
     private static (List<ConverterCandidate>? Values, string? Why) Union(
         (List<ConverterCandidate>? Values, string? Why) a, (List<ConverterCandidate>? Values, string? Why) b)
-        => a.Values is null ? a : b.Values is null ? b : ([.. a.Values, .. b.Values], null);
+        // 重複的候選只留第一個（2026-12-25 資安掃描）：一層一層的 switch 欄位每一層把下一層的候選乘上臂數，
+        // 不去重的話清單是 w⁶ 長。最後 AnalyzeClass 本來就只留每個色值的第一個，所以結果不變
+        => a.Values is null ? a : b.Values is null ? b : ([.. a.Values.Concat(b.Values).Distinct()], null);
 
     private static string? NamedColour(string name)
         => name.Equals("Transparent", StringComparison.OrdinalIgnoreCase) ? "Transparent" : ColorResolver.NamedHex(name);
@@ -394,11 +491,31 @@ internal sealed partial class ConverterIndex
     }
 
     /// <summary>拿掉前後空白與「整個包起來」的括號。</summary>
+    /// <remarks>
+    /// 用索引剝，最後才複製一次（2026-12-25 資安掃描）：舊版每剝一層就對整段配一次括號、再複製一份，
+    /// d 層括號是 d × 長度。這裡先一次配好整段的圓括號（只看 ( 與 )，同 <see cref="MatchBracket"/>），再往內剝。
+    /// </remarks>
     private static string Unwrap(string expr)
     {
-        var e = expr.Trim();
-        while (e.Length >= 2 && e[0] == '(' && MatchBracket(e, 0) == e.Length - 1) e = e[1..^1].Trim();
-        return e;
+        int s = 0, e = expr.Length;
+        while (s < e && char.IsWhiteSpace(expr[s])) s++;
+        while (e > s && char.IsWhiteSpace(expr[e - 1])) e--;
+        if (e - s < 2 || expr[s] != '(') return expr[s..e];
+        // close[i] = 從 i 那個 ( 起算、跟它配對的 )（MatchBracket 的定義：從 i 往右數深度，第一次歸零的地方）
+        var close = new Dictionary<int, int>();
+        var stack = new Stack<int>();
+        for (var i = s; i < expr.Length; i++)
+        {
+            if (expr[i] == '(') stack.Push(i);
+            else if (expr[i] == ')' && stack.Count > 0) close[stack.Pop()] = i;
+        }
+        while (e - s >= 2 && expr[s] == '(' && close.TryGetValue(s, out var c) && c == e - 1)
+        {
+            s++; e--;
+            while (s < e && char.IsWhiteSpace(expr[s])) s++;
+            while (e > s && char.IsWhiteSpace(expr[e - 1])) e--;
+        }
+        return expr[s..e];
     }
 
     /// <summary>最外層的條件運算子 a ? b : c（不含 ?.、??、?[ 與型別後的 ?）。</summary>

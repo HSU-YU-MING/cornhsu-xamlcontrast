@@ -144,7 +144,7 @@ public class ActionContractTests
             Assert.True(r.Exit == 0, r.ToString());
             Assert.Equal($"root={file.Replace("%25", "%")[..^"Views/Main.xaml".Length]}\n", r.JqArgs);
         }
-        Assert.Contains("file=\\(($root + .file) | prop)", ActionYml);
+        Assert.Contains("file=\\(($root + .file) | vis | prop)", ActionYml);
         Assert.Contains("""|= (($root + .) | split("/") | map(@uri) | join("/"))""", ActionYml);
     }
 
@@ -578,8 +578,40 @@ public class ActionContractTests
         var program = Regex.Match(ActionYml, """jq -r --arg root "\$prefix" '(?<p>[^']+)'""").Groups["p"].Value;
         Assert.Contains("""def esc: gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");""", program);
         Assert.Contains("""def prop: esc | gsub(":"; "%3A") | gsub(","; "%2C");""", program);
-        Assert.Contains("file=\\(($root + .file) | prop),line=", program);
-        Assert.Matches(@"::\\\(""contrast .*"" \| esc\)""", program);
+        Assert.Contains("file=\\(($root + .file) | vis | prop),line=", program);
+        Assert.Matches(@"::\\\(""contrast .*"" \| vis \| esc\)""", program);
+    }
+
+    [Fact] // 看不見的字元（2026-12-25 資安掃描）：雙向覆寫 U+202E 能讓註記裡的檔名倒著顯示、零寬字元能把兩個不同的檔名
+           // 印成一樣。CLI 的 Report.ConsoleSafe 早就換成 \uXXXX，註記這條路（jq 直接讀 JSON）之前沒有。
+           // 這條看 jq 程式長得對不對（不需要 jq）；實跑在下一條
+    public void AnnotationsSpellInvisibleCharactersOut()
+    {
+        var program = Regex.Match(ActionYml, """jq -r --arg root "\$prefix" '(?<p>[^']+)'""").Groups["p"].Value;
+        Assert.Contains("def vis:", program);
+        Assert.Contains("""test("^\\p{Cf}$")""", program);
+        // 檔名與訊息兩處都要過 vis，而且在 workflow command 的跳脫之前（\r \n 留給 esc 照規格跳成 %0D %0A）
+        Assert.Contains("| vis | prop)", program);
+        Assert.Contains("| vis | esc)", program);
+        foreach (var cp in new[] { "8232", "8233", "4447", "4448", "12644", "65440" })
+            Assert.Contains($". == {cp}", program);
+    }
+
+    [JqFact] // 同一件事實跑一次：檔名裡的 U+202E、零寬空白、補充平面的標籤字元，在註記裡都要變成看得見的寫法
+    public void AnnotationStepSpellsBidiAndZeroWidthCharactersOut()
+    {
+        using var fx = new Fixture().File("Views/Main.xaml", """
+            <Grid Background="#FFFFFF"><TextBlock Foreground="#EEEEEE" Text="x"/></Grid>
+            """);
+        var report = JsonDocument.Parse(Report.ToJson(fx.Run())).RootElement.GetRawText()
+            .Replace("\"Views/Main.xaml\"", "\"Views/a\\u202Eb\\u200Bc\\uDB40\\uDC41.xaml\"");
+        var r = RunStep("Annotate failing pairs", new() { ["root"] = "src" }, prepareTemp: temp =>
+            File.WriteAllText(Path.Combine(temp, "xamlcontrast-report.json"), report));
+        Assert.True(r.Exit == 0, r.ToString());
+        var line = r.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries).Single().TrimEnd('\r');
+        Assert.StartsWith("::error file=src/Views/a\\u202Eb\\u200Bc\\U000E0041.xaml,line=1::contrast ", line);
+        Assert.DoesNotContain("\u202E", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u200B", line, StringComparison.Ordinal);
     }
 
     [JqFact] // 同一件事實跑一次（GitHub 的 runner 都有 jq；這台機器沒有就略過）：含逗號、換行、% 的檔名與色值

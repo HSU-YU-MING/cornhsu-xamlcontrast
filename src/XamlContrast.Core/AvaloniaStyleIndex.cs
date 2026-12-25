@@ -64,6 +64,7 @@ internal sealed class AvaloniaStyleIndex
             foreach (var el in doc.Descendants())
                 if (el.Name.LocalName is "Style" or "ControlTheme")
                     idx.Take(el);
+            idx._subjects.Clear();   // 只在一份文件裡有用；留著會把每一份讀過的文件都抓在記憶體裡
         }
         return idx;
     }
@@ -107,20 +108,34 @@ internal sealed class AvaloniaStyleIndex
     /// 這個節點的主體。<c>&lt;ControlTheme TargetType="X"&gt;</c> 是 X；
     /// <c>&lt;Style Selector="…"&gt;</c> 照選擇器解析，<c>^</c> 用外層的主體。
     /// </summary>
-    private static List<AvaloniaStyles.Selector> SubjectsOf(XElement el)
+    /// <remarks>
+    /// ⚠ 每個節點只算一次（<see cref="_subjects"/>，2026-12-25 資安掃描）：舊版每個巢狀 <c>&lt;Style&gt;</c> 都把祖先鏈
+    ///   從頭重算一次，k 個 <c>&lt;Style Selector="^"/&gt;</c> 子樣式就把外層的選擇器重新解析 k 次；
+    ///   加上 <c>^,^,^</c> 一層乘一次的展開，幾百 bytes 的檔就能長出上億個選擇器。展開的上限在 <see cref="AvaloniaStyles.Parse"/>。
+    /// ⚠ ControlTheme 的型別名不用正則（舊的 <c>[A-Za-z_]\w*$</c> 沒有開頭錨點，長字串是二次方），見 <see cref="TypeNames"/>。
+    /// </remarks>
+    private List<AvaloniaStyles.Selector> SubjectsOf(XElement el)
     {
+        if (_subjects.TryGetValue(el, out var known)) return known;
+        List<AvaloniaStyles.Selector> subjects;
         if (el.Name.LocalName == "ControlTheme")
         {
             var tt = el.Attribute("TargetType")?.Value;
-            if (tt is null) return [];
-            var m = System.Text.RegularExpressions.Regex.Match(tt, @"[A-Za-z_]\w*$");
-            if (!m.Success) return [];
-            return [new AvaloniaStyles.Selector(m.Value, [], Resolvable: true, IsState: false, Template: false, tt)];
+            subjects = tt is not null && TypeNames.TrailingIdentifier(tt) is { } name
+                ? [new AvaloniaStyles.Selector(name, [], Resolvable: true, IsState: false, Template: false, tt)]
+                : [];
         }
-        var parentEl = el.Ancestors().FirstOrDefault(a => a.Name.LocalName is "Style" or "ControlTheme");
-        var parents = parentEl is null ? null : SubjectsOf(parentEl);
-        return AvaloniaStyles.Parse(el.Attribute("Selector")?.Value, parents);
+        else
+        {
+            var parentEl = el.Ancestors().FirstOrDefault(a => a.Name.LocalName is "Style" or "ControlTheme");
+            var parents = parentEl is null ? null : SubjectsOf(parentEl);
+            subjects = AvaloniaStyles.Parse(el.Attribute("Selector")?.Value, parents);
+        }
+        _subjects[el] = subjects;
+        return subjects;
     }
+
+    private readonly Dictionary<XElement, List<AvaloniaStyles.Selector>> _subjects = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// 這個樣式真的套用到「那個型別的每個實例」嗎。

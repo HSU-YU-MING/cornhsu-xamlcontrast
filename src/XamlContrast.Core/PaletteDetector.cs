@@ -120,10 +120,15 @@ public static partial class PaletteDetector
     //   MahApps 的 <Color x:Key="..."> 與色值分屬不同行。兩者都會整份漏掉。
     //   改成「先抓元素、再從屬性字串裡取值」，順序與換行都不影響。
     // 內容除了 #hex 也可能是具名色（White／Black…）—— HandyControl 的深色檔就這樣寫
-    [GeneratedRegex("""<Color\b(?<attrs>[^>]*)>\s*(?<v>#?\w+)\s*</Color>""")]
+    //
+    // ⚠ 屬性那一段一律寫 [^<>]，不是 [^>]（2026-12-25 資安掃描）：[^>] 會越過下一個 '<'，一份壞掉的檔裡
+    //   一長串沒有 '>' 的 <SolidColorBrush 每一個都從自己掃到下一個 '>'（或檔尾）—— 開頭數 × 檔長，二次方。
+    //   合法的 XML 屬性值裡不會有裸的 '<'（要寫 &lt;），所以對讀得懂的檔沒有差別；每一段掃描停在下一個 '<'，總長是線性的。
+    //   本檔與 ScopedTag、AliasElement、ThemeDictionaries 的開頭標籤同一條規矩。
+    [GeneratedRegex("""<Color\b(?<attrs>[^<>]*)>\s*(?<v>#?\w+)\s*</Color>""")]
     private static partial Regex ColorElement();
 
-    [GeneratedRegex("""<SolidColorBrush\b(?<attrs>[^>]*?)/?>""")]
+    [GeneratedRegex("""<SolidColorBrush\b(?<attrs>[^<>]*?)/?>""")]
     private static partial Regex BrushElement();
 
     [GeneratedRegex("""\bx:Key\s*=\s*"(?<k>[^"]+)"\s*""")]
@@ -230,6 +235,9 @@ public static partial class PaletteDetector
     {
         var visited = new HashSet<string>(OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
         var stack = new Stack<string>();
+        // 起點自己是連結也不進（2026-12-25 資安掃描）：舊版只查走到的子目錄，PR 把 root 那個資料夾換成連結就整棵樹
+        // 改道到 repo 外面。CLI 在這之前就用 LinkOnTheWayTo 喊 exit 2；這一道給沒走 CLI 的呼叫端
+        if (IsRealLink(root)) yield break;
         stack.Push(root);
         while (stack.Count > 0)
         {
@@ -241,6 +249,92 @@ public static partial class PaletteDetector
             foreach (var sub in Directory.EnumerateDirectories(dir))
                 if (!IsLink(new DirectoryInfo(sub))) stack.Push(sub);
         }
+    }
+
+    /// <summary>
+    /// 掃描根目錄自己、或它在目前目錄底下的上層資料夾，有沒有一個是連結（符號連結、junction）—— 回傳第一個，沒有就 null。
+    ///
+    /// ⚠ 為什麼（2026-12-25 資安掃描）：<see cref="Walk"/> 只對走到的子目錄問 <see cref="IsLink"/>，起點本身不問。
+    ///   PR 可以把 Action 的 <c>root</c> 指的那個資料夾（或它的上一層）換成指到 repo 外面的連結，整次掃描就去讀那裡。
+    /// ⚠ 只查目前目錄**底下**那一段（那一段在被掃的 checkout 裡）；root 不在目前目錄底下時只查 root 自己。
+    ///   往上查到檔案系統的根會誤殺正常的機器設定（macOS 的 <c>/var</c>、<c>/tmp</c> 本身就是連結）。
+    /// ⚠ **由外往內查**（提交後的審查第三輪）：先問最深的那一層的話，作業系統解析它的路徑時已經穿過上面那個連結了 ——
+    ///   上一層指到 <c>\\host\share</c> 的時候，那一下就連出去了。
+    /// </summary>
+    internal static string? LinkOnTheWayTo(string root)
+    {
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var cwd = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
+        var underCwd = full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison);
+        var chain = new List<string>();
+        for (var dir = full; dir is not null; dir = Path.GetDirectoryName(dir))
+        {
+            if (underCwd ? string.Equals(dir, cwd, comparison) : !string.Equals(dir, full, comparison)) break;
+            chain.Add(dir);
+        }
+        for (var i = chain.Count - 1; i >= 0; i--)
+            if (IsRealLink(chain[i])) return chain[i];
+        return null;
+    }
+
+    /// <summary>
+    /// 設定檔指名的檔案本身是連結（含指不到東西的），或它經過的資料夾是連結 → 回那一個。
+    /// 提交後的資安審查改了三輪，每一條都有理由：
+    /// <list type="bullet">
+    /// <item>**查到它跟根目錄的共同上層為止**：第一版只查根目錄底下、第二版多查目前目錄底下，兩版都在
+    /// 「cwd 是 app、root 是 <c>.</c>、檔案是 <c>../Colors/A.xaml</c>」時直接放行。共同上層以上不查
+    /// （那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>）。</item>
+    /// <item>**由外往內查，檔案本身最後**：先問檔案的話，解析它的路徑時已經穿過上面的連結（指到網路分享就連出去了）。</item>
+    /// <item>**讀不出來的那一層當成拒絕**，不是放行。</item>
+    /// <item>**只有 macOS 才跳過檔案系統根目錄底下那一層**（<c>/tmp</c>、<c>/var</c>、<c>/etc</c> 本身是系統的連結，
+    /// 共同上層退到 <c>/</c> 時會碰到）。第二輪對每個系統都跳過，checkout 放在磁碟根目錄（<c>D:\app</c>、
+    /// 色盤在 <c>D:\Colors</c>）時 <c>D:\Colors</c> 就沒人查。</item>
+    /// </list>
+    /// </summary>
+    internal static string? LinkOnTheWayToFile(string root, string full)
+    {
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var stop = CommonAncestor(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), full, comparison);
+        var fsRoot = Path.GetPathRoot(full);
+        var chain = new List<string>();
+        for (var p = full; p is not null; p = Path.GetDirectoryName(p))
+        {
+            if (stop is not null && string.Equals(p, stop, comparison)) break;
+            if (string.Equals(p, fsRoot, comparison)) break;
+            if (OperatingSystem.IsMacOS() && !string.Equals(p, full, comparison)
+                && string.Equals(Path.GetDirectoryName(p), fsRoot, comparison)) break;
+            chain.Add(p);
+        }
+        for (var i = chain.Count - 1; i >= 0; i--)
+        {
+            try
+            {
+                FileSystemInfo info = i == 0 ? new FileInfo(chain[i]) : new DirectoryInfo(chain[i]);
+                if (info.LinkTarget is not null) return chain[i];
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return chain[i]; }
+        }
+        return null;
+    }
+
+    /// <summary>兩個完整路徑逐段比對的共同上層；連根都不同（另一顆磁碟）時 null。</summary>
+    private static string? CommonAncestor(string a, string b, StringComparison comparison)
+    {
+        for (var dir = a; dir is not null; dir = Path.GetDirectoryName(dir))
+            if (string.Equals(b, dir, comparison) || b.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, comparison))
+                return dir;
+        return null;
+    }
+
+    /// <summary>
+    /// 這個資料夾**真的**是連結（有連結目標：符號連結或 junction）。⚠ 只看 ReparsePoint 屬性的話，OneDrive 同步的資料夾
+    /// 也會中 —— 子目錄那一關（<see cref="IsLink"/>）寧可錯殺，起點這一關錯殺的代價是整次 exit 2，所以要準。
+    /// </summary>
+    private static bool IsRealLink(string dir)
+    {
+        try { return new DirectoryInfo(dir).LinkTarget is not null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>
@@ -550,7 +644,7 @@ public static partial class PaletteDetector
         return aliases;
     }
 
-    [GeneratedRegex(@"<(?:\w+:)?(?:Static|Dynamic|Theme)Resource\b(?<attrs>[^>]*?)/?>")]
+    [GeneratedRegex(@"<(?:\w+:)?(?:Static|Dynamic|Theme)Resource\b(?<attrs>[^<>]*?)/?>")] // [^<>]：見 ColorElement
     private static partial Regex AliasElement();
 
     [GeneratedRegex("""\bResourceKey\s*=\s*"(?<v>[^"{}]+)"\s*""")]
@@ -630,12 +724,57 @@ public static partial class PaletteDetector
     /// </summary>
     private static string ReadXamlWithoutComments(string file, bool maskScoped = true)
     {
-        var text = XmlComment().Replace(File.ReadAllText(file), " ");
+        var text = StripXmlComments(ReadAllTextBounded(file));
         return maskScoped ? MaskScopedResources(text) : text;
     }
 
-    [GeneratedRegex("<!--.*?-->", RegexOptions.Singleline)]
-    private static partial Regex XmlComment();
+    /// <summary>
+    /// 每個 <c>&lt;!-- … --&gt;</c> 換成一個空白（同舊版的 <c>&lt;!--.*?--&gt;</c> 取代）。
+    /// ⚠ 不用正則（2026-12-25 資安掃描）：惰性的 <c>.*?</c> 在沒有收尾的時候，每一個 <c>&lt;!--</c> 都從自己掃到檔尾 ——
+    ///   一份重複 <c>&lt;!--</c> 的壞檔是二次方。這裡找不到 <c>--&gt;</c> 就停（後面的開頭也找不到），結果跟正則一樣。
+    /// </summary>
+    internal static string StripXmlComments(string text)
+    {
+        var open = text.IndexOf("<!--", StringComparison.Ordinal);
+        if (open < 0) return text;
+        var sb = new System.Text.StringBuilder(text.Length);
+        var from = 0;
+        while (open >= 0)
+        {
+            var close = text.IndexOf("-->", open + 4, StringComparison.Ordinal);
+            if (close < 0) break;
+            sb.Append(text, from, open - from).Append(' ');
+            from = close + 3;
+            open = text.IndexOf("<!--", from, StringComparison.Ordinal);
+        }
+        return sb.Append(text, from, text.Length - from).ToString();
+    }
+
+    /// <summary>
+    /// <c>File.ReadAllText</c>，但最多只讀檔案系統回報的長度（2026-12-25 資安掃描）。
+    /// ⚠ 設定檔可以指名機器上的任何檔（<c>palette.darkFile</c>…），而 Unix 上 <c>/dev/zero</c>、<c>/dev/urandom</c> 這種
+    ///   裝置也算「存在的檔案」：讀全部 = 讀不完或把記憶體吃光。一般檔案的長度就是它的內容，結果逐位元組相同；
+    ///   裝置回報的長度是 0，讀到的就是空的（跟一份空檔一樣處理，不會卡住）。
+    /// 編碼跟 <c>File.ReadAllText</c> 一樣：UTF-8，看 BOM。
+    /// </summary>
+    internal static string ReadAllTextBounded(string file)
+    {
+        using var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        long length;
+        try { length = fs.Length; }
+        catch (NotSupportedException) { length = 0; }   // 不能定位的串流（管線之類）：沒有長度可信，當成空的
+        if (length > int.MaxValue) throw new IOException($"{file} is too large to read ({length} bytes)");
+        var bytes = new byte[length];
+        var read = 0;
+        while (read < bytes.Length)
+        {
+            var n = fs.Read(bytes, read, bytes.Length - read);
+            if (n == 0) break;
+            read += n;
+        }
+        using var reader = new StreamReader(new MemoryStream(bytes, 0, read), System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
+    }
 
     /// <summary>
     /// 把 <c>&lt;Style&gt;</c> 與各種模板的整個子樹換成空白（1.11）。
@@ -677,7 +816,7 @@ public static partial class PaletteDetector
 
     /// <summary>區域資源的外殼標籤：<c>&lt;Style&gt;</c> 與任何 <c>…Template</c>（可帶命名空間前綴）。
     /// ⚠ 名字後面一定要接空白／<c>/</c>／<c>&gt;</c>，否則 <c>&lt;Style.Resources&gt;</c> 自己也會中。</summary>
-    [GeneratedRegex("""<(?<close>/?)(?<name>(?:\w+:)?(?:Style|\w*Template))(?=[\s/>])(?<tail>[^>]*)>""")]
+    [GeneratedRegex("""<(?<close>/?)(?<name>(?:\w+:)?(?:Style|\w*Template))(?=[\s/>])(?<tail>[^<>]*)>""")] // [^<>]：見 ColorElement
     private static partial Regex ScopedTag();
 
     /// <summary>C# 三元組同一個根因：整行被 // 註解掉的舊列不是色盤。</summary>
@@ -1140,20 +1279,53 @@ public static partial class PaletteDetector
     /// </summary>
     internal static (string? Dark, string? Light, string Neutral)? ThemeDictionarySections(string text)
     {
-        var blocks = ThemeDictionariesBlock().Matches(text);
+        var blocks = Blocks(text, 0, text.Length, ThemeDictionariesOpen(), ThemeDictionariesClose());
         if (blocks.Count == 0) return null;
-        string? dark = null, light = null, fallback = null;
-        foreach (Match block in blocks)
-            foreach (Match d in KeyedDictionary().Matches(block.Groups["body"].Value))
+        System.Text.StringBuilder? dark = null, light = null, fallback = null;
+        foreach (var block in blocks)
+            foreach (var d in Blocks(text, block.BodyStart, block.BodyEnd, KeyedDictionaryOpen(), KeyedDictionaryClose()))
             {
-                var key = ThemeKey(Attr(KeyAttr(), d.Groups["attrs"].Value));
-                var body = d.Groups["body"].Value;
-                if (string.Equals(key, "Dark", StringComparison.OrdinalIgnoreCase)) dark += body;
-                else if (string.Equals(key, "Light", StringComparison.OrdinalIgnoreCase)) light += body;
-                else if (string.Equals(key, "Default", StringComparison.OrdinalIgnoreCase)) fallback += body;
+                var key = ThemeKey(Attr(KeyAttr(), d.Open.Groups["attrs"].Value));
+                if (string.Equals(key, "Dark", StringComparison.OrdinalIgnoreCase)) (dark ??= new()).Append(text, d.BodyStart, d.BodyEnd - d.BodyStart);
+                else if (string.Equals(key, "Light", StringComparison.OrdinalIgnoreCase)) (light ??= new()).Append(text, d.BodyStart, d.BodyEnd - d.BodyStart);
+                else if (string.Equals(key, "Default", StringComparison.OrdinalIgnoreCase)) (fallback ??= new()).Append(text, d.BodyStart, d.BodyEnd - d.BodyStart);
                 // HighContrast、HighContrastBlack、HighContrastWhite：高對比主題是使用者的系統色，不評
             }
-        return (dark ?? fallback, light ?? fallback, ThemeDictionariesBlock().Replace(text, ""));
+        var neutral = new System.Text.StringBuilder(text.Length);
+        var from = 0;
+        foreach (var b in blocks)
+        {
+            neutral.Append(text, from, b.Open.Index - from);
+            from = b.End;
+        }
+        neutral.Append(text, from, text.Length - from);
+        return ((dark ?? fallback)?.ToString(), (light ?? fallback)?.ToString(), neutral.ToString());
+    }
+
+    /// <summary>一段「開頭標籤 … 收尾標籤」：開頭那個 match、內容的範圍、收尾標籤之後的位置。</summary>
+    private readonly record struct Block(Match Open, int BodyStart, int BodyEnd, int End);
+
+    /// <summary>
+    /// <c>開頭(?&lt;body&gt;.*?)收尾</c>（Singleline）的線性版：在 <c>[from, to)</c> 裡找開頭，內容到它之後的**第一個**收尾為止，
+    /// 從收尾後面接著找下一個 —— 跟惰性正則的結果一樣。
+    /// ⚠ 為什麼不用那條正則（2026-12-25 資安掃描）：沒有收尾的時候，惰性的 <c>.*?</c> 讓每一個開頭都掃到檔尾，
+    ///   一份重複開頭標籤的壞檔是二次方。這裡一找不到收尾就停：後面的開頭只會更晚，也不會有收尾。
+    /// ⚠ 開頭標籤的 match 一定要是唯一的（屬性段是 <c>[^&lt;&gt;]</c>，停在第一個 <c>&gt;</c>），等價才成立。
+    /// </summary>
+    private static List<Block> Blocks(string text, int from, int to, Regex open, Regex close)
+    {
+        var found = new List<Block>();
+        var pos = from;
+        while (pos < to)
+        {
+            var o = open.Match(text, pos, to - pos);
+            if (!o.Success) break;
+            var c = close.Match(text, o.Index + o.Length, to - (o.Index + o.Length));
+            if (!c.Success) break;
+            found.Add(new Block(o, o.Index + o.Length, c.Index, c.Index + c.Length));
+            pos = c.Index + c.Length;
+        }
+        return found;
     }
 
     /// <summary>
@@ -1170,12 +1342,19 @@ public static partial class PaletteDetector
     [GeneratedRegex(@"^\{\s*x:Static\s+(?:\w+:)?ThemeVariant\.(?<v>Dark|Light|Default)\s*\}$")]
     private static partial Regex ThemeVariantKey();
 
-    [GeneratedRegex(@"<(?:\w+:)?ResourceDictionary\.ThemeDictionaries\b[^>]*>(?<body>.*?)</(?:\w+:)?ResourceDictionary\.ThemeDictionaries\s*>", RegexOptions.Singleline)]
-    private static partial Regex ThemeDictionariesBlock();
+    // 舊版是一條 開頭(?<body>.*?)收尾 的正則，拆成兩半交給 Blocks（見那裡）
+    [GeneratedRegex(@"<(?:\w+:)?ResourceDictionary\.ThemeDictionaries\b[^<>]*>")]
+    private static partial Regex ThemeDictionariesOpen();
+
+    [GeneratedRegex(@"</(?:\w+:)?ResourceDictionary\.ThemeDictionaries\s*>")]
+    private static partial Regex ThemeDictionariesClose();
 
     // 主題字典本身：帶 x:Key、不是自我結束（<ResourceDictionary Source="…"/> 是合併進來的檔，不是主題字典）
-    [GeneratedRegex(@"<(?:\w+:)?ResourceDictionary\b(?<attrs>[^>]*?)(?<!/)>(?<body>.*?)</(?:\w+:)?ResourceDictionary\s*>", RegexOptions.Singleline)]
-    private static partial Regex KeyedDictionary();
+    [GeneratedRegex(@"<(?:\w+:)?ResourceDictionary\b(?<attrs>[^<>]*?)(?<!/)>")]
+    private static partial Regex KeyedDictionaryOpen();
+
+    [GeneratedRegex(@"</(?:\w+:)?ResourceDictionary\s*>")]
+    private static partial Regex KeyedDictionaryClose();
 
     private static string WithOpacity(string hex, double op)
         => op >= 0.999 ? hex : ColorResolver.ApplyOpacity(hex, op) ?? InvalidValue;
@@ -1230,13 +1409,23 @@ public static partial class PaletteDetector
     }
 
     /// <summary>config 強制模式共用：解析 C# 檔的 (key, dark, light) 三元組。</summary>
-    private static Palette ParseCsPalette(string file, Regex pattern)
+    internal static Palette ParseCsPalette(string file, Regex pattern, TimeSpan? budget = null)
     {
         var pal = new Palette();
-        foreach (var line in File.ReadLines(file))
+        // 最多讀檔案系統回報的長度（見 ReadAllTextBounded：設定檔指名 /dev/urandom 的話 File.ReadLines 永遠讀不完）
+        using var lines = new StringReader(ReadAllTextBounded(file));
+        // 單行的時限擋不住「每一行都跑 0.9 秒」：整個檔另外有一個總時限（2026-12-25 提交後的資安審查）
+        var spent = System.Diagnostics.Stopwatch.StartNew();
+        for (var line = lines.ReadLine(); line is not null; line = lines.ReadLine())
         {
             if (IsCSharpCommentLine(line)) continue;
-            var m = pattern.Match(line);
+            if (spent.Elapsed > (budget ?? CsharpPatternFileBudget))
+                throw new ConfigException($"palette.csharpPattern took too long over {Path.GetFileName(file)} as a whole — simplify the pattern (nested repetition such as (\\w+\\s?)* backtracks without end)");
+            Match m;
+            // 使用者給的 csharpPattern 有比對時限（見 DetectCore）。超時 = 這條樣式沒辦法拿來用，是設定錯誤
+            try { m = pattern.Match(line); }
+            catch (RegexMatchTimeoutException)
+            { throw new ConfigException($"palette.csharpPattern took too long to match a line of {Path.GetFileName(file)} — simplify the pattern (nested repetition such as (\\w+\\s?)* backtracks without end)"); }
             if (!m.Success) continue;
             var dark = (m.Groups["dark"].Success ? m.Groups["dark"] : m.Groups["d"]).Value;
             var light = (m.Groups["light"].Success ? m.Groups["light"] : m.Groups["l"]).Value;
@@ -1247,6 +1436,12 @@ public static partial class PaletteDetector
         }
         return pal;
     }
+
+    /// <summary>config 的 <c>palette.csharpPattern</c> 每一次比對的時限（見 DetectCore 的 csharp 模式）。internal：測試要量它。</summary>
+    internal static readonly TimeSpan CsharpPatternTimeout = TimeSpan.FromSeconds(1);
+
+    /// <summary><c>palette.csharpPattern</c> 掃一整個檔的總時限：單行時限的 10 倍，正常的樣式掃一個檔是毫秒級。</summary>
+    internal static readonly TimeSpan CsharpPatternFileBudget = TimeSpan.FromSeconds(10);
 
     private static string RequireFile(string root, string rel, string field)
     {
@@ -1259,6 +1454,11 @@ public static partial class PaletteDetector
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         { throw new ConfigException($"palette.{field} is not a valid path: {ex.Message}"); }
         ToolConfig.RequireLocalResolved(root, full, field);   // 同樣在 File.Exists 之前
+        // 不穿過連結讀（2026-12-25 資安掃描）：上面兩道只看路徑字串。repo 裡一個指到 \\host\share\x 的符號連結
+        // 兩道都過得去，File.Exists 一碰就連到那台主機（Windows 上還會遞出認證）。檔案本身、以及它在專案根目錄底下
+        // 經過的每一層資料夾，是連結就是設定錯誤 —— 跟走樹不進連結同一條規矩
+        if (LinkOnTheWayToFile(root, full) is { } link)
+            throw new ConfigException($"palette.{field} goes through a symbolic link or junction ({link}) — name the real file");
         if (!File.Exists(full))
             throw new ConfigException($"palette.{field} not found: {rel}");
         return full;
@@ -1338,9 +1538,12 @@ public static partial class PaletteDetector
                     Regex pattern;
                     try
                     {
+                        // ⚠ 使用者的樣式一定要有比對時限（2026-12-25 資安掃描）：config 跟著被掃的分支走，
+                        //   一條 ^(\w+\s?)*$ 配上一行 60 個字母加一個 '!' 就是指數時間，整個 CI job 卡到逾時。
+                        //   一行一秒綽綽有餘；超時在 ParseCsPalette 變成設定錯誤（exit 2）
                         pattern = config.Palette.CsharpPattern is null
                             ? CsTuple()
-                            : new Regex(config.Palette.CsharpPattern);
+                            : new Regex(config.Palette.CsharpPattern, RegexOptions.None, CsharpPatternTimeout);
                     }
                     catch (ArgumentException ex) { throw new ConfigException($"palette.csharpPattern is not a valid regex: {ex.Message}"); }
                     Palette pal;

@@ -173,6 +173,12 @@ public sealed class ToolConfig
         if (explicitPath is not null && !File.Exists(explicitPath))
             throw new ConfigException($"config file not found: {explicitPath}");
         var path = explicitPath ?? Path.Combine(root, FileName);
+        // 旁邊那份（跟著被掃的分支走的）不穿過連結讀（2026-12-25 資安掃描）：PR 可以把它換成指到任何檔的連結，
+        // 而錯誤訊息會印出那個檔的頂層鍵名或第一個讀不懂的字元。走樹早就不進連結，這一份是漏網的。
+        // 指不到東西的連結也擋（File.Exists 是 false，會被當成「沒有設定檔」靜靜放過）。--config 是跑的人自己指的，照讀
+        if (explicitPath is null && IsLink(path))
+            throw new ConfigException($"{FileName} in {root} is a symbolic link — the config is not read through links; " +
+                                      "commit the file itself, or pass --config");
         if (!File.Exists(path)) return new ToolConfig();
         // 訊息裡要寫使用者真的指到的那個檔，不是預設檔名 —— --config 指到 ../shared/x.json 卻說
         // 「xamlcontrast.config.json 不是合法的 JSON」，人會去看錯的檔案
@@ -181,7 +187,8 @@ public sealed class ToolConfig
         ToolConfig cfg;
         string text;
         // 讀不到（被鎖、沒權限）也是設定錯誤 → exit 2；舊版只接 JsonException，IOException 直接逃出契約
-        try { text = File.ReadAllText(path); }
+        // 最多讀檔案系統回報的長度：--config /dev/zero 不會讀到記憶體用完（讀到空字串 → JSON 錯誤，exit 2）
+        try { text = PaletteDetector.ReadAllTextBounded(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { throw new ConfigException($"cannot read {shown}: {ex.Message}"); }
         // ⚠ 整份檔是 JSON 的 null 時 Deserialize 回 null —— 舊版接成「預設值」、exit 0，使用者以為設定生效了。
@@ -347,6 +354,12 @@ public sealed class ToolConfig
         if (IsNetworkOrDevicePath(full) && !IsNetworkOrDevicePath(root) && !IsNetworkOrDevicePath(Path.GetFullPath(root)))
             throw new ConfigException(
                 $"palette.{field} resolves to a network or device path ({full}) — use a path on this machine, relative to the project root or absolute");
+    }
+
+    private static bool IsLink(string path)
+    {
+        try { return new FileInfo(path).LinkTarget is not null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>config 的 <c>dialect</c> 收得的值（不分大小寫；封閉集）。</summary>

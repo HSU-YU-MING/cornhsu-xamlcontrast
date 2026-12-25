@@ -304,12 +304,23 @@ public static partial class Maui
                 string text;
                 try { text = File.ReadAllText(f); }
                 catch { return null; }   // 讀不到的程式碼可能正是設主題的那一支：不猜
+                // 「這一行在比對點之前有沒有 //」一路往前掃著記，不每一筆都把行首到比對點複製一份（2026-12-25 資安掃描：
+                // 一整行重複 k 次的指派是 k × 行長）。判斷跟舊版逐字相同：兩個斜線都要在比對點之前、同一行
+                var scanned = 0;
+                var lineStart = 0;
+                var commented = false;
                 foreach (Match m in UserAppThemeAssignment().Matches(text))
                 {
-                    var line = text[(text.LastIndexOf('\n', m.Index) + 1)..m.Index];
-                    if (line.Contains("//", StringComparison.Ordinal)) continue;   // 註解掉的
+                    for (; scanned < m.Index; scanned++)
+                    {
+                        if (text[scanned] == '\n') { lineStart = scanned + 1; commented = false; }
+                        else if (!commented && text[scanned] == '/' && scanned > lineStart && text[scanned - 1] == '/') commented = true;
+                    }
+                    if (commented) continue;   // 註解掉的
                     seen.Add(m.Groups["v"].Success ? m.Groups["v"].Value : "?");
+                    if (seen.Count > 1) break;   // 兩種以上就是「不知道」，後面不用再看
                 }
+                if (seen.Count > 1) break;
             }
             return seen.Count == 1 && seen.Single() is "Light" or "Dark" ? seen.Single() : null;
         }
@@ -339,15 +350,51 @@ public static partial class Maui
     /// 第一版一律當成贏，dotnet/maui 的語料一口氣少了 310 組配對（元素自己寫的 <c>BackgroundColor="Red"</c> 被丟掉）。</para>
     /// <para>語料實查：maui-samples 的 PointOfSale 把按鈕的底色只寫在 Normal 狀態裡，不讀它的話字被配到頁面的底色上。</para>
     /// </summary>
+    /// <para>⚠ 一次走完，不重掃（2026-12-25 資安掃描）：舊版先列出底下**每一個** Normal 狀態、再把每一個的整棵子樹各走一遍，
+    /// 而 Lower 對每一個元素與每一個樣式都問一次 —— 一層套一層的視覺狀態是立方。現在找到一個 Normal 之後只收它自己的 Setter：
+    /// 不往裡面再找 Normal，也不進巢狀的 <c>*.VisualStateGroups</c> 與 <c>Style</c>（那是別的元素的狀態，不是這個元素的）。</para>
     private static List<(string Property, string Value)>? NormalSetters(XElement? vsm)
     {
         if (vsm is null) return null;
-        return vsm.Descendants().Where(d => d.Name.LocalName == "VisualState"
+        var result = new List<(string Property, string Value)>();
+        var stack = new Stack<XElement>();
+        PushChildren(stack, vsm);
+        while (stack.Count > 0)
+        {
+            var d = stack.Pop();
+            if (d.Name.LocalName == "VisualState"
                 && ((d.Attribute(XName.Get("Name", X2009)) ?? d.Attribute(XName.Get("Name", X2006)) ?? d.Attribute("Name"))?.Value.Trim() == "Normal"))
-            .SelectMany(v => v.Descendants().Where(s => s.Name.LocalName == "Setter" && s.Attribute("TargetName") is null))
-            .Select(s => (s.Attribute("Property")?.Value.Trim() ?? "", s.Attribute("Value")?.Value ?? ""))
-            .Where(s => s.Item1.Length > 0 && s.Item2.Length > 0)
-            .ToList();
+            {
+                OwnSettersOf(d, result);
+                continue;
+            }
+            PushChildren(stack, d);
+        }
+        return result;
+    }
+
+    /// <summary>一個 Normal 狀態裡設在元素自己身上的 Setter（文件順序），不進別的元素的視覺狀態與樣式。</summary>
+    private static void OwnSettersOf(XElement state, List<(string Property, string Value)> into)
+    {
+        var stack = new Stack<XElement>();
+        PushChildren(stack, state);
+        while (stack.Count > 0)
+        {
+            var s = stack.Pop();
+            var name = s.Name.LocalName;
+            if (name == "Setter" && s.Attribute("TargetName") is null
+                && (s.Attribute("Property")?.Value.Trim() ?? "") is { Length: > 0 } p && (s.Attribute("Value")?.Value ?? "") is { Length: > 0 } v)
+                into.Add((p, v));
+            if (name == "Style" || name.EndsWith(".VisualStateGroups", StringComparison.Ordinal)) continue;
+            PushChildren(stack, s);
+        }
+    }
+
+    /// <summary>子元素倒著推進堆疊，彈出來就是文件順序。</summary>
+    private static void PushChildren(Stack<XElement> stack, XElement parent)
+    {
+        var children = parent.Elements().ToList();
+        for (var i = children.Count - 1; i >= 0; i--) stack.Push(children[i]);
     }
 
     /// <summary>樣式自己的 Setter（直接子元素與 <c>Style.Setters</c> 裡的）—— 不含視覺狀態裡的。</summary>
@@ -403,7 +450,13 @@ public static partial class Maui
         var forced = file is null ? null : ctx.ForcedThemeOf(file);
         // ApplyToDerivedTypes 的複製等整份處理完才做：父元素比子元素先走到，太早複製會拿到還沒改好的 Setter
         var derivedCopies = new List<(XElement Style, string Type)>();
-        foreach (var e in doc.Root.DescendantsAndSelf().ToList())
+        var all = doc.Root.DescendantsAndSelf().ToList();
+        // 哪些元素在某個 Style 裡面：一次算完（父元素一定先出現），不對每個 Setter 往上走到根（2026-12-25 資安掃描：
+        // 一長串巢狀的 Setter 是 D²）。在任何改動之前算，Style 這個名字在下面的迴圈裡不會被改
+        var inStyle = new HashSet<XElement>(ReferenceEqualityComparer.Instance);
+        foreach (var e in all)
+            if (e.Parent is { } par && (par.Name.LocalName == "Style" || inStyle.Contains(par))) inStyle.Add(e);
+        foreach (var e in all)
         {
             // 寫死主題的 App：AppThemeBinding 只剩那一側（另一側執行時不存在）
             if (forced is not null)
@@ -441,7 +494,7 @@ public static partial class Maui
             if (local == "Setter")
             {
                 // 樣式裡的 Setter 由 LowerStyle 處理；這裡只剩元素自己的視覺狀態那幾個
-                if (e.Ancestors().All(a => a.Name.LocalName != "Style") && e.Attribute("Property") is { } sp)
+                if (!inStyle.Contains(e) && e.Attribute("Property") is { } sp)
                     sp.Value = sp.Value.Trim() switch { "TextColor" => "Foreground", "BackgroundColor" => "Background", var o => o };
                 continue;
             }
@@ -523,8 +576,12 @@ public static partial class Maui
                 else p.Value = "Background";
             }
         }
-        // ApplyToDerivedTypes：複製一份給衍生型別（那個型別自己有隱含樣式的不蓋）
-        if (style.Attribute(XName.Get("Key", X2006)) is null && style.Attribute(XName.Get("Key", X2009)) is null
+        // ApplyToDerivedTypes：複製一份給衍生型別（那個型別自己有隱含樣式的不蓋）。
+        // ⚠ 只收直接放在資源集合裡的（2026-12-25 資安掃描）：隱含樣式本來就只有那種；舊版連巢狀在別的 Style 裡的也收，
+        //   D 層巢狀就把整串子樹複製 D 次（D²/2 個元素留在文件裡，下游每一段再各掃一次）
+        if (style.Parent is { } holder
+            && (holder.Name.LocalName == "ResourceDictionary" || holder.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
+            && style.Attribute(XName.Get("Key", X2006)) is null && style.Attribute(XName.Get("Key", X2009)) is null
             && style.Attribute("ApplyToDerivedTypes")?.Value.Trim().Equals("True", StringComparison.OrdinalIgnoreCase) == true
             && TypeName(style.Attribute("TargetType")?.Value) is { } type
             && DerivedTypes.TryGetValue(type, out var derived))

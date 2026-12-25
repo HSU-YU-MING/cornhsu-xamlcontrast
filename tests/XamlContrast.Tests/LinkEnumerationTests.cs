@@ -18,7 +18,7 @@ public class LinkEnumerationTests
         </Grid>
         """;
 
-    private static void Link(string link, string target)
+    internal static void Link(string link, string target)
     {
         if (!OperatingSystem.IsWindows())
         {

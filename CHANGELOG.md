@@ -79,6 +79,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   that would break the install if the Action still read it.
 - **A file whose name contains `%xx` is read from itself.** The path was handed to the XML reader as a
   URI, so `A%41.xaml` was read from `AA.xaml` — that file was audited twice and the other one never.
+- **A crafted file in the scanned branch can no longer hang the run, exhaust memory or redirect what it
+  reads and writes** (security scan of 2026-12-25). The branch being audited is untrusted input, and
+  several parts of the tool did quadratic or worse work on it: unanchored regular expressions over
+  `TargetType`, Avalonia pseudo-classes, ThemeDictionaries, unclosed palette tags and comments, the
+  ignore comment and converter C#; Avalonia `^` lists that multiplied per nesting level; and style,
+  template, BasedOn and MAUI visual-state walks that redid the same work per element. Those are now
+  linear or memoised, with the same answers (the replaced regular expressions are checked against the
+  old ones on random input). Where a bound was needed it errs towards "not known", never towards a
+  guess: an element nested more than 256 levels deep makes its file a parse error, a selector that
+  expands to more than 256 subjects is unreadable, a BasedOn chain longer than 64 is treated like a base
+  outside the project, and a `Convert` with more than 64 `return`s or too much to evaluate is not read as
+  fixed colours. As a last line, every regular expression has a 10-second limit, and
+  `palette.csharpPattern` 1 second per line; hitting either is exit 2 with a message, not a CI timeout.
+  The scan root, the files named in `palette.*`, a `xamlcontrast.config.json` found next to the root
+  (not one passed with `--config`) and the output paths of `--json`/`--sarif`/`--md`/`--html`/baseline
+  are refused when they are, or go through, a symbolic link or junction (exit 2), and palette files are
+  read only up to the size the file system reports. Output escaping is wider: a console line that starts
+  with any Unicode whitespace before `::` is split like one that starts with a space; the HTML report
+  writes supplementary-plane format characters and Hangul fillers as `\uXXXX`; scanned text in SARIF
+  messages escapes `[`, `]` and `\` (so it cannot form a link) and writes invisible characters as
+  `\uXXXX`; and the Action's annotations spell bidirectional and zero-width characters out instead of
+  printing them. The three local snapshots, the README and screen samples are unchanged; no flag, exit
+  code row, JSON field or baseline key changed.
 
 ### Fixed
 - **`--screen` with a config that cannot be used exits 2 instead of crashing.** The handler caught three

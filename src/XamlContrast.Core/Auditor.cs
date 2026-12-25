@@ -50,8 +50,6 @@ public sealed partial class Auditor
 
     private static readonly XName XKey = XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml");
 
-    [GeneratedRegex(@"(?<t>\w+)\s*\}?\s*$")]
-    private static partial Regex TargetTypeName();
 
     /// <summary><c>{TemplateBinding P}</c> 的屬性名 —— 模板裡那一層底的值要回到宿主身上查（1.6，見
     /// <see cref="TemplateLayerValue"/>）。</summary>
@@ -114,8 +112,6 @@ public sealed partial class Auditor
     private ThemeSide? _curSide;  // 目前這個檔只屬於哪一個主題（ThemeFileSides；Style 查找依主題解析，見 StyleIndex.Build）
     private readonly Dictionary<(Palette, ThemeSide), Palette> _sideViews = new();
 
-    [GeneratedRegex(@"^\s*xamlcontrast-ignore(?:\s*:\s*(?<reason>.*\S))?\s*$")]
-    private static partial Regex IgnoreComment();
 
     /// <summary>
     /// ignore 註解（規劃書 4.6）：&lt;!-- xamlcontrast-ignore: 理由 --&gt; 管下一個元素（含子樹）。
@@ -139,8 +135,7 @@ public sealed partial class Auditor
         if (stranded)
             return (null, $"{file}:{LineOfComment(c)}: xamlcontrast-ignore has a commented-out element or text after it (not suppressed)" +
                           " — put the comment right before the element it is for");
-        var m = IgnoreComment().Match(c.Value);
-        if (!m.Success)
+        if (!TryParseIgnore(c.Value, out var parsedReason))
         {
             // ⚠ 寫錯的變體（大小寫不同、冒號後沒有理由、漏冒號、理由換到第二行）舊版整段認不出來：
             //   不壓（方向安全），但也不警告 —— 使用者看不出自己的註解沒生效。看起來像標記就要講出來。
@@ -148,9 +143,32 @@ public sealed partial class Auditor
             return (null, $"{file}:{LineOfComment(c)}: malformed xamlcontrast-ignore comment (not suppressed)" +
                           " — write it as 'xamlcontrast-ignore: reason', lowercase, with the reason on the same line");
         }
-        if (!m.Groups["reason"].Success && _cfg.Ignore.RequireReason)
+        if (parsedReason is null && _cfg.Ignore.RequireReason)
             return (null, $"{file}:{LineOfComment(c)}: xamlcontrast-ignore without a reason is invalid (not suppressed)");
-        return (m.Groups["reason"].Success ? m.Groups["reason"].Value : "", null);
+        return (parsedReason ?? "", null);
+    }
+
+    /// <summary>
+    /// 壓抑註解的語法（凍結面）：<c>^\s*xamlcontrast-ignore(?:\s*:\s*(?&lt;reason&gt;.*\S))?\s*$</c>，逐字照那條正則的結果。
+    /// <paramref name="reason"/> 是 null = 合法但沒寫理由。
+    /// ⚠ 不用那條正則（2026-12-25 資安掃描）：冒號後的 <c>\s*</c> 與理由的 <c>.*</c> 都吃空白，一個「冒號 + 幾萬個空白 + 換行 + 字」
+    ///   的註解要一個一個空白退回去試，二次方 —— 而 WalkStyles 對每一個 Style 的每一層祖先都問一次。
+    /// </summary>
+    internal static bool TryParseIgnore(string value, out string? reason)
+    {
+        const string Tag = "xamlcontrast-ignore";
+        reason = null;
+        var s = value.AsSpan().TrimStart();
+        if (!s.StartsWith(Tag, StringComparison.Ordinal)) return false;
+        var rest = s[Tag.Length..].TrimStart();
+        if (rest.IsEmpty) return true;                       // 沒有理由（後面只有空白）
+        if (rest[0] != ':') return false;
+        var text = rest[1..].TrimStart();                    // 冒號後的空白（含換行）
+        if (text.IsEmpty) return false;                      // 有冒號就要有理由
+        var nl = text.IndexOf('\n');                         // 理由的 . 不跨行
+        if (nl >= 0 && !text[(nl + 1)..].IsWhiteSpace()) return false;
+        reason = (nl < 0 ? text : text[..nl]).TrimEnd().ToString();
+        return true;
     }
 
     /// <summary>
@@ -163,13 +181,31 @@ public sealed partial class Auditor
     /// </summary>
     private static (XComment? Marker, bool Stranded) NearestMarker(XElement el)
     {
-        // 由前往後走一遍：XNode.PreviousNode 每次都從父元素的第一個子節點找起，註解一多就是平方
+        // 由前往後走一遍：XNode.PreviousNode 每次都從父元素的第一個子節點找起，註解一多就是平方。
+        // ⚠ 而且**一個父元素只走一遍**（2026-12-25 資安掃描）：舊版每個子元素各從第一個兄弟走到自己，n 個兄弟是 n²/2；
+        //   第一次問到某個父元素的子元素時，一次把所有子元素的答案算好記下來（ConditionalWeakTable：文件丟掉就跟著丟）
+        if (Markers.TryGetValue(el, out var known)) return (known.Marker, known.Stranded);
+        IEnumerable<XNode> siblings = el.Parent is { } parent ? parent.Nodes() : el.Document is { } d ? d.Nodes() : [el];
         List<XNode>? run = null;
-        foreach (var node in el.NodesBeforeSelf())
+        foreach (var node in siblings)
         {
-            if (node is XElement) run?.Clear();
+            if (node is XElement e)
+            {
+                var (m, s) = MarkerIn(run);
+                Markers.AddOrUpdate(e, new MarkerOf(m, s));
+                run?.Clear();
+            }
             else if (node is XComment || node is XText t && !string.IsNullOrWhiteSpace(t.Value)) (run ??= []).Add(node);
         }
+        return Markers.TryGetValue(el, out known) ? (known.Marker, known.Stranded) : (null, false);
+    }
+
+    private sealed record MarkerOf(XComment? Marker, bool Stranded);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, MarkerOf> Markers = new();
+
+    /// <summary>一個元素前面那一串（上一個元素之後的）註解與文字裡，最靠近的標記。</summary>
+    private static (XComment? Marker, bool Stranded) MarkerIn(List<XNode>? run)
+    {
         var stranded = false;
         for (var i = (run?.Count ?? 0) - 1; i >= 0; i--)
         {
@@ -189,7 +225,7 @@ public sealed partial class Auditor
     }
 
     /// <summary>「看起來像 ignore 標記」：註解開頭、不分大小寫、整個字（xamlcontrast-ignored 不算）。
-    /// <see cref="IgnoreComment"/> 認得的一定也符合這個。</summary>
+    /// <see cref="TryParseIgnore"/> 認得的一定也符合這個。</summary>
     [GeneratedRegex(@"^\s*xamlcontrast-ignore\b", RegexOptions.IgnoreCase)]
     private static partial Regex IgnoreCommentLenient();
 
@@ -2022,6 +2058,14 @@ public sealed partial class Auditor
 
     private void WalkStyles(XDocument doc, string file)
     {
+        // 祖先的壓抑狀態每個元素只算一次（2026-12-25 資安掃描）：一個容器的 Resources 裡放 k 個 Style，
+        // 舊版對每一個 Style 都把同一串祖先的前一個兄弟節點與註解重新讀一遍
+        var ancestorIgnore = new Dictionary<XElement, string?>(ReferenceEqualityComparer.Instance);
+        string? AncestorReason(XElement a)
+        {
+            if (!ancestorIgnore.TryGetValue(a, out var r)) ancestorIgnore[a] = r = IgnoreStateOf(a, file).Reason;
+            return r;
+        }
         foreach (var style in doc.Descendants().Where(e => e.Name.LocalName == "Style"))
         {
             // ignore 管「下一個元素連同整個子樹」—— 子樹裡的 Style 定義也算（1.0）。⚠ 0.x 只看緊鄰 <Style> 的註解：
@@ -2030,7 +2074,7 @@ public sealed partial class Auditor
             //   自己的註解照舊先讀（無效的要記下來），祖先有壓掉的就歸祖先
             var ownSuppressedBy = SuppressionOf(style, file);
             var styleSuppressedBy = style.Ancestors().Reverse()
-                                        .Select(a => IgnoreStateOf(a, file).Reason)
+                                        .Select(AncestorReason)
                                         .FirstOrDefault(r => r is not null)
                                     ?? ownSuppressedBy;
 
@@ -2061,11 +2105,7 @@ public sealed partial class Auditor
             var label = key ?? tt ?? "(anonymous)";
             // TargetType 有 "Button" 與 "{x:Type Button}" 兩種寫法，取最後一個單字
             string? ttName = null;
-            if (tt is not null)
-            {
-                var m = TargetTypeName().Match(tt);
-                if (m.Success) ttName = m.Groups["t"].Value;
-            }
+            if (tt is not null) ttName = TypeNames.TargetTypeName(tt);   // 不用正則：見 TypeNames
             var line = style is IXmlLineInfo sli && sli.HasLineInfo() ? sli.LineNumber : 0;
 
             // 基礎 + 每個（合併後的）觸發器狀態各檢一次。字與底都出自這個 Style 才在定義處報；
