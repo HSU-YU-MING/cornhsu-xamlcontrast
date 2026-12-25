@@ -65,6 +65,9 @@ public static class Rules
         UnresolvedReason.AvaloniaSelector => lang.T(
             "an Avalonia selector style may paint this layer, but not which value: the selector cannot be read, several disagree, or it paints inside a template",
             "Avalonia 的選擇器樣式可能畫了這一層，但畫成什麼算不出來：選擇器讀不懂、好幾條的值不一致，或者它畫在模板裡面"),
+        UnresolvedReason.TooManyStates => lang.T(
+            "the style has more trigger states (times template layers) than the tool grades for one element (1024); real projects stay under 40",
+            "這個樣式的觸發狀態（乘上模板層數）超過工具對一個元素評分的上限（1024）；真實專案都在 40 以下"),
         // ⚠ 這裡**刻意回空字串**，不是回一句通用的話。2026-12-10 修掉的那個缺陷就是
         //   `avalonia-selector`（#82 加的）落到這個 arm，於是目錄對它印了 `bound-content`
         //   的句子 —— 一句看起來很合理、但講的是另一回事的說明。空字串會讓

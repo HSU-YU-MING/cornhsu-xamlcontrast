@@ -162,6 +162,19 @@ public enum UnresolvedReason
     /// 1124 個帶偽類 —— 那些是**狀態**，不是基礎外觀，算進來的話幾乎每個控制項都會變成
     /// unresolved，而那就是「永遠開火的閘門會被關掉」（憲法第 4 條）。</para></summary>
     AvaloniaSelector,
+    /// <summary>
+    /// 一個元素套到的樣式，狀態（觸發器展開之後）乘上模板裡放內容的層數超過
+    /// <see cref="Auditor.MaxGradedStatesPerElement"/>，這一組整個不評、只記這一筆（2.6）。
+    ///
+    /// <para>這是**被掃的分支是不可信的輸入**那一類的上限（2026-12-25 資安掃描 F27），不是盲區：
+    /// 一個帶 T 個觸發器的樣式被 E 個元素用到，逐狀態評分會產生 E×T 筆結果，一份幾 MB 的 PR
+    /// 就能讓報告與記憶體變成平方級。上限是語料量出來的：25 個公開專案最大是 33（MahApps 的
+    /// MultiSelectionComboBox，11 個狀態 × 3 層），1024 留了三十倍的餘裕。</para>
+    ///
+    /// <para>⚠ **往「不知道」那邊錯，不是挑前幾個狀態評**：挑前幾個的話，後面那些狀態的 fail
+    /// 會安靜地消失，而報告看起來是完整的。記成 unresolved 會進覆蓋率的分母，整個專案都是這種樣式時
+    /// 由覆蓋率下限那道門變成 exit 3 —— 不另外加一個退出碼（退出碼表是凍結面）。</para></summary>
+    TooManyStates,
 }
 
 /// <summary>XAML 裡以資源鍵 Key 用到的轉換器，與它的分析結果。</summary>

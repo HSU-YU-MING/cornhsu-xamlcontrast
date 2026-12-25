@@ -6,6 +6,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 ## Unreleased
 
 ### Upgrading
+- **A style with more than 1024 trigger states (times the content layers in its template) is no longer
+  graded state by state.** Each element that uses it is recorded once as a new unresolved reason,
+  `too-many-states` (an open set, so consumers already accept it; the usage statistics send it as
+  `other`), and none of its states is graded. Grading every state of every use is E×T results for a style
+  with T triggers used by E elements, which a hostile branch can make quadratic in its size. The bound
+  comes from the corpus: the 25 public projects peak at 33 (MahApps' `MultiSelectionComboBox`, 11 states ×
+  3 layers), so no real project reaches it. No exit code was added — the elements count in the coverage
+  denominator, so a project made of such styles falls below the coverage floor and exits 3.
+- **The same unresolved site is recorded once per element and style, not once per state.** When a
+  style's triggers change something other than the colour the tool could not read (the hover state only
+  sets `Opacity`, say), every state hit the same unreadable foreground or background and the element was
+  recorded as unresolved once per state — T identical sites. It is now one, as the non-text check already
+  did. **Unresolved counts go down and coverage goes up** on projects with such styles; a baseline
+  written with `--fail-on-new-unresolved` reports the difference as paid off, which is the duplicates
+  disappearing, not a fix. Rewrite the baseline with `--write-baseline` after checking the diff.
+  Measured on the 25-project corpus: 12 projects change, unresolved 19,089 → 12,315 in total (MaterialDesign
+  5,884 → 2,489, HandyControl 3,079 → 1,744), coverage up in each (HandyControl 6.3% → 13.7%); **not one pair,
+  fail or warn changes**, and no project reaches `too-many-states`. Of the local snapshots only QuillNest
+  moves (unresolved 103 → 87).
 - **A project whose XAML mostly cannot be parsed now exits 3 instead of passing.** A file that fails
   to parse is in neither side of the coverage ratio (it has no pairs and no unresolved sites), so the
   coverage floor could not see it: 20 of 21 files unreadable still printed `coverage 100.0%` and
