@@ -3,8 +3,8 @@
 project: quicklook
 repo: https://github.com/QL-Win/QuickLook
 commit: e2f19a0ba9097024cc6520dd03735abd26f425f8
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -13,7 +13,7 @@ single-theme: False
 files: 51
 pairs: 8
 coverage: 2.1
-unresolved: 381
+unresolved: 369
 skipped: 2
 dead-foreground: 4
 disabled-exempt: 4
@@ -30,7 +30,7 @@ unresolved-by.bound-or-gradient: 6
 unresolved-by.inherited-foreground: 1
 unresolved-by.in-style-template: 6
 unresolved-by.no-ancestor-background: 262
-unresolved-by.translucent-uncomposited: 99
+unresolved-by.translucent-uncomposited: 87
 unresolved-by.unknown-palette-key: 7
 unknown-keys.AccentButtonBackground: 1
 unknown-keys.AccentTextFillColorPrimaryBrush: 3
@@ -358,7 +358,6 @@ U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/Image
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:131  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:131  {DynamicResource CaptionButtonPressBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:139  {DynamicResource CaptionBackground}
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:139  {DynamicResource CaptionBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:99  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.ImageViewer/ImagePanel.xaml:99  {DynamicResource CaptionButtonPressBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.PDFViewer/PasswordControl.xaml:29  CardBackground
@@ -367,15 +366,11 @@ U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.PluginInstaller/P
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:103  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:110  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:169  MainWindowBackground
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:169  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:169  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:169  {DynamicResource CaptionButtonPressBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:183  MainWindowBackground
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:183  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:183  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:183  {DynamicResource CaptionButtonPressBackground}
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:197  {DynamicResource CardBackground}
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:197  {DynamicResource CardBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:197  {DynamicResource CardBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:215  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:215  {DynamicResource CaptionButtonHoverBackground}
@@ -383,8 +378,6 @@ U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/Viewe
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:224  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:224  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:224  {DynamicResource CaptionButtonPressBackground}
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:231  MainWindowBackground
-U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:231  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:231  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:91  MainWindowBackground
 U  translucent-uncomposited  QuickLook.Plugin/QuickLook.Plugin.VideoViewer/ViewerPanel.xaml:97  MainWindowBackground
@@ -405,18 +398,13 @@ U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:128  MainWindowBackgrou
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:128  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:128  {DynamicResource CaptionButtonPressBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:160  MainWindowBackground
-U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:160  MainWindowBackground
-U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:160  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:160  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:160  {DynamicResource CaptionButtonPressBackground}
-U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:194  MainWindowBackground
-U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:194  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:194  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:194  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:194  {DynamicResource CaptionButtonPressBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:233  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:90  MainWindowBackground
-U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:94  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:94  MainWindowBackground
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:94  {DynamicResource CaptionButtonHoverBackground}
 U  translucent-uncomposited  QuickLook/ViewerWindow.xaml:94  {DynamicResource CaptionButtonPressBackground}

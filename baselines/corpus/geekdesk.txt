@@ -3,8 +3,8 @@
 project: geekdesk
 repo: https://github.com/BookerLiu/GeekDesk
 commit: 7f0e228f7827d0cb2b18a72549494f4fa637b990
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: none
 palette-degraded: True
@@ -12,8 +12,8 @@ palette-keys: 27
 single-theme: False
 files: 33
 pairs: 4
-coverage: 4.7
-unresolved: 82
+coverage: 4.8
+unresolved: 80
 skipped: 0
 dead-foreground: 0
 disabled-exempt: 0
@@ -29,7 +29,7 @@ decorative: 0
 unresolved-by.bound-or-gradient: 20
 unresolved-by.inherited-foreground: 42
 unresolved-by.no-ancestor-background: 8
-unresolved-by.translucent-uncomposited: 10
+unresolved-by.translucent-uncomposited: 8
 unresolved-by.unknown-palette-key: 2
 unknown-keys.BtnBG: 2
 # F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
@@ -111,8 +111,6 @@ U  no-ancestor-background  Plugins/ShowSeconds/SecondsWindow.xaml:24  White
 U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:42  #B2FFFFFF
 U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:58  #B2FFFFFF
 U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:70  #B2FFFFFF
-U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:70  #B2FFFFFF
-U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:71  #B2FFFFFF
 U  translucent-uncomposited  Control/Other/PasswordDialog.xaml:71  #B2FFFFFF
 U  translucent-uncomposited  Control/UserControls/Config/OtherControl.xaml:100  #B2FFFFFF
 U  translucent-uncomposited  Control/UserControls/Config/OtherControl.xaml:95  #B2FFFFFF

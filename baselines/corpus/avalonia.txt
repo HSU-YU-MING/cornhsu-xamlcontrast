@@ -3,8 +3,8 @@
 project: avalonia
 repo: https://github.com/AvaloniaUI/Avalonia
 commit: 8035f14fd356beb7d7e7d8243dc8ce98dfc27551
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False

@@ -3,8 +3,8 @@
 project: bloxstrap
 repo: https://github.com/pizzaboxer/bloxstrap
 commit: 02db76006741f039b79ac7547b8054d7f3ccfc05
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -12,8 +12,8 @@ palette-keys: 313
 single-theme: False
 files: 38
 pairs: 18
-coverage: 13.8
-unresolved: 112
+coverage: 14.2
+unresolved: 109
 skipped: 0
 dead-foreground: 1
 disabled-exempt: 2
@@ -28,7 +28,7 @@ ok: 10
 decorative: 0
 unresolved-by.bound-or-gradient: 8
 unresolved-by.inherited-foreground: 5
-unresolved-by.no-ancestor-background: 55
+unresolved-by.no-ancestor-background: 52
 unresolved-by.translucent-uncomposited: 3
 unresolved-by.unknown-palette-key: 41
 unknown-keys.SystemAccentColorSecondary: 36
@@ -72,7 +72,6 @@ U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:72  
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:75  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:78  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:79  {DynamicResource TextFillColorTertiaryBrush}
-U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:79  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:85  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/AboutPage.xaml:90  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/LicensesPage.xaml:31  {DynamicResource TextFillColorTertiaryBrush}
@@ -88,10 +87,8 @@ U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/SupportersPage.xaml
 U  no-ancestor-background  Bloxstrap/UI/Elements/About/Pages/TranslatorsPage.xaml:16  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/ContextMenu/MenuContainer.xaml:34  {DynamicResource TextFillColorSecondaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Controls/OptionControl.xaml:61  {DynamicResource TextFillColorTertiaryBrush}
-U  no-ancestor-background  Bloxstrap/UI/Elements/Controls/OptionControl.xaml:61  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Installer/Pages/CompletionPage.xaml:21  {DynamicResource TextFillColorTertiaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Installer/Pages/CompletionPage.xaml:28  {DynamicResource TextFillColorTertiaryBrush}
-U  no-ancestor-background  Bloxstrap/UI/Elements/Installer/Pages/InstallPage.xaml:38  {DynamicResource SystemFillColorCriticalBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Installer/Pages/InstallPage.xaml:38  {DynamicResource SystemFillColorCriticalBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Settings/Pages/AppearancePage.xaml:15  {DynamicResource TextFillColorSecondaryBrush}
 U  no-ancestor-background  Bloxstrap/UI/Elements/Settings/Pages/AppearancePage.xaml:153  {DynamicResource TextFillColorTertiaryBrush}

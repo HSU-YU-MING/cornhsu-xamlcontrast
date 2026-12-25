@@ -644,6 +644,12 @@ public sealed partial class Auditor
     /// unknown-key 點名鍵名之後,還是免費的死引用／打字錯誤偵測器。</summary>
     private void Unres(UnresolvedReason why, string file, int line, string value)
     {
+        if (_chainOnce is not null && !_chainOnce.Add((why, value))) return;
+        UnresCore(why, file, line, value);
+    }
+
+    private void UnresCore(UnresolvedReason why, string file, int line, string value)
+    {
         _unresolved++;
         _unresolvedBy[why] = _unresolvedBy.GetValueOrDefault(why) + 1;
         _unresolvedSites.Add(new UnresolvedSite(why, file, line, value));
@@ -653,8 +659,7 @@ public sealed partial class Auditor
     /// 底是 Alpha（半透明的一層、底下什麼都沒有）另外計數給求救指引：rootBackground 對它一樣有用。</summary>
     private void Unres(Resolved r, string file, int line, string raw)
     {
-        if (r.Kind == ColorKind.Alpha) _translucentOverNothing++;
-        Unres(r.Kind switch
+        var why = r.Kind switch
         {
             ColorKind.UnknownKey => UnresolvedReason.UnknownPaletteKey,
             ColorKind.Alpha => UnresolvedReason.TranslucentUncomposited,
@@ -663,7 +668,12 @@ public sealed partial class Auditor
             // ⚠ 用既有那個原因，不要另立名字：它就是 template-painted
             ColorKind.TemplateLayerPainted => UnresolvedReason.TemplatePainted,
             _ => UnresolvedReason.BoundOrGradient,
-        }, file, line, r.Kind == ColorKind.UnknownKey && r.Key is not null ? r.Key : raw);
+        };
+        var value = r.Kind == ColorKind.UnknownKey && r.Key is not null ? r.Key : raw;
+        // ⚠ 去重要排在計數之前：同一組在同一次 GradeChain 裡第二次出現時，「疊在什麼都沒有上面」也不能再數一次
+        if (_chainOnce is not null && !_chainOnce.Add((why, value))) return;
+        if (r.Kind == ColorKind.Alpha) _translucentOverNothing++;
+        UnresCore(why, file, line, value);
     }
 
     private void Walk(XElement el, Backdrop bd, string file, double op, string? suppressedBy)
@@ -1290,7 +1300,27 @@ public sealed partial class Auditor
     /// <summary>元素 × Style 鏈的逐狀態檢查。<paramref name="side"/> 不是 null 時只評那一個主題
     /// （同 key 的 Style 依主題各自解析、兩個主題解析到不同的鏈）：色盤用那個主題的視圖、finding 標那個主題（Theme），
     /// 元素名的 Style 標籤帶 @dark／@light。</summary>
+    /// <summary>一個元素在一次 <see cref="GradeChain"/> 裡最多評幾組（狀態展開後 × 模板裡放內容的層數）（2.6）。
+    /// 超過就整組記一筆 <see cref="UnresolvedReason.TooManyStates"/>。數字的由來見那個列舉值。</summary>
+    internal const int MaxGradedStatesPerElement = 1024;
+
+    /// <summary>非 null 時，同一個（原因, 值）只記一次 —— 只在 <see cref="GradeChain"/> 執行期間設定（2.6，資安掃描 F28）。
+    /// 逐狀態評分的每一個狀態都會撞到同一個讀不懂的字色或底（觸發器只換了別的屬性），
+    /// 之前一個元素就記 T 筆一模一樣的 unresolved。跟 <see cref="GradeUiComponent"/> 的 <c>Once</c> 同一個做法，
+    /// 但那邊是一個區域函式；這裡的記錄點散在十幾個地方（含 <c>Unres(Resolved)</c> 自己分類原因），
+    /// 所以收在 Unres 這一層，不要改成每個呼叫點各包一次（漏一個不會有測試紅）。</summary>
+    private HashSet<(UnresolvedReason, string)>? _chainOnce;
+
     private void GradeChain(XElement el, StyleIndex.Merged chain, ThemeSide? side, Backdrop bd, Backdrop ancestorBd,
+        string? localBgRaw, string file, double op, string? suppressedBy)
+    {
+        var outer = _chainOnce;
+        _chainOnce = [];
+        try { GradeChainStates(el, chain, side, bd, ancestorBd, localBgRaw, file, op, suppressedBy); }
+        finally { _chainOnce = outer; }
+    }
+
+    private void GradeChainStates(XElement el, StyleIndex.Merged chain, ThemeSide? side, Backdrop bd, Backdrop ancestorBd,
         string? localBgRaw, string file, double op, string? suppressedBy)
     {
         var pal = _pal;
@@ -1353,6 +1383,11 @@ public sealed partial class Auditor
                 }
                 return layers.GroupBy(Of).Select(g => (st, g.Key.V, g.Key.Src, g.ToList()));
             }
+            // 上限（2.6，資安掃描 F27）：狀態數 × 模板裡放內容的層數。逐狀態、逐層各評一組，所以這就是
+            // 這個元素最多會產生幾筆結果；E 個元素用到同一個樣式就是 E 倍。⚠ 用展開前的狀態數乘層數，
+            // 不要先把 Expand 整個跑完再數：那一步本身就是要擋的那個量
+            if ((long)allStates.Count * Math.Max(1, chain.TemplateLayers.Count) > MaxGradedStatesPerElement)
+            { Unres(UnresolvedReason.TooManyStates, file, LineOf(el), label); return; }
             foreach (var (st, fgOver, fgOverSrc, stLayers) in allStates.SelectMany(Expand))
             {
                 // WPF 優先序：元素屬性 > Style 觸發 > Style Setter。

@@ -3,8 +3,8 @@
 project: networkmanager
 repo: https://github.com/BornToBeRoot/NETworkManager.git
 commit: 350d81fa7257d1f436187c767706e789013c077a
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -12,8 +12,8 @@ palette-keys: 360
 single-theme: False
 files: 168
 pairs: 139
-coverage: 8.4
-unresolved: 1522
+coverage: 8.8
+unresolved: 1447
 skipped: 0
 dead-foreground: 0
 disabled-exempt: 140
@@ -29,17 +29,17 @@ decorative: 7
 unresolved-by.bound-or-gradient: 98
 unresolved-by.inherited-foreground: 114
 unresolved-by.in-style-template: 11
-unresolved-by.no-ancestor-background: 1008
+unresolved-by.no-ancestor-background: 968
 unresolved-by.template-painted: 4
-unresolved-by.translucent-uncomposited: 97
-unresolved-by.unknown-palette-key: 190
-unknown-keys.Brushes.Button.Background: 58
+unresolved-by.translucent-uncomposited: 81
+unresolved-by.unknown-palette-key: 171
+unknown-keys.Brushes.Button.Background: 54
 unknown-keys.Brushes.Control.MouseOver: 2
 unknown-keys.Brushes.Status.Error: 29
 unknown-keys.Brushes.Status.Success: 28
 unknown-keys.Brushes.Status.Warning: 26
 unknown-keys.Brushes.Surface.Border: 13
-unknown-keys.Brushes.Surface.Frame: 34
+unknown-keys.Brushes.Surface.Frame: 19
 # F  分類  檔案:行  元素  字 on 底  深/淺比值  對稱
 F  decorative  Source/NETworkManager/Resources/Templates/ValidationErrorTemplates.xaml:55  Rectangle  {DynamicResource MahApps.Brushes.Gray3} on {MahApps.Brushes.Window.Background}  7.74/2.71  
 F  decorative  Source/NETworkManager/Views/Controls/ProfileExpanderPanel.xaml:204  Rectangle  {DynamicResource MahApps.Brushes.Gray3} on {MahApps.Brushes.Window.Background}  7.74/2.71  
@@ -439,12 +439,9 @@ U  no-ancestor-background  Source/NETworkManager/Controls/WindowsCredentialsCont
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:107  {DynamicResource MahApps.Brushes.Accent2}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:107  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:792  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:792  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:792  {DynamicResource MahApps.Brushes.Gray5}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:792  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:920  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:988  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:988  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:988  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/MainWindow.xaml:988  {DynamicResource MahApps.Brushes.Gray5}
 U  no-ancestor-background  Source/NETworkManager/NotificationWindow.xaml:114  {DynamicResource MahApps.Brushes.Text}
@@ -457,7 +454,6 @@ U  no-ancestor-background  Source/NETworkManager/Resources/Styles/ComboBoxStyles
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:102  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:112  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:115  {DynamicResource MahApps.Brushes.Accent2}
-U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:115  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:115  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:126  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:246  {DynamicResource MahApps.Brushes.Text}
@@ -473,11 +469,9 @@ U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:46  {Dynam
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:48  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:49  {DynamicResource MahApps.Brushes.Accent2}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:49  {DynamicResource MahApps.Brushes.Accent}
-U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:49  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:56  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:57  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:58  {DynamicResource MahApps.Brushes.Accent2}
-U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:58  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/AboutView.xaml:58  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/BitCalculatorSettingsView.xaml:10  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/BitCalculatorSettingsView.xaml:11  {DynamicResource MahApps.Brushes.Text}
@@ -734,8 +728,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xam
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:204  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:219  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:234  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:234  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:234  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:24  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:249  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:256  {DynamicResource MahApps.Brushes.Text}
@@ -760,13 +752,9 @@ U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xam
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:60  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:64  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:79  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:79  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:79  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerSettingsView.xaml:94  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:1001  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:1164  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:340  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:340  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:340  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:362  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/IPScannerView.xaml:374  {DynamicResource MahApps.Brushes.Text}
@@ -905,8 +893,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/PortScannerSettingsView.x
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerSettingsView.xaml:45  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerSettingsView.xaml:55  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:198  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:198  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:198  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:220  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:231  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:262  {DynamicResource MahApps.Brushes.Gray5}
@@ -944,7 +930,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/PortScannerView.xaml:82  
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:130  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:48  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:51  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:51  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:81  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellHostView.xaml:35  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PowerShellHostView.xaml:39  {DynamicResource MahApps.Brushes.Gray3}
@@ -962,10 +947,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1000  {DynamicResource MahApps.Brushes.Gray5}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1254  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1266  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1285  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1285  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1285  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1285  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1285  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1309  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:1328  {DynamicResource MahApps.Brushes.Text}
@@ -1025,7 +1006,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:2
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:2942  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:2961  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:2967  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:2967  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:3032  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:3164  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfileChildWindow.xaml:3284  {DynamicResource MahApps.Brushes.Text}
@@ -1060,13 +1040,11 @@ U  no-ancestor-background  Source/NETworkManager/Views/ProfilesView.xaml:620  {D
 U  no-ancestor-background  Source/NETworkManager/Views/ProfilesView.xaml:74  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/ProfilesView.xaml:85  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:105  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:105  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:143  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:178  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:207  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:213  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:53  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:66  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:66  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYHostView.xaml:35  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/PuTTYHostView.xaml:39  {DynamicResource MahApps.Brushes.Gray3}
@@ -1116,15 +1094,12 @@ U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:446  {Dynam
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:455  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:457  {DynamicResource MahApps.Brushes.Accent2}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:457  {DynamicResource MahApps.Brushes.Accent}
-U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:457  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:482  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:502  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:525  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:611  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:628  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:65  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:681  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:681  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:681  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:705  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RDAPView.xaml:85  {DynamicResource MahApps.Brushes.Gray3}
@@ -1171,10 +1146,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xam
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:233  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:258  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:300  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:300  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:300  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:300  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:300  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:327  {DynamicResource MahApps.Brushes.Gray5}
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:334  {DynamicResource MahApps.Brushes.Gray5}
 U  no-ancestor-background  Source/NETworkManager/Views/RunCommandChildWindow.xaml:405  {DynamicResource MahApps.Brushes.Gray5}
@@ -1206,22 +1177,14 @@ U  no-ancestor-background  Source/NETworkManager/Views/SNMPSettingsView.xaml:19 
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPSettingsView.xaml:29  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPSettingsView.xaml:39  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:131  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:131  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:131  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:131  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:142  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:148  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:148  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:182  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:182  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:207  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:207  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:242  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:338  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:38  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:597  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:601  {DynamicResource MahApps.Brushes.Text}
-U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:601  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:601  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:64  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNMPView.xaml:640  {DynamicResource MahApps.Brushes.Gray3}
@@ -1237,8 +1200,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/SNTPLookupSettingsView.xa
 U  no-ancestor-background  Source/NETworkManager/Views/SNTPLookupSettingsView.xaml:37  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/SNTPLookupSettingsView.xaml:93  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/SNTPLookupView.xaml:107  {DynamicResource MahApps.Brushes.Gray3}
-U  no-ancestor-background  Source/NETworkManager/Views/ServerConnectionInfoProfileChildWindow.xaml:141  {DynamicResource MahApps.Brushes.ThemeForeground}
-U  no-ancestor-background  Source/NETworkManager/Views/ServerConnectionInfoProfileChildWindow.xaml:141  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/ServerConnectionInfoProfileChildWindow.xaml:141  {DynamicResource MahApps.Brushes.ThemeForeground}
 U  no-ancestor-background  Source/NETworkManager/Views/ServerConnectionInfoProfileChildWindow.xaml:172  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/ServerConnectionInfoProfileChildWindow.xaml:48  {DynamicResource MahApps.Brushes.Text}
@@ -1371,7 +1332,6 @@ U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleConnectChildWin
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:253  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:254  {DynamicResource MahApps.Brushes.Accent2}
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:254  {DynamicResource MahApps.Brushes.Accent}
-U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:254  {DynamicResource MahApps.Brushes.Accent}
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:34  {DynamicResource MahApps.Brushes.Text}
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:38  {DynamicResource MahApps.Brushes.Gray3}
 U  no-ancestor-background  Source/NETworkManager/Views/WebConsoleHostView.xaml:43  {DynamicResource MahApps.Brushes.Text}
@@ -1425,7 +1385,6 @@ U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsChangePasswo
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsPasswordChildWindow.xaml:44  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsPasswordChildWindow.xaml:44  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsPasswordChildWindow.xaml:44  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsPasswordChildWindow.xaml:44  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsSetPasswordChildWindow.xaml:75  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsSetPasswordChildWindow.xaml:75  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/CredentialsSetPasswordChildWindow.xaml:75  {DynamicResource MahApps.Brushes.Accent}
@@ -1438,15 +1397,11 @@ U  translucent-uncomposited  Source/NETworkManager/Views/DropDownChildWindow.xam
 U  translucent-uncomposited  Source/NETworkManager/Views/ExportChildWindow.xaml:93  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/ExportChildWindow.xaml:93  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/ExportChildWindow.xaml:93  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ExportChildWindow.xaml:93  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/FirewallRuleChildWindow.xaml:250  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/FirewallRuleChildWindow.xaml:250  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/FirewallRuleChildWindow.xaml:250  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent3}
-U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/GroupChildWindow.xaml:1848  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/IPAddressAndSubnetmaskChildWindow.xaml:63  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/IPAddressAndSubnetmaskChildWindow.xaml:63  {DynamicResource MahApps.Brushes.Accent3}
@@ -1457,16 +1412,8 @@ U  translucent-uncomposited  Source/NETworkManager/Views/IPAddressDialog.xaml:45
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportAdComputersChildWindow.xaml:209  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportCsvFileChildWindow.xaml:123  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportCsvFileChildWindow.xaml:123  {DynamicResource MahApps.Brushes.Accent3}
-U  translucent-uncomposited  Source/NETworkManager/Views/ImportCsvFileChildWindow.xaml:123  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportCsvFileChildWindow.xaml:123  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportProfilesChildWindow.xaml:49  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/ImportProfilesChildWindow.xaml:49  {DynamicResource MahApps.Brushes.Accent3}
@@ -1486,13 +1433,11 @@ U  translucent-uncomposited  Source/NETworkManager/Views/ProfileChildWindow.xaml
 U  translucent-uncomposited  Source/NETworkManager/Views/ProfileFileChildWindow.xaml:50  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/ProfileFileChildWindow.xaml:50  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/ProfileFileChildWindow.xaml:50  {DynamicResource MahApps.Brushes.Accent}
-U  translucent-uncomposited  Source/NETworkManager/Views/ProfileFileChildWindow.xaml:50  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:264  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:264  {DynamicResource MahApps.Brushes.Accent3}
 U  translucent-uncomposited  Source/NETworkManager/Views/PuTTYConnectChildWindow.xaml:264  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/RemoteDesktopConnectChildWindow.xaml:156  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/RemoteDesktopConnectChildWindow.xaml:156  {DynamicResource MahApps.Brushes.Accent3}
-U  translucent-uncomposited  Source/NETworkManager/Views/RemoteDesktopConnectChildWindow.xaml:156  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/RemoteDesktopConnectChildWindow.xaml:156  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/SNMPOIDProfileChildWindow.xaml:107  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/SNMPOIDProfileChildWindow.xaml:107  {DynamicResource MahApps.Brushes.Accent3}
@@ -1511,7 +1456,6 @@ U  translucent-uncomposited  Source/NETworkManager/Views/WiFiConnectChildWindow.
 U  translucent-uncomposited  Source/NETworkManager/Views/WiFiConnectChildWindow.xaml:190  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/WindowsCredentialsChildWindow.xaml:27  {DynamicResource MahApps.Brushes.Accent2}
 U  translucent-uncomposited  Source/NETworkManager/Views/WindowsCredentialsChildWindow.xaml:27  {DynamicResource MahApps.Brushes.Accent3}
-U  translucent-uncomposited  Source/NETworkManager/Views/WindowsCredentialsChildWindow.xaml:27  {DynamicResource MahApps.Brushes.Accent}
 U  translucent-uncomposited  Source/NETworkManager/Views/WindowsCredentialsChildWindow.xaml:27  {DynamicResource MahApps.Brushes.Accent}
 U  unknown-palette-key  Source/NETworkManager/Controls/PowerShellControl.xaml:52  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Controls/PowerShellControl.xaml:52  Brushes.Status.Success
@@ -1567,7 +1511,6 @@ U  unknown-palette-key  Source/NETworkManager/Views/IPGeolocationView.xaml:118  
 U  unknown-palette-key  Source/NETworkManager/Views/IPGeolocationView.xaml:118  Brushes.Status.Warning
 U  unknown-palette-key  Source/NETworkManager/Views/IPScannerSettingsView.xaml:400  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/IPScannerView.xaml:297  Brushes.Button.Background
-U  unknown-palette-key  Source/NETworkManager/Views/IPScannerView.xaml:297  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/IPScannerView.xaml:362  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/IPScannerView.xaml:362  Brushes.Status.Success
 U  unknown-palette-key  Source/NETworkManager/Views/IPScannerView.xaml:362  Brushes.Status.Warning
@@ -1599,16 +1542,12 @@ U  unknown-palette-key  Source/NETworkManager/Views/PingMonitorHostView.xaml:198
 U  unknown-palette-key  Source/NETworkManager/Views/PingMonitorHostView.xaml:198  Brushes.Status.Warning
 U  unknown-palette-key  Source/NETworkManager/Views/PortScannerSettingsView.xaml:108  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/PortScannerView.xaml:155  Brushes.Button.Background
-U  unknown-palette-key  Source/NETworkManager/Views/PortScannerView.xaml:155  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/PortScannerView.xaml:220  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/PortScannerView.xaml:220  Brushes.Status.Success
 U  unknown-palette-key  Source/NETworkManager/Views/PortScannerView.xaml:220  Brushes.Status.Warning
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellConnectChildWindow.xaml:117  Brushes.Surface.Border
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:112  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:126  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:143  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:143  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:143  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:143  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellHostView.xaml:299  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/PowerShellSettingsView.xaml:86  Brushes.Surface.Border
@@ -1620,9 +1559,6 @@ U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:111  Brus
 U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:125  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:138  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:155  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:155  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:155  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:155  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/PuTTYHostView.xaml:311  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/PuTTYSettingsView.xaml:188  Brushes.Surface.Border
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPSettingsView.xaml:106  Brushes.Status.Error
@@ -1630,7 +1566,6 @@ U  unknown-palette-key  Source/NETworkManager/Views/RDAPSettingsView.xaml:106  B
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPSettingsView.xaml:106  Brushes.Status.Warning
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPSettingsView.xaml:80  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPSettingsView.xaml:98  Brushes.Button.Background
-U  unknown-palette-key  Source/NETworkManager/Views/RDAPView.xaml:582  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPView.xaml:582  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPView.xaml:611  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/RDAPView.xaml:611  Brushes.Status.Success
@@ -1643,13 +1578,9 @@ U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:1
 U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:163  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:190  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:225  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:225  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:225  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:225  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/RemoteDesktopHostView.xaml:229  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/RunCommandChildWindow.xaml:128  Brushes.Status.Success
 U  unknown-palette-key  Source/NETworkManager/Views/SNMPSettingsView.xaml:96  Brushes.Button.Background
-U  unknown-palette-key  Source/NETworkManager/Views/SNMPView.xaml:548  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/SNMPView.xaml:548  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/SNMPView.xaml:597  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/SNMPView.xaml:597  Brushes.Status.Success
@@ -1671,9 +1602,6 @@ U  unknown-palette-key  Source/NETworkManager/Views/SubnetCalculatorSubnettingVi
 U  unknown-palette-key  Source/NETworkManager/Views/SubnetCalculatorWideSubnetView.xaml:121  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:109  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:126  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:126  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:126  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:126  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/TigerVNCHostView.xaml:278  Brushes.Button.Background
 U  unknown-palette-key  Source/NETworkManager/Views/TracerouteView.xaml:148  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/TracerouteView.xaml:148  Brushes.Status.Success
@@ -1682,9 +1610,6 @@ U  unknown-palette-key  Source/NETworkManager/Views/WakeOnLANView.xaml:148  Brus
 U  unknown-palette-key  Source/NETworkManager/Views/WakeOnLANView.xaml:178  Brushes.Status.Error
 U  unknown-palette-key  Source/NETworkManager/Views/WakeOnLANView.xaml:178  Brushes.Status.Success
 U  unknown-palette-key  Source/NETworkManager/Views/WakeOnLANView.xaml:178  Brushes.Status.Warning
-U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleHostView.xaml:114  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleHostView.xaml:114  Brushes.Surface.Frame
-U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleHostView.xaml:114  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleHostView.xaml:114  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleHostView.xaml:97  Brushes.Surface.Frame
 U  unknown-palette-key  Source/NETworkManager/Views/WebConsoleSettingsView.xaml:47  Brushes.Status.Error

@@ -3,8 +3,8 @@
 project: flowlauncher
 repo: https://github.com/Flow-Launcher/Flow.Launcher
 commit: 236c847977abfe72d73de8cd8d2d0e4896c53647
-tool-commit: 12a721c+dirty
-frozen: 2026-12-23
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -12,8 +12,8 @@ palette-keys: 77
 single-theme: False
 files: 372
 pairs: 101
-coverage: 29.3
-unresolved: 244
+coverage: 33.8
+unresolved: 198
 skipped: 1
 dead-foreground: 21
 disabled-exempt: 46
@@ -26,13 +26,13 @@ fail: 5
 warn: 5
 ok: 87
 decorative: 4
-unresolved-by.bound-or-gradient: 8
+unresolved-by.bound-or-gradient: 7
 unresolved-by.inherited-foreground: 5
 unresolved-by.in-style-template: 5
-unresolved-by.no-ancestor-background: 70
+unresolved-by.no-ancestor-background: 69
 unresolved-by.over-sibling-content: 1
-unresolved-by.template-painted: 87
-unresolved-by.translucent-uncomposited: 16
+unresolved-by.template-painted: 46
+unresolved-by.translucent-uncomposited: 13
 unresolved-by.unknown-palette-key: 52
 unknown-keys.AccentButtonBackground: 1
 unknown-keys.AccentButtonForegroundPointerOver: 1
@@ -148,7 +148,6 @@ F  warn  Flow.Launcher/Resources/Controls/InstalledPluginDisplayBottomData.xaml:
 U  bound-or-gradient  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:18  {DynamicResource {x:Static SystemColors.ControlTextBrushKey}}
 U  bound-or-gradient  Flow.Launcher/Resources/CustomControlTemplate.xaml:1520  {DynamicResource {x:Static SystemColors.ControlTextBrushKey}}
 U  bound-or-gradient  Flow.Launcher/ResultListBox.xaml:166  {Binding Result.ProgressBarColor}
-U  bound-or-gradient  Flow.Launcher/ResultListBox.xaml:166  {Binding Result.ProgressBarColor}
 U  bound-or-gradient  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:386  {Binding PreviewBackground}
 U  bound-or-gradient  Flow.Launcher/Themes/Circle System.xaml:35  {m:DynamicColor SystemControlHighlightBaseMediumLowBrush}
 U  bound-or-gradient  Flow.Launcher/Themes/ThemeBuilder/Template.xaml:8  {%searchFieldTextColor%}
@@ -176,7 +175,6 @@ U  no-ancestor-background  Flow.Launcher/Resources/Controls/InstalledPluginDispl
 U  no-ancestor-background  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:64  {DynamicResource Color05B}
 U  no-ancestor-background  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:89  {DynamicResource Color08B}
 U  no-ancestor-background  Flow.Launcher/ResultListBox.xaml:182  #FFFFFFFF
-U  no-ancestor-background  Flow.Launcher/ResultListBox.xaml:200  #FFFFFFFF
 U  no-ancestor-background  Flow.Launcher/ResultListBox.xaml:200  #FFFFFFFF
 U  no-ancestor-background  Flow.Launcher/SettingPages/Views/SettingsPaneAbout.xaml:223  {DynamicResource Color15B}
 U  no-ancestor-background  Flow.Launcher/SettingPages/Views/SettingsPaneAbout.xaml:26  {DynamicResource Color05B}
@@ -236,102 +234,58 @@ U  no-ancestor-background  Plugins/Flow.Launcher.Plugin.WebSearch/SettingsContro
 U  over-sibling-content  Flow.Launcher/ResultListBox.xaml:134  <Image>
 U  template-painted  Flow.Launcher/HotkeyControl.xaml:8  Button
 U  template-painted  Flow.Launcher/PluginSettingsWindow.xaml:110  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/PluginSettingsWindow.xaml:110  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:136  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:136  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:146  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/Resources/Controls/InstalledPluginDisplay.xaml:146  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/Resources/CustomControlTemplate.xaml:2168  {DynamicResource NavigationViewItemForegroundPointerOver}
 U  template-painted  Flow.Launcher/Resources/CustomControlTemplate.xaml:2168  {DynamicResource NavigationViewItemForegroundPressed}
 U  template-painted  Flow.Launcher/Resources/CustomControlTemplate.xaml:2168  {DynamicResource NavigationViewItemForegroundSelectedPointerOver}
 U  template-painted  Flow.Launcher/Resources/CustomControlTemplate.xaml:2168  {DynamicResource NavigationViewItemForegroundSelectedPressed}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:103  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:103  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:184  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:184  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:198  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:198  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:213  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:213  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:227  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:227  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:282  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:282  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:296  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:296  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:310  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:310  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:324  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:324  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:334  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:334  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:341  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:341  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:386  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:386  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:39  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:39  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:415  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:415  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:426  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:426  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:46  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:46  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:515  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:515  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:529  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:529  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:546  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:546  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:573  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:573  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:588  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:588  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:62  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:62  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:627  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:627  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:69  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:69  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:79  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:79  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:89  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneGeneral.xaml:89  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneHotkey.xaml:77  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneHotkey.xaml:77  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneProxy.xaml:34  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneProxy.xaml:34  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:517  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:517  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:539  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:539  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:583  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:583  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:608  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:608  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:624  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:624  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:648  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:648  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:685  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:685  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:758  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:758  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:773  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:773  {DynamicResource ToggleSwitchContentForeground}
-U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:780  {DynamicResource ToggleSwitchContentForeground}
 U  template-painted  Flow.Launcher/SettingPages/Views/SettingsPaneTheme.xaml:780  {DynamicResource ToggleSwitchContentForeground}
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:222  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:230  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:244  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:305  #E6000000
-U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:305  #E6000000
-U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:310  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:310  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:416  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:423  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:430  #E6000000
-U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:485  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:485  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:514  #E6000000
 U  translucent-uncomposited  Flow.Launcher/MainWindow.xaml:548  #E6000000

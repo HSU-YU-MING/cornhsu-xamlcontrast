@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-25 實跑（Windows）：1885 綠、9 略過（沒有 jq 的機器略過 Action 註記的三筆實跑；沒開開發人員模式的 Windows 略過設定檔符號連結那一條；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-25 實跑（Windows）：1892 綠、9 略過（沒有 jq 的機器略過 Action 註記的三筆實跑；沒開開發人員模式的 Windows 略過設定檔符號連結那一條；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -1374,8 +1374,16 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
 - **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
   其餘的大小沒有逐條證明抓得到原本的二次方。
-- **沒修的兩條（F27、F28）**：一個帶 T 個觸發器的樣式被 E 個元素用到，`GradeChain` 會產生 E×T 筆 finding／unresolved。
-  那是真的配對數，要擋只能加「超過上限 → exit 3」，而那是退出碼表的新的一列（凍結面，第 2 面）—— 維護者的決定。
+- **F27、F28 在 2.6 修了，方式是「上限 → 不知道」與「同一組只記一次」，沒有加退出碼。**
+  - F27：一個元素在一次 `GradeChain` 裡「狀態數 × 模板裡放內容的層數」超過 `Auditor.MaxGradedStatesPerElement`（1024）
+    → 記一筆 `too-many-states`（開放集的新原因，minor），整組不評。數字是語料量的：25 個公開專案最大 33
+    （MahApps `MultiSelectionComboBox` 11×3），所以真實專案碰不到。⚠ **不要改成「評前 1024 個」**：後面那些狀態的
+    fail 會藏在一份看起來完整的報告後面。⚠ **用展開前的狀態數乘層數**，不要先把 `Expand` 跑完再數 —— 那一步就是要擋的量。
+    不加退出碼：那些元素進覆蓋率的分母，整個專案都是這種樣式時由覆蓋率下限變成 exit 3（退出碼表是凍結面）。
+  - F28：同一次 `GradeChain` 裡同一個（原因, 值）只記一次，收在 `Unres` 那一層（`_chainOnce`，`GradeChain` 包一層設定再還原）。
+    ⚠ **不要改成每個呼叫點各包一次**：記錄點散在十幾個地方，漏一個不會有測試紅。`Unres(Resolved)` 要在
+    `_translucentOverNothing++` **之前**去重，不然求救指引的那個計數照樣算重複。
+    unresolved 會變少、覆蓋率會變高（重複的拿掉），開 `--fail-on-new-unresolved` 的人會看到「已還債」—— CHANGELOG 的 Upgrading 有寫。
 
 ## 技術債（留帳）
 

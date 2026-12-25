@@ -64,6 +64,7 @@ public static partial class Report
         UnresolvedReason.ContentStyleTrigger => "content-style-trigger",
         UnresolvedReason.BoundContent => "bound-content",
         UnresolvedReason.AvaloniaSelector => "avalonia-selector",
+        UnresolvedReason.TooManyStates => "too-many-states",
         _ => "translucent-uncomposited",
     };
 

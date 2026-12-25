@@ -744,7 +744,7 @@ public class JsonReportContractTests
             ["no-ancestor-background", "bound-or-gradient", "unknown-palette-key",
              "translucent-uncomposited", "same-brush-pair", "over-sibling-content", "in-style-template",
              "unknown-style-key", "template-painted", "inherited-foreground", "content-style-trigger", "bound-content",
-             "avalonia-selector"],
+             "avalonia-selector", "too-many-states"],
             Enum.GetValues<UnresolvedReason>().Select(Report.ReasonLabel));
     }
 

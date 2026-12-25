@@ -3,8 +3,8 @@
 project: everywhere
 repo: https://github.com/Sylinko/Everywhere
 commit: f49c087cee1e5d6936b8c4ef6a0f31895091587c
-tool-commit: a7a149e+dirty
-frozen: 2026-12-23
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False

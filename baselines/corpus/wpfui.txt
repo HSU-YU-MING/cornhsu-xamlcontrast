@@ -3,8 +3,8 @@
 project: wpfui
 repo: https://github.com/lepoco/wpfui
 commit: ffebacd61058170cf63864b7d5aa730cffff848a
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -12,8 +12,8 @@ palette-keys: 395
 single-theme: False
 files: 219
 pairs: 96
-coverage: 8.7
-unresolved: 1010
+coverage: 13.1
+unresolved: 638
 skipped: 14
 dead-foreground: 16
 disabled-exempt: 146
@@ -29,8 +29,8 @@ decorative: 2
 unresolved-by.bound-or-gradient: 28
 unresolved-by.in-style-template: 21
 unresolved-by.no-ancestor-background: 118
-unresolved-by.template-painted: 205
-unresolved-by.translucent-uncomposited: 620
+unresolved-by.template-painted: 130
+unresolved-by.translucent-uncomposited: 323
 unresolved-by.unknown-palette-key: 18
 unknown-keys.AccentButtonBackground: 1
 unknown-keys.InfoBadgeInformationSeverityBackgroundBrush: 2
@@ -304,57 +304,27 @@ U  no-ancestor-background  src/Wpf.Ui/Controls/Slider/Slider.xaml:151  {DynamicR
 U  no-ancestor-background  src/Wpf.Ui/Controls/Slider/Slider.xaml:62  {DynamicResource SliderTickBarFill}
 U  no-ancestor-background  src/Wpf.Ui/Controls/Slider/Slider.xaml:89  {DynamicResource SliderTickBarFill}
 U  template-painted  samples/Wpf.Ui.Demo.Console/Views/MainView.xaml:31  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Console/Views/MainView.xaml:31  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Console/Views/MainView.xaml:31  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Console/Views/MainView.xaml:31  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Console/Views/MainView.xaml:31  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Mvvm/Views/MainWindow.xaml:38  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Mvvm/Views/MainWindow.xaml:38  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Mvvm/Views/MainWindow.xaml:38  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Mvvm/Views/MainWindow.xaml:38  {DynamicResource NavigationViewItemForeground}
 U  template-painted  samples/Wpf.Ui.Demo.Mvvm/Views/MainWindow.xaml:38  {DynamicResource NavigationViewItemForeground}
 U  template-painted  samples/Wpf.Ui.Demo.SetResources.Simple/MainWindow.xaml:36  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.SetResources.Simple/MainWindow.xaml:36  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.SetResources.Simple/MainWindow.xaml:36  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.SetResources.Simple/MainWindow.xaml:36  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.SetResources.Simple/MainWindow.xaml:36  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Simple/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Simple/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Simple/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  samples/Wpf.Ui.Demo.Simple/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
 U  template-painted  samples/Wpf.Ui.Demo.Simple/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Extension.Template.Compact/Views/Windows/MainWindow.xaml:43  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Compact/Views/Windows/MainWindow.xaml:43  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Compact/Views/Windows/MainWindow.xaml:43  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Compact/Views/Windows/MainWindow.xaml:43  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Compact/Views/Windows/MainWindow.xaml:43  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Extension.Template.Fluent/Views/Windows/MainWindow.xaml:30  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Fluent/Views/Windows/MainWindow.xaml:30  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Fluent/Views/Windows/MainWindow.xaml:30  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Fluent/Views/Windows/MainWindow.xaml:30  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Extension.Template.Fluent/Views/Windows/MainWindow.xaml:30  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:26  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:26  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:30  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:31  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:32  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:33  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:41  {DynamicResource ComboBoxForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:41  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:58  {DynamicResource ComboBoxForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:58  {DynamicResource ComboBoxForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:77  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:77  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:26  {Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:26  {DynamicResource ButtonForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:70  {Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:70  {DynamicResource ButtonForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:111  {DynamicResource ComboBoxForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:111  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:112  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:113  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:114  {DynamicResource ComboBoxForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:44  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:44  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:50  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:51  {DynamicResource ComboBoxForeground}
@@ -366,35 +336,16 @@ U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPa
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:57  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:58  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:107  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:107  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:107  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:107  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:107  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:190  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:190  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:190  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:190  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:190  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:283  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:283  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:283  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:283  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:283  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/TabControlPage.xaml:27  {DynamicResource TabViewItemForegroundSelected}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Navigation/TabControlPage.xaml:38  {DynamicResource TabViewItemForegroundSelected}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:41  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:41  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:46  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:47  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:48  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:115  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:115  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:121  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:121  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:125  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:126  {DynamicResource ComboBoxForeground}
@@ -402,11 +353,6 @@ U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:128  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:129  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:87  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:87  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:91  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:92  {DynamicResource ComboBoxForeground}
@@ -414,20 +360,12 @@ U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:94  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:95  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:48  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:48  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:53  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:54  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:55  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:56  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource InfoBarTitleForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:87  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:87  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:92  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:93  {DynamicResource ComboBoxForeground}
@@ -436,28 +374,15 @@ U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xa
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/ProgressBarPage.xaml:25  {DynamicResource ProgressBarForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/ProgressRingPage.xaml:26  {DynamicResource ProgressRingForegroundThemeBrush}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:26  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:26  {DynamicResource TextControlForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:39  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:39  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:55  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:55  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:56  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:57  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:58  {DynamicResource ComboBoxForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:68  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:68  {DynamicResource TextControlForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:83  {DynamicResource TextControlForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:83  {DynamicResource TextControlForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/EditorWindow.xaml:226  {DynamicResource ProgressBarForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/MainWindow.xaml:37  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/SandboxWindow.xaml:124  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/SandboxWindow.xaml:124  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/SandboxWindow.xaml:124  {DynamicResource NavigationViewItemForeground}
-U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/SandboxWindow.xaml:124  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui.Gallery/Views/Windows/SandboxWindow.xaml:124  {DynamicResource NavigationViewItemForeground}
 U  template-painted  src/Wpf.Ui/Controls/CheckBox/CheckBox.xaml:39  {DynamicResource CheckBoxForeground}
 U  template-painted  src/Wpf.Ui/Controls/CheckBox/CheckBox.xaml:39  {DynamicResource CheckBoxForeground}
@@ -511,145 +436,32 @@ U  template-painted  src/Wpf.Ui/Controls/TreeView/TreeViewItem.xaml:73  {Dynamic
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Controls/TermsOfUseContentDialog.xaml:1  {DynamicResource ContentDialogSmokeFill}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:32  {ButtonBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:32  {DynamicResource ButtonBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:32  {DynamicResource ButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:32  {DynamicResource ControlStrongFillColorDark}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:32  {DynamicResource ControlStrongFillColorLight}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/AnchorPage.xaml:38  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:123  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:124  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:57  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ButtonPage.xaml:79  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:23  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:31  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:42  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:48  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:54  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/CheckBoxPage.xaml:60  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:26  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:26  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:26  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:30  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:30  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:31  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:31  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:32  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:32  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:33  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:33  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:41  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:41  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:41  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:58  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:58  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:58  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:77  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:77  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:77  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ComboBoxPage.xaml:88  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/DropDownButtonPage.xaml:26  {DynamicResource ButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:32  {DynamicResource HyperlinkButtonBackgroundPointerOver}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:32  {DynamicResource HyperlinkButtonBackgroundPressed}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:32  {DynamicResource HyperlinkButtonBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:38  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:50  {DynamicResource HyperlinkButtonBackgroundPointerOver}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:50  {DynamicResource HyperlinkButtonBackgroundPressed}
@@ -658,45 +470,13 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/Hyperlink
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:62  {DynamicResource HyperlinkButtonBackgroundPressed}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/HyperlinkButtonPage.xaml:62  {DynamicResource HyperlinkButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RadioButtonPage.xaml:45  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:32  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:41  CardBackgroundFillColorDefaultBrush
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:44  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:63  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:73  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/RatingPage.xaml:76  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:26  {DynamicResource ButtonBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:26  {DynamicResource ButtonBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:70  {DynamicResource ButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/SplitButtonPage.xaml:70  {DynamicResource ButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ThumbRatePage.xaml:32  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ThumbRatePage.xaml:37  CardBackgroundFillColorDefaultBrush
@@ -704,26 +484,6 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleBut
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:30  {DynamicResource ToggleButtonBackgroundPressed}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:30  {DynamicResource ToggleButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleButtonPage.xaml:34  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/BasicInput/ToggleSwitchPage.xaml:37  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListBoxPage.xaml:30  {DynamicResource MenuBarItemBackgroundSelected}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListBoxPage.xaml:31  {DynamicResource MenuBarItemBackgroundSelected}
@@ -731,17 +491,11 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListBoxP
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListBoxPage.xaml:33  {DynamicResource MenuBarItemBackgroundSelected}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:110  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:111  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:111  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:111  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:112  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:112  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:113  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:113  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:114  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:114  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:80  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/ListViewPage.xaml:95  CardBackgroundFillColorDefaultBrush
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/TreeViewPage.xaml:29  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Collections/TreeViewPage.xaml:29  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DashboardPage.xaml:119  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DashboardPage.xaml:128  {DynamicResource CardBackgroundPointerOver}
@@ -772,11 +526,9 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DashboardPage.xaml:9
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DashboardPage.xaml:90  {DynamicResource CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarDatePickerPage.xaml:32  {ButtonBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarDatePickerPage.xaml:32  {DynamicResource ButtonBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarDatePickerPage.xaml:32  {DynamicResource ButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarDatePickerPage.xaml:32  {DynamicResource ControlStrongFillColorDark}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarDatePickerPage.xaml:32  {DynamicResource ControlStrongFillColorLight}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/CalendarPage.xaml:26  {DynamicResource CalendarViewBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/DatePickerPage.xaml:26  {DynamicResource ControlFillColorDefault}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/DatePickerPage.xaml:26  {DynamicResource ControlFillColorDefault}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/TimePickerPage.xaml:27  {DynamicResource TimePickerButtonBackgroundPointerOver}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DateAndTime/TimePickerPage.xaml:27  {DynamicResource TimePickerButtonBackgroundPressed}
@@ -790,50 +542,19 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/Icons
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:36  {DynamicResource HyperlinkButtonBackgroundPressed}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:36  {DynamicResource HyperlinkButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/IconsPage.xaml:59  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/TypographyPage.xaml:22  {DynamicResource HyperlinkButtonBackgroundPointerOver}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/TypographyPage.xaml:22  {DynamicResource HyperlinkButtonBackgroundPressed}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DesignGuidance/TypographyPage.xaml:22  {DynamicResource HyperlinkButtonBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/ContentDialogPage.xaml:26  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:44  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:44  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:44  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:50  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:50  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:51  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:51  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:52  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:52  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:53  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:53  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:54  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:54  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:55  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:55  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:57  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:57  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:58  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:58  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/DialogsAndFlyouts/SnackbarPage.xaml:60  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Layout/CardActionPage.xaml:28  {DynamicResource CardBackgroundPointerOver}
@@ -894,154 +615,61 @@ U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Navigation/Navigatio
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Navigation/NavigationViewPage.xaml:49  {DynamicResource NavigationViewItemBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Navigation/TabControlPage.xaml:26  {DynamicResource TabViewBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:117  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:24  {DynamicResource CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:35  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:41  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:41  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:41  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:46  {ComboBoxBackground} over {CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:46  {ComboBoxBackground} over {CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:47  {ComboBoxBackground} over {CardBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:47  {ComboBoxBackground} over {CardBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:48  {ComboBoxBackground} over {CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:48  {ComboBoxBackground} over {CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:56  {DynamicResource CardBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:72  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:77  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:94  CardBackground
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/SettingsPage.xaml:99  CardBackground
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:115  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:115  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:121  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:121  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:121  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:125  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:125  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:126  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:126  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:127  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:127  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:128  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:128  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:129  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:129  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:28  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:36  {DynamicResource NavigationViewItemBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:37  {DynamicResource NavigationViewItemBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:44  {DynamicResource NavigationViewItemBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:87  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:87  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:87  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:91  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:91  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:92  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:92  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:93  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:93  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:94  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:94  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:95  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBadgePage.xaml:95  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource ControlFillColorDefault}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource ControlFillColorDefault}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:32  {DynamicResource ControlFillColorDefault}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:43  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:48  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:48  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:48  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:53  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:53  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:54  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:54  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:55  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:55  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource ControlFillColorDefault}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource ControlFillColorDefault}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:71  {DynamicResource ControlFillColorDefault}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:82  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:87  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:87  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:87  {DynamicResource ComboBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:92  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:92  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:93  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:93  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:94  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:94  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:95  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/InfoBarPage.xaml:95  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/ProgressBarPage.xaml:25  {DynamicResource ProgressBarBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/StatusAndInfo/ProgressRingPage.xaml:26  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/AutoSuggestBoxPage.xaml:36  {DynamicResource CheckBoxBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/LabelPage.xaml:26  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/LabelPage.xaml:38  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:26  {DynamicResource TextControlBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:26  {DynamicResource TextControlBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:39  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:39  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:54  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:55  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:55  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:55  {DynamicResource ComboBoxBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:56  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:57  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:57  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:58  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:58  {ComboBoxBackground} over {CardBackgroundFillColorDefaultBrush}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:68  {DynamicResource TextControlBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:68  {DynamicResource TextControlBackground}
-U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:83  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/NumberBoxPage.xaml:83  {DynamicResource TextControlBackground}
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Text/TextBlockPage.xaml:50  CardBackgroundFillColorDefaultBrush
 U  translucent-uncomposited  src/Wpf.Ui.Gallery/Views/Pages/Windows/WindowsPage.xaml:26  {DynamicResource CardBackgroundPointerOver}

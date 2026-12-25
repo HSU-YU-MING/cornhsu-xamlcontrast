@@ -3,8 +3,8 @@
 project: fluentavalonia
 repo: https://github.com/amwx/FluentAvalonia
 commit: e6def96e6281b79cb859e7984c7807e911e90878
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False

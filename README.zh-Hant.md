@@ -622,6 +622,7 @@ fail／warn 另標 `symmetry: single-theme`。
 | `content-style-trigger` | 宿主的字串內容由 `ContentPresenter` 產生的那顆 `TextBlock` 畫，而它套得到的隱含樣式**自己的觸發器**也會設 `Foreground` —— 哪一個狀態在執行期成立靜態不可知（條件多半是 Binding）。1.11 新增：只看觸發前那個 Setter 的話，工具會對**已經修好**的程式碼報 fail —— 逼出這一條的形狀是用 `DataTrigger` 把強調色按鈕上的字翻成白色（畫出來 6.93:1），而 1.10 照舊報 2.66:1。值點名要去看的那個樣式（`Style[implicit TextBlock]`）。只在 `IsEnabled=False` 時觸發的不算：那個狀態本來就是 WCAG 1.4.3 豁免的 |
 | `bound-content` | 宿主的 `Content`／`Header` 是 markup extension（`{Binding Label}`、`{x:Static res:Strings.Go}`、`{DynamicResource GoText}`），**而且**專案有一個會把字串內容換成別的顏色的隱含樣式。值是字串時 `ContentPresenter` 會產生一顆 `TextBlock`，隱含樣式生效；是一整棵子樹時不會，字色照舊從宿主繼承 —— 兩種的答案不一樣，而靜態分不出是哪一種，所以這一組不評分，值是那個內容的寫法。1.11 新增 —— 在那之前是拿宿主宣告的字色評分，於是**對一段畫出來是別的顏色的文字回報「過關」**。這在多語言專案上影響最大：每一句話都是 `{x:Static res:Strings.…}`，1.10 那條規則只抓到少數直接寫在標記裡的字。隱含樣式的字色跟宿主**一樣**時沒有不確定，照舊評分；宿主自己宣告 `ContentTemplate` 的也照舊（內容由那份模板畫，不是產生出來的 `TextBlock`） |
 | `avalonia-selector` | Avalonia 的選擇器樣式（`<Style Selector="^.Flat">`）可能畫了這一層，但畫的是哪個值靜態看不出來：選擇器讀不懂、好幾條選擇器的值不一致、畫在控制項的模板裡面，或者那份 `ControlTheme` 是靠名字引用而不是靠型別。這一類**不退回祖先的底** —— 那樣會對一個執行期沒有人看得到的顏色給出很篤定的比值。偽類（`:pointerover`）不算在這裡：那些是狀態，不是基礎外觀。2.0 新增（見[它讀哪些框架](#它讀哪些框架)） |
+| `too-many-states` | 這個元素套到的樣式，觸發狀態乘上模板裡放內容的層數超過工具對一個元素評分的上限（1024），所以這個元素只在這裡記一筆、不評分。這是對付惡意分支的上限：一個帶 T 個觸發器的樣式被 E 個元素用到，不擋的話會產生 E×T 筆結果。語料的 25 個公開專案最大是 33（MahApps 的 `MultiSelectionComboBox`，11 個狀態 × 3 層）。不是評前 1024 個、丟掉後面的 —— 那會讓後面那些狀態的 fail 藏在一份看起來完整的報告後面。2.6 新增 |
 
 `summary.coverage` 是解析成功的比例。**低於 `--min-coverage`(預設 50%)會 exit 3** ——
 只掃到一小部分的「通過」不算通過,這是「0 組配對不算通過」那條不可設定規則的推廣。
