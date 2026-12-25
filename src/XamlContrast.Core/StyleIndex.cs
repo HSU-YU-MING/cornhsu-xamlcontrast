@@ -331,20 +331,56 @@ internal sealed partial class StyleIndex
     {
         if (_implicitByFile.TryGetValue(file, out var map) && map.TryGetValue(typeName, out var recs))
         {
-            var inScope = recs.Where(r => line >= r.FromLine && line <= r.ToLine).ToList();
-            if (inScope.Count > 0)
+            // 最近的資源範圍優先；同樣窄的有好幾個（同一層宣告兩個同型別的隱含樣式）就要內容一致。
+            // ⚠ 同一個範圍的候選先合成一組、Agree 只跑一次（2026-12-25 資安掃描）：舊版每一個元素都把這個檔裡
+            //   同型別的全部候選重新篩一次、重新比一次，K 個隱含樣式 × E 個元素。結果相同（同一個範圍 = 同樣窄）
+            Scope? narrowest = null;
+            List<Scope>? tied = null;   // 不同的範圍剛好一樣窄、又都涵蓋這一行（同一行上的兩個擁有者）：照舊全部一起比
+            foreach (var sc in ScopesOf(recs))
             {
-                // 最近的資源範圍優先；同樣窄的有好幾個（同一層宣告兩個同型別的隱含樣式）就要內容一致
-                var narrowest = inScope.Min(r => (long)r.ToLine - r.FromLine);
-                var best = Agree(inScope.Where(r => (long)r.ToLine - r.FromLine == narrowest).ToList());
-                if (best is not null) return best;
-                // 這一層說不清楚 → 不往外退（外層的在執行期也贏不了這一層）
-                return null;
+                if (line < sc.From || line > sc.To) continue;
+                if (narrowest is null || sc.To - sc.From < narrowest.To - narrowest.From) { narrowest = sc; tied = null; }
+                else if (sc.To - sc.From == narrowest.To - narrowest.From) (tied ??= [narrowest]).Add(sc);
             }
+            // 這一層說不清楚 → 不往外退（外層的在執行期也贏不了這一層）
+            if (tied is not null) return Agree(tied.SelectMany(t => t.Records).ToList());
+            if (narrowest is not null) return narrowest.Agreed;
         }
         var table = side is { } s ? _implicitBySide[s] : _implicitGlobal;
         var global = Scoped(file, typeName).Select(table.GetValueOrDefault).FirstOrDefault(g => g is not null);
-        return global is null ? null : Agree(global);
+        return global is null ? null : AgreeOnce(global);
+    }
+
+    /// <summary>一個作用範圍（行號區間）與那個範圍裡的候選取得的共識（<see cref="Agree"/>；不一致是 null）。</summary>
+    private sealed record Scope(long From, long To, Record? Agreed, List<Record> Records);
+
+    private readonly Dictionary<List<Record>, (int Count, List<Scope> Scopes)> _scopes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<List<Record>, (int Count, Record? Agreed)> _agreed = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>候選依作用範圍分組，每組的 <see cref="Agree"/> 只算一次（清單長度變了就重算）。</summary>
+    private List<Scope> ScopesOf(List<Record> recs)
+    {
+        lock (_scopes)
+        {
+            if (_scopes.TryGetValue(recs, out var known) && known.Count == recs.Count) return known.Scopes;
+            var scopes = recs.GroupBy(r => ((long)r.FromLine, (long)r.ToLine))
+                .Select(g => g.ToList())
+                .Select(g => new Scope(g[0].FromLine, g[0].ToLine, Agree(g), g))
+                .ToList();
+            _scopes[recs] = (recs.Count, scopes);
+            return scopes;
+        }
+    }
+
+    private Record? AgreeOnce(List<Record> recs)
+    {
+        lock (_agreed)
+        {
+            if (_agreed.TryGetValue(recs, out var known) && known.Count == recs.Count) return known.Agreed;
+            var agreed = Agree(recs);
+            _agreed[recs] = (recs.Count, agreed);
+            return agreed;
+        }
     }
 
     /// <summary>專案裡有這個型別的元素嗎 —— 隱含樣式會不會在某個使用處被評到（1.5）。
@@ -378,8 +414,6 @@ internal sealed partial class StyleIndex
         return set.Contains(app + "\u0001" + name);
     }
 
-    [GeneratedRegex(@"(?<t>\w+)\s*\}?\s*$")]
-    private static partial Regex TargetTypeName();
 
     /// <summary>IsEnabled=False 觸發 = 停用態。WCAG 1.4.3 明文豁免停用中的控制項。
     /// Multi(Data)Trigger 的條件是 AND：任一條是 IsEnabled=False，整個狀態就只在停用時成立。
@@ -713,19 +747,40 @@ internal sealed partial class StyleIndex
     [GeneratedRegex(@"^\{TemplateBinding\s+(?:Path=)?(?<p>\w+)\s*\}$")]
     private static partial Regex TemplateBindingOf();
 
+    /// <summary>
+    /// <paramref name="tmpl"/> 的後代（文件順序），但**不進巢狀模板裡面**：巢狀模板裡的位置是別的控制項的內容
+    /// （ComboBox 模板裡 ToggleButton 的模板、ItemTemplate 的 DataTemplate）。巢狀模板元素自己照樣列出來。
+    /// ⚠ 舊版是 <c>Descendants()</c> 再對每一個往上走祖先鏈看有沒有經過模板（2026-12-25 資安掃描）：K 層巢狀的模板
+    ///   每一層都把最裡面那一大片走一遍、每一個再往上走一遍才丟掉，立方。這裡遇到巢狀模板就不往下走，結果與順序都一樣。
+    /// </summary>
+    private static IEnumerable<XElement> DescendantsOutsideNestedTemplates(XElement tmpl)
+    {
+        // ⚠ 子元素先收成清單再倒著推：XNode.PreviousNode 每次都從第一個兄弟找起，倒著走是平方
+        var stack = new Stack<XElement>();
+        void PushChildren(XElement parent)
+        {
+            var children = parent.Elements().ToList();
+            for (var i = children.Count - 1; i >= 0; i--) stack.Push(children[i]);
+        }
+        PushChildren(tmpl);
+        while (stack.Count > 0)
+        {
+            var el = stack.Pop();
+            yield return el;
+            var name = el.Name.LocalName;
+            if (!name.Contains('.') && name.EndsWith("Template", StringComparison.Ordinal)) continue;
+            PushChildren(el);
+        }
+    }
+
     private List<TemplateLayer> ContentLayers(XElement tmpl, IReadOnlySet<string> repainted, HashSet<string> chainNames)
     {
         var layers = new List<TemplateLayer>();
         var byBg = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var host in tmpl.Descendants())
+        foreach (var host in DescendantsOutsideNestedTemplates(tmpl))
         {
             var ln = host.Name.LocalName;
             if (ln.Contains('.')) continue; // 屬性元素
-            // 巢狀模板裡的位置是別的控制項的內容（ComboBox 模板裡 ToggleButton 的模板、ItemTemplate 的 DataTemplate）
-            if (host.Ancestors().TakeWhile(a => !ReferenceEquals(a, tmpl))
-                    .Any(a => !a.Name.LocalName.Contains('.') &&
-                              a.Name.LocalName.EndsWith("Template", StringComparison.Ordinal)))
-                continue;
             var primary = IsPrimaryContentHolder(host, ln);
             if (!primary && !IsHostTextHolder(host, ln) && !IsHostForegroundShape(host)) continue;
             // chainNames：這個位置底下那一疊上的每個具名元素（1.7）—— 連「這一格之後被跳過」的位置也要收。
@@ -937,10 +992,48 @@ internal sealed partial class StyleIndex
         {
             if (cand.Attribute(XKey) is not null) continue;
             if (cand.Attribute("TargetType")?.Value is not { } tt) continue;
-            var m = TargetTypeName().Match(tt);
-            if (m.Success && m.Groups["t"].Value == typeName) return CreateRecord(cand, file);
+            if (TypeNames.TargetTypeName(tt) == typeName) return CreateRecord(cand, file);
         }
         return null;
+    }
+
+    /// <summary>
+    /// <c>&lt;Style.Resources&gt;</c> 裡那個 Style 的記錄，**每個節點只建一次**（2026-12-25 資安掃描）。
+    /// ⚠ 舊版每建一個外層 Style 就把裡面整串巢狀的 Style 重建一次：D 層巢狀是 D²/2 份記錄、每份各自掃一次子樹，
+    ///   而 Build 與 WalkStyles 各來一遍。記錄建好之後不會再被改（ScopedImplicit 那一份不經過 Build 那段設行號的程式），
+    ///   所以共用是安全的。<see cref="ConditionalWeakTable{TKey,TValue}"/>：索引與稽核各自載一份文件，文件丟掉就跟著丟。
+    /// </summary>
+    private Record NestedRecord(XElement inner, string file)
+    {
+        if (_nestedRecords.TryGetValue(inner, out var known)) return known;
+        var rec = CreateRecord(inner, file);
+        _nestedRecords.AddOrUpdate(inner, rec);
+        return rec;
+    }
+
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, Record> _nestedRecords = new();
+
+    /// <summary>
+    /// 這個 Style 自己的觸發器（文件順序）：**不進巢狀的 Style**。巢狀 Style 裡的觸發器是別的元素的狀態，
+    /// 本來就整個不收（下面的 <c>otherStyle</c>）—— 舊版先全部收進來、每一個再往上走到這個 Style 才丟掉，
+    /// 外層有幾層就重走幾次（2026-12-25 資安掃描）。結果與順序都一樣。
+    /// </summary>
+    private static IEnumerable<XElement> OwnTriggers(XElement style)
+    {
+        var stack = new Stack<XElement>();
+        void PushChildren(XElement parent)
+        {
+            var children = parent.Elements().ToList();
+            for (var i = children.Count - 1; i >= 0; i--) stack.Push(children[i]);
+        }
+        PushChildren(style);
+        while (stack.Count > 0)
+        {
+            var el = stack.Pop();
+            if (IsTriggerElement(el)) yield return el;
+            if (el.Name.LocalName == "Style") continue;
+            PushChildren(el);
+        }
     }
 
     internal Record CreateRecord(XElement style, string file)
@@ -961,8 +1054,7 @@ internal sealed partial class StyleIndex
             {
                 if (inner.Attribute(XKey) is not null) continue;
                 if (inner.Attribute("TargetType")?.Value is not { } itt) continue;
-                var im = TargetTypeName().Match(itt);
-                if (im.Success) rec.ScopedImplicit[im.Groups["t"].Value] = CreateRecord(inner, file);
+                if (TypeNames.TargetTypeName(itt) is { } itn) rec.ScopedImplicit[itn] = NestedRecord(inner, file);
             }
         var tmplEl = style.Descendants().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
         rec.HasTemplate = tmplEl is not null;
@@ -1007,7 +1099,7 @@ internal sealed partial class StyleIndex
         // 選取態換底，共六筆假警報全是這形狀）。指向內部元素的 TargetName 仍不做。
         var rootName = tmplRoot?.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value
                        ?? tmplRoot?.Attribute("Name")?.Value;
-        foreach (var t in style.Descendants().Where(IsTriggerElement))
+        foreach (var t in OwnTriggers(style))   // 不進巢狀 Style：見 OwnTriggers
         {
             var set = new Dictionary<string, string>();
             var rootTargeted = new HashSet<string>();
@@ -1136,9 +1228,7 @@ internal sealed partial class StyleIndex
                     if (!InResources(style)) continue;
                     var tt = style.Attribute("TargetType")?.Value;
                     if (tt is null) continue;
-                    var m = TargetTypeName().Match(tt);
-                    if (!m.Success) continue;
-                    var typeName = m.Groups["t"].Value;
+                    if (TypeNames.TargetTypeName(tt) is not { } typeName) continue;
                     if (!idx._implicitByFile.TryGetValue(f, out var imap))
                         idx._implicitByFile[f] = imap = new Dictionary<string, List<Record>>(StringComparer.Ordinal);
                     var (from, to) = ScopeOf(style);
@@ -1428,12 +1518,21 @@ internal sealed partial class StyleIndex
         return Scoped(file, key).Select(table.GetValueOrDefault).FirstOrDefault(r => r is not null);
     }
 
+    /// <summary><see cref="MergeChain"/> 最多跟幾層 <c>BasedOn</c>。</summary>
+    internal const int MaxBasedOnDepth = 64;
+
     private Merged MergeChain(Record rec, HashSet<string> seen, string label, ThemeSide? side)
     {
         // 定義在主題檔裡的 Style，BasedOn 一律在那個主題裡找
         side = rec.Side ?? side;
         var merged = new Merged { Label = label, SideSpecific = rec.Side is not null };
-        if (rec.BasedOn is not null && seen.Add(rec.BasedOn))
+        // BasedOn 鏈的深度有上限（2026-12-25 資安掃描）：每一層都把基底合併好的全部 Setter 與狀態再抄一份，
+        // 而且沒有快取 —— N 層是 N² 次複製，WalkStyles 對每一個 Style 各來一次是 N³，幾百 KB 的鏈就跑到小時。
+        // seen 收的正是走過的鍵，所以它的大小就是深度。超過上限的部分當成「這個主題找不到基底」（同函式庫樣式），
+        // 不會崩潰也不會無限走下去；真實專案的鏈是個位數層
+        if (rec.BasedOn is not null && seen.Count >= MaxBasedOnDepth && !seen.Contains(rec.BasedOn))
+            merged.MissingBase = rec.BasedOn;
+        else if (rec.BasedOn is not null && seen.Add(rec.BasedOn))
         {
             var baseRec = Find(rec.BasedOn, rec.File, side);
             if (baseRec is null) merged.MissingBase = rec.BasedOn;
@@ -1633,9 +1732,16 @@ internal sealed partial class StyleIndex
         //   <Style TargetType="Button" BasedOn="…PopupBoxButton">，寫在模板內某個元素的 Resources 裡；
         //   把它當全域的話，那個 repo 裡六個示範 App 的每一顆 Button 都被套上彈出盒按鈕的字色 ——
         //   數字甚至可能剛好接近真實（都是卡片上的強調色字），但歸因是碰巧對的，那不是稽核。
+        // ⚠ 一個擁有者只算一次（2026-12-25 資安掃描）：同一層 Resources 裡放 K 個隱含樣式，舊版每一個都把擁有者的
+        //   整棵子樹走一遍取最大行號，K × 子樹大小。答案只跟擁有者有關，記在擁有者身上
+        if (ScopeEnds.TryGetValue(owner, out var known)) return (LineOf(owner), known.To);
         var to = owner.DescendantsAndSelf().Select(LineOf).DefaultIfEmpty(0).Max();
+        ScopeEnds.AddOrUpdate(owner, new ScopeEnd(to));
         return (LineOf(owner), to);
     }
+
+    private sealed record ScopeEnd(int To);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, ScopeEnd> ScopeEnds = new();
 
     private static string? NotTemplateBound(string? v)
         => v is not null && v.TrimStart().StartsWith("{TemplateBinding", StringComparison.Ordinal) ? null : v;

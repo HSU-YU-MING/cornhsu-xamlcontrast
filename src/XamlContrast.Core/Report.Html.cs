@@ -310,24 +310,27 @@ public static partial class Report
     /// 換成看得見的 \n、\uXXXX —— 同 <see cref="ConsoleSafe"/> 的立場，報告裡的文字只能是資料，而且要看得見；
     /// 再跳脫 &amp; &lt; &gt; &quot; '。
     /// </summary>
+    /// ⚠ 逐 <see cref="Rune"/> 走、用跟 <see cref="ConsoleSafe"/>／Markdown 同一個 <c>Invisible</c>（2026-12-25 資安掃描）：
+    ///   以前逐 UTF-16 字元判，補充平面的格式字元（標籤字元 U+E0000～E007F）是一對代理字元、每一半的類別是 Surrogate，
+    ///   原樣進了報告；諺文填充（U+3164 之類）是 Lo，根本沒檢查。三支寫手要是同一條規則。
     internal static string H(string s)
     {
         var sb = new StringBuilder(s.Length + 16);
-        foreach (var c in s)
+        foreach (var r in s.EnumerateRunes())
         {
-            if ((char.IsControl(c) && c != '\t') || c is (char)0x2028 or (char)0x2029 || char.GetUnicodeCategory(c) == UnicodeCategory.Format)
+            if (Invisible(r))
             {
-                sb.Append(c switch { '\n' => "\\n", '\r' => "\\r", _ => $"\\u{(int)c:X4}" });
+                sb.Append(r.Value switch { '\n' => "\\n", '\r' => "\\r", _ => Escaped(r) });
                 continue;
             }
-            sb.Append(c switch
+            sb.Append(r.Value switch
             {
                 '&' => "&amp;",
                 '<' => "&lt;",
                 '>' => "&gt;",
                 '"' => "&quot;",
                 '\'' => "&#39;",
-                _ => c.ToString(),
+                _ => r.ToString(),
             });
         }
         return sb.ToString();

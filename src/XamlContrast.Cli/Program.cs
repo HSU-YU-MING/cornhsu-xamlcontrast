@@ -11,6 +11,11 @@ using XamlContrast.Core;
 // --push（實驗性，不在凍結面內）另有自己的兩個碼：0 送出、2 其他一切（見 Push.cs）
 // 匿名使用統計（1.1，Stats.cs）在判定與所有輸出之後才送，送不出去不改退出碼、不改任何輸出
 
+// 每一條沒有自己時限的正則的預設時限（2026-12-25 資安掃描）。被掃的檔案是不可信的輸入（PR 的分支），而正則掃的是
+// 整份原始文字：已知會退化成二次方的那幾條都改成線性了，這一行是**最後一道**，讓漏掉的形狀變成 exit 2 而不是卡到
+// CI 逾時。⚠ 一定要在任何正則被用到之前設（產生的正則在第一次使用時讀這個值）；10 秒對一次正常的比對是幾萬倍的餘裕
+AppContext.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromSeconds(10));
+
 var lang = Lang.En;   // --lang；預設英文（給程式讀的輸出一律不隨它變）
 var showOk = false;
 var showUnresolved = false;
@@ -362,6 +367,14 @@ if (!Directory.Exists(root))
     Say(Console.Error, $"root not found: {root}");
     return 2;
 }
+// 掃描不跟連結走，起點也一樣（2026-12-25 資安掃描）：PR 可以把 root 那個資料夾（或它在目前目錄底下的上層）
+// 換成指到 repo 外面的連結。不擋的話整棵樹改道；靜靜回 0 個檔又像是路徑打錯 —— 說清楚是哪一個
+if (PaletteDetector.LinkOnTheWayTo(root) is { } rootLink)
+{
+    Say(Console.Error, $"root goes through a symbolic link or junction: {rootLink} — the scan does not follow links; " +
+                       "give the real folder as the root");
+    return 2;
+}
 
 ToolConfig config;
 PaletteDetection detection;
@@ -391,6 +404,11 @@ catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     // 列舉專案目錄時碰到沒有權限的子目錄之類 —— 個別檔案讀不到會跳過並列入 parse errors，
     // 這裡是連「有哪些檔」都拿不到。不能落到契約外的 .NET 堆疊
     Say(Console.Error, $"cannot read the project under {root}: {ex.Message}");
+    return 2;
+}
+catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+{
+    Say(Console.Error, RegexTimeoutMessage(root));
     return 2;
 }
 
@@ -458,6 +476,11 @@ try { result = Auditor.Run(root, scope, detection, config); }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 {
     Say(Console.Error, $"cannot read the project under {root}: {ex.Message}");
+    return 2;
+}
+catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+{
+    Say(Console.Error, RegexTimeoutMessage(root));
     return 2;
 }
 
@@ -565,6 +588,14 @@ static bool TryWrite(string path, string content, string label, string suffix = 
 {
     try
     {
+        // 不穿過連結寫（2026-12-25 資安掃描）：README 的 CI 範例把報告寫在 checkout 裡，PR 可以在那個名字上放一個
+        // 符號連結，File.WriteAllText 會跟著它去截斷、覆寫 runner 使用者寫得到的任何檔。寫之前看一眼，是連結就 exit 2
+        if (OutputLink(path) is { } link)
+        {
+            Say(Console.Error, $"cannot write {label} to {path}: {link} is a symbolic link or junction — " +
+                               "reports are not written through links; remove it or write somewhere else");
+            return false;
+        }
         File.WriteAllText(path, content);
         Say(Console.Out, $"{label} written: {path}{suffix}");
         return true;
@@ -574,6 +605,26 @@ static bool TryWrite(string path, string content, string label, string suffix = 
         Say(Console.Error, $"cannot write {label} to {path}: {ex.Message}");
         return false;
     }
+}
+
+// 正則的預設時限到了（檔頭那一行）：某個檔的內容讓一條正則跑不完。跟「讀不到專案」同一格（exit 2），不是結果不可信 ——
+// 這次根本沒有跑完
+static string RegexTimeoutMessage(string root) =>
+    $"cannot read the project under {root}: a file's text took too long to scan (a regular expression hit its time limit) — " +
+    "this usually means a malformed or deliberately crafted XAML or C# file; please report it with the file attached";
+
+// 輸出路徑本身是連結（含指不到東西的連結），或它在目前目錄底下的上層資料夾是連結 → 回那一個；都不是回 null。
+// 只查目前目錄底下那一段（那一段在被掃的 checkout 裡），同 PaletteDetector.LinkOnTheWayTo 的理由
+static string? OutputLink(string path)
+{
+    var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+    var full = Path.GetFullPath(path);
+    if (new FileInfo(full).LinkTarget is not null) return full;
+    var cwd = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
+    if (!full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison)) return null;
+    for (var dir = Path.GetDirectoryName(full); dir is not null && !string.Equals(dir, cwd, comparison); dir = Path.GetDirectoryName(dir))
+        if (new DirectoryInfo(dir).LinkTarget is not null) return dir;
+    return null;
 }
 
 int DecideExit()

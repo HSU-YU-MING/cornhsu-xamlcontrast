@@ -61,6 +61,9 @@ internal static partial class AvaloniaStyles
     /// Avalonia 的 <c>^</c> 指的就是它（1734 個選擇器這樣寫，是最常見的形狀）。外層有好幾個主體時
     /// 每一個各展開一次。</para>
     /// </summary>
+    /// <para>⚠ 展開有上限（<see cref="MaxSubjects"/>，2026-12-25 資安掃描）：<c>^,^,^,^</c> 每一層把外層的主體乘一次，
+    /// 九層巢狀、每層十個 <c>^</c> 就是十億個選擇器 —— 幾百 bytes 的檔把記憶體吃光。超過上限的整條選擇器記成
+    /// **讀不懂**（<see cref="Selector.Resolvable"/> 是 false），往「不知道」那邊錯，不是挑前幾個。真實的主題一條選擇器只有幾個主體。</para>
     internal static List<Selector> Parse(string? selector, IReadOnlyList<Selector>? parents)
     {
         var outp = new List<Selector>();
@@ -77,9 +80,11 @@ internal static partial class AvaloniaStyles
                 var tail = one[1..];
                 if (parents is null || parents.Count == 0)
                 {
+                    if (outp.Count + 1 > MaxSubjects) return [Unreadable(selector)];
                     outp.Add(Unreadable(one));
                     continue;
                 }
+                if (outp.Count + parents.Count > MaxSubjects) return [Unreadable(selector)];
                 foreach (var p in parents)
                 {
                     var s = ParseOne(tail, p);
@@ -87,10 +92,14 @@ internal static partial class AvaloniaStyles
                 }
                 continue;
             }
+            if (outp.Count + 1 > MaxSubjects) return [Unreadable(selector)];
             outp.Add(ParseOne(one, null));
         }
         return outp;
     }
+
+    /// <summary>一個 <c>Selector</c> 屬性最多展開成幾個主體（見 <see cref="Parse"/>）。</summary>
+    internal const int MaxSubjects = 256;
 
     private static Selector Unreadable(string raw) => new(null, [], Resolvable: false, IsState: false, Template: false, raw);
 
@@ -102,7 +111,8 @@ internal static partial class AvaloniaStyles
         var subject = template ? text[..text.IndexOf("/template/", StringComparison.Ordinal)] : text;
         subject = subject.Trim();
 
-        var state = PseudoClass().IsMatch(subject);
+        // 偽類先剝掉再讀型別與 class（:pointerover 不是 class）
+        var (bare, state) = StripPseudoClasses(subject);
         // 讀不懂選到誰的記號：#Name、屬性選擇器、:not()、組合器（> 或空白分隔的後代）
         var unreadable =
             subject.Contains('#', StringComparison.Ordinal) ||
@@ -110,9 +120,6 @@ internal static partial class AvaloniaStyles
             subject.Contains(":not", StringComparison.Ordinal) ||
             subject.Contains('>', StringComparison.Ordinal) ||
             Descendant().IsMatch(subject);
-
-        // 偽類先剝掉再讀型別與 class（:pointerover 不是 class）
-        var bare = PseudoClass().Replace(subject, "");
         var type = inherited?.Type;
         var classes = new List<string>(inherited?.Classes ?? []);
 
@@ -132,8 +139,39 @@ internal static partial class AvaloniaStyles
             text);
     }
 
-    [GeneratedRegex(@":[A-Za-z][\w-]*(?:\([^)]*\))?")]
-    private static partial Regex PseudoClass();
+    /// <summary>
+    /// 剝掉偽類（<c>:name</c> 或 <c>:name(…)</c>），回剝完的字串與「有沒有偽類」。
+    /// 結果等同舊的 <c>:[A-Za-z][\w-]*(?:\([^)]*\))?</c> 的 <c>Replace</c> 與 <c>IsMatch</c>。
+    /// ⚠ 不用那條正則（2026-12-25 資安掃描）：每一個沒有收尾的 <c>:a(</c> 都讓 <c>[^)]*</c> 掃到字串尾，
+    ///   一長串 <c>:a(:a(:a(…</c> 是二次方。這裡記住「下一個 <c>)</c> 在哪」，整條字串只往前掃一次。
+    /// </summary>
+    internal static (string Bare, bool Any) StripPseudoClasses(string s)
+    {
+        if (s.IndexOf(':') < 0) return (s, false);
+        var sb = new System.Text.StringBuilder(s.Length);
+        var any = false;
+        var nextClose = -2;   // -2 = 還沒找過；-1 = 後面沒有 ')'；其餘 = 上次找到的 ')'（在它之前不會有別的 ')'）
+        var i = 0;
+        while (i < s.Length)
+        {
+            if (s[i] == ':' && i + 1 < s.Length && char.IsAsciiLetter(s[i + 1]))
+            {
+                var j = i + 2;
+                while (j < s.Length && (TypeNames.IsWordChar(s[j]) || s[j] == '-')) j++;
+                if (j < s.Length && s[j] == '(')
+                {
+                    if (nextClose == -2 || (nextClose >= 0 && nextClose < j)) nextClose = s.IndexOf(')', j);
+                    if (nextClose >= 0) j = nextClose + 1;
+                }
+                any = true;
+                i = j;
+                continue;
+            }
+            sb.Append(s[i]);
+            i++;
+        }
+        return (sb.ToString(), any);
+    }
 
     // 「Button TextBlock」這種空白分隔的後代選擇器（剝掉偽類與 /template/ 之後還有空白）
     [GeneratedRegex(@"[A-Za-z_)\]]\s+[.#A-Za-z_]")]

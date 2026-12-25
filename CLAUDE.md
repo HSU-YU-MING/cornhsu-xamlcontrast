@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-24 實跑（Windows）：1846 綠、7 略過（沒有 jq 的機器略過 Action 註記的兩筆實跑；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-25 實跑（Windows）：1885 綠、9 略過（沒有 jq 的機器略過 Action 註記的三筆實跑；沒開開發人員模式的 Windows 略過設定檔符號連結那一條；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -1348,6 +1348,24 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
 2026-12-10 修掉的缺陷：`avalonia-selector`（#82 加的）落到 `_`，於是目錄對它印了 `bound-content` 的句子 ——
 一句讀起來很合理、講的卻是另一回事的說明，比空白難發現得多。所以 `_` 回 `""`（`Every_unresolved_reason_is_in_the_catalogue`
 的「非空」立刻紅），而且另外釘一條「每一句說明都要不一樣」—— 後者才是當初會抓到那個缺陷的那一條。
+
+### 被掃的分支是不可信的輸入（2026-12-25 資安掃描，`SecurityScanTests`）
+
+- **整份文字的正則一律要有開頭的錨點或換成手寫的線性掃描。** 沒錨點的 `\w+…$`、`[^)]*`、`.*?` 加 Singleline
+  在一長串字後面接一個不合的字元時是二次方。換掉的那幾條（`TypeNames`、`Auditor.TryParseIgnore`、
+  `AvaloniaStyles.StripPseudoClasses`）跟舊的正則逐字相同，**由亂數字串對答案的測試守著** —— 那條測試當場抓到
+  `.NET` 的 `\w` **不含** ZWJ／ZWNJ（只有 `\b` 算），手寫版一開始寫錯了。
+- **最後一道是 `Program.cs` 檔頭的 `REGEX_DEFAULT_MATCH_TIMEOUT`（10 秒）**，超時是 exit 2；使用者的
+  `palette.csharpPattern` 另外一行 1 秒。⚠ 那一行要在任何正則被用到之前設。
+- **上限一律往「不知道」那邊錯**：巢狀超過 `SafeXml.MaxDepth`（256）是剖析錯誤、`^` 展開超過
+  `AvaloniaStyles.MaxSubjects`（256）整條讀不懂、BasedOn 超過 `StyleIndex.MaxBasedOnDepth`（64）當成專案外的基底、
+  `Convert` 超過 `ConverterIndex.MaxReturns`（64）或算不完就不是固定顏色。不要改成「挑前幾個」。
+- **不穿過連結讀寫**：掃描根、`palette.*` 的檔、根目錄旁邊那份設定檔（`--config` 指的照讀）、每一個輸出路徑，
+  是連結或穿過連結就 exit 2。只查目前目錄（或根目錄）底下那一段 —— 往上查到檔案系統的根會誤殺 macOS 的 `/tmp`。
+- **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
+  其餘的大小沒有逐條證明抓得到原本的二次方。
+- **沒修的兩條（F27、F28）**：一個帶 T 個觸發器的樣式被 E 個元素用到，`GradeChain` 會產生 E×T 筆 finding／unresolved。
+  那是真的配對數，要擋只能加「超過上限 → exit 3」，而那是退出碼表的新的一列（凍結面，第 2 面）—— 維護者的決定。
 
 ## 技術債（留帳）
 
