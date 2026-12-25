@@ -167,7 +167,10 @@ public class SecurityScanTests
                 _ => string.Concat(Enumerable.Range(0, n / 10).Select(i => Converter("", " => Brushes.Red;", "C" + i))),
             };
             return () => ConverterIndex.Analyze(src, "C.cs").ToList();
-        }, small: kind switch { "modifiers" => 4_000, "classes" => 10_000, _ => 40_000 });
+        }, small: kind switch { "modifiers" => 4_000, _ => 40_000 });
+        // ⚠ "classes" 原本 small 10_000（1,000 個類別）：小的那一輪只有約 6 ms，macOS 沒有執行緒 CPU、退回牆鐘，
+        //   CI 量到 1.54（2026-12-25）。本機同樣用牆鐘：10_000 是 0.90～1.08、40_000 是 0.95～1.01（約 28 ms 對 110 ms），
+        //   執行緒 CPU 0.92～1.10。16,000 個類別配置 61 MB，在「不准整理」的 240 MB 額度內
         Assert.True(g < Growth.Quadratic - 0.5, $"{kind}: growth {g:0.00}");
     }
 
