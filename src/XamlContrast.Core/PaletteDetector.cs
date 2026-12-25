@@ -275,9 +275,11 @@ public static partial class PaletteDetector
 
     /// <summary>
     /// 設定檔指名的檔案本身是連結（含指不到東西的），或它在 <paramref name="root"/> 底下經過的資料夾是連結 → 回那一個。
-    /// 檔案不在根目錄底下、但在目前目錄底下時（root 是 checkout 的子資料夾、設定檔寫 <c>../x</c>），查到目前目錄為止 ——
-    /// 那一段一樣在被掃的 checkout 裡（2026-12-25 提交後的資安審查）。兩者都不是時只查檔案本身
-    /// （那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>）。
+    /// 檔案寫 <c>../x</c> 指到根目錄外面時，查到**它跟根目錄的共同上層**為止（2026-12-25 提交後的資安審查，兩輪）：
+    /// 第一版只查根目錄底下、第二版多查目前目錄底下，兩版都在「根目錄與目前目錄都不包含它」時直接放行。
+    /// 共同上層以上不查（那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>），
+    /// 而且**檔案系統根目錄底下那一層永遠不查** —— macOS 的 <c>/tmp</c>、<c>/var</c> 本身就是連結，
+    /// 共同上層一路退到 <c>/</c> 的時候（絕對路徑指到另一棵樹）查它們會誤殺。
     /// </summary>
     internal static string? LinkOnTheWayToFile(string root, string full)
     {
@@ -285,17 +287,26 @@ public static partial class PaletteDetector
         {
             if (new FileInfo(full).LinkTarget is not null) return full;
             var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-            var top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-            if (!full.StartsWith(top + Path.DirectorySeparatorChar, comparison))
+            var stop = CommonAncestor(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), full, comparison);
+            var fsRoot = Path.GetPathRoot(full);
+            for (var dir = Path.GetDirectoryName(full); dir is not null; dir = Path.GetDirectoryName(dir))
             {
-                top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
-                if (!full.StartsWith(top + Path.DirectorySeparatorChar, comparison)) return null;
-            }
-            for (var dir = Path.GetDirectoryName(full); dir is not null && !string.Equals(dir, top, comparison); dir = Path.GetDirectoryName(dir))
+                if (stop is not null && string.Equals(dir, stop, comparison)) break;
+                if (string.Equals(Path.GetDirectoryName(dir), fsRoot, comparison)) break;   // 檔案系統根目錄底下那一層
                 if (IsRealLink(dir)) return dir;
+            }
             return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <summary>兩個完整路徑逐段比對的共同上層；連根都不同（另一顆磁碟）時 null。</summary>
+    private static string? CommonAncestor(string a, string b, StringComparison comparison)
+    {
+        for (var dir = a; dir is not null; dir = Path.GetDirectoryName(dir))
+            if (string.Equals(b, dir, comparison) || b.StartsWith(Path.TrimEndingDirectorySeparator(dir) + Path.DirectorySeparatorChar, comparison))
+                return dir;
+        return null;
     }
 
     /// <summary>

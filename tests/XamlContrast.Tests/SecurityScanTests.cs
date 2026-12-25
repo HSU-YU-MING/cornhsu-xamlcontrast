@@ -480,6 +480,10 @@ public class SecurityScanTests
             var r = Cli.RunIn(checkout.Root, "app");
             Assert.True(r.Exit == 2, r.ToString());
             Assert.Contains("symbolic link or junction", r.Err, StringComparison.Ordinal);
+            // 第二輪審查：目前目錄就是 app、根目錄是「.」—— 那個檔在根目錄與目前目錄**都**外面，第二版照樣放行
+            var inside = Cli.RunIn(Path.Combine(checkout.Root, "app"), ".");
+            Assert.True(inside.Exit == 2, inside.ToString());
+            Assert.Contains("symbolic link or junction", inside.Err, StringComparison.Ordinal);
         }
         finally { Directory.Delete(link); }
     }
