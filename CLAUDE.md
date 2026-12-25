@@ -193,7 +193,7 @@ README 的示範區塊**整整漂了兩個版本沒人發現**——印出來的
   SHA 真的對應到上游的某個 release tag。
 - `ci.yml` 已明確宣告 `permissions: contents: read`（2026-08-14），**這是六個 repo 的基準寫法**，
   不要因為加了新 step 就整個拿掉；真的需要寫入權限就在該 job 上加最小的那一項
-  （`release.yml` 就是這樣：job 層 `contents: write` + `id-token: write`）。
+  （`release.yml` 就是這樣：最上層 `permissions: {}`，`publish` 只拿 `id-token: write`、`github-release` 只拿 `contents: write`，建置與測試的 `build` 只有 `contents: read`）。
 - 相依掃描 2026-08-26 實掃：**0 漏洞**（`dotnet list ... package --vulnerable --include-transitive`）。
   相依只有 `Microsoft.SourceLink.GitHub` 與測試端的 xunit／coverlet。
 
