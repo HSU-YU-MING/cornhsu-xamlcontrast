@@ -20,11 +20,11 @@
     "failOnNewUnresolved": false,
     "files": 30,
     "pairs": 951,
-    "coverage": 90.2,
-    "unresolved": 103,
+    "coverage": 91.6,
+    "unresolved": 87,
     "unresolvedBy": {
-      "bound-or-gradient": 32,
-      "no-ancestor-background": 30,
+      "bound-or-gradient": 26,
+      "no-ancestor-background": 20,
       "translucent-uncomposited": 16,
       "inherited-foreground": 12,
       "in-style-template": 12,
@@ -38,6 +38,9 @@
     "uiComponentPairs": 0,
     "parseErrors": 0,
     "parseErrorFiles": [],
+    "auditedDialect": "WPF or WinUI/UWP",
+    "nonWpfFiles": 0,
+    "nonWpfFileList": [],
     "suppressed": 0,
     "stateColors": 0,
     "invalidIgnoreCount": 0,
@@ -213,20 +216,6 @@
     },
     {
       "file": "Views/ProjectView.xaml",
-      "line": 208,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
-      "line": 211,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
       "line": 211,
       "reason": "no-ancestor-background",
       "value": "{DynamicResource TextSecondaryBrush}",
@@ -235,20 +224,6 @@
     {
       "file": "Views/ProjectView.xaml",
       "line": 214,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
-      "line": 214,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
-      "line": 217,
       "reason": "no-ancestor-background",
       "value": "{DynamicResource TextSecondaryBrush}",
       "baseline": null
@@ -291,20 +266,6 @@
     {
       "file": "Views/ProjectView.xaml",
       "line": 611,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
-      "line": 611,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/ProjectView.xaml",
-      "line": 630,
       "reason": "no-ancestor-background",
       "value": "{DynamicResource TextSecondaryBrush}",
       "baseline": null
@@ -360,13 +321,6 @@
     },
     {
       "file": "Views/StickyNoteWindow.xaml",
-      "line": 190,
-      "reason": "bound-or-gradient",
-      "value": "{Binding ColorHex}",
-      "baseline": null
-    },
-    {
-      "file": "Views/StickyNoteWindow.xaml",
       "line": 195,
       "reason": "inherited-foreground",
       "value": "TextBlock\u2295Style[inline]",
@@ -377,13 +331,6 @@
       "line": 209,
       "reason": "inherited-foreground",
       "value": "TextBlock\u2295Style[inline]",
-      "baseline": null
-    },
-    {
-      "file": "Views/StickyNoteWindow.xaml",
-      "line": 225,
-      "reason": "bound-or-gradient",
-      "value": "{Binding ColorHex}",
       "baseline": null
     },
     {
@@ -416,20 +363,6 @@
     },
     {
       "file": "Views/StickyNoteWindow.xaml",
-      "line": 265,
-      "reason": "bound-or-gradient",
-      "value": "{Binding ColorHex}",
-      "baseline": null
-    },
-    {
-      "file": "Views/StickyNoteWindow.xaml",
-      "line": 273,
-      "reason": "bound-or-gradient",
-      "value": "{Binding ColorHex}",
-      "baseline": null
-    },
-    {
-      "file": "Views/StickyNoteWindow.xaml",
       "line": 273,
       "reason": "bound-or-gradient",
       "value": "{Binding ColorHex}",
@@ -447,13 +380,6 @@
       "line": 292,
       "reason": "inherited-foreground",
       "value": "TextBlock\u2295Style[inline]",
-      "baseline": null
-    },
-    {
-      "file": "Views/StickyNoteWindow.xaml",
-      "line": 307,
-      "reason": "bound-or-gradient",
-      "value": "{Binding ColorHex}",
       "baseline": null
     },
     {
@@ -507,13 +433,6 @@
     },
     {
       "file": "Views/TodoView.xaml",
-      "line": 114,
-      "reason": "bound-or-gradient",
-      "value": "{Binding StatusColorHex, Converter={StaticResource HexColorToBrushConverter}}",
-      "baseline": null
-    },
-    {
-      "file": "Views/TodoView.xaml",
       "line": 277,
       "reason": "inherited-foreground",
       "value": "TextBlock\u2295Style[inline]",
@@ -549,20 +468,6 @@
     },
     {
       "file": "Views/TodoView.xaml",
-      "line": 506,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/TodoView.xaml",
-      "line": 507,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/TodoView.xaml",
       "line": 507,
       "reason": "no-ancestor-background",
       "value": "{DynamicResource TextSecondaryBrush}",
@@ -571,20 +476,6 @@
     {
       "file": "Views/TodoView.xaml",
       "line": 508,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/TodoView.xaml",
-      "line": 508,
-      "reason": "no-ancestor-background",
-      "value": "{DynamicResource TextSecondaryBrush}",
-      "baseline": null
-    },
-    {
-      "file": "Views/TodoView.xaml",
-      "line": 509,
       "reason": "no-ancestor-background",
       "value": "{DynamicResource TextSecondaryBrush}",
       "baseline": null
