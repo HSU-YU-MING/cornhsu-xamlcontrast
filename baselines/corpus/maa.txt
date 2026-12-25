@@ -3,8 +3,8 @@
 project: maa
 repo: https://github.com/MaaAssistantArknights/MaaAssistantArknights.git
 commit: b666b84a317c603c561401ab5e5c7b12203d8271
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
@@ -12,8 +12,8 @@ palette-keys: 279
 single-theme: False
 files: 87
 pairs: 96
-coverage: 26.7
-unresolved: 263
+coverage: 27.4
+unresolved: 254
 skipped: 0
 dead-foreground: 0
 disabled-exempt: 0
@@ -28,9 +28,9 @@ ok: 41
 decorative: 15
 unresolved-by.bound-or-gradient: 10
 unresolved-by.inherited-foreground: 5
-unresolved-by.no-ancestor-background: 86
+unresolved-by.no-ancestor-background: 83
 unresolved-by.over-sibling-content: 6
-unresolved-by.translucent-uncomposited: 143
+unresolved-by.translucent-uncomposited: 137
 unresolved-by.unknown-palette-key: 13
 unknown-keys.CongratulationsFlowBrush: 1
 unknown-keys.DangerBrush: 1
@@ -153,12 +153,9 @@ U  inherited-foreground  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:550  TextBloc
 U  inherited-foreground  src/MaaWpfGui/Views/UserControl/Settings/HotKeyEditorUserControl.xaml:10  TextBox⊕Style[inline]
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/LogSectionDivider.xaml:16  {DynamicResource BorderBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/LogSectionDivider.xaml:22  {DynamicResource TraceLogBrush}
-U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/LogSectionDivider.xaml:22  {DynamicResource TraceLogBrush}
-U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/LogSectionDivider.xaml:22  {DynamicResource TraceLogBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/LogSectionDivider.xaml:44  {DynamicResource BorderBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/TreeComboBox.xaml:59  {DynamicResource PrimaryTextBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/TreeComboBox.xaml:77  {DynamicResource PrimaryTextBrush}
-U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/UpdateCredentialInput.xaml:79  {DynamicResource HyperlinkBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/UpdateCredentialInput.xaml:79  {DynamicResource HyperlinkBrush}
 U  no-ancestor-background  src/MaaWpfGui/Styles/Controls/UpdateCredentialInput.xaml:79  {DynamicResource HyperlinkHoverBrush}
 U  no-ancestor-background  src/MaaWpfGui/Views/Dialogs/ErrorDialogView.xaml:73  {DynamicResource ErrorLogBrush}
@@ -270,17 +267,13 @@ U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:1097  {Dy
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:144  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:238  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:286  RegionBrushOpacity25
-U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:286  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:294  RegionBrushOpacity25
-U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:294  RegionBrushOpacity25
-U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:301  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:301  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:338  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:418  RegionBrushOpacity25
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:428  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:438  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:471  {DynamicResource RegionBrushOpacity25}
-U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:531  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:531  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:563  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UI/TaskQueueView.xaml:572  {DynamicResource RegionBrushOpacity25}
@@ -320,7 +313,6 @@ U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSet
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSettingsUserControl.xaml:372  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSettingsUserControl.xaml:381  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSettingsUserControl.xaml:469  {DynamicResource RegionBrushOpacity25}
-U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSettingsUserControl.xaml:55  {DynamicResource RegionBrushOpacity50}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ConnectSettingsUserControl.xaml:55  {DynamicResource RegionBrushOpacity50}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ExternalNotificationSettingsUserControl.xaml:174  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Settings/ExternalNotificationSettingsUserControl.xaml:198  {DynamicResource RegionBrushOpacity25}
@@ -380,7 +372,6 @@ U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTa
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTaskUserControl.xaml:356  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTaskUserControl.xaml:362  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTaskUserControl.xaml:45  {DynamicResource RegionBrushOpacity25}
-U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTaskUserControl.xaml:93  {DynamicResource RegionBrushOpacity50}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/StartUpTaskUserControl.xaml:93  {DynamicResource RegionBrushOpacity50}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/TaskQueue/SwitchThemeTaskUserControl.xaml:80  {DynamicResource RegionBrushOpacity25}
 U  translucent-uncomposited  src/MaaWpfGui/Views/UserControl/Toolbox/PixelPaintUserControl.xaml:104  {DynamicResource RegionBrushOpacity25}

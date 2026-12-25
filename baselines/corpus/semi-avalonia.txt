@@ -3,8 +3,8 @@
 project: semi-avalonia
 repo: https://github.com/irihitech/Semi.Avalonia
 commit: ec2ac0f9562cf16ae6bfbb948773df9893739f44
-tool-commit: b5ffc25
-frozen: 2026-12-16
+tool-commit: 7eefc27
+frozen: 2026-12-25
 exit: 3
 palette-mode: pair
 palette-degraded: False
