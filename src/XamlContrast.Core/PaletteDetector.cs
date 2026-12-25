@@ -258,6 +258,8 @@ public static partial class PaletteDetector
     ///   PR 可以把 Action 的 <c>root</c> 指的那個資料夾（或它的上一層）換成指到 repo 外面的連結，整次掃描就去讀那裡。
     /// ⚠ 只查目前目錄**底下**那一段（那一段在被掃的 checkout 裡）；root 不在目前目錄底下時只查 root 自己。
     ///   往上查到檔案系統的根會誤殺正常的機器設定（macOS 的 <c>/var</c>、<c>/tmp</c> 本身就是連結）。
+    /// ⚠ **由外往內查**（提交後的審查第三輪）：先問最深的那一層的話，作業系統解析它的路徑時已經穿過上面那個連結了 ——
+    ///   上一層指到 <c>\\host\share</c> 的時候，那一下就連出去了。
     /// </summary>
     internal static string? LinkOnTheWayTo(string root)
     {
@@ -265,39 +267,55 @@ public static partial class PaletteDetector
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         var cwd = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
         var underCwd = full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison);
+        var chain = new List<string>();
         for (var dir = full; dir is not null; dir = Path.GetDirectoryName(dir))
         {
             if (underCwd ? string.Equals(dir, cwd, comparison) : !string.Equals(dir, full, comparison)) break;
-            if (IsRealLink(dir)) return dir;
+            chain.Add(dir);
         }
+        for (var i = chain.Count - 1; i >= 0; i--)
+            if (IsRealLink(chain[i])) return chain[i];
         return null;
     }
 
     /// <summary>
-    /// 設定檔指名的檔案本身是連結（含指不到東西的），或它在 <paramref name="root"/> 底下經過的資料夾是連結 → 回那一個。
-    /// 檔案寫 <c>../x</c> 指到根目錄外面時，查到**它跟根目錄的共同上層**為止（2026-12-25 提交後的資安審查，兩輪）：
-    /// 第一版只查根目錄底下、第二版多查目前目錄底下，兩版都在「根目錄與目前目錄都不包含它」時直接放行。
-    /// 共同上層以上不查（那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>），
-    /// 而且**檔案系統根目錄底下那一層永遠不查** —— macOS 的 <c>/tmp</c>、<c>/var</c> 本身就是連結，
-    /// 共同上層一路退到 <c>/</c> 的時候（絕對路徑指到另一棵樹）查它們會誤殺。
+    /// 設定檔指名的檔案本身是連結（含指不到東西的），或它經過的資料夾是連結 → 回那一個。
+    /// 提交後的資安審查改了三輪，每一條都有理由：
+    /// <list type="bullet">
+    /// <item>**查到它跟根目錄的共同上層為止**：第一版只查根目錄底下、第二版多查目前目錄底下，兩版都在
+    /// 「cwd 是 app、root 是 <c>.</c>、檔案是 <c>../Colors/A.xaml</c>」時直接放行。共同上層以上不查
+    /// （那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>）。</item>
+    /// <item>**由外往內查，檔案本身最後**：先問檔案的話，解析它的路徑時已經穿過上面的連結（指到網路分享就連出去了）。</item>
+    /// <item>**讀不出來的那一層當成拒絕**，不是放行。</item>
+    /// <item>**只有 macOS 才跳過檔案系統根目錄底下那一層**（<c>/tmp</c>、<c>/var</c>、<c>/etc</c> 本身是系統的連結，
+    /// 共同上層退到 <c>/</c> 時會碰到）。第二輪對每個系統都跳過，checkout 放在磁碟根目錄（<c>D:\app</c>、
+    /// 色盤在 <c>D:\Colors</c>）時 <c>D:\Colors</c> 就沒人查。</item>
+    /// </list>
     /// </summary>
     internal static string? LinkOnTheWayToFile(string root, string full)
     {
-        try
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var stop = CommonAncestor(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), full, comparison);
+        var fsRoot = Path.GetPathRoot(full);
+        var chain = new List<string>();
+        for (var p = full; p is not null; p = Path.GetDirectoryName(p))
         {
-            if (new FileInfo(full).LinkTarget is not null) return full;
-            var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-            var stop = CommonAncestor(Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)), full, comparison);
-            var fsRoot = Path.GetPathRoot(full);
-            for (var dir = Path.GetDirectoryName(full); dir is not null; dir = Path.GetDirectoryName(dir))
-            {
-                if (stop is not null && string.Equals(dir, stop, comparison)) break;
-                if (string.Equals(Path.GetDirectoryName(dir), fsRoot, comparison)) break;   // 檔案系統根目錄底下那一層
-                if (IsRealLink(dir)) return dir;
-            }
-            return null;
+            if (stop is not null && string.Equals(p, stop, comparison)) break;
+            if (string.Equals(p, fsRoot, comparison)) break;
+            if (OperatingSystem.IsMacOS() && !string.Equals(p, full, comparison)
+                && string.Equals(Path.GetDirectoryName(p), fsRoot, comparison)) break;
+            chain.Add(p);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+        for (var i = chain.Count - 1; i >= 0; i--)
+        {
+            try
+            {
+                FileSystemInfo info = i == 0 ? new FileInfo(chain[i]) : new DirectoryInfo(chain[i]);
+                if (info.LinkTarget is not null) return chain[i];
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return chain[i]; }
+        }
+        return null;
     }
 
     /// <summary>兩個完整路徑逐段比對的共同上層；連根都不同（另一顆磁碟）時 null。</summary>
