@@ -1356,12 +1356,18 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   `AvaloniaStyles.StripPseudoClasses`）跟舊的正則逐字相同，**由亂數字串對答案的測試守著** —— 那條測試當場抓到
   `.NET` 的 `\w` **不含** ZWJ／ZWNJ（只有 `\b` 算），手寫版一開始寫錯了。
 - **最後一道是 `Program.cs` 檔頭的 `REGEX_DEFAULT_MATCH_TIMEOUT`（10 秒）**，超時是 exit 2；使用者的
-  `palette.csharpPattern` 另外一行 1 秒。⚠ 那一行要在任何正則被用到之前設。
+  `palette.csharpPattern` 另外一行 1 秒，**整個檔再加 10 秒**（`CsharpPatternFileBudget`，提交後的審查補的：
+  單行時限擋不住「每一行都跑 0.9 秒」）。⚠ 那一行要在任何正則被用到之前設。
 - **上限一律往「不知道」那邊錯**：巢狀超過 `SafeXml.MaxDepth`（256）是剖析錯誤、`^` 展開超過
   `AvaloniaStyles.MaxSubjects`（256）整條讀不懂、BasedOn 超過 `StyleIndex.MaxBasedOnDepth`（64）當成專案外的基底、
   `Convert` 超過 `ConverterIndex.MaxReturns`（64）或算不完就不是固定顏色。不要改成「挑前幾個」。
 - **不穿過連結讀寫**：掃描根、`palette.*` 的檔、根目錄旁邊那份設定檔（`--config` 指的照讀）、每一個輸出路徑，
   是連結或穿過連結就 exit 2。只查目前目錄（或根目錄）底下那一段 —— 往上查到檔案系統的根會誤殺 macOS 的 `/tmp`。
+  ⚠ `palette.*` 寫 `../x` 指到根目錄外面時，**目前目錄底下那一段也要查**（提交後的審查：第一版直接放行）。
+  審查另外建議「在 Action 裡確認 `pwd -P` 在 `$GITHUB_WORKSPACE` 內」—— 沒做：目前目錄是跑的人（workflow）決定的，
+  被掃的分支改不到它，換掉它的人本來就能直接改 workflow。
+- **`Growth.Of` 在 macOS 退回牆鐘時也要在鎖與「不准整理」裡面量**：第一版只在讀得到執行緒 CPU 時才隔離，
+  macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
 - **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
   其餘的大小沒有逐條證明抓得到原本的二次方。
 - **沒修的兩條（F27、F28）**：一個帶 T 個觸發器的樣式被 E 個元素用到，`GradeChain` 會產生 E×T 筆 finding／unresolved。

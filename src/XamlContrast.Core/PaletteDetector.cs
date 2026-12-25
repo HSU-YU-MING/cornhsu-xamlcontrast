@@ -275,7 +275,9 @@ public static partial class PaletteDetector
 
     /// <summary>
     /// 設定檔指名的檔案本身是連結（含指不到東西的），或它在 <paramref name="root"/> 底下經過的資料夾是連結 → 回那一個。
-    /// 根目錄外面的上層不查（那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>）。
+    /// 檔案不在根目錄底下、但在目前目錄底下時（root 是 checkout 的子資料夾、設定檔寫 <c>../x</c>），查到目前目錄為止 ——
+    /// 那一段一樣在被掃的 checkout 裡（2026-12-25 提交後的資安審查）。兩者都不是時只查檔案本身
+    /// （那是跑的人的機器，不是被掃的分支；同 <see cref="LinkOnTheWayTo"/>）。
     /// </summary>
     internal static string? LinkOnTheWayToFile(string root, string full)
     {
@@ -284,7 +286,11 @@ public static partial class PaletteDetector
             if (new FileInfo(full).LinkTarget is not null) return full;
             var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
             var top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-            if (!full.StartsWith(top + Path.DirectorySeparatorChar, comparison)) return null;
+            if (!full.StartsWith(top + Path.DirectorySeparatorChar, comparison))
+            {
+                top = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
+                if (!full.StartsWith(top + Path.DirectorySeparatorChar, comparison)) return null;
+            }
             for (var dir = Path.GetDirectoryName(full); dir is not null && !string.Equals(dir, top, comparison); dir = Path.GetDirectoryName(dir))
                 if (IsRealLink(dir)) return dir;
             return null;
@@ -1374,14 +1380,18 @@ public static partial class PaletteDetector
     }
 
     /// <summary>config 強制模式共用：解析 C# 檔的 (key, dark, light) 三元組。</summary>
-    private static Palette ParseCsPalette(string file, Regex pattern)
+    internal static Palette ParseCsPalette(string file, Regex pattern, TimeSpan? budget = null)
     {
         var pal = new Palette();
         // 最多讀檔案系統回報的長度（見 ReadAllTextBounded：設定檔指名 /dev/urandom 的話 File.ReadLines 永遠讀不完）
         using var lines = new StringReader(ReadAllTextBounded(file));
+        // 單行的時限擋不住「每一行都跑 0.9 秒」：整個檔另外有一個總時限（2026-12-25 提交後的資安審查）
+        var spent = System.Diagnostics.Stopwatch.StartNew();
         for (var line = lines.ReadLine(); line is not null; line = lines.ReadLine())
         {
             if (IsCSharpCommentLine(line)) continue;
+            if (spent.Elapsed > (budget ?? CsharpPatternFileBudget))
+                throw new ConfigException($"palette.csharpPattern took too long over {Path.GetFileName(file)} as a whole — simplify the pattern (nested repetition such as (\\w+\\s?)* backtracks without end)");
             Match m;
             // 使用者給的 csharpPattern 有比對時限（見 DetectCore）。超時 = 這條樣式沒辦法拿來用，是設定錯誤
             try { m = pattern.Match(line); }
@@ -1400,6 +1410,9 @@ public static partial class PaletteDetector
 
     /// <summary>config 的 <c>palette.csharpPattern</c> 每一次比對的時限（見 DetectCore 的 csharp 模式）。internal：測試要量它。</summary>
     internal static readonly TimeSpan CsharpPatternTimeout = TimeSpan.FromSeconds(1);
+
+    /// <summary><c>palette.csharpPattern</c> 掃一整個檔的總時限：單行時限的 10 倍，正常的樣式掃一個檔是毫秒級。</summary>
+    internal static readonly TimeSpan CsharpPatternFileBudget = TimeSpan.FromSeconds(10);
 
     private static string RequireFile(string root, string rel, string field)
     {

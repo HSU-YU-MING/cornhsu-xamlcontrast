@@ -59,6 +59,11 @@ internal static class Growth
                             run();
                             return ThreadCpu()!.Value - before;
                         }
+                        // ⚠ 沒有執行緒 CPU 可讀的系統（macOS）退回牆鐘時，也要在這道鎖與「不准整理」裡面量。
+                        // 第一版在這裡就跳出去、在鎖外面量，macOS 的 CI 量到 1.68（大的那一輪在計時裡整理記憶體）
+                        var wall = System.Diagnostics.Stopwatch.StartNew();
+                        run();
+                        return wall.Elapsed.TotalSeconds;
                     }
                     finally
                     {

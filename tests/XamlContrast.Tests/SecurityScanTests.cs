@@ -459,6 +459,45 @@ public class SecurityScanTests
         finally { Directory.Delete(link); }
     }
 
+    [Fact] // 提交後的審查：根目錄是 checkout 的子資料夾、設定檔寫 ../ 指到根目錄外面 —— 那一段還在目前目錄底下，
+           // 穿過連結一樣是設定錯誤（第一版只查根目錄底下那一段，這裡直接放行）
+    public void APaletteFileOutsideTheRootButUnderTheWorkingDirectoryIsCheckedToo()
+    {
+        using var outside = new Fixture()
+            .File("A.xaml", $"""<ResourceDictionary {Wpf}><SolidColorBrush x:Key="Fg" Color="#FFFFFF"/></ResourceDictionary>""")
+            .File("B.xaml", $"""<ResourceDictionary {Wpf}><SolidColorBrush x:Key="Fg" Color="#000000"/></ResourceDictionary>""");
+        using var checkout = new Fixture()
+            .File("app/Main.xaml", """
+                <Grid Background="#000000">
+                  <TextBlock Foreground="#FFFFFF" Text="21:1"/>
+                </Grid>
+                """)
+            .File("app/" + ToolConfig.FileName, """{ "palette": { "mode": "pair", "darkFile": "../Colors/A.xaml", "lightFile": "../Colors/B.xaml" } }""");
+        var link = Path.Combine(checkout.Root, "Colors");
+        LinkEnumerationTests.Link(link, outside.Root);
+        try
+        {
+            var r = Cli.RunIn(checkout.Root, "app");
+            Assert.True(r.Exit == 2, r.ToString());
+            Assert.Contains("symbolic link or junction", r.Err, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact] // 提交後的審查：單行時限擋不住「每一行都跑得久」—— 整個檔另有一個總時限，超過是設定錯誤
+    public void ACsharpPatternHasABudgetForTheWholeFile()
+    {
+        using var fx = new Fixture().File("Theme.cs", """
+            ("Bg", "#111111", "#FAFAFA"),
+            ("Fg", "#FAFAFA", "#111111"),
+            """);
+        var file = Path.Combine(fx.Root, "Theme.cs");
+        var pattern = new Regex("""\("(?<k>\w+)", "(?<d>#\w+)", "(?<l>#\w+)"\)""", RegexOptions.None, PaletteDetector.CsharpPatternTimeout);
+        Assert.Equal(2, PaletteDetector.ParseCsPalette(file, pattern).Count);
+        var e = Assert.Throws<ConfigException>(() => PaletteDetector.ParseCsPalette(file, pattern, TimeSpan.FromTicks(-1)));
+        Assert.Contains("as a whole", e.Message, StringComparison.Ordinal);
+    }
+
     [SymlinkFact] // F33：旁邊那份設定檔是符號連結 → exit 2，不讀連結指到的檔
     public void AConfigFileThatIsALinkIsRefused()
     {
