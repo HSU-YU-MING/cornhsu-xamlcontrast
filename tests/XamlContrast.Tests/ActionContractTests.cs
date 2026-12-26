@@ -283,6 +283,34 @@ public class ActionContractTests
         Assert.DoesNotContain("::error", dot.Stdout, StringComparison.Ordinal);
     }
 
+    [Fact] // 提交後的安全審查：working-directory 寫成 workspace 底下的絕對路徑（github.workspace 加 /app）時也要查 ——
+           // 第一版看到絕對路徑就整個不管。Windows 上前綴不分大小寫（runner 給的 RUNNER_OS 是 Windows）
+    public void AnAbsoluteWorkingDirectoryInsideTheWorkspaceIsCheckedToo()
+    {
+        using var ws = new Fixture();
+        Directory.CreateDirectory(Path.Combine(ws.Root, "real", "sub"));
+        LinkEnumerationTests.Link(Path.Combine(ws.Root, "app"), Path.Combine(ws.Root, "real"));
+        var abs = Path.Combine(ws.Root, "app", "sub");
+        var env = new Dictionary<string, string> { ["GITHUB_WORKSPACE"] = ws.Root };
+        if (OperatingSystem.IsWindows()) { env["RUNNER_OS"] = "Windows"; abs = abs.ToUpperInvariant(); }
+        try
+        {
+            var linked = RunStep("Run audit", new() { ["working-directory"] = abs }, jobEnv: env);
+            Assert.Contains("::error title=XamlContrast::working-directory goes through a symbolic link or junction (app)", linked.Stdout,
+                StringComparison.OrdinalIgnoreCase);   // 路徑照輸入的寫法印（Windows 上那一段是大寫）
+            Assert.Equal("exit=2\n", linked.Output);
+
+            var real = RunStep("Run audit", new() { ["working-directory"] = Path.Combine(ws.Root, "real", "sub") }, jobEnv: env);
+            Assert.DoesNotContain("::error", real.Stdout, StringComparison.Ordinal);
+            Assert.Equal("exit=0\n", real.Output);
+
+            using var elsewhere = new Fixture();   // 真的在 workspace 外面：不歸這一格管
+            var outside = RunStep("Run audit", new() { ["working-directory"] = elsewhere.Root }, jobEnv: env);
+            Assert.Equal("exit=0\n", outside.Output);
+        }
+        finally { Directory.Delete(Path.Combine(ws.Root, "app")); }
+    }
+
     [Theory] // artifact-name（審查 1.0 B7，比照 Parity）：同一個 workflow run 用兩次時 artifact 名稱與 PR 留言標記會互撞。
              // 名稱會成為 artifact 名稱與留言標記的一部分（標記又拼進 jq 字串），所以只收 [A-Za-z0-9._-]、1～100 字、
              // 不能全是 .、不能以 - 開頭

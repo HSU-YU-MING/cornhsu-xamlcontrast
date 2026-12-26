@@ -173,15 +173,26 @@ runs:
         # 而 CLI 啟動時目前目錄已經是解析過的路徑，看不出來 —— 所以在這裡、從 workspace 往內逐層問 -L（不跟著連結；Git Bash 也認 junction）。
         # 2.6.0 起拒絕（exit 2，維護者同意當安全修正在 2.x 做，不等 3.0）：不跑稽核、exit=2 交給最後的 Enforce gate，
         # 中間那幾步照「CLI exit 2、沒有報告」的路走。排在 ::stop-commands:: 之前，註記才會生效；內容是固定字串加一個路徑
+        # 絕對路徑在 workspace 裡面（workflow 裡寫 github.workspace 加 /app 是常見寫法）就拿掉 workspace 那一段、照相對路徑查；
+        # 真的在 workspace 外面才不管（不在 checkout 裡）。Windows 的路徑不分大小寫，比前綴時也不分
         if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -n "$XC_WORKDIR" ]; then
-          p=${GITHUB_WORKSPACE//\\//}
-          IFS='/' read -ra parts <<< "${XC_WORKDIR//\\//}"
-          case "$XC_WORKDIR" in /*|[A-Za-z]:*) parts=() ;; esac   # 絕對路徑不在 checkout 裡，不歸這一格管
+          ws=${GITHUB_WORKSPACE//\\//}; ws=${ws%/}
+          wd=${XC_WORKDIR//\\//}
+          case "$wd" in
+            /*|[A-Za-z]:*)
+              a=$wd; b=$ws
+              if [ "${RUNNER_OS:-}" = "Windows" ]; then a=$(printf '%s' "$a" | tr '[:upper:]' '[:lower:]'); b=$(printf '%s' "$b" | tr '[:upper:]' '[:lower:]'); fi
+              if [ "$a" = "$b" ]; then wd=.
+              elif [ "${a#"$b"/}" != "$a" ]; then wd=${wd:$((${#ws} + 1))}
+              else wd=; fi ;;
+          esac
+          p=$ws
+          IFS='/' read -ra parts <<< "$wd"
           for part in "${parts[@]}"; do
             case "$part" in ''|.) continue ;; ..) break ;; esac
             p="$p/$part"
             if [ -L "$p" ]; then
-              echo "::error title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"${GITHUB_WORKSPACE//\\//}"/}) — the audit does not follow links; give the real folder as working-directory"
+              echo "::error title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"$ws"/}) — the audit does not follow links; give the real folder as working-directory"
               echo "exit=2" >> "$GITHUB_OUTPUT"
               exit 0
             fi

@@ -1396,7 +1396,7 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
     - **F205 在 `action.yml` 的 Run audit**：CLI 啟動時目前目錄已經是解析過的路徑，看不出來，所以從 `$GITHUB_WORKSPACE` 往內對
       working-directory 的每一段問 `[ -L ]`（Git Bash 也認 junction，2026-12-26 實測），印 `::error`、`exit=2` 寫進 output、
       不跑稽核、step 本身 `exit 0`（最後的 Enforce gate 才讓 job 紅，中間幾步走「CLI exit 2、沒有報告」那條路）。
-      排在 `::stop-commands::` 之前，註記才會生效。絕對路徑與 `..` 不管（不在 checkout 裡）。
+      排在 `::stop-commands::` 之前，註記才會生效。`..` 之後不管；絕對路徑在 workspace 裡面時拿掉 workspace 那一段照相對路徑查（提交後的安全審查抓到：第一版看到絕對路徑就整個不管，而 workflow 寫 github.workspace 加 /app 很常見），Windows（`RUNNER_OS`）上比前綴不分大小寫；真的在 workspace 外面才不管。
     - 變異驗證是**逐處分開**做的（2.6.0 改成拒絕之後重做一次）：四個點（root、輸出、baseline、action 的 `-L`）各自拿掉，各紅一條。
 - **`Growth.Of` 在 macOS 退回牆鐘時也要在鎖與「不准整理」裡面量**：第一版只在讀得到執行緒 CPU 時才隔離，
   macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
