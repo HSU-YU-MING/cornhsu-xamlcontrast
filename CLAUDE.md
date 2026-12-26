@@ -1374,7 +1374,7 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   - **先查連結、再碰路徑**：掃描根目錄（`LinkOnTheWayTo` 排在 `Directory.Exists` 前面，F201）、輸出路徑
     （`OutputLink` 由外往內、檔案最後，F202）、對應主題檔的探測（`CounterpartExists` 先問 `LinkOnTheWayToFile`，
     經過連結的當成不存在，F203）。⚠ 順序錯了的話，那一下解析路徑就已經穿過連結（指到網路分享就連出去）。
-    測試看不到連線，所以 `AttackSurfaceTests` 每一條都挑「順序錯了答案就不一樣」的形狀，四個變異各自驗過。
+    測試看不到連線，所以 `AttackSurfaceTests` 每一條都挑「順序錯了答案就不一樣」的形狀。變異驗證是**一次**把四處（根目錄順序、探測的連結檢查、MAUI 上限、副檔名檢查）同時改回舊寫法，對應的五條全紅；每一條只走自己那條路，但沒有逐處分開跑。
     ⚠ F202 那條要建**檔案**符號連結（`SymlinkFact`），沒開開發人員模式的 Windows 上是略過，只有 Linux／macOS 的 CI 跑得到它。
   - **MAUI 的 BasedOn 鏈也用 `StyleIndex.MaxBasedOnDepth`**（`Maui.Context.Build` 的 `Chain`／`NormalChain`，F303）：
     超過的部分當成專案外的基底，同 WPF 的 `MergeChain`。
