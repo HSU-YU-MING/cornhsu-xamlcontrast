@@ -87,12 +87,11 @@ normal thing to do, so refusing them would only get in the way. If your workflow
 paths from something an outside contributor controls (a branch name, a pull request title), check it
 there.
 
-**Warned about, refused in 3.0.** Four ways a committed link can still redirect a run in 2.x print a
-warning (the exit code does not change): a `--baseline` file that is, or sits in a folder that is, a
-link; a root or an output path that leaves the working directory (`../src/App`, `--json
+**Also refused (since 2.6.0).** A `--baseline` file that is, or sits in a folder that
+is, a link; a root or an output path that leaves the working directory (`../src/App`, `--json
 ../reports/x.json`) through a link on the way; and an Action `working-directory` that goes through a
-link inside the checkout. 3.0 will refuse them with exit 2. If you see one of these warnings, give the
-real path.
+link inside the checkout. Each is exit 2; give the real path. A link above the folder the path shares
+with the working directory belongs to the machine, not the branch, and is followed.
 
 ### File writes
 

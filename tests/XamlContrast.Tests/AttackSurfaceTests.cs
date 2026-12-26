@@ -119,21 +119,19 @@ public class AttackSurfaceTests
         Assert.False(ctx.KeyedSetsBackground(file, $"S{2 * max}"));
     }
 
-    // ── F204、F301、F302：3.0 才擋，2.x 只警告（退出碼與行為都不變）──
-
-    private const string Until3 = "XamlContrast 3.0 will refuse this (exit 2)";
+    // ── F204、F301、F302：2.6.0 起拒絕（exit 2，維護者同意當安全修正在 2.x 做）──
 
     // 點名的是那一個連結。⚠ macOS 的暫存資料夾 /var 本身是指到 /private/var 的系統連結，而子行程的目前目錄是解析過的路徑，
     // 所以 CLI 印的是 /private/var/…（CI 的 macos-latest 實際踩到）—— 兩種寫法都算點名到同一個連結
-    private static void AssertWarned(string err, string what, string link)
+    private static void AssertRefused(string err, string prefix, string link)
     {
-        var prefix = $"warning: {what} goes through a symbolic link or junction: ";
         var named = new[] { link, "/private" + link }.Any(l => err.Contains(prefix + l + " ", StringComparison.Ordinal));
-        Assert.True(named, $"expected a warning naming {link}:\n{err}");
+        Assert.True(named, $"expected a refusal naming {link}:\n{err}");
+        Assert.DoesNotContain("3.0 will refuse", err, StringComparison.Ordinal);   // 舊的警告字樣不能留著
     }
 
     [Fact] // F301：目前目錄是 checkout/tools、根目錄是 ../src/App，src 是連結 —— 今天只查 App 那一段
-    public void ARootThatLeavesTheWorkingDirectoryThroughALinkIsWarnedAbout()
+    public void ARootThatLeavesTheWorkingDirectoryThroughALinkIsRefused()
     {
         using var outside = new Fixture().File("App/Main.xaml", """
             <Grid Background="#000000">
@@ -146,15 +144,14 @@ public class AttackSurfaceTests
         try
         {
             var r = Cli.RunIn(Path.Combine(checkout.Root, "tools"), "../src/App");
-            Assert.True(r.Exit == 0, r.ToString());   // 行為不變：照樣掃
-            AssertWarned(r.Err, "root", link);
-            Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
+            Assert.True(r.Exit == 2, r.ToString());
+            AssertRefused(r.Err, "root goes through a symbolic link or junction: ", link);
         }
         finally { Directory.Delete(link); }
     }
 
     [Fact] // F302：目前目錄是 checkout/tools、--json 是 ../reports/x.json，reports 是連結 —— 今天只查檔案本身
-    public void AnOutputThatLeavesTheWorkingDirectoryThroughALinkIsWarnedAbout()
+    public void AnOutputThatLeavesTheWorkingDirectoryThroughALinkIsRefused()
     {
         using var outside = new Fixture();
         using var project = CliProjects.Passing();
@@ -164,16 +161,15 @@ public class AttackSurfaceTests
         try
         {
             var r = Cli.RunIn(Path.Combine(checkout.Root, "tools"), project.Root, "--json", "../reports/x.json");
-            Assert.True(r.Exit == 0, r.ToString());
-            AssertWarned(r.Err, "json output", link);
-            Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
-            Assert.True(File.Exists(Path.Combine(outside.Root, "x.json")), "行為不變：照樣寫出去");
+            Assert.True(r.Exit == 2, r.ToString());
+            AssertRefused(r.Err, "cannot write json to ../reports/x.json: ", link);
+            Assert.False(File.Exists(Path.Combine(outside.Root, "x.json")), "不穿過連結寫出去");
         }
         finally { Directory.Delete(link); }
     }
 
     [Fact] // F204：--baseline 指的檔在一個是連結的資料夾裡（提交進 repo 的 baseline，PR 換成連結）
-    public void ABaselineThroughALinkIsWarnedAbout()
+    public void ABaselineThroughALinkIsRefused()
     {
         using var outside = new Fixture();
         using var project = CliProjects.Passing();
@@ -185,15 +181,14 @@ public class AttackSurfaceTests
         try
         {
             var r = Cli.RunIn(checkout.Root, project.Root, "--baseline", "base/b.json");
-            Assert.True(r.Exit == 0, r.ToString());   // 行為不變：照樣讀
-            AssertWarned(r.Err, "--baseline", link);
-            Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
+            Assert.True(r.Exit == 2, r.ToString());
+            AssertRefused(r.Err, "--baseline goes through a symbolic link or junction: ", link);
         }
         finally { Directory.Delete(link); }
     }
 
-    [Fact] // 對照：同樣的形狀、路上沒有連結 —— 一個字都不多印（誤報會教人忽略這個警告）
-    public void TheSameShapesWithoutALinkPrintNoWarning()
+    [Fact] // 對照：同樣的形狀、路上沒有連結 —— 照舊跑、一個字都不多印（不然上面三條可能只是一律拒絕）
+    public void TheSameShapesWithoutALinkAreNotRefused()
     {
         using var checkout = new Fixture()
             .File("tools/readme.txt", "")

@@ -332,12 +332,13 @@ public static partial class PaletteDetector
     /// 有沒有一層是連結 —— 回第一個，沒有就 null。路徑本身不查（根目錄與輸出檔本身今天就擋了），在目前目錄底下的也不查
     /// （那一段今天也擋了）。
     ///
-    /// ⚠ 為什麼只拿來**警告**（2026-12-26 攻擊面分析 F301、F302）：今天的檢查在路徑離開目前目錄時只看最後一段，所以
+    /// ⚠ 為什麼要這一格（2026-12-26 攻擊面分析 F301、F302）：只查目前目錄底下的話，路徑離開目前目錄時只看到最後一段，所以
     ///   <c>working-directory: tools</c> ＋ <c>root: ../src/App</c> 而 <c>src</c> 是被掃的分支放的連結時，整次掃描改道。
-    ///   擋下來會讓現在跑得過的設定變 exit 2（凍結規則：收緊驗證要等 major），所以 2.x 只印警告，3.0 才改成拒絕。
+    ///   2.6.0 起呼叫端拒絕（exit 2）—— 收緊驗證本來要等 major，維護者同意當安全修正在 2.x 做（CHANGELOG 的 Upgrading）。
     /// ⚠ 由外往內查、碰到第一個就停（同 <see cref="LinkOnTheWayToFile"/>）：後面那幾層不解析，指到網路分享的連結不會被穿過去。
-    ///   但呼叫端之後照舊會用這個路徑 —— 這一格只負責說出來，不負責擋。
-    /// ⚠ 讀不出來的那一層**不**當成連結（跟 <see cref="LinkOnTheWayToFile"/> 相反）：這裡是警告，誤報會教人忽略它。
+    ///   所以呼叫端要先問這一格、再問目前目錄底下那一段。
+    /// ⚠ 讀不出來的那一層**不**當成連結（跟 <see cref="LinkOnTheWayToFile"/> 相反）：這一段在目前目錄外面，多半是 runner 自己的資料夾，
+    ///   被掃的分支改不了它的權限；當成連結的話讀不到屬性的機器會無故 exit 2。
     /// ⚠ 只有 macOS 跳過檔案系統根目錄底下那一層（<c>/tmp</c>、<c>/var</c> 本身是系統的連結），同 <see cref="LinkOnTheWayToFile"/>。
     /// </summary>
     internal static string? LinkAboveOutsideCwd(string path)

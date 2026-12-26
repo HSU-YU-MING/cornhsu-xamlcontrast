@@ -171,7 +171,8 @@ runs:
         if [ "$XC_SHARE_STATS" = "false" ]; then export XAMLCONTRAST_SHARE_STATS=false; fi
         # working-directory 路上有連結（2026-12-26 攻擊面分析 F205）：PR 可以把那個資料夾換成連結，整次掃描就從連結的目標開始，
         # 而 CLI 啟動時目前目錄已經是解析過的路徑，看不出來 —— 所以在這裡、從 workspace 往內逐層問 -L（不跟著連結；Git Bash 也認 junction）。
-        # 2.x 只警告，3.0 才擋（收緊驗證要等 major）。排在 ::stop-commands:: 之前，註記才會生效；內容是固定字串加一個路徑
+        # 2.6.0 起拒絕（exit 2，維護者同意當安全修正在 2.x 做，不等 3.0）：不跑稽核、exit=2 交給最後的 Enforce gate，
+        # 中間那幾步照「CLI exit 2、沒有報告」的路走。排在 ::stop-commands:: 之前，註記才會生效；內容是固定字串加一個路徑
         if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -n "$XC_WORKDIR" ]; then
           p=${GITHUB_WORKSPACE//\\//}
           IFS='/' read -ra parts <<< "${XC_WORKDIR//\\//}"
@@ -180,8 +181,9 @@ runs:
             case "$part" in ''|.) continue ;; ..) break ;; esac
             p="$p/$part"
             if [ -L "$p" ]; then
-              echo "::warning title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"${GITHUB_WORKSPACE//\\//}"/}) — XamlContrast 3.0 will refuse this (exit 2)"
-              break
+              echo "::error title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"${GITHUB_WORKSPACE//\\//}"/}) — the audit does not follow links; give the real folder as working-directory"
+              echo "exit=2" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           done
         fi

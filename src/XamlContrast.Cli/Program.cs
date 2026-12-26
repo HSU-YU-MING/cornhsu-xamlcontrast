@@ -367,9 +367,9 @@ if (root is null)
 // ⚠ 這一道要排在 Directory.Exists 前面（2026-12-26 攻擊面分析 F201）：Directory.Exists 解析路徑時已經穿過上面那個連結，
 //   指到 \\host\share 的話那一下就連出去了（Windows 上還遞出認證），之後才被這裡拒絕。LinkOnTheWayTo 由外往內查，
 //   碰到連結就停，不會解析它後面那一段
-// 根目錄離開目前目錄（../src/App）時，上面那一道只看最後一段 —— 中間那幾層是連結時 2.x 只警告（F301），排在它前面才是由外往內
-if (PaletteDetector.LinkAboveOutsideCwd(root) is { } rootAbove) WarnLinkUntil3("root", rootAbove);
-if (PaletteDetector.LinkOnTheWayTo(root) is { } rootLink)
+// 根目錄離開目前目錄（../src/App）時，下面那一道只看目前目錄底下那一段 —— 中間那幾層（共同上層往內）也要查（F301）。
+// 2.6.0 起拒絕：維護者決定當安全修正在 2.x 做，不等 3.0。排在它前面才是由外往內
+if ((PaletteDetector.LinkAboveOutsideCwd(root) ?? PaletteDetector.LinkOnTheWayTo(root)) is { } rootLink)
 {
     Say(Console.Error, $"root goes through a symbolic link or junction: {rootLink} — the scan does not follow links; " +
                        "give the real folder as the root");
@@ -449,19 +449,25 @@ var minCov = minCoverage ?? config.MinCoverage;
 Baseline.Known? known = null;
 if (baselinePath is not null)
 {
-    // baseline 檔常是提交進 repo 的（Action 的 baseline input 就這樣寫），它或它經過的資料夾是連結時 2.x 只警告（F204）。
-    // 查到它跟目前目錄的共同上層為止、由外往內、檔案本身最後（同 palette.* 的檔），排在 File.Exists 前面
-    // 路徑本身不合法時不警告：下面的 File.Exists／讀檔那一步會說清楚
+    // baseline 檔常是提交進 repo 的（Action 的 baseline input 就這樣寫），PR 可以把它或它經過的資料夾換成連結（F204）。
+    // 2.6.0 起拒絕（安全修正，不等 3.0）。查到它跟目前目錄的共同上層為止、由外往內、檔案本身最後（同 palette.* 的檔），
+    // 排在 File.Exists 前面。路徑本身不合法時不擋：下面的 File.Exists／讀檔那一步會說清楚
     string? baselineLink = null;
     try { baselineLink = PaletteDetector.LinkOnTheWayToFile(Directory.GetCurrentDirectory(), Path.GetFullPath(baselinePath)); }
     catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { }
-    if (baselineLink is not null) WarnLinkUntil3("--baseline", baselineLink);
+    if (baselineLink is not null)
+    {
+        Say(Console.Error, $"--baseline goes through a symbolic link or junction: {baselineLink} — " +
+                           "the baseline is not read through links; give the real path instead");
+        return 2;
+    }
     if (!File.Exists(baselinePath))
     {
         Say(Console.Error, $"baseline not found: {baselinePath}");
         return 2;
     }
-    try { known = Baseline.Parse(File.ReadAllText(baselinePath)); }
+    // 最多讀檔案系統回報的長度（同設定檔）：檔名是 /dev/zero 那類裝置時 File.ReadAllText 永遠讀不完
+    try { known = Baseline.Parse(PaletteDetector.ReadAllTextBounded(baselinePath)); }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or FormatException or InvalidOperationException or ArgumentException)
     {
         // 壞掉的 baseline 要有好訊息，不是裸拋堆疊
@@ -569,13 +575,6 @@ static string FullOrSelf(string p)
 // 換行後的內容落在行首就成了 runner 會解析的 workflow command（審查 1.0 最終驗證 S2）
 static void Say(TextWriter w, string line) => w.WriteLine(Report.ConsoleSafe(line));
 
-// 3.0 才會拒收、2.x 只警告的連結（2026-12-26 攻擊面分析 F204、F301、F302）。退出碼與行為都不變 ——
-// 擋下來會讓現在跑得過的設定變 exit 2，而收緊驗證要等 major。先印出來，3.0 改成拒絕時才不會有人突然變紅。
-// ⚠ 走 stderr、不翻譯（同錯誤訊息）；在 Action 裡它落在 ::stop-commands:: 之內，所以是一行純文字，不是註記
-static void WarnLinkUntil3(string what, string link) =>
-    Say(Console.Error, $"warning: {what} goes through a symbolic link or junction: {link} — " +
-                       "XamlContrast 3.0 will refuse this (exit 2); give the real path instead");
-
 // --json／--sarif／--md／--html／--baseline／--write-baseline 的值：必填，而且不能長得像旗標。舊版只檢查「後面還有沒有字」，
 // `--json --strict-palette` 會寫出一個叫 --strict-palette 的檔、把保險旗標靜默吃掉。
 // 以 - 開頭的檔名沒有正當用途（真的要就寫 ./-name）；「-」也不代表 stdout。
@@ -609,9 +608,9 @@ static bool TryWrite(string path, string content, string label, string suffix = 
     {
         // 不穿過連結寫（2026-12-25 資安掃描）：README 的 CI 範例把報告寫在 checkout 裡，PR 可以在那個名字上放一個
         // 符號連結，File.WriteAllText 會跟著它去截斷、覆寫 runner 使用者寫得到的任何檔。寫之前看一眼，是連結就 exit 2
-        // 輸出路徑離開目前目錄（../reports/x.json）時，下面那一道只看檔案本身 —— 中間那幾層是連結時 2.x 只警告（F302）
-        if (PaletteDetector.LinkAboveOutsideCwd(path) is { } above) WarnLinkUntil3($"{label} output", above);
-        if (OutputLink(path) is { } link)
+        // 輸出路徑離開目前目錄（../reports/x.json）時，OutputLink 只看目前目錄底下那一段 —— 中間那幾層（共同上層往內）
+        // 也要查（F302）。2.6.0 起拒絕（安全修正，不等 3.0）；排在前面才是由外往內
+        if ((PaletteDetector.LinkAboveOutsideCwd(path) ?? OutputLink(path)) is { } link)
         {
             Say(Console.Error, $"cannot write {label} to {path}: {link} is a symbolic link or junction — " +
                                "reports are not written through links; remove it or write somewhere else");

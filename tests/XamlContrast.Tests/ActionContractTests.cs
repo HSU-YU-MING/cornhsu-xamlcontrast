@@ -257,29 +257,30 @@ public class ActionContractTests
         Assert.Equal("exit=0\n", inherited.Output);
     }
 
-    [Fact] // 2026-12-26 攻擊面分析 F205：working-directory 路上有連結 → 2.x 只印註記（3.0 才擋），而且要在 ::stop-commands:: 之前
+    [Fact] // 2026-12-26 攻擊面分析 F205：working-directory 路上有連結 → 2.6.0 起拒絕，而且註記要在 ::stop-commands:: 之前
            // 才會生效。CLI 看不出來（啟動時目前目錄已經是解析過的路徑），所以這一格只在 Action 裡
-    public void AWorkingDirectoryThroughALinkIsWarnedAboutBeforeTheAuditRuns()
+    public void AWorkingDirectoryThroughALinkIsRefusedBeforeTheAuditRuns()
     {
-        const string Warning = "::warning title=XamlContrast::working-directory goes through a symbolic link or junction (app)";
+        const string Error = "::error title=XamlContrast::working-directory goes through a symbolic link or junction (app)";
         var linked = RunStep("Run audit", new() { ["working-directory"] = "app/sub" }, prepareTemp: temp =>
         {
             var workspace = Path.GetDirectoryName(temp)!;
             Directory.CreateDirectory(Path.Combine(workspace, "real", "sub"));
             LinkEnumerationTests.Link(Path.Combine(workspace, "app"), Path.Combine(workspace, "real"));
         });
-        Assert.True(linked.Exit == 0, linked.ToString());
-        Assert.Contains(Warning, linked.Stdout, StringComparison.Ordinal);
-        Assert.True(linked.Stdout.IndexOf(Warning, StringComparison.Ordinal) < linked.Stdout.IndexOf("::stop-commands::", StringComparison.Ordinal),
-            "註記要在 ::stop-commands:: 之前印，不然 runner 不解析它：\n" + linked.Stdout);
-        Assert.Equal("exit=0\n", linked.Output);   // 行為不變：照樣跑稽核
+        Assert.True(linked.Exit == 0, linked.ToString());   // step 自己不失敗：exit=2 交給最後的 Enforce gate
+        Assert.Contains(Error, linked.Stdout, StringComparison.Ordinal);
+        Assert.DoesNotContain("::stop-commands::", linked.Stdout, StringComparison.Ordinal);   // 稽核根本沒跑
+        Assert.DoesNotContain("3.0 will refuse", linked.Stdout, StringComparison.Ordinal);
+        Assert.Equal("exit=2\n", linked.Output);
 
         var real = RunStep("Run audit", new() { ["working-directory"] = "app/sub" }, prepareTemp: temp =>
             Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(temp)!, "app", "sub")));
-        Assert.DoesNotContain("::warning", real.Stdout, StringComparison.Ordinal);
+        Assert.DoesNotContain("::error", real.Stdout, StringComparison.Ordinal);
+        Assert.Equal("exit=0\n", real.Output);
 
         var dot = RunStep("Run audit");   // 預設 "."
-        Assert.DoesNotContain("::warning", dot.Stdout, StringComparison.Ordinal);
+        Assert.DoesNotContain("::error", dot.Stdout, StringComparison.Ordinal);
     }
 
     [Theory] // artifact-name（審查 1.0 B7，比照 Parity）：同一個 workflow run 用兩次時 artifact 名稱與 PR 留言標記會互撞。
