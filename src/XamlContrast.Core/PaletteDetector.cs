@@ -467,7 +467,12 @@ public static partial class PaletteDetector
             if (swapped == segments[i]) continue;
             var candidate = segments.ToArray();
             candidate[i] = swapped;
-            if (File.Exists(Path.Combine(root, Path.Combine(candidate)))) return true;
+            var path = Path.GetFullPath(Path.Combine(root, Path.Combine(candidate)));
+            // 不穿過連結探測（2026-12-26 攻擊面分析 F203）：換掉的那一段是走樹時沒看過的路徑（走樹不進連結，所以這個檔
+            // 不在檔案清單裡），PR 可以把 Light/ 換成指到 \\host\share 的連結 —— File.Exists 一碰就連出去，預設設定就會發生。
+            // 經過連結的對應檔當成不存在：走樹本來也看不到它
+            if (LinkOnTheWayToFile(root, path) is not null) continue;
+            if (File.Exists(path)) return true;
         }
         return false;
     }
@@ -1443,6 +1448,30 @@ public static partial class PaletteDetector
     /// <summary><c>palette.csharpPattern</c> 掃一整個檔的總時限：單行時限的 10 倍，正常的樣式掃一個檔是毫秒級。</summary>
     internal static readonly TimeSpan CsharpPatternFileBudget = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// 設定檔指名的色盤檔要是它該是的那一種檔：<c>csharpFile</c> 是 <c>.cs</c>，<c>darkFile</c>／<c>lightFile</c> 是
+    /// <c>.xaml</c> 或 <c>.axaml</c>（不分大小寫）。其他副檔名是設定錯誤（exit 2）。
+    ///
+    /// ⚠ 為什麼（2026-12-26 攻擊面分析 F103、F104）：設定檔跟著被掃的分支走，而它**刻意**可以指到根目錄外面
+    ///   （monorepo 的共用色盤，維護者 2026-12-26 決定保留）。不限副檔名的話，PR 可以叫 CI 去讀機器上任何一個檔
+    ///   （<c>.git/config</c>、SSH 金鑰、<c>.env</c>）：從退出碼與訊息知道它在不在，配上自訂的 <c>csharpPattern</c>
+    ///   還能每跑一次漏出它內容的幾個位元。限副檔名之後，那些檔一個都指不到，monorepo 的寫法照舊能用。
+    /// ⚠ 看的是組好的完整路徑（<see cref="Path.GetExtension(string)"/>），不是使用者寫的字串，而且一律在碰檔案系統之前。
+    /// ⚠ 這是收緊驗證（凍結規則寫的是 2.0），維護者同意當成安全修正在 2.x 先上 —— CHANGELOG 的 Upgrading 有寫。
+    /// </summary>
+    internal static void RequirePaletteExtension(string full, string field)
+    {
+        var ext = Path.GetExtension(full);
+        var allowed = field == "csharpFile" ? CsharpPaletteExtensions : XamlPaletteExtensions;
+        if (!allowed.Contains(ext, StringComparer.OrdinalIgnoreCase))
+            throw new ConfigException($"palette.{field} must name a {string.Join(" or ", allowed)} file" +
+                                      (ext.Length == 0 ? "" : $", not {ext}") +
+                                      " — the config file travels with the scanned branch, so it may only point at palette sources");
+    }
+
+    private static readonly string[] CsharpPaletteExtensions = [".cs"];
+    private static readonly string[] XamlPaletteExtensions = [".xaml", ".axaml"];
+
     private static string RequireFile(string root, string rel, string field)
     {
         string full;
@@ -1454,6 +1483,7 @@ public static partial class PaletteDetector
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         { throw new ConfigException($"palette.{field} is not a valid path: {ex.Message}"); }
         ToolConfig.RequireLocalResolved(root, full, field);   // 同樣在 File.Exists 之前
+        RequirePaletteExtension(full, field);                  // 也在碰檔案系統之前（只看字串）
         // 不穿過連結讀（2026-12-25 資安掃描）：上面兩道只看路徑字串。repo 裡一個指到 \\host\share\x 的符號連結
         // 兩道都過得去，File.Exists 一碰就連到那台主機（Windows 上還會遞出認證）。檔案本身、以及它在專案根目錄底下
         // 經過的每一層資料夾，是連結就是設定錯誤 —— 跟走樹不進連結同一條規矩

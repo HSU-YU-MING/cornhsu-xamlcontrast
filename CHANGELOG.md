@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Upgrading
+- **A palette file named in the config file must have the extension its key is for.** `palette.csharpFile`
+  takes a `.cs` file and `palette.darkFile` / `palette.lightFile` a `.xaml` or `.axaml` file (any case);
+  anything else is a config error, exit 2, checked on the resolved path before anything touches the file
+  system. This tightens validation, which the 1.0 freeze reserves for a major; it ships in 2.x as a
+  security fix. The config travels with the branch being scanned and may name a file outside the root
+  (monorepos share a palette that way, and still can), so without it a pull request could make a CI run
+  report whether any file on the machine exists — `.git/config`, an SSH key, a `.env` — and, with a custom
+  `palette.csharpPattern`, leak a few bits of its content through the exit code and message. No
+  documented example and none of the maintainer's projects names another extension; a config that does
+  now fails with a message naming the allowed ones.
+
+### Security
+- **Links are checked before a path is touched, not after.** The scan root was checked with
+  `Directory.Exists` before the check that refuses a root reached through a symbolic link or junction,
+  an output path (`--json`, `--sarif`, `--md`, `--html`, `--write-baseline`) asked about the file itself
+  before the folders above it, and the probe that decides whether a theme file has a dark/light
+  counterpart (`Dark/Colors.xaml` → `Light/Colors.xaml`) called `File.Exists` on a path the walk never
+  enumerated. Each of those resolves the path through any link on the way, so a link to a network share
+  made the CI machine connect to it — on Windows offering its credentials — before, or without, the
+  refusal. The checks now walk from the outside in and stop at the first link; a counterpart reached
+  through a link counts as absent, as the walk does not see it either. The answer for a path with no
+  link on it is unchanged.
+- **A .NET MAUI `BasedOn` chain is followed at most 64 styles deep**, as the WPF chain already was
+  (`StyleIndex.MaxBasedOnDepth`). Every style walked its whole chain, so a chain of N styles cost N² steps;
+  past the cap the rest counts as a base outside the project, the same answer as a base that cannot be
+  found.
+
 ## 2.5.0 — 2026-12-26
 
 ### Upgrading

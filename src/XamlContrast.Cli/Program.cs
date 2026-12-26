@@ -362,17 +362,20 @@ if (root is null)
                                     $"put <project-root> first, or give {flag} an explicit file path");
     return 2;
 }
-if (!Directory.Exists(root))
-{
-    Say(Console.Error, $"root not found: {root}");
-    return 2;
-}
 // 掃描不跟連結走，起點也一樣（2026-12-25 資安掃描）：PR 可以把 root 那個資料夾（或它在目前目錄底下的上層）
 // 換成指到 repo 外面的連結。不擋的話整棵樹改道；靜靜回 0 個檔又像是路徑打錯 —— 說清楚是哪一個
+// ⚠ 這一道要排在 Directory.Exists 前面（2026-12-26 攻擊面分析 F201）：Directory.Exists 解析路徑時已經穿過上面那個連結，
+//   指到 \\host\share 的話那一下就連出去了（Windows 上還遞出認證），之後才被這裡拒絕。LinkOnTheWayTo 由外往內查，
+//   碰到連結就停，不會解析它後面那一段
 if (PaletteDetector.LinkOnTheWayTo(root) is { } rootLink)
 {
     Say(Console.Error, $"root goes through a symbolic link or junction: {rootLink} — the scan does not follow links; " +
                        "give the real folder as the root");
+    return 2;
+}
+if (!Directory.Exists(root))
+{
+    Say(Console.Error, $"root not found: {root}");
     return 2;
 }
 
@@ -615,15 +618,20 @@ static string RegexTimeoutMessage(string root) =>
 
 // 輸出路徑本身是連結（含指不到東西的連結），或它在目前目錄底下的上層資料夾是連結 → 回那一個；都不是回 null。
 // 只查目前目錄底下那一段（那一段在被掃的 checkout 裡），同 PaletteDetector.LinkOnTheWayTo 的理由
+// ⚠ 由外往內查、檔案本身最後（2026-12-26 攻擊面分析 F202）：舊版先問檔案本身，解析那個完整路徑時已經穿過上面那個
+//   資料夾連結 —— 它指到 \\host\share 的話，拒絕之前就先連出去了（Windows 上還遞出認證）。同 LinkOnTheWayToFile 的第三輪審查
 static string? OutputLink(string path)
 {
     var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
     var full = Path.GetFullPath(path);
-    if (new FileInfo(full).LinkTarget is not null) return full;
     var cwd = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
-    if (!full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison)) return null;
-    for (var dir = Path.GetDirectoryName(full); dir is not null && !string.Equals(dir, cwd, comparison); dir = Path.GetDirectoryName(dir))
-        if (new DirectoryInfo(dir).LinkTarget is not null) return dir;
+    var chain = new List<string>();
+    if (full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison))
+        for (var dir = Path.GetDirectoryName(full); dir is not null && !string.Equals(dir, cwd, comparison); dir = Path.GetDirectoryName(dir))
+            chain.Add(dir);
+    for (var i = chain.Count - 1; i >= 0; i--)
+        if (new DirectoryInfo(chain[i]).LinkTarget is not null) return chain[i];
+    if (new FileInfo(full).LinkTarget is not null) return full;
     return null;
 }
 

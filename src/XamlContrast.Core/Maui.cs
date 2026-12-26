@@ -252,10 +252,15 @@ public static partial class Maui
             (bool Sets, string? BasedOn, HashSet<string>? Normal)? Base(string scope, string key)
                 => keyed.TryGetValue(scope, out var own) && own.TryGetValue(key, out var b) ? b
                  : keyed.TryGetValue("", out var shared) && shared.TryGetValue(key, out b) ? b : null;
+            // BasedOn 鏈的深度有上限（2026-12-26 攻擊面分析 F303）：每一個樣式都各自往上走一次，N 層的鏈是 N² 步，
+            // 被掃的分支寫一條幾萬層的鏈就能讓稽核跑很久。上限跟 WPF 那條路同一個（StyleIndex.MaxBasedOnDepth），
+            // 超過的部分當成「專案外的基底」—— 跟 Base 找不到時同一個答案（往「不知道」那邊錯，同 MergeChain）。
+            // seen 收的正是走過的鍵，所以它的大小就是深度；真實專案的鏈是個位數層
             bool Chain(string scope, bool sets, string? basedOn)
             {
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                while (!sets && basedOn is not null && seen.Add(basedOn) && Base(scope, basedOn) is { } b)
+                while (!sets && basedOn is not null && seen.Count < StyleIndex.MaxBasedOnDepth && seen.Add(basedOn)
+                       && Base(scope, basedOn) is { } b)
                     (sets, basedOn) = (b.Sets, b.BasedOn);
                 return sets;
             }
@@ -263,7 +268,8 @@ public static partial class Maui
             HashSet<string>? NormalChain(string scope, HashSet<string>? normal, string? basedOn)
             {
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                while (normal is null && basedOn is not null && seen.Add(basedOn) && Base(scope, basedOn) is { } b)
+                while (normal is null && basedOn is not null && seen.Count < StyleIndex.MaxBasedOnDepth && seen.Add(basedOn)
+                       && Base(scope, basedOn) is { } b)
                     (normal, basedOn) = (b.Normal, b.BasedOn);
                 return normal;
             }

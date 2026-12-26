@@ -63,6 +63,14 @@ scanned, and merely checking that such a file exists makes the CI machine connec
 Windows offering its credentials. Device forms of a local disk (`\\?\C:\…`) are refused too — write
 `C:/…` instead.
 
+Each of those files must also be the kind of file its key is for: `csharpFile` a `.cs` file,
+`darkFile` and `lightFile` a `.xaml` or `.axaml` file (any case). Any other extension is a config
+error, exit 2, checked on the resolved path before anything touches the file system. Because the
+config can point outside the scanned folder (monorepos share a palette that way), without this a
+pull request could make the CI run report whether any file on the machine exists — `.git/config`,
+an SSH key, a `.env` — and, with a custom `palette.csharpPattern`, leak a few bits of its content
+through the run's exit code, message and duration.
+
 ### Network paths: what is refused and what is not
 
 **Refused (exit 2):** a network or device path in the config file's `palette.darkFile`, `palette.lightFile` or `palette.csharpFile` (see above). Such a value is refused if it starts with a slash or backslash
