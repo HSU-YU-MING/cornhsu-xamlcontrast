@@ -1374,7 +1374,7 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
 - **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
   其餘的大小沒有逐條證明抓得到原本的二次方。
-- **F27、F28 在 2.6 修了，方式是「上限 → 不知道」與「同一組只記一次」，沒有加退出碼。**
+- **F27、F28 在 2.5 修了，方式是「上限 → 不知道」與「同一組只記一次」，沒有加退出碼。**
   - F27：一個元素在一次 `GradeChain` 裡「狀態數 × 模板裡放內容的層數」超過 `Auditor.MaxGradedStatesPerElement`（1024）
     → 記一筆 `too-many-states`（開放集的新原因，minor），整組不評。數字是語料量的：25 個公開專案最大 33
     （MahApps `MultiSelectionComboBox` 11×3），所以真實專案碰不到。⚠ **不要改成「評前 1024 個」**：後面那些狀態的
