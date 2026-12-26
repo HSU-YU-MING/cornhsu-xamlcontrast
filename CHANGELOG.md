@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## Unreleased
+## 2.5.0 — 2026-12-26
 
 ### Upgrading
 - **A style with more than 1024 trigger states (times the content layers in its template) is no longer
