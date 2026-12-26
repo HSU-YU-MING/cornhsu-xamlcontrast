@@ -284,7 +284,8 @@ public class ActionContractTests
     }
 
     [Fact] // 提交後的安全審查：working-directory 寫成 workspace 底下的絕對路徑（github.workspace 加 /app）時也要查 ——
-           // 第一版看到絕對路徑就整個不管。Windows 上前綴不分大小寫（runner 給的 RUNNER_OS 是 Windows）
+           // 第一版看到絕對路徑就整個不管。Windows 上前綴不分大小寫（runner 給的 RUNNER_OS 是 Windows）。
+           // 第二輪：照字面比前綴會被 ..、重複斜線繞過，所以逐段走、.. 退一層
     public void AnAbsoluteWorkingDirectoryInsideTheWorkspaceIsCheckedToo()
     {
         using var ws = new Fixture();
@@ -299,6 +300,13 @@ public class ActionContractTests
             Assert.Contains("::error title=XamlContrast::working-directory goes through a symbolic link or junction (app)", linked.Stdout,
                 StringComparison.OrdinalIgnoreCase);   // 路徑照輸入的寫法印（Windows 上那一段是大寫）
             Assert.Equal("exit=2\n", linked.Output);
+
+            // 照字面寫得不一樣、走到的是同一個連結（提交後的第二輪安全審查）：.. 繞回來、重複的斜線、. 那一段
+            foreach (var shape in new[] { "real/../app/sub", "real//..//app//sub", "./app/./sub", Path.Combine(ws.Root, "real", "..", "app", "sub") })
+            {
+                var r = RunStep("Run audit", new() { ["working-directory"] = shape }, jobEnv: env);
+                Assert.True(r.Output == "exit=2\n", $"{shape}:\n{r}");
+            }
 
             var real = RunStep("Run audit", new() { ["working-directory"] = Path.Combine(ws.Root, "real", "sub") }, jobEnv: env);
             Assert.DoesNotContain("::error", real.Stdout, StringComparison.Ordinal);

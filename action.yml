@@ -173,26 +173,33 @@ runs:
         # 而 CLI 啟動時目前目錄已經是解析過的路徑，看不出來 —— 所以在這裡、從 workspace 往內逐層問 -L（不跟著連結；Git Bash 也認 junction）。
         # 2.6.0 起拒絕（exit 2，維護者同意當安全修正在 2.x 做，不等 3.0）：不跑稽核、exit=2 交給最後的 Enforce gate，
         # 中間那幾步照「CLI exit 2、沒有報告」的路走。排在 ::stop-commands:: 之前，註記才會生效；內容是固定字串加一個路徑
-        # 絕對路徑在 workspace 裡面（workflow 裡寫 github.workspace 加 /app 是常見寫法）就拿掉 workspace 那一段、照相對路徑查；
-        # 真的在 workspace 外面才不管（不在 checkout 裡）。Windows 的路徑不分大小寫，比前綴時也不分
+        # 路徑逐段照字面走：''、. 略過，.. 退一層 —— 退之前走過的每一段在 workspace 裡都已確認不是連結，所以照字面退一層就是實際那一層。
+        # 絕對路徑（workflow 裡寫 github.workspace 加 /app 是常見寫法）從它自己的根開始走；不論怎麼寫，只要走到的那一段落在
+        # workspace 裡就問 -L（外面是跑的機器自己的，不歸被掃的分支管）。Windows、macOS 的路徑不分大小寫，比前綴時也不分
         if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -n "$XC_WORKDIR" ]; then
-          ws=${GITHUB_WORKSPACE//\\//}; ws=${ws%/}
+          fold() { case "${RUNNER_OS:-}" in Windows|macOS) printf '%s' "$1" | tr '[:upper:]' '[:lower:]' ;; *) printf '%s' "$1" ;; esac; }
+          ws=${GITHUB_WORKSPACE//\\//}
+          while [ "${ws//\/\//}" != "$ws" ]; do ws=${ws//\/\//\/}; done
+          ws=${ws%/}; wsf=$(fold "$ws")
           wd=${XC_WORKDIR//\\//}
+          # Git Bash 的 /d/a/… 與 runner 給的 D:\a\… 是同一個地方
+          if [ "${RUNNER_OS:-}" = "Windows" ]; then case "$wd" in /[A-Za-z]|/[A-Za-z]/*) wd="${wd:1:1}:${wd:2}" ;; esac; fi
           case "$wd" in
-            /*|[A-Za-z]:*)
-              a=$wd; b=$ws
-              if [ "${RUNNER_OS:-}" = "Windows" ]; then a=$(printf '%s' "$a" | tr '[:upper:]' '[:lower:]'); b=$(printf '%s' "$b" | tr '[:upper:]' '[:lower:]'); fi
-              if [ "$a" = "$b" ]; then wd=.
-              elif [ "${a#"$b"/}" != "$a" ]; then wd=${wd:$((${#ws} + 1))}
-              else wd=; fi ;;
+            [A-Za-z]:*) p=${wd%%/*}; [ "$p" = "$wd" ] && rest= || rest=${wd#*/} ;;
+            /*) p=; rest=$wd ;;
+            *) p=$ws; rest=$wd ;;
           esac
-          p=$ws
-          IFS='/' read -ra parts <<< "$wd"
+          IFS='/' read -ra parts <<< "$rest"
           for part in "${parts[@]}"; do
-            case "$part" in ''|.) continue ;; ..) break ;; esac
+            case "$part" in
+              ''|.) continue ;;
+              ..) p=${p%/*}; continue ;;
+            esac
             p="$p/$part"
+            pf=$(fold "$p")
+            case "$pf" in "$wsf"/*) ;; *) continue ;; esac
             if [ -L "$p" ]; then
-              echo "::error title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"$ws"/}) — the audit does not follow links; give the real folder as working-directory"
+              echo "::error title=XamlContrast::working-directory goes through a symbolic link or junction (${p:$((${#ws} + 1))}) — the audit does not follow links; give the real folder as working-directory"
               echo "exit=2" >> "$GITHUB_OUTPUT"
               exit 0
             fi
