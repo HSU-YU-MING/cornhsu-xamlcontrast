@@ -257,6 +257,31 @@ public class ActionContractTests
         Assert.Equal("exit=0\n", inherited.Output);
     }
 
+    [Fact] // 2026-12-26 攻擊面分析 F205：working-directory 路上有連結 → 2.x 只印註記（3.0 才擋），而且要在 ::stop-commands:: 之前
+           // 才會生效。CLI 看不出來（啟動時目前目錄已經是解析過的路徑），所以這一格只在 Action 裡
+    public void AWorkingDirectoryThroughALinkIsWarnedAboutBeforeTheAuditRuns()
+    {
+        const string Warning = "::warning title=XamlContrast::working-directory goes through a symbolic link or junction (app)";
+        var linked = RunStep("Run audit", new() { ["working-directory"] = "app/sub" }, prepareTemp: temp =>
+        {
+            var workspace = Path.GetDirectoryName(temp)!;
+            Directory.CreateDirectory(Path.Combine(workspace, "real", "sub"));
+            LinkEnumerationTests.Link(Path.Combine(workspace, "app"), Path.Combine(workspace, "real"));
+        });
+        Assert.True(linked.Exit == 0, linked.ToString());
+        Assert.Contains(Warning, linked.Stdout, StringComparison.Ordinal);
+        Assert.True(linked.Stdout.IndexOf(Warning, StringComparison.Ordinal) < linked.Stdout.IndexOf("::stop-commands::", StringComparison.Ordinal),
+            "註記要在 ::stop-commands:: 之前印，不然 runner 不解析它：\n" + linked.Stdout);
+        Assert.Equal("exit=0\n", linked.Output);   // 行為不變：照樣跑稽核
+
+        var real = RunStep("Run audit", new() { ["working-directory"] = "app/sub" }, prepareTemp: temp =>
+            Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(temp)!, "app", "sub")));
+        Assert.DoesNotContain("::warning", real.Stdout, StringComparison.Ordinal);
+
+        var dot = RunStep("Run audit");   // 預設 "."
+        Assert.DoesNotContain("::warning", dot.Stdout, StringComparison.Ordinal);
+    }
+
     [Theory] // artifact-name（審查 1.0 B7，比照 Parity）：同一個 workflow run 用兩次時 artifact 名稱與 PR 留言標記會互撞。
              // 名稱會成為 artifact 名稱與留言標記的一部分（標記又拼進 jq 字串），所以只收 [A-Za-z0-9._-]、1～100 字、
              // 不能全是 .、不能以 - 開頭
