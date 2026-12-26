@@ -328,6 +328,41 @@ public static partial class PaletteDetector
     }
 
     /// <summary>
+    /// 路徑在目前目錄**外面**時（<c>../src/App</c>、<c>../reports/x.json</c>），從它跟目前目錄的共同上層往內、到它的上一層為止，
+    /// 有沒有一層是連結 —— 回第一個，沒有就 null。路徑本身不查（根目錄與輸出檔本身今天就擋了），在目前目錄底下的也不查
+    /// （那一段今天也擋了）。
+    ///
+    /// ⚠ 為什麼只拿來**警告**（2026-12-26 攻擊面分析 F301、F302）：今天的檢查在路徑離開目前目錄時只看最後一段，所以
+    ///   <c>working-directory: tools</c> ＋ <c>root: ../src/App</c> 而 <c>src</c> 是被掃的分支放的連結時，整次掃描改道。
+    ///   擋下來會讓現在跑得過的設定變 exit 2（凍結規則：收緊驗證要等 major），所以 2.x 只印警告，3.0 才改成拒絕。
+    /// ⚠ 由外往內查、碰到第一個就停（同 <see cref="LinkOnTheWayToFile"/>）：後面那幾層不解析，指到網路分享的連結不會被穿過去。
+    ///   但呼叫端之後照舊會用這個路徑 —— 這一格只負責說出來，不負責擋。
+    /// ⚠ 讀不出來的那一層**不**當成連結（跟 <see cref="LinkOnTheWayToFile"/> 相反）：這裡是警告，誤報會教人忽略它。
+    /// ⚠ 只有 macOS 跳過檔案系統根目錄底下那一層（<c>/tmp</c>、<c>/var</c> 本身是系統的連結），同 <see cref="LinkOnTheWayToFile"/>。
+    /// </summary>
+    internal static string? LinkAboveOutsideCwd(string path)
+    {
+        var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        var cwd = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Directory.GetCurrentDirectory()));
+        if (string.Equals(full, cwd, comparison) || full.StartsWith(cwd + Path.DirectorySeparatorChar, comparison)) return null;
+        var stop = CommonAncestor(cwd, full, comparison);
+        if (stop is null) return null;   // 另一顆磁碟：那是跑的人的機器，不是被掃的分支
+        if (string.Equals(stop, full, comparison)) return null;   // 路徑是目前目錄的上層（root 寫 ..）：它到目前目錄之間不在它的路上
+        var fsRoot = Path.GetPathRoot(full);
+        var chain = new List<string>();
+        for (var p = Path.GetDirectoryName(full); p is not null; p = Path.GetDirectoryName(p))
+        {
+            if (string.Equals(p, stop, comparison) || string.Equals(p, fsRoot, comparison)) break;
+            if (OperatingSystem.IsMacOS() && string.Equals(Path.GetDirectoryName(p), fsRoot, comparison)) break;
+            chain.Add(p);
+        }
+        for (var i = chain.Count - 1; i >= 0; i--)
+            if (IsRealLink(chain[i])) return chain[i];
+        return null;
+    }
+
+    /// <summary>
     /// 這個資料夾**真的**是連結（有連結目標：符號連結或 junction）。⚠ 只看 ReparsePoint 屬性的話，OneDrive 同步的資料夾
     /// 也會中 —— 子目錄那一關（<see cref="IsLink"/>）寧可錯殺，起點這一關錯殺的代價是整次 exit 2，所以要準。
     /// </summary>

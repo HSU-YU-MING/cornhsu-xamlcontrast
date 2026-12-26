@@ -157,6 +157,7 @@ runs:
         XC_STRICT_PALETTE: ${{ inputs.strict-palette }}
         XC_SARIF: ${{ inputs.sarif }}
         XC_SHARE_STATS: ${{ inputs.share-stats }}
+        XC_WORKDIR: ${{ inputs.working-directory }}
         # 請 CLI 在 job summary 寫「統計已送出」那一行（PROTOCOL.md 第 4 節）。
         # 這一行是本 Action 的行為，所以由本 Action 要求 —— CLI 不會因為「人在 GitHub Actions 裡」
         # 就擅自寫進別人的 job summary（自己在 workflow 裡呼叫 xamlcontrast 的人沒要求過這行）。
@@ -168,6 +169,22 @@ runs:
         # 刻意在這裡 export、不寫進上面的 env:：step 的 env 會蓋掉呼叫端在 workflow／job 層設的同名變數 ——
         # true（預設）時什麼都不設，呼叫端的 DO_NOT_TRACK、XAMLCONTRAST_SHARE_STATS 照樣生效
         if [ "$XC_SHARE_STATS" = "false" ]; then export XAMLCONTRAST_SHARE_STATS=false; fi
+        # working-directory 路上有連結（2026-12-26 攻擊面分析 F205）：PR 可以把那個資料夾換成連結，整次掃描就從連結的目標開始，
+        # 而 CLI 啟動時目前目錄已經是解析過的路徑，看不出來 —— 所以在這裡、從 workspace 往內逐層問 -L（不跟著連結；Git Bash 也認 junction）。
+        # 2.x 只警告，3.0 才擋（收緊驗證要等 major）。排在 ::stop-commands:: 之前，註記才會生效；內容是固定字串加一個路徑
+        if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -n "$XC_WORKDIR" ]; then
+          p=${GITHUB_WORKSPACE//\\//}
+          IFS='/' read -ra parts <<< "${XC_WORKDIR//\\//}"
+          case "$XC_WORKDIR" in /*|[A-Za-z]:*) parts=() ;; esac   # 絕對路徑不在 checkout 裡，不歸這一格管
+          for part in "${parts[@]}"; do
+            case "$part" in ''|.) continue ;; ..) break ;; esac
+            p="$p/$part"
+            if [ -L "$p" ]; then
+              echo "::warning title=XamlContrast::working-directory goes through a symbolic link or junction (${p#"${GITHUB_WORKSPACE//\\//}"/}) — XamlContrast 3.0 will refuse this (exit 2)"
+              break
+            fi
+          done
+        fi
         args=(--json "$RUNNER_TEMP/xamlcontrast-report.json")
         args+=(--md "$RUNNER_TEMP/xamlcontrast-report.md")
         # 單檔 HTML（1.1）：色塊與比值，跟 JSON、Markdown 一起上傳成 artifact（落點固定，不收 input）

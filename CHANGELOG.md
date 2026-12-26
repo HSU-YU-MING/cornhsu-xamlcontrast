@@ -18,6 +18,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   now fails with a message naming the allowed ones.
 
 ### Security
+- **Links that 3.0 will refuse are now warned about.** Four shapes still work in 2.x, because refusing
+  them would turn a passing setup into exit 2, but each now prints one line, `warning: … goes through a
+  symbolic link or junction: <path> — XamlContrast 3.0 will refuse this (exit 2)`, and changes nothing
+  else (exit code, what is read and written): a `--baseline` file that is, or sits in a folder that is,
+  a link; a root that leaves the working directory (`../src/App`) through a link on the way; an output
+  path that leaves it the same way (`--json ../reports/x.json`); and, in the Action, a
+  `working-directory` that goes through a link inside the checkout (an annotation, since the CLI starts
+  in the link's target and cannot see it). A link above the folder the path shares with the working
+  directory is the machine's, not the branch's, and is not warned about. The checks run from the
+  outside in and stop at the first link, as the refusals do.
 - **Links are checked before a path is touched, not after.** The scan root was checked with
   `Directory.Exists` before the check that refuses a root reached through a symbolic link or junction,
   an output path (`--json`, `--sarif`, `--md`, `--html`, `--write-baseline`) asked about the file itself
