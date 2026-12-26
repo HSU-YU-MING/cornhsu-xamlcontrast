@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## Unreleased
+## 2.6.0 — 2026-12-26
 
 ### Upgrading
 - **A palette file named in the config file must have the extension its key is for.** `palette.csharpFile`
