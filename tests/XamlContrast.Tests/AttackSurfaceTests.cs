@@ -123,6 +123,15 @@ public class AttackSurfaceTests
 
     private const string Until3 = "XamlContrast 3.0 will refuse this (exit 2)";
 
+    // 點名的是那一個連結。⚠ macOS 的暫存資料夾 /var 本身是指到 /private/var 的系統連結，而子行程的目前目錄是解析過的路徑，
+    // 所以 CLI 印的是 /private/var/…（CI 的 macos-latest 實際踩到）—— 兩種寫法都算點名到同一個連結
+    private static void AssertWarned(string err, string what, string link)
+    {
+        var prefix = $"warning: {what} goes through a symbolic link or junction: ";
+        var named = new[] { link, "/private" + link }.Any(l => err.Contains(prefix + l + " ", StringComparison.Ordinal));
+        Assert.True(named, $"expected a warning naming {link}:\n{err}");
+    }
+
     [Fact] // F301：目前目錄是 checkout/tools、根目錄是 ../src/App，src 是連結 —— 今天只查 App 那一段
     public void ARootThatLeavesTheWorkingDirectoryThroughALinkIsWarnedAbout()
     {
@@ -138,7 +147,7 @@ public class AttackSurfaceTests
         {
             var r = Cli.RunIn(Path.Combine(checkout.Root, "tools"), "../src/App");
             Assert.True(r.Exit == 0, r.ToString());   // 行為不變：照樣掃
-            Assert.Contains($"warning: root goes through a symbolic link or junction: {link}", r.Err, StringComparison.Ordinal);
+            AssertWarned(r.Err, "root", link);
             Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
         }
         finally { Directory.Delete(link); }
@@ -156,7 +165,7 @@ public class AttackSurfaceTests
         {
             var r = Cli.RunIn(Path.Combine(checkout.Root, "tools"), project.Root, "--json", "../reports/x.json");
             Assert.True(r.Exit == 0, r.ToString());
-            Assert.Contains($"warning: json output goes through a symbolic link or junction: {link}", r.Err, StringComparison.Ordinal);
+            AssertWarned(r.Err, "json output", link);
             Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
             Assert.True(File.Exists(Path.Combine(outside.Root, "x.json")), "行為不變：照樣寫出去");
         }
@@ -177,7 +186,7 @@ public class AttackSurfaceTests
         {
             var r = Cli.RunIn(checkout.Root, project.Root, "--baseline", "base/b.json");
             Assert.True(r.Exit == 0, r.ToString());   // 行為不變：照樣讀
-            Assert.Contains($"warning: --baseline goes through a symbolic link or junction: {link}", r.Err, StringComparison.Ordinal);
+            AssertWarned(r.Err, "--baseline", link);
             Assert.Contains(Until3, r.Err, StringComparison.Ordinal);
         }
         finally { Directory.Delete(link); }
