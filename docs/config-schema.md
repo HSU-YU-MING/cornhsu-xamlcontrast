@@ -79,6 +79,9 @@
 `\\server\share\…`、`//server/share/…`，以及 `\\?\`、`\\.\`、`\??\` 開頭的形式（本機磁碟的裝置寫法 `\\?\C:\…` 也擋，請寫 `C:/…`）。
 跟專案根目錄組起來之後的完整路徑會再檢查一次；兩次都在碰檔案系統之前。
 設定檔跟著被掃的分支走，CI 光是檢查那個檔在不在就會連到那台主機（Windows 上還會送出這台機器的認證）。
+**副檔名也要對**：`csharpFile` 只收 `.cs`，`darkFile`／`lightFile` 只收 `.xaml` 或 `.axaml`（不分大小寫），其他一律是設定錯誤（exit 2），
+同樣在碰檔案系統之前檢查。路徑可以指到根目錄外面，所以不限副檔名的話，PR 可以叫 CI 回報機器上任何一個檔在不在
+（`.git/config`、SSH 金鑰、`.env`），配上自訂的 `csharpPattern` 還能每跑一次漏出它內容的幾個位元。
 | `csharpPattern` | 內建三元組 | 具名群組 `key` / `dark` / `light` 的 regex（沒有這三個名字時退回 `k` / `d` / `l`）。內建值就是 Kindling 形狀：`("Key", "#深", "#淺")`。**只在 `mode: "csharp"` 生效**，自動偵測一律用內建樣式 |
 
 自動偵測順序（與 README「Zero-config palette detection」同一份；最初四種形狀是

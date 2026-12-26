@@ -25,7 +25,7 @@
 
 ```bash
 dotnet build XamlContrast.slnx -c Release
-dotnet test  XamlContrast.slnx -c Release          # 2026-12-25 實跑（Windows）：1892 綠、9 略過（沒有 jq 的機器略過 Action 註記的三筆實跑；沒開開發人員模式的 Windows 略過設定檔符號連結那一條；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
+dotnet test  XamlContrast.slnx -c Release          # 2026-12-26 實跑（Windows）：1908 綠、10 略過（沒開開發人員模式的 Windows 另外略過輸出路徑穿過檔案連結那一條；沒有 jq 的機器略過 Action 註記的三筆實跑；沒開開發人員模式的 Windows 略過設定檔符號連結那一條；非 Linux 略過統計說明的標記檔；沒設 *_SOURCE 略過四條主題表重產）
 dotnet format XamlContrast.slnx --verify-no-changes # CI 第一關，不過直接紅
 
 # 示範專案（刻意做壞的，exit 1 才是對的）
@@ -1370,6 +1370,20 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
   只有 `LinkOnTheWayToFile` 的 summary 寫著理由 —— 改這一段時照著那份清單逐條對。
   審查另外建議「在 Action 裡確認 `pwd -P` 在 `$GITHUB_WORKSPACE` 內」—— 沒做：目前目錄是跑的人（workflow）決定的，
   被掃的分支改不到它，換掉它的人本來就能直接改 workflow。
+- **2026-12-26 攻擊面分析補的四個順序與一道副檔名**（結果在 `CLAUDE-SECURITY-20261226-024533/`，不進 git）：
+  - **先查連結、再碰路徑**：掃描根目錄（`LinkOnTheWayTo` 排在 `Directory.Exists` 前面，F201）、輸出路徑
+    （`OutputLink` 由外往內、檔案最後，F202）、對應主題檔的探測（`CounterpartExists` 先問 `LinkOnTheWayToFile`，
+    經過連結的當成不存在，F203）。⚠ 順序錯了的話，那一下解析路徑就已經穿過連結（指到網路分享就連出去）。
+    測試看不到連線，所以 `AttackSurfaceTests` 每一條都挑「順序錯了答案就不一樣」的形狀，四個變異各自驗過。
+    ⚠ F202 那條要建**檔案**符號連結（`SymlinkFact`），沒開開發人員模式的 Windows 上是略過，只有 Linux／macOS 的 CI 跑得到它。
+  - **MAUI 的 BasedOn 鏈也用 `StyleIndex.MaxBasedOnDepth`**（`Maui.Context.Build` 的 `Chain`／`NormalChain`，F303）：
+    超過的部分當成專案外的基底，同 WPF 的 `MergeChain`。
+  - **設定檔指名的色盤檔要有對的副檔名**（`PaletteDetector.RequirePaletteExtension`，F103／F104）：`csharpFile` 只收 `.cs`、
+    `darkFile`／`lightFile` 只收 `.xaml`／`.axaml`。路徑**刻意**還是可以指到根目錄外面（monorepo，維護者決定保留），
+    副檔名是用來讓 `.git/config`、金鑰、`.env` 那類檔指不到。⚠ 這是收緊驗證（凍結規則寫 2.0），維護者同意當安全修正在 2.x 上，
+    **發版時 CHANGELOG 的 Upgrading 要寫**。
+  - **刻意沒做（留給 3.0）**：`--baseline` 穿過連結（F204）、working-directory 是連結（F205）、根目錄或輸出路徑以 `../`
+    離開目前目錄時只查最後一段（F301、F302）。三個都會讓現在跑得過的設定變 exit 2；維護者自己的 workflow 都不是那種形狀。
 - **`Growth.Of` 在 macOS 退回牆鐘時也要在鎖與「不准整理」裡面量**：第一版只在讀得到執行緒 CPU 時才隔離，
   macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
 - **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
