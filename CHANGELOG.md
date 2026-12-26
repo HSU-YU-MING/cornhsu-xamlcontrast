@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## 2.6.1 — 2026-12-26
+
+### Security
+- **The Action checks `working-directory` for links before it enters it, not after.** In 2.6.0 the audit step
+  set `working-directory:`, so the runner had already changed into that folder — through the link, and on
+  Windows to a network share it pointed at, offering the machine's credentials — before the step's script
+  refused it. The step now starts in the workspace, walks the path, and only then changes into it. A
+  `working-directory` that does not exist is now an error annotation and exit 2 from the gate step, like a
+  link, instead of the runner failing the step. Nothing changes for a working directory without a link.
+
 ## 2.6.0 — 2026-12-26
 
 ### Upgrading
