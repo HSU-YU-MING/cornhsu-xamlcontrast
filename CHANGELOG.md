@@ -16,18 +16,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   `palette.csharpPattern`, leak a few bits of its content through the exit code and message. No
   documented example and none of the maintainer's projects names another extension; a config that does
   now fails with a message naming the allowed ones.
+- **Four more paths that go through a symbolic link or junction are refused, exit 2.** They were
+  planned for 3.0, since refusing them turns a passing setup into exit 2; they ship now as a security
+  fix, for the same reason as the palette extensions above: the branch being scanned can commit the
+  link, and the run then reads or writes wherever it points (on Windows a link to a network share also makes the CI machine
+  connect to it, offering its credentials). The four:
+  - a `--baseline` file that is, or sits in a folder that is, a link (`--baseline goes through …`; the
+    file is also read only up to the length the file system reports, as the config file already was);
+  - a root that leaves the working directory through a link on the way (`root: ../src/App` with `src`
+    a link — the check used to look only at the part under the working directory);
+  - an output path that leaves it the same way (`--json ../reports/x.json` with `reports` a link);
+  - in the Action, a `working-directory` that goes through a link inside the checkout (an `::error`
+    annotation; the audit does not run and the gate step fails with exit 2, since the CLI starts in the
+    link's target and cannot see it).
+
+  A link above the folder the path shares with the working directory is the machine's, not the
+  branch's, and is still followed (a checkout that sits under a link, macOS's `/tmp`). If one of these
+  now fails, give the real path. None of the documented examples and none of the maintainer's
+  workflows has this shape.
 
 ### Security
-- **Links that 3.0 will refuse are now warned about.** Four shapes still work in 2.x, because refusing
-  them would turn a passing setup into exit 2, but each now prints one line, `warning: … goes through a
-  symbolic link or junction: <path> — XamlContrast 3.0 will refuse this (exit 2)`, and changes nothing
-  else (exit code, what is read and written): a `--baseline` file that is, or sits in a folder that is,
-  a link; a root that leaves the working directory (`../src/App`) through a link on the way; an output
-  path that leaves it the same way (`--json ../reports/x.json`); and, in the Action, a
-  `working-directory` that goes through a link inside the checkout (an annotation, since the CLI starts
-  in the link's target and cannot see it). A link above the folder the path shares with the working
-  directory is the machine's, not the branch's, and is not warned about. The checks run from the
-  outside in and stop at the first link, as the refusals do.
 - **Links are checked before a path is touched, not after.** The scan root was checked with
   `Directory.Exists` before the check that refuses a root reached through a symbolic link or junction,
   an output path (`--json`, `--sarif`, `--md`, `--html`, `--write-baseline`) asked about the file itself

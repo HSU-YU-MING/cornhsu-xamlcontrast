@@ -1382,19 +1382,22 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
     `darkFile`／`lightFile` 只收 `.xaml`／`.axaml`。路徑**刻意**還是可以指到根目錄外面（monorepo，維護者決定保留），
     副檔名是用來讓 `.git/config`、金鑰、`.env` 那類檔指不到。⚠ 這是收緊驗證（凍結規則寫 2.0），維護者同意當安全修正在 2.x 上，
     **發版時 CHANGELOG 的 Upgrading 要寫**。
-  - **留給 3.0、2.x 先警告**：`--baseline` 穿過連結（F204）、working-directory 是連結（F205）、根目錄或輸出路徑以 `../`
-    離開目前目錄時只查最後一段（F301、F302）。擋下來都會讓現在跑得過的設定變 exit 2；維護者自己的 workflow 都不是那種形狀。
-    2.x 只印一行 `warning: … XamlContrast 3.0 will refuse this (exit 2)`（stderr，不翻譯，`Program.WarnLinkUntil3`），退出碼與讀寫都不變。
-    - 根目錄與輸出走 `PaletteDetector.LinkAboveOutsideCwd`：只管「路徑在目前目錄外面」那一段、從共同上層往內到路徑的上一層
-      （路徑本身與目前目錄底下那一段今天就擋了）。⚠ 讀不出來的那一層**不**算連結（跟 `LinkOnTheWayToFile` 相反：這裡是警告，誤報會教人忽略它）。
+  - **原本留給 3.0 的四條，2.6.0 起就拒絕（exit 2）**：`--baseline` 穿過連結（F204）、working-directory 是連結（F205）、
+    根目錄或輸出路徑以 `../` 離開目前目錄時只查最後一段（F301、F302）。擋下來會讓現在跑得過的設定變 exit 2（凍結規則寫 major），
+    維護者 2026-12-26 決定跟 F103／F104 一樣當安全修正在 2.x 做，CHANGELOG 的 Upgrading 有寫。
+    #112 先做成「印警告、3.0 才擋」，那一版沒發過（合併在 2.5.0 之後），所以對外沒有警告期。
+    - 根目錄與輸出先問 `PaletteDetector.LinkAboveOutsideCwd`（「路徑在目前目錄外面」那一段、從共同上層往內到路徑的上一層），
+      再問目前目錄底下那一段（`LinkOnTheWayTo`／`OutputLink`）—— 用 `??` 串成一道，順序就是由外往內。
+      ⚠ 讀不出來的那一層**不**算連結（跟 `LinkOnTheWayToFile` 相反：那一段在目前目錄外面，多半是 runner 自己的資料夾，
+      被掃的分支改不了它的權限；算成連結的話讀不到屬性的機器會無故 exit 2）。
       ⚠ 路徑是目前目錄的上層（root 寫 `..`）時共同上層就是它自己，要直接回 null —— 少這一條迴圈會一路查到磁碟根目錄，
       把跑的人機器上的連結當成被掃的分支的（`ALinkAboveTheCommonAncestorIsTheMachinesNotTheBranchs` 守著）。
-    - `--baseline` 走 `LinkOnTheWayToFile(cwd, …)`（含檔案本身），排在 `File.Exists` 前面。
+    - `--baseline` 走 `LinkOnTheWayToFile(cwd, …)`（含檔案本身），排在 `File.Exists` 前面；讀檔改用 `ReadAllTextBounded`。
     - **F205 在 `action.yml` 的 Run audit**：CLI 啟動時目前目錄已經是解析過的路徑，看不出來，所以從 `$GITHUB_WORKSPACE` 往內對
-      working-directory 的每一段問 `[ -L ]`（Git Bash 也認 junction，2026-12-26 實測），印 `::warning`，排在 `::stop-commands::` 之前。
-      絕對路徑與 `..` 不管（不在 checkout 裡）。
-    - 變異驗證是**逐處分開**做的：五個點（root、輸出、baseline、上層那個條件、action 的 `-L`）各自拿掉，各紅一條。
-    - 3.0 動工時：把這幾個呼叫點換成拒絕（exit 2），`WarnLinkUntil3` 與 action 那一段刪掉，測試從「印警告、exit 0」改成「exit 2」。
+      working-directory 的每一段問 `[ -L ]`（Git Bash 也認 junction，2026-12-26 實測），印 `::error`、`exit=2` 寫進 output、
+      不跑稽核、step 本身 `exit 0`（最後的 Enforce gate 才讓 job 紅，中間幾步走「CLI exit 2、沒有報告」那條路）。
+      排在 `::stop-commands::` 之前，註記才會生效。路徑**逐段照字面走**：``、`.` 略過、`..` 退一層（退之前走過的每一段都已確認不是連結，所以照字面退就是實際那一層）；絕對路徑從它自己的根開始走（Windows 上 `/d/…` 先換成 `D:/…`）；只有落在 workspace 裡的那幾段才問 `-L`，外面是機器自己的。Windows、macOS（`RUNNER_OS`）比前綴不分大小寫。⚠ 提交後的安全審查抓了兩輪：第一版看到絕對路徑就整個不管（workflow 寫 github.workspace 加 /app 很常見），第二版照字面比前綴，`real/../app`、`a//app` 繞得過去。`AnAbsoluteWorkingDirectoryInsideTheWorkspaceIsCheckedToo` 守著（把 `..` 改回停下來會紅）。
+    - 變異驗證是**逐處分開**做的（2.6.0 改成拒絕之後重做一次）：四個點（root、輸出、baseline、action 的 `-L`）各自拿掉，各紅一條。
 - **`Growth.Of` 在 macOS 退回牆鐘時也要在鎖與「不准整理」裡面量**：第一版只在讀得到執行緒 CPU 時才隔離，
   macOS 的 CI 把 `ALongTargetTypeIsNotQuadratic` 量成 1.68（大的那一輪在計時裡整理記憶體）。
 - **複雜度用 `Growth.Of` 守，不看時鐘**（抄 XamlA11y 的 `Kit.Growth`）。⚠ 只有 F2、F29 那兩條做過變異驗證；
