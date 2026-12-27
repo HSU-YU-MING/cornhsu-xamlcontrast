@@ -39,13 +39,7 @@ public static partial class Report
         };
 
         var sb = new StringBuilder();
-        sb.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
-        sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        // script、外部資源、表單、base 一律禁止；只允許行內樣式（色塊的顏色）
-        sb.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n");
-        sb.Append("<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"referrer\" content=\"no-referrer\">\n");
-        sb.Append(string.Create(inv, $"<title>XamlContrast — {(verdict is null ? "" : verdict + " · ")}{fail} fail, {warn} warn</title>\n"));
-        sb.Append("<style>").Append(HtmlCss).Append("</style>\n</head>\n<body>\n<div class=\"wrap\">\n");
+        HtmlStart(sb, string.Create(inv, $"XamlContrast — {(verdict is null ? "" : verdict + " · ")}{fail} fail, {warn} warn"));
 
         // ── 結論 ──
         sb.Append("<header>\n<p class=\"tool\">XamlContrast · static WCAG contrast audit for XAML source</p>\n");
@@ -142,6 +136,21 @@ public static partial class Report
                   "Machine-readable data: the --json report. https://github.com/HSU-YU-MING/cornhsu-xamlcontrast</footer>\n");
         sb.Append("</div>\n</body>\n</html>\n");
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// 檔頭到 <c>&lt;div class="wrap"&gt;</c>：CSP、色彩配置、樣式表。靜態報告與量測報告（<see cref="ToMeasuredHtml"/>）共用這一段，
+    /// 所以兩份的 CSP 不可能各寫各的。標題是純文字，這裡跳脫。
+    /// </summary>
+    private static void HtmlStart(StringBuilder sb, string title)
+    {
+        sb.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
+        sb.Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        // script、外部資源、表單、base 一律禁止；只允許行內樣式（色塊的顏色）
+        sb.Append("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n");
+        sb.Append("<meta name=\"color-scheme\" content=\"light dark\">\n<meta name=\"referrer\" content=\"no-referrer\">\n");
+        sb.Append("<title>").Append(H(title)).Append("</title>\n");
+        sb.Append("<style>").Append(HtmlCss).Append("</style>\n</head>\n<body>\n<div class=\"wrap\">\n");
     }
 
     /// <summary>結論那一行的說明（退出碼為什麼是這個）。</summary>

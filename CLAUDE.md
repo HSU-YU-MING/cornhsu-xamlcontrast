@@ -319,7 +319,7 @@ JSON 的 `exitCode` 記的是判定（0／1／3）；第 15 列的 2 發生時�
 
 **`--screen`（1.12）走同一份契約與同一個順序**，只是檢查的東西不一樣：旗標解析完分流（帶了靜態稽核的輸入 → 2）
 → 讀不了／JSON 壞了／版本不認得／已知欄位不合法 → 2 → 指紋對不上 → 3 → 0 組評出 → 3 → 覆蓋率低於下限 → 3
-→ gate 擋的 → 1 → 0。⚠ **不要因為「實測資料沒有 baseline」就把順序調掉**（開工指令 1.2）。
+→ gate 擋的 → 1 → 0 → 判定之後寫 `--html`（2.7），寫不出去 → 2（同第 15 列）。⚠ **不要因為「實測資料沒有 baseline」就把順序調掉**（開工指令 1.2）。
 
 ⚠ **`--strict-palette` 與覆蓋率下限必須留在模式分支（`--baseline` / `--write-baseline`）
 之前。** 這兩個檢查原本擺在 `DecideExit()` 尾端，而 baseline 兩個分支都會直接 return，
@@ -334,11 +334,19 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
 （ZeroCel，2026-11-25）：這支工具說 757 組全過，真 App 裡是黑字疊紫底 2.66 —— 工具沒算錯，
 它是拿一個**畫不上去的顏色**在評分。
 
-- **輸出面刻意很小：只有 console 與退出碼。** `--json`／`--sarif`／`--md`／`--html`／`--baseline`／
+- **輸出面刻意很小：console、退出碼，以及 `--html`（2.7 起）。** `--json`／`--sarif`／`--md`／`--baseline`／
   `--write-baseline`／專案路徑與它並用一律 exit 2，**不是默默忽略**（默默忽略等於交出一份空的報告還 exit 0）。
   那些是凍結面（`schemaVersion` 6），而量測結果的形狀跟靜態報告不一樣：沒有 XAML 的 file／line、沒有色盤、
   沒有深淺兩欄。拿假的欄位填（開工指令 3 明文禁止）或把凍結的形狀分叉，兩個都比「這一段還沒做」糟。
   ⚠ 要做報告那一段的時候，`Finding` 不是出口：它的 `File`／`Line` 指的是 XAML 的位置。
+  - **HTML 開放是因為它不凍結**（同 console）：`Report.ToMeasuredHtml`（`Report.MeasuredHtml.cs`）是自己的一份版面，
+    依**畫面資料**分組（一份 = 一個組合），每一行印**那一份**的判定（`MeasuredReading.Category`，用配對的門檻判），
+    跟配對的判定不同時註明 —— 配對只記最差那一側，「只在某個組合不合格」要靠這一格看得出來。
+    寫檔走 CLI 同一支 `TryWrite`（`Measured.Run` 收一個 `writeHtml` 委派），所以連結檢查、寫不出去 = exit 2 都一樣；
+    判定之後才寫，提早 return 的那幾條（輸入錯誤、指紋、少交控制項）沒有結果、不寫。
+    ⚠ 名字刻意不是 `ToHtml` 的多載：`ChineseTests` 用 `GetMethod(nameof(Report.ToHtml))` 查簽章，多載會讓它丟 `AmbiguousMatchException`。
+    ⚠ 檔頭（CSP、樣式表）跟靜態那一份共用 `Report.HtmlStart`，不要各寫一份。
+    ⚠ 接線只有 `HtmlReportTests` 那幾條跑真 CLI 的測試守得到（變異過：CLI 不傳委派 → 四條紅）。
 - **`--expectations`（情境清單）也是必填的，而它守的是指紋與覆蓋率都守不到的那件事。**
   畫面資料是匯出端交的，而交幾個控制項也是匯出端決定的。少交一個，這支只會看到「沒有那個控制項的量測」。
   必要控制項由版本控制裡的清單指名，不是由被稽核的資料自己指名（開工指令的關卡 5）。
@@ -435,6 +443,22 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
   是那份資源真的被讀到的證據。
 - **`MeasuredGap` 是開放集**（同靜態入口的 unresolved 原因），每一種都有計數器而且一律印出來。
   「更乾淨的報告」不是改進 —— 把沒看過的東西藏起來的報告是更糟的報告。
+- **`controls[].enabled: false`（格式第 1.12 條）→ 對比不評**（`RecordedControl.Enabled`、`MeasuredPair.MeasuredDisabled`、
+  `MeasuredResult.SkippedDisabled`）。
+  - **它可以寫在畫面資料裡，`textContrast` 不行**，差別是**觀察 vs 政策**：停用是 App 跑起來量到的狀態，
+    跟靜態入口的停用態觸發器（`IsEnabled=False`，WCAG 1.4.3 豁免）同一件事；豁免則是判斷，讓匯出端寫等於讓被量的人
+    決定自己過不過。⚠ 也因此**不要**把它收斂成 `exempt-inactive`：那是版本控制裡宣告的，這是量到的 —— 可信度不一樣，
+    該問的問題也不一樣（「這個控制項真的該是停用的嗎」）。計數分開，一組只進一個計數器（停用的不算進 `PolicyApplied`）。
+  - **照樣算一組評出來的、一律印出來**（`disabled: N pair(s) skipped -- …`，N > 0 才印，同 `policy:` 那一行），
+    理由同豁免那一條：進 gaps 會讓覆蓋率下降，整筆丟掉則是把跳過藏起來。上游那一格寫明了「always prints how many it skipped」。
+  - **排在政策與字級之前**：停用的連 `non-text` 也不評（1.4.11 一樣豁免停用的元件），字級沒量到也不是不確定。
+  - ⚠ **合併規則：每一份紀錄都說 `false` 才跳過**（`allDisabled`），**連顏色沒讀到的那一份也算**。缺欄位 = 啟用
+    （嚴格那邊）。放寬成「任何一份說 false」會讓一份停用的主題把另一個主題的真 fail 一起帶走；只看量到顏色的那幾份，
+    則是把讀不到顏色的那一份說的「它是啟用的」丟掉。兩種都變異過（各紅兩條／一條）。
+  - 綱要寫的是 `type: boolean`，`ScreenSchema` 本來就認，不是布林 = exit 2（`AnEnabledThatIsNotABooleanIsAnInputError` 是證據）。
+    它**不算**一段量測（格式的 `anyOf` 不收它）。
+  - ⚠ **凍結的示範輸出與語料對這條路什麼都沒證明**：共用樣本沒有這一格，所以那一行不印。路徑真的被跑到是
+    `MeasuredColourTests` 與 `CliExitDecisionTests` 證明的（變異過：判定不看 `enabled` → 四條紅）。
 
 ### 數值與字串解析
 

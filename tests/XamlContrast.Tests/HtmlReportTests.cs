@@ -1,6 +1,8 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using XamlContrast.Core;
+using XamlContrast.Core.Measured;
 
 namespace XamlContrast.Tests;
 
@@ -233,5 +235,150 @@ public class HtmlReportTests
         Assert.Contains($"<dt>files</dt><dd>{s.GetProperty("files").GetInt32()}</dd>", html);
         Assert.Contains($"<dt>unresolved (runtime colour, gradient, unknown key…)</dt><dd>{s.GetProperty("unresolved").GetInt32()}</dd>", html);
         Assert.Contains("unresolved by reason: bound-or-gradient 3", html);
+    }
+
+    // ── 畫面量測入口的 HTML（--screen … --html，2.7）：同一份白名單、同一個 CSP ──
+
+    /// <summary>
+    /// 量測報告裡的文字一樣不可信：畫面資料是匯出端交的。控制項 id、主題、情境在綱要裡有 pattern 擋著，所以從檔案
+    /// 讀不進 <c>&lt;</c>；但這裡**不靠那個** —— 函式庫呼叫端可以自己建結果，而畫面資料的路徑本來就不受綱要管。
+    /// 所以直接建一份每一格都帶著腳本標籤、引號、雙向覆寫的結果，整份過同一張白名單。
+    /// </summary>
+    [Fact]
+    public void MeasuredTextNeverBecomesMarkup()
+    {
+        const string evil = "<script>alert(1)</script>\"'\u202Eexe";
+        var combo = new Combination("windows" + evil, "de-DE", "dark" + evil, "prefs" + evil, "rest" + evil, "real" + evil, 960, 640, 1.25);
+        var reading = new MeasuredReading("screen" + evil + ".json", combo, 2.81, new ContrastColors("#9A9A9A", "#FFFFFF"),
+            Category.Fail, new SampleBox(1, 2, 3, 4));
+        var pair = new MeasuredPair("cancel" + evil, 2.81, "dark" + evil, new ContrastColors("#9A9A9A", "#FFFFFF"), 4.5, false,
+            Category.Fail, ["dark" + evil], TextContrast.Required)
+        { Readings = [reading] };
+        // 函式庫呼叫端自己建的色碼不一定合法：不能進 style 屬性，只能是看得見的文字
+        var bogus = new MeasuredReading("screen" + evil + ".json", combo, 1.0, new ContrastColors("red;background:url(x)", "#FFF\"><b>"),
+            Category.Fail, null);
+        var pair2 = new MeasuredPair("bogus", 1.0, "dark", new ContrastColors("red", "#FFF"), 4.5, true, Category.Fail, ["dark"],
+            TextContrast.Required)
+        { Readings = [bogus] };
+        var result = new MeasuredResult
+        {
+            Screens = ["screen" + evil + ".json"],
+            Pairs = [pair, pair2],
+            GapSites = [new MeasuredGapSite(MeasuredGap.BackgroundNotUniform, "screen" + evil + ".json", "hero" + evil)
+                { Combination = combo, Sample = new SampleBox(5, 6, 7, 8) }],
+            Config = new ToolConfig(),
+            GateWarn = true,
+            ThemesByScreen = new Dictionary<string, IReadOnlyList<string>>(),
+            Controls = 3,
+            Covered = 2,
+        };
+
+        var html = Report.ToMeasuredHtml(result, new ReportContext { ToolVersion = "2.7.0", ExitCode = 1, FailOn = "warn", MinCoverage = 50 });
+        AssertOnlyOwnMarkup(html);
+        Assert.DoesNotContain("<b>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("url(x)\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(((char)0x202E).ToString(), html, StringComparison.Ordinal); // Ordinal：文化比較會忽略格式字元
+        const string shown = "&lt;script&gt;alert(1)&lt;/script&gt;&quot;&#39;\\u202Eexe";
+        foreach (var field in new[] { "cancel", "hero", "screen", "prefs", "rest", "real", "windows" })
+            Assert.Contains(field + shown, html, StringComparison.Ordinal);
+        Assert.Contains("red;background:url(x) on #FFF&quot;&gt;&lt;b&gt;", html, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// 真的 CLI：<c>--screen … --html</c> 寫出檔案，退出碼跟不寫一模一樣（樣本裡那一組真 fail → 1）。
+    /// 畫面資料的路徑會進報告（「recording …」那一行），所以放在一個名字帶引號與雙向覆寫的資料夾裡 ——
+    /// Windows 的檔名收不了 &lt; &gt; "，這兩個收得了。
+    /// </summary>
+    [Fact]
+    public void TheMeasuredEntryWritesAnHtmlReportWithoutChangingTheExitCode()
+    {
+        using var fx = new Fixture();
+        var dir = Path.Combine(fx.Root, "it's\u202Eexe");
+        Directory.CreateDirectory(dir);
+        var screen = Path.Combine(dir, "colours-measured.json");
+        File.Copy(Repo.PathOf("samples/shared-screens/colours-measured.json"), screen);
+        string[] run = ["--screen", screen, "--expect-fingerprint", Repo.PathOf("samples/shared-screens/expected-fingerprint.json"),
+            "--expectations", Repo.PathOf("samples/shared-screens/expectations.json")];
+        var html = Path.Combine(fx.Root, "measured.html");
+
+        var plain = Cli.Run(run);
+        var withHtml = Cli.Run([.. run, "--html", html]);
+        Assert.True(plain.Exit == 1, plain.ToString());
+        Assert.True(withHtml.Exit == plain.Exit, withHtml.ToString());
+        Assert.Contains("html written: ", withHtml.Out, StringComparison.Ordinal);
+
+        var text = File.ReadAllText(html);
+        AssertOnlyOwnMarkup(text);
+        Assert.Contains("<span class=\"verdict v-fail\">FAIL</span> 1 fail · 0 warn", text, StringComparison.Ordinal);
+        // 依組合分組：情境與主題當標題，其餘的組合欄位在下面一行
+        Assert.Contains("<h2>preferences · theme light</h2>", text, StringComparison.Ordinal);
+        Assert.Contains("platform windows · language de-DE · control state keyboard-focused · scale 1.25 · size 960×640 · translation real", text, StringComparison.Ordinal);
+        Assert.Contains("it&#39;s\\u202Eexe", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(((char)0x202E).ToString(), text, StringComparison.Ordinal);
+        // 那一組：色塊、比值、門檻、判定、取樣框
+        Assert.Contains("<span class=\"sw\" style=\"background:#9A9A9A\" aria-hidden=\"true\"></span>", text, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"ratio\">2.81:1</span>", text, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"badge b-fail\">fail</span>", text, StringComparison.Ordinal);
+        Assert.Contains("x 470, y 286, 46×15", text, StringComparison.Ordinal);
+        // 沒評出的：原因與取樣框（readFailed 沒有取樣框）
+        Assert.Contains("<code>hero</code></td><td><code>background-not-uniform</code></td><td class=\"num\">x 24, y 40, 300×28</td>", text, StringComparison.Ordinal);
+        Assert.Contains("<code>legend</code></td><td><code>colour-read-failed</code></td><td class=\"num\">—</td>", text, StringComparison.Ordinal);
+    }
+
+    [Fact] // 量到停用的那一組在 HTML 裡標 skipped-disabled、計數那一格也有（主控台那一行的對應）
+    public void AControlMeasuredAsDisabledShowsAsSkippedInTheHtml()
+    {
+        using var fx = new Fixture();
+        var screen = JsonNode.Parse(File.ReadAllText(Repo.PathOf("samples/shared-screens/colours-measured.json")))!.AsObject();
+        screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == "cancel")!["enabled"] = false;
+        var path = Path.Combine(fx.Root, "off.json");
+        File.WriteAllText(path, screen.ToJsonString());
+        var html = Path.Combine(fx.Root, "off.html");
+
+        var r = Cli.Run("--screen", path, "--expect-fingerprint", Repo.PathOf("samples/shared-screens/expected-fingerprint.json"),
+            "--expectations", Repo.PathOf("samples/shared-screens/expectations.json"), "--html", html);
+        Assert.True(r.Exit == 0, r.ToString());
+        var text = File.ReadAllText(html);
+        AssertOnlyOwnMarkup(text);
+        Assert.Contains("<dt><span class=\"badge b-decorative\">skipped-disabled</span></dt><dd>1</dd>", text, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"badge b-decorative\">skipped-disabled</span></td>", text, StringComparison.Ordinal);
+        Assert.Contains("measured as disabled (enabled: false)", text, StringComparison.Ordinal);
+    }
+
+    [Fact] // --lang zh-Hant：量測報告跟靜態那一份一樣翻（判定代號不翻）
+    public void TheMeasuredHtmlComesOutInChinese()
+    {
+        using var fx = new Fixture();
+        var html = Path.Combine(fx.Root, "zh.html");
+        var r = Cli.Run("--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", Repo.PathOf("samples/shared-screens/expected-fingerprint.json"),
+            "--expectations", Repo.PathOf("samples/shared-screens/expectations.json"), "--lang", "zh-Hant", "--html", html);
+        Assert.True(r.Exit == 1, r.ToString());
+        var text = File.ReadAllText(html);
+        AssertOnlyOwnMarkup(text);
+        Assert.Contains("不通過", text, StringComparison.Ordinal);
+        Assert.Contains("<h2>preferences · 主題 light</h2>", text, StringComparison.Ordinal);
+        Assert.Contains("平台 windows · 語言 de-DE", text, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"badge b-fail\">fail</span>", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("graded in every recording", text, StringComparison.Ordinal);
+    }
+
+    [Fact] // 寫不出去 → 2（同 --json／--md）；而 --screen 配 --json 照舊是用法錯誤（凍結的形狀，量測結果裝不進去）
+    public void TheMeasuredHtmlFollowsTheOutputContract()
+    {
+        using var fx = new Fixture();
+        string[] run = ["--screen", Repo.PathOf("samples/shared-screens/colours-measured.json"),
+            "--expect-fingerprint", Repo.PathOf("samples/shared-screens/expected-fingerprint.json"),
+            "--expectations", Repo.PathOf("samples/shared-screens/expectations.json")];
+
+        var unwritable = Cli.Run([.. run, "--html", Path.Combine(fx.Root, "no-such-dir", "report.html")]);
+        Assert.True(unwritable.Exit == 2, unwritable.ToString());
+        Assert.Contains("cannot write html to ", unwritable.Err, StringComparison.Ordinal);
+        Assert.DoesNotContain("   at ", unwritable.Err, StringComparison.Ordinal);
+
+        var json = Cli.Run([.. run, "--json", Path.Combine(fx.Root, "r.json"), "--html", Path.Combine(fx.Root, "r.html")]);
+        Assert.True(json.Exit == 2, json.ToString());
+        Assert.Contains("--screen audits measured screen data, not a project", json.Err, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(fx.Root, "r.html")));
     }
 }

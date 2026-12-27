@@ -26,6 +26,7 @@ public class ChineseTests
     [
         "src/XamlContrast.Core/Report.cs",
         "src/XamlContrast.Core/Report.Html.cs",
+        "src/XamlContrast.Core/Report.MeasuredHtml.cs",
         "src/XamlContrast.Cli/Program.cs",
         "src/XamlContrast.Cli/Measured.cs",
     ];
@@ -205,7 +206,7 @@ public class ChineseTests
         }
 
         // 反過來，三支會翻的寫手**要**收得到語言，不然 --lang 對它們沒作用。
-        foreach (var method in (string[])[nameof(Report.ToConsole), nameof(Report.ToMarkdown), nameof(Report.ToHtml)])
+        foreach (var method in (string[])[nameof(Report.ToConsole), nameof(Report.ToMarkdown), nameof(Report.ToHtml), nameof(Report.ToMeasuredHtml)])
         {
             var m = typeof(Report).GetMethod(method, BindingFlags.Public | BindingFlags.Static);
             Assert.NotNull(m);

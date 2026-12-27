@@ -374,11 +374,11 @@ public class CliArgumentTests
     }
 
     [Theory] // 量測結果的形狀跟靜態報告不一樣（沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）——
-             // 那些旗標並用一律是用法錯誤，不是默默忽略（默默忽略等於交出一份空的報告還 exit 0）
+             // 那些旗標並用一律是用法錯誤，不是默默忽略（默默忽略等於交出一份空的報告還 exit 0）。
+             // --html 不在這裡（2.7 起開放：它是給人看的、不凍結，見 HtmlReportTests 的量測那幾條）
     [InlineData("--json")]
     [InlineData("--sarif")]
     [InlineData("--md")]
-    [InlineData("--html")]
     [InlineData("--baseline")]
     [InlineData("--write-baseline")]
     public void TheMeasuredEntryRefusesTheFrozenReportFlags(string flag)

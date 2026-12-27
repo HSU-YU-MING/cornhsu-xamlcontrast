@@ -356,6 +356,13 @@ Three things follow from that, and each one is deliberate:
 The field is **rejected** in the screen data itself. Let an exporter declare its own exemptions and
 the thing being measured decides whether it passes.
 
+What the screen data may carry is `"enabled": false`: the control was disabled when it was measured
+(format rule 1.12). That is an **observation**, not a policy -- the same thing the static entry reads
+from an `IsEnabled=False` trigger, seen in the running app -- so its contrast is not graded (WCAG 1.4.3
+sets no minimum for an inactive control), it still counts as graded, and **how many were skipped is
+always printed**. When a control is merged across themes it is skipped only if **every** recording says
+`false`; one that leaves the field out (read as enabled) or says `true` keeps it graded.
+
 ### What is graded, and what is not
 
 Only a `colourMeasurement` section whose `state` is `measured` is graded — it carries `composited: true`
@@ -384,10 +391,16 @@ The thresholds, `failOn` and `minCoverage` come from a config as in the static e
 no project root, so without `--config` it reads `xamlcontrast.config.json` **in the current folder**,
 if there is one. A config that cannot be used — from either place — is exit 2.
 
-### Not yet: reports and baselines
+### An HTML report; not yet: the other reports and baselines
 
-This entry writes console output and an exit code. `--json`, `--sarif`, `--md`, `--html`,
-`--baseline` and `--write-baseline` are refused with exit 2 rather than silently ignored. Those are
+`--html <file>` (since 2.7) writes a single-file HTML report: one section per recording (platform,
+language, theme, scenario, control state, scale) with every pair's foreground and background swatches,
+ratio, threshold and that recording's verdict, and every control that was not graded with its reason
+and sample box -- so a pair that fails in only one combination shows as such. HTML is for people and
+is not frozen, so it can have a shape of its own.
+
+`--json`, `--sarif`, `--md`, `--baseline` and `--write-baseline` are refused with exit 2 rather than
+silently ignored. Those are
 frozen surfaces (`schemaVersion` 6) whose shape the measured result does not share: it has no XAML
 file or line, no palette, no dark/light column. Filling those fields with placeholders, or forking
 the frozen shape, would both be worse than saying "not yet".

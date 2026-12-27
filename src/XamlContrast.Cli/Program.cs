@@ -269,10 +269,11 @@ if ((server, commit, branch) is not (null, null, null))
     return 2;
 }
 
-// 畫面量測入口（1.12）。⚠ 這個入口的輸出面刻意很小：只有 console 與退出碼。
-// 報告格式（JSON／SARIF／Markdown／HTML）與 baseline 都是凍結面，而量測結果的形狀跟靜態報告不一樣
+// 畫面量測入口（1.12）。⚠ 這個入口的輸出面刻意很小：console、退出碼，以及 --html（2.7）。
+// 機器讀的報告格式（JSON／SARIF／Markdown）與 baseline 都是凍結面，而量測結果的形狀跟靜態報告不一樣
 // （沒有 XAML 的 file／line、沒有色盤、沒有深淺兩欄）—— 硬塞進去只有兩條路：拿假的欄位填（開工指令 3
 // 明文禁止），或是把凍結的形狀分叉。兩個都比「這一段還沒做」糟。並用這些旗標一律是用法錯誤，不是默默忽略。
+// HTML 是給人看的、不凍結（同 console），所以它有自己的一份版面（Report.ToMeasuredHtml），寫檔走同一支 TryWrite。
 if ((expectFingerprint is not null || expectationsPath is not null) && screenPaths.Count == 0)
 {
     Console.Error.WriteLine("--expect-fingerprint and --expectations only work with --screen <file>");
@@ -283,7 +284,7 @@ if (screenPaths.Count > 0)
     var notHere = new (bool Given, string Name)[]
     {
         (root is not null, $"the project root '{root}'"), (doubleDash && root is null, "--"),
-        (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"), (mdPath is not null, "--md"), (htmlPath is not null, "--html"),
+        (jsonPath is not null, "--json"), (sarifPath is not null, "--sarif"), (mdPath is not null, "--md"),
         (baselinePath is not null, "--baseline"), (writeBaselinePath is not null, "--write-baseline"),
         (failOnNewUnresolvedFlag, "--fail-on-new-unresolved"), (strictPalette, "--strict-palette"),
         (showUnresolved, "--show-unresolved"), (statsPreview, "--stats-preview"), (msbuild, "--msbuild"),
@@ -292,7 +293,7 @@ if (screenPaths.Count > 0)
     if (notHere.Length > 0)
     {
         Say(Console.Error, $"--screen audits measured screen data, not a project — drop {string.Join(", ", notHere)} " +
-                           "(the measured entry writes console output and an exit code; see docs)");
+                           "(the measured entry writes console output, an exit code and --html; see docs)");
         return 2;
     }
     // 指紋是必填的：少了它，數字變了就說不出是工具改了還是被稽核的 App 改了（開工指令 1）
@@ -333,7 +334,8 @@ if (screenPaths.Count > 0)
     }
     return Measured.Run(screenPaths, expectFingerprint, expectationsPath, screenConfig,
         minCoverage ?? screenConfig.MinCoverage,
-        (failOnFlag ?? screenConfig.FailOn) == "warn", showOk, lang);
+        (failOnFlag ?? screenConfig.FailOn) == "warn", showOk, lang,
+        htmlPath is null ? null : html => TryWrite(htmlPath, html, "html"), ToolVersion());
 }
 
 // 兩個 baseline 模式並用沒有意義（寫出新的已知債，同時又跟舊的比？）—— 0.x 是 --write-baseline 勝、--baseline 被靜默忽略
@@ -851,10 +853,11 @@ static void PrintUsage(TextWriter w)
                                    composited foreground and background another tool measured
                                    while the app was running. Repeatable, one file per theme.
                                    Takes --config (else xamlcontrast.config.json in the current
-                                   folder), --fail-on, --min-coverage, --show-ok and --lang;
-                                   the report flags and both baseline modes are a usage error
-                                   (their shape is frozen and the measured result does not
-                                   share it — console output and an exit code for now)
+                                   folder), --fail-on, --min-coverage, --show-ok, --lang and
+                                   --html (each pair per screen combination, with its colours);
+                                   --json, --sarif, --md and both baseline modes are a usage
+                                   error (their shape is frozen and the measured result does
+                                   not share it)
           --expect-fingerprint <path>
                                    required with --screen: the expected app commit, exporter
                                    version and input hashes. Supply it independently of the
