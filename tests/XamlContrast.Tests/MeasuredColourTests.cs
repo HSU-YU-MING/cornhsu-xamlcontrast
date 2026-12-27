@@ -525,6 +525,150 @@ public class MeasuredColourTests
         Assert.Equal(before.Graded, after.Graded);
     }
 
+    // ── 量到停用（格式第 1.12 條的 enabled）──
+
+    /// <summary>
+    /// 量的時候控制項是停用的（<c>enabled: false</c>）→ 對比不評（WCAG 1.4.3 不要求停用的控制項有對比），
+    /// 而且**照樣算一組評出來的、另外計數**：同三種 exempt 的理由 —— 進 gaps 會讓覆蓋率下降，整筆丟掉則是把
+    /// 「這個控制項被跳過了」藏起來。樣本的 cancel 是 2.81:1，本來是確定的 fail。
+    /// </summary>
+    [Fact]
+    public void AControlMeasuredAsDisabledIsSkippedAndCounted()
+    {
+        var screen = Read("colours-measured");
+        var before = Audit(screen);
+        Assert.Equal(Category.Fail, Assert.Single(before.Pairs, p => p.ControlId == "cancel").Category);
+
+        Enabled(screen, "cancel", false);
+        var after = Audit(screen);
+
+        var cancel = Assert.Single(after.Pairs, p => p.ControlId == "cancel");
+        Assert.True(cancel.MeasuredDisabled);
+        Assert.Equal(0, cancel.Need);
+        Assert.Equal(Category.Decorative, cancel.Category);
+        Assert.Equal(0, after.CountOf(Category.Fail));
+        Assert.Equal(1, after.SkippedDisabled);
+        // 不是政策：那一行數的是版本控制裡宣告的，這一行數的是匯出端量到的，一組只進一個計數器
+        Assert.Equal(0, after.PolicyApplied);
+        Assert.Equal(before.Graded, after.Graded);          // 沒有變成「沒評出來」
+        Assert.Equal(before.Gaps, after.Gaps);
+        Assert.Equal(before.CoveragePercent, after.CoveragePercent);
+        // 字級沒量到在這裡也不是不確定（同宣告了政策的控制項）
+        Assert.DoesNotContain(after.GapSites, s => s.Reason == MeasuredGap.ThresholdNeedsFontSize);
+    }
+
+    /// <summary>沒寫（匯出端沒讀這一格）與寫 <c>true</c> 都照常評 —— 缺的時候當成啟用，嚴格那一邊。</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void AnEnabledOrUnreadControlIsGraded(bool? enabled)
+    {
+        var screen = Read("colours-measured");
+        if (enabled is { } value) Enabled(screen, "cancel", value);
+
+        var result = Audit(screen);
+        var cancel = Assert.Single(result.Pairs, p => p.ControlId == "cancel");
+        Assert.False(cancel.MeasuredDisabled);
+        Assert.Equal(Category.Fail, cancel.Category);
+        Assert.Equal(0, result.SkippedDisabled);
+    }
+
+    /// <summary>
+    /// 跨主題合併的那一組，要**每一份**紀錄都說 <c>false</c> 才跳過。一份說停用、另一份沒寫 → 照常評；
+    /// 連顏色沒讀到的那一份說的也算（它沒寫 = 當成啟用），只看量到顏色的那幾份的話，那句話就被丟掉了。
+    /// </summary>
+    [Fact]
+    public void MergedThemesAreSkippedOnlyWhenEveryRecordSaysDisabled()
+    {
+        var light = Read("colours-measured");
+        Enabled(light, "cancel", false);
+
+        // 另一個主題沒寫 enabled → 照常評，而且是確定的 fail
+        var dark = Read("colours-measured");
+        dark["combination"]!["theme"] = "dark";
+        var mixed = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true, NoPolicy);
+        var cancel = Assert.Single(mixed.Pairs, p => p.ControlId == "cancel");
+        Assert.False(cancel.MeasuredDisabled);
+        Assert.Equal(Category.Fail, cancel.Category);
+        Assert.Equal(0, mixed.SkippedDisabled);
+
+        // 另一個主題顏色讀不到、也沒寫 enabled → 照樣評（量到的那一份），不因為「量到顏色的每一份都說停用」就跳過
+        var unread = Read("colours-measured");
+        unread["combination"]!["theme"] = "dark";
+        Control(unread, "cancel")["colourMeasurement"] = new JsonObject { ["state"] = "readFailed" };
+        var partly = MeasuredAudit.Run([Load(light, "light.json"), Load(unread, "dark.json")], new ToolConfig(), true, NoPolicy);
+        Assert.Equal(Category.Fail, Assert.Single(partly.Pairs, p => p.ControlId == "cancel").Category);
+        Assert.Equal(0, partly.SkippedDisabled);
+
+        // 兩個主題都說停用 → 跳過，只算一組
+        Enabled(dark, "cancel", false);
+        var both = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true, NoPolicy);
+        Assert.True(Assert.Single(both.Pairs, p => p.ControlId == "cancel").MeasuredDisabled);
+        Assert.Equal(1, both.SkippedDisabled);
+    }
+
+    /// <summary><c>enabled</c> 不是布林 = 輸入檔錯誤（綱要的 <c>type: boolean</c> 真的被讀到的證據）。</summary>
+    [Theory]
+    [InlineData("no")]
+    [InlineData(0)]
+    public void AnEnabledThatIsNotABooleanIsAnInputError(object value)
+    {
+        var screen = Read("colours-measured");
+        Control(screen, "cancel")["enabled"] = JsonValue.Create(value);
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>光有 <c>enabled</c> 不算一段量測（格式的 anyOf 不收它）：它自己沒給任何工具東西可判。</summary>
+    [Fact]
+    public void EnabledAloneIsNotAMeasurement()
+    {
+        var screen = Read("colours-measured");
+        var cancel = Control(screen, "cancel");
+        cancel.Remove("colourMeasurement");
+        cancel["enabled"] = false;
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>格式第 1.12 條：平台多一個 <c>linux</c>。認得的照收，不認得的照舊是輸入錯誤。</summary>
+    [Fact]
+    public void LinuxIsAPlatform()
+    {
+        var screen = Read("colours-measured");
+        screen["combination"]!["platform"] = "linux";
+        Assert.Equal("linux", Load(screen).Combination.Platform);
+        screen["combination"]!["platform"] = "android";
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
+
+    /// <summary>HTML 報告要的每一份量測：合併前的每一筆（哪一份、哪個組合、取樣框），以及沒評出那一筆的組合與取樣框。</summary>
+    [Fact]
+    public void EveryReadingKeepsItsRecordingAndSample()
+    {
+        var light = Read("colours-measured");
+        var dark = Read("colours-measured");
+        dark["combination"]!["theme"] = "dark";
+        Colour(dark, "save", "#444444", "#000000");
+        var result = MeasuredAudit.Run([Load(light, "light.json"), Load(dark, "dark.json")], new ToolConfig(), true, NoPolicy);
+
+        var save = Assert.Single(result.Pairs, p => p.ControlId == "save");
+        Assert.Equal(["dark.json", "light.json"], save.Readings.Select(r => r.Screen));
+        var darkReading = save.Readings[0];
+        Assert.Equal("dark", darkReading.Combination.Theme);
+        Assert.Equal(Category.Fail, darkReading.Category);
+        Assert.Equal(Category.Ok, save.Readings[1].Category);   // 「只在深色不合格」看得出來
+        Assert.Equal(new SampleBox(412, 286, 34, 15), darkReading.Sample);
+
+        var hero = Assert.Single(result.GapSites, g => g.ControlId == "hero" && g.Screen == "light.json");
+        Assert.Equal("light", hero.Combination!.Theme);
+        Assert.Equal(new SampleBox(24, 40, 300, 28), hero.Sample);
+        Assert.Null(Assert.Single(result.GapSites, g => g.ControlId == "legend" && g.Screen == "light.json").Sample);
+    }
+
+    private static JsonObject Control(JsonObject screen, string id) =>
+        screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!.AsObject();
+
+    private static void Enabled(JsonObject screen, string id, bool enabled) => Control(screen, id)["enabled"] = enabled;
+
     private static void Colour(JsonObject screen, string id, string fg, string bg)
     {
         var ink = screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!["colourMeasurement"]!.AsObject();

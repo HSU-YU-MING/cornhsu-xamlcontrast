@@ -34,7 +34,22 @@ public enum MeasuredGap
 }
 
 /// <summary>一筆「沒評出比值」的位置：原因、哪一份畫面資料、哪個控制項。</summary>
-public sealed record MeasuredGapSite(MeasuredGap Reason, string Screen, string ControlId);
+public sealed record MeasuredGapSite(MeasuredGap Reason, string Screen, string ControlId)
+{
+    /// <summary>那一份畫面資料的組合（HTML 報告依它分組）。函式庫呼叫端自己建的可以是 null。</summary>
+    public Combination? Combination { get; init; }
+    /// <summary>取樣框（格式有就有：<c>backgroundNotUniform</c>／<c>runsDisagree</c> 帶、<c>readFailed</c> 不帶）。</summary>
+    public SampleBox? Sample { get; init; }
+}
+
+/// <summary>
+/// 一組配對在**一份**畫面資料裡量到的那一筆（合併前）。<see cref="MeasuredPair"/> 只記最差的那一側，
+/// 而「只在某個組合不合格」要看得出來就得留著每一份（HTML 報告依組合分組印它們）。
+/// <see cref="Category"/> 用的是配對的門檻（<see cref="MeasuredPair.Need"/>）—— 每一份各自再判一次字級
+/// 會讓同一個控制項在兩個組合下用兩個門檻，跟配對本身的結論對不起來。
+/// </summary>
+public sealed record MeasuredReading(string Screen, Combination Combination, double Ratio, ContrastColors Colors,
+    Category Category, SampleBox? Sample);
 
 /// <summary>
 /// 一組量到的對比。這裡刻意**不用** <see cref="Finding"/>：那個型別的 <c>File</c>／<c>Line</c> 指的是 XAML 的位置，
@@ -52,6 +67,17 @@ public sealed record MeasuredPair(string ControlId, double Worst, string WorstTh
     /// <summary>只量到一個主題。另一個主題下這個控制項長什麼樣，這份資料沒說 ——
     /// 不是「另一個主題也量過而且過了」。</summary>
     public bool OneThemeOnly => Themes.Count < 2;
+
+    /// <summary>
+    /// 這個控制項量的時候是停用的（格式第 1.12 條 <c>enabled: false</c>），所以對比**不評**：<see cref="Need"/> 是 0、
+    /// <see cref="Category"/> 是 <see cref="Category.Decorative"/>（不設門檻，同三種 exempt），照樣算一組評出來的。
+    /// ⚠ 合併過的配對要**每一份**紀錄（連顏色沒讀到的那幾份）都說 <c>false</c> 才是 true：有一份沒寫或寫 <c>true</c>
+    /// 就照常評 —— 往嚴格那邊錯。
+    /// </summary>
+    public bool MeasuredDisabled { get; init; }
+
+    /// <summary>合併前每一份紀錄量到的那一筆（依畫面資料、主題排序）。函式庫呼叫端自己建的可以是空的。</summary>
+    public IReadOnlyList<MeasuredReading> Readings { get; init; } = [];
 }
 
 /// <summary>讀畫面資料評出來的結果。</summary>
@@ -98,14 +124,19 @@ public sealed class MeasuredResult
 
     public int CountOf(Category c) => Pairs.Count(p => p.Category == c);
 
-    /// <summary>情境清單替它宣告了非預設政策的配對數（<c>non-text</c> 或三種 exempt）。</summary>
-    public int PolicyApplied => Pairs.Count(p => p.Policy != TextContrast.Required);
+    /// <summary>情境清單替它宣告了非預設政策的配對數（<c>non-text</c> 或三種 exempt）。
+    /// 量到停用而跳過的不算在這裡（算在 <see cref="SkippedDisabled"/>）：那一組不是照政策評的，一組只進一個計數器。</summary>
+    public int PolicyApplied => Pairs.Count(p => !p.MeasuredDisabled && p.Policy != TextContrast.Required);
 
     /// <summary>非預設政策的配對，依宣告的值分組。<b>一律印出來</b> —— 版本控制裡的豁免沒有被看見，
     /// 等於沒有人在 review 的時候會注意到它。</summary>
     public IReadOnlyDictionary<TextContrast, int> PoliciesBy => Pairs
-        .Where(p => p.Policy != TextContrast.Required)
+        .Where(p => !p.MeasuredDisabled && p.Policy != TextContrast.Required)
         .GroupBy(p => p.Policy).ToDictionary(g => g.Key, g => g.Count());
+
+    /// <summary>量到停用（<c>enabled: false</c>）而沒評對比的配對數。<b>一律印出來</b>（大於 0 時），同政策那一行的理由：
+    /// 看不見的跳過等於沒有人會問「這個控制項真的該是停用的嗎」。</summary>
+    public int SkippedDisabled => Pairs.Count(p => p.MeasuredDisabled);
 
     /// <summary>這一組會不會讓 CI 紅。<c>Decorative</c>（不設門檻）與 <c>Ok</c> 不會。</summary>
     public bool IsGated(Category c) => MeasuredAudit.Gated(c, GateWarn);
@@ -141,6 +172,29 @@ public static class MeasuredAudit
     internal static bool Gated(Category c, bool gateWarn) =>
         c == Category.Fail || (gateWarn && c == Category.Warn);
 
+    /// <summary>報告裡的政策標籤（主控台與 HTML 同一份，所以放在 Core）。跟上游情境清單綱要裡的值逐字相同 —— 兩邊寫法不一樣的話，
+    /// 讀報告的人沒辦法把它貼回清單裡去改。</summary>
+    internal static string PolicySlug(TextContrast policy) => policy switch
+    {
+        TextContrast.NonText => "non-text",
+        TextContrast.ExemptInactive => "exempt-inactive",
+        TextContrast.ExemptDecorative => "exempt-decorative",
+        TextContrast.ExemptLogotype => "exempt-logotype",
+        _ => "required",
+    };
+    /// <summary>報告裡的原因標籤。開放集（同靜態入口的 unresolved 原因）—— 消費端要忽略不認得的值。</summary>
+    internal static string Slug(MeasuredGap reason) => reason switch
+    {
+        MeasuredGap.NoColourMeasurement => "no-colour-measurement",
+        MeasuredGap.BackgroundNotUniform => "background-not-uniform",
+        MeasuredGap.RunsDisagree => "runs-disagree",
+        MeasuredGap.ColourReadFailed => "colour-read-failed",
+        MeasuredGap.UncompositedColours => "uncomposited-colours",
+        MeasuredGap.ThresholdNeedsFontSize => "threshold-needs-font-size",
+        _ => "other",
+    };
+
+
     public static MeasuredResult Run(IReadOnlyList<ScreenRecording> screens, ToolConfig config, bool gateWarn,
         Func<string, TextContrast> policies)
     {
@@ -154,9 +208,9 @@ public static class MeasuredAudit
         var seen = new HashSet<(ScreenKey Screen, string Id)>();
         var incomplete = new HashSet<(ScreenKey Screen, string Id)>();
         var gapControls = new Dictionary<MeasuredGap, HashSet<(ScreenKey Screen, string Id)>>();
-        void Gap(MeasuredGap reason, ScreenRecording screen, string id)
+        void Gap(MeasuredGap reason, ScreenRecording screen, string id, SampleBox? sample)
         {
-            gaps.Add(new MeasuredGapSite(reason, screen.Path, id));
+            gaps.Add(new MeasuredGapSite(reason, screen.Path, id) { Combination = screen.Combination, Sample = sample });
             var key = (screen.Combination.WithoutTheme, id);
             incomplete.Add(key);
             if (!gapControls.TryGetValue(reason, out var set)) gapControls[reason] = set = [];
@@ -164,17 +218,24 @@ public static class MeasuredAudit
         }
         // 同一個東西在不同主題下量到的那幾組（連同哪一份紀錄，字級不夠判時只記那幾份）
         var byControl = new Dictionary<(ScreenKey Screen, string Id),
-            List<(string Theme, double Ratio, ContrastColors Colors, double? FontSize, int? Weight, ScreenRecording Screen)>>();
+            List<(string Theme, double Ratio, ContrastColors Colors, double? FontSize, int? Weight, ScreenRecording Screen,
+                SampleBox? Sample)>>();
+        // 這個控制項的**每一份**紀錄都說 enabled: false（格式第 1.12 條）。⚠ 看的是每一份，連顏色沒讀到的那幾份也算：
+        //   一份說停用、另一份沒寫（= 當成啟用）就照常評 —— 往嚴格那邊錯。只看量到顏色的那幾份的話，
+        //   顏色讀不到的那個主題說的「它是啟用的」就被丟掉了。
+        var allDisabled = new Dictionary<(ScreenKey Screen, string Id), bool>();
 
         foreach (var screen in screens)
             foreach (var control in screen.Controls)
             {
                 seen.Add((screen.Combination.WithoutTheme, control.Id));
+                var id = (screen.Combination.WithoutTheme, control.Id);
+                allDisabled[id] = (!allDisabled.TryGetValue(id, out var before) || before) && control.Enabled == false;
                 if (control.Colour is null)
                 {
                     Gap(control.HasUncompositedColours
                         ? MeasuredGap.UncompositedColours
-                        : MeasuredGap.NoColourMeasurement, screen, control.Id);
+                        : MeasuredGap.NoColourMeasurement, screen, control.Id, null);
                     continue;
                 }
                 if (control.Colour.State != ColourState.Measured)
@@ -184,7 +245,7 @@ public static class MeasuredAudit
                         ColourState.BackgroundNotUniform => MeasuredGap.BackgroundNotUniform,
                         ColourState.RunsDisagree => MeasuredGap.RunsDisagree,
                         _ => MeasuredGap.ColourReadFailed,
-                    }, screen, control.Id);
+                    }, screen, control.Id, control.Colour.Sample);
                     continue;
                 }
 
@@ -194,7 +255,7 @@ public static class MeasuredAudit
                 readings.Add((screen.Combination.Theme,
                     Wcag.Contrast(control.Colour.Foreground!, control.Colour.Background!),
                     new ContrastColors(Wcag.Opaque(control.Colour.Foreground!), Wcag.Opaque(control.Colour.Background!)),
-                    control.FontSizeDip, control.FontWeight, screen));
+                    control.FontSizeDip, control.FontWeight, screen, control.Colour.Sample));
             }
 
         var pairs = new List<MeasuredPair>();
@@ -211,9 +272,19 @@ public static class MeasuredAudit
 
             // 字級量到了就知道門檻；沒量到就**可能**不知道 —— 只有兩個門檻給出同一個等級時才評得出來。
             var sizeMeasured = worst.FontSize is not null;
+            var disabled = allDisabled[key];
             double need;
             Category category;
-            if (policy != TextContrast.Required)
+            if (disabled)
+            {
+                // 量的時候是停用的（每一份紀錄都說 enabled: false）：WCAG 1.4.3 與 1.4.11 都不要求停用的控制項有對比，
+                // 同靜態入口的停用態觸發器（IsEnabled=False）。⚠ 這一支排在政策前面，而且也走掉字級那整段：
+                //   non-text 也不評（1.4.11 一樣豁免停用的元件），字級沒量到在這裡也不是不確定。
+                //   照樣算一組評出來的（不進 gaps，覆蓋率不因此下降），計數另外記、一律印（SkippedDisabled）。
+                need = 0;
+                category = Grader.Rank(worst.Ratio, need, factor);
+            }
+            else if (policy != TextContrast.Required)
             {
                 // ⚠ 這一支走掉字級那整段，而且不是圖方便：non-text 的門檻固定 3:1（WCAG 1.4.11，
                 //   **不跟 config 的 thresholds 走**，同靜態入口的圖示字型），三種 exempt 根本不設門檻 ——
@@ -245,14 +316,22 @@ public static class MeasuredAudit
                 if (Gated(strict, gateWarn) != Gated(lenient, gateWarn))
                 {
                     // 只記有量到顏色的那幾份：顏色本來就讀不到的那份已經以自己的原因記過一筆，不要同一份記兩筆
-                    foreach (var screen in readings.Select(r => r.Screen).Distinct())
-                        Gap(MeasuredGap.ThresholdNeedsFontSize, screen, key.Id);
+                    foreach (var reading in readings.DistinctBy(r => r.Screen))
+                        Gap(MeasuredGap.ThresholdNeedsFontSize, reading.Screen, key.Id, reading.Sample);
                     continue;
                 }
                 (need, category) = (normal, strict);
             }
 
-            pairs.Add(new MeasuredPair(key.Id, worst.Ratio, worst.Theme, worst.Colors, need, sizeMeasured, category, themes, policy));
+            pairs.Add(new MeasuredPair(key.Id, worst.Ratio, worst.Theme, worst.Colors, need, sizeMeasured, category, themes, policy)
+            {
+                MeasuredDisabled = disabled,
+                Readings = readings
+                    .OrderBy(r => r.Screen.Path, StringComparer.Ordinal).ThenBy(r => r.Theme, StringComparer.Ordinal)
+                    .Select(r => new MeasuredReading(r.Screen.Path, r.Screen.Combination, r.Ratio, r.Colors,
+                        Grader.Rank(r.Ratio, need, factor), r.Sample))
+                    .ToList(),
+            });
             graded.Add(key);
         }
 

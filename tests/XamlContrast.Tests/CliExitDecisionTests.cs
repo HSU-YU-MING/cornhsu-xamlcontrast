@@ -512,4 +512,80 @@ public class CliExitDecisionTests
         Assert.Contains("declares a contrast policy for 1 control(s)", r.Out, StringComparison.Ordinal);
         Assert.Contains("gone", r.Out, StringComparison.Ordinal);
     }
+
+    // ── 量到停用（格式第 1.12 條的 enabled）：CLI 這一層 ──
+
+    /// <summary>共用樣本改一格寫進暫存檔（指紋那一段沒動，所以期望指紋照舊對得上）。</summary>
+    private static string ScreenWith(Fixture fx, string name, Action<JsonObject> change)
+    {
+        var screen = JsonNode.Parse(File.ReadAllText(Repo.PathOf("samples/shared-screens/colours-measured.json")))!.AsObject();
+        change(screen);
+        var path = Path.Combine(fx.Root, name);
+        File.WriteAllText(path, screen.ToJsonString());
+        return path;
+    }
+
+    private static JsonObject ControlOf(JsonObject screen, string id) =>
+        screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!.AsObject();
+
+    /// <summary>
+    /// 樣本裡唯一的真 fail（cancel，2.81:1）量到停用 → 不評、exit 0，而且**一定要說出來跳過了幾組**
+    /// （上游那一格寫的是「always prints how many it skipped」）。同一個控制項寫 <c>true</c> → 照舊 exit 1。
+    /// ⚠ 這一條守的是「讀檔 → 判定 → 主控台」整條路：<c>MeasuredColourTests</c> 自己建紀錄、自己呼叫，看不到 CLI 印了什麼。
+    /// </summary>
+    [Fact]
+    public void AControlMeasuredAsDisabledIsSkippedAndSaidOutLoud()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+
+        var off = ScreenWith(fx, "off.json", s => ControlOf(s, "cancel")["enabled"] = false);
+        var skipped = Cli.Run("--screen", off, "--expect-fingerprint", fingerprint, "--expectations", Expect(), "--show-ok");
+        Assert.True(skipped.Exit == 0, skipped.ToString());
+        Assert.Contains("disabled: 1 pair(s) skipped", skipped.Out, StringComparison.Ordinal);
+        Assert.Contains("skip cancel", skipped.Out, StringComparison.Ordinal);
+        Assert.Contains("measured as disabled", skipped.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("FAIL", skipped.Out, StringComparison.Ordinal);
+        Assert.Contains("coverage: 50.0%", skipped.Out, StringComparison.Ordinal);   // 跳過的照樣算評到，覆蓋率不動
+
+        var on = ScreenWith(fx, "on.json", s => ControlOf(s, "cancel")["enabled"] = true);
+        var graded = Cli.Run("--screen", on, "--expect-fingerprint", fingerprint, "--expectations", Expect());
+        Assert.True(graded.Exit == 1, graded.ToString());
+        Assert.Contains("!! FAIL cancel", graded.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("disabled:", graded.Out, StringComparison.Ordinal);   // 0 不印（同政策那一行）
+    }
+
+    [Fact] // 兩個主題合併：一份說停用、另一份沒寫 → 照常評（往嚴格那邊錯），exit 1
+    public void OneThemeSayingDisabledDoesNotSkipTheMergedPair()
+    {
+        using var fx = new Fixture();
+        var fingerprint = Fingerprint(fx);
+        var light = ScreenWith(fx, "light.json", s => ControlOf(s, "cancel")["enabled"] = false);
+        var dark = ScreenWith(fx, "dark.json", s => s["combination"]!["theme"] = "dark");
+
+        var r = Cli.Run("--screen", light, "--screen", dark, "--expect-fingerprint", fingerprint, "--expectations", Expect());
+        Assert.True(r.Exit == 1, r.ToString());
+        Assert.Contains("!! FAIL cancel", r.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("disabled:", r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // enabled 不是布林 = 畫面資料不合法 = exit 2（不是「當成沒寫」）
+    public void AnEnabledThatIsNotABooleanIsExitTwo()
+    {
+        using var fx = new Fixture();
+        var bad = ScreenWith(fx, "bad.json", s => ControlOf(s, "cancel")["enabled"] = "no");
+        var r = Cli.Run("--screen", bad, "--expect-fingerprint", Fingerprint(fx), "--expectations", Expect());
+        Assert.True(r.Exit == 2, r.ToString());
+        Assert.Contains("could not read the screen data", r.Out, StringComparison.Ordinal);
+    }
+
+    [Fact] // 格式第 1.12 條：linux 是認得的平台，照常稽核（樣本的真 fail 照報）
+    public void ALinuxRecordingIsAudited()
+    {
+        using var fx = new Fixture();
+        var linux = ScreenWith(fx, "linux.json", s => s["combination"]!["platform"] = "linux");
+        var r = Cli.Run("--screen", linux, "--expect-fingerprint", Fingerprint(fx), "--expectations", Expect());
+        Assert.True(r.Exit == 1, r.ToString());
+        Assert.Contains("!! FAIL cancel", r.Out, StringComparison.Ordinal);
+    }
 }

@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Added
+- **The screen entry skips the contrast of a control measured as disabled** (shared screen format
+  rule 1.12: a control may carry `"enabled": false`). WCAG 1.4.3 and 1.4.11 set no minimum for an
+  inactive control, the same reason the static entry exempts `IsEnabled=False` triggers. A skipped pair
+  still counts as graded (coverage does not drop) and is always counted out loud —
+  `disabled: N pair(s) skipped -- …` whenever N is above 0, and `skipped-disabled` in the HTML report.
+  When one control is merged across themes, it is skipped only if **every** recording of it says
+  `false`, including a recording whose colour could not be read; a missing `enabled` means enabled,
+  the strict side. `enabled` that is not a boolean is an input error, exit 2. An exporter that never
+  writes the field gets exactly the results it got before.
+- **`--html <file>` works with `--screen`.** A single-file report of the measured run, one section per
+  recording (platform, language, theme, scenario, control state, scale): every graded pair with its
+  foreground and background swatches, ratio, threshold and that recording's verdict (`fail`, `warn`,
+  `ok`, `exempt`, `skipped-disabled`), noted when the pair's verdict comes from another theme, and every
+  control that could not be graded with its reason and sample box. Same escaping, same
+  Content-Security-Policy and same output contract as the static report (a file that cannot be written
+  is exit 2; the exit code is otherwise unchanged); `--lang zh-Hant` translates it. `--json`, `--sarif`,
+  `--md` and both baseline modes are still a usage error with `--screen`: their shape is frozen and the
+  measured result does not fit it.
+- **`combination.platform` accepts `"linux"`** (shared screen format rule 1.12).
+
 ## 2.6.1 — 2026-12-26
 
 ### Security

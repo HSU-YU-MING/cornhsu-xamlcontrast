@@ -99,7 +99,8 @@ public class CliScreenEntryTests
         var r = Cli.RunIn(fx.Root, "--screen", Screen, "--expect-fingerprint", Fingerprint, "--expectations", Expect);
         Assert.True(r.Exit == 0, r.ToString());
         var help = Cli.Run("--help").Out;
-        Assert.Contains("--min-coverage, --show-ok and --lang", help, StringComparison.Ordinal);
+        Assert.Contains("--min-coverage, --show-ok, --lang and", help, StringComparison.Ordinal);
+        Assert.Contains("--html (each pair per screen combination", help, StringComparison.Ordinal);
         Assert.Contains("Takes --config (else xamlcontrast.config.json in the current", help, StringComparison.Ordinal);
     }
 

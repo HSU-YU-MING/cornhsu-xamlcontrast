@@ -25,8 +25,11 @@ internal static class Measured
     /// 那邊的單位是情境裡版本控制的那張節點清單（少一個就是真的沒收到），這邊的單位是畫面上的每一段字。
     /// 兩邊各自記在自己的文件裡，不要為了「一致」把其中一邊改成另一邊。
     /// </summary>
+    /// <param name="writeHtml">有給 <c>--html</c> 時，寫 HTML 報告的那一支（CLI 的 <c>TryWrite</c>：連結檢查、寫不出去說人話）。
+    /// 回 false = 寫不出去 → exit 2（同靜態入口判定表的第 15 列）。</param>
     internal static int Run(IReadOnlyList<string> paths, string fingerprintPath, string expectationsPath,
-        ToolConfig config, double minCoverage, bool gateWarn, bool showOk, Lang? lang = null)
+        ToolConfig config, double minCoverage, bool gateWarn, bool showOk, Lang? lang = null,
+        Func<string, bool>? writeHtml = null, string? toolVersion = null)
     {
         var L = lang ?? Lang.En;
         // 讀不了、JSON 壞了、版本不認得、已知欄位不合法 —— 全是輸入檔錯誤（第 1.7 條說讀取端回 2）。
@@ -99,7 +102,19 @@ internal static class Measured
 
         var result = MeasuredAudit.Run(screens, config, gateWarn, list.PolicyFor);
         Print(result, list, showOk, L);
-        return Decide(result, minCoverage, gateWarn, L);
+        var exit = Decide(result, minCoverage, gateWarn, L);
+
+        // --html（2.7）：判定之後才寫（報告上要印結論），寫不出去 → 2，同靜態入口。⚠ 只有 HTML 開放：
+        //   它是給人看的、不凍結；--json／--sarif／--md／baseline 照舊 exit 2（凍結的形狀，量測結果裝不進去）。
+        //   上面那幾個提早 return 的（輸入錯誤、指紋、少交控制項）沒有稽核結果，所以不寫 —— 寫一份空報告比不寫糟。
+        if (writeHtml is not null && !writeHtml(Report.ToMeasuredHtml(result, new ReportContext
+        {
+            ToolVersion = toolVersion,
+            ExitCode = exit,
+            FailOn = gateWarn ? "warn" : "fail",
+            MinCoverage = minCoverage,
+        }, L))) return 2;
+        return exit;
     }
 
     private static int Decide(MeasuredResult result, double minCoverage, bool gateWarn, Lang L)
@@ -148,13 +163,20 @@ internal static class Measured
             Console.WriteLine(L.Note($"policy: {result.PolicyApplied} pair(s) graded under a declared policy " +
                 $"from {Report.ConsoleSafe(list.Scenario)} (" +
                 string.Join(", ", result.PoliciesBy.OrderBy(e => e.Key.ToString(), StringComparer.Ordinal)
-                    .Select(e => $"{PolicySlug(e.Key)} {e.Value}")) + ")"));
+                    .Select(e => $"{MeasuredAudit.PolicySlug(e.Key)} {e.Value}")) + ")"));
+
+        // ⚠ 量到停用而跳過的也一律印出來（格式第 1.12 條，上游那一格寫明了「always prints how many it skipped」），
+        //   跟政策那一行分開數：那是版本控制裡宣告的，這是匯出端量到的 —— 可信度不一樣，該問的問題也不一樣
+        //   （「這個控制項真的該是停用的嗎」）。同政策那一行，0 不印。
+        if (result.SkippedDisabled > 0)
+            Console.WriteLine(L.Note($"disabled: {result.SkippedDisabled} pair(s) skipped -- the control was measured " +
+                "as disabled (enabled: false), and WCAG 1.4.3 sets no contrast minimum for an inactive control"));
 
         foreach (var pair in result.Pairs
             .Where(p => showOk || p.Category is Category.Fail or Category.Warn)
             .OrderBy(p => p.Worst))
         {
-            var label = pair.Category switch
+            var label = pair.MeasuredDisabled ? "   skip" : pair.Category switch
             {
                 Category.Fail => "!! FAIL",
                 Category.Warn => " ! WARN",
@@ -166,10 +188,11 @@ internal static class Measured
                 $"  {label} {Report.ConsoleSafe(pair.ControlId)}  {pair.Worst:F2}:1 (needs {pair.Need:F1})  " +
                 $"{pair.Colors.Fg} on {pair.Colors.Bg}  [{Report.ConsoleSafe(pair.WorstTheme)}]" +
                 $"{(pair.OneThemeOnly ? "  one theme only" : "")}" +
-                $"{(pair.Policy == TextContrast.Required ? "" : "  policy " + PolicySlug(pair.Policy))}"
+                $"{(pair.MeasuredDisabled ? "  measured as disabled" : "")}" +
+                $"{(pair.MeasuredDisabled || pair.Policy == TextContrast.Required ? "" : "  policy " + MeasuredAudit.PolicySlug(pair.Policy))}"
                 // ⚠ 政策非預設時不印這一句：non-text 的門檻固定、exempt 根本沒門檻，字級在那裡
-                //    跟結論無關 —— 印出來會讓人以為那一筆有一個因為字級而來的不確定，而那是假的。
-                + $"{(pair.SizeMeasured || pair.Policy != TextContrast.Required ? "" : "  font size not measured")}"));
+                //    跟結論無關 —— 印出來會讓人以為那一筆有一個因為字級而來的不確定，而那是假的。停用的同理
+                + $"{(pair.SizeMeasured || pair.MeasuredDisabled || pair.Policy != TextContrast.Required ? "" : "  font size not measured")}"));
         }
 
         // ⚠ 看的是逐份紀錄的筆數，不是 Gaps：只有某個主題量不到的控制項算評出來了（Gaps 不數它），細目照樣要印
@@ -179,33 +202,11 @@ internal static class Measured
         {
             var ids = result.GapSites.Where(s => s.Reason == reason).Select(s => s.ControlId)
                 .Distinct(StringComparer.Ordinal).Take(6).Select(Report.ConsoleSafe);
-            Console.WriteLine($"    {Slug(reason),-26} {count,4}  {string.Join(", ", ids)}");
+            Console.WriteLine($"    {MeasuredAudit.Slug(reason),-26} {count,4}  {string.Join(", ", ids)}");
         }
         Console.WriteLine(L.Note(string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"coverage: {result.CoveragePercent:F1}% of the controls were graded ({result.Covered} of {result.Controls})")));
     }
-
-    /// <summary>報告裡的政策標籤。跟上游情境清單綱要裡的值逐字相同 —— 兩邊寫法不一樣的話，
-    /// 讀報告的人沒辦法把它貼回清單裡去改。</summary>
-    internal static string PolicySlug(TextContrast policy) => policy switch
-    {
-        TextContrast.NonText => "non-text",
-        TextContrast.ExemptInactive => "exempt-inactive",
-        TextContrast.ExemptDecorative => "exempt-decorative",
-        TextContrast.ExemptLogotype => "exempt-logotype",
-        _ => "required",
-    };
-    /// <summary>報告裡的原因標籤。開放集（同靜態入口的 unresolved 原因）—— 消費端要忽略不認得的值。</summary>
-    internal static string Slug(MeasuredGap reason) => reason switch
-    {
-        MeasuredGap.NoColourMeasurement => "no-colour-measurement",
-        MeasuredGap.BackgroundNotUniform => "background-not-uniform",
-        MeasuredGap.RunsDisagree => "runs-disagree",
-        MeasuredGap.ColourReadFailed => "colour-read-failed",
-        MeasuredGap.UncompositedColours => "uncomposited-colours",
-        MeasuredGap.ThresholdNeedsFontSize => "threshold-needs-font-size",
-        _ => "other",
-    };
 
     private static void Say(string line) => Console.WriteLine(line);
 
