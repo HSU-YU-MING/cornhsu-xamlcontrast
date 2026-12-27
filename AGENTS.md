@@ -1395,7 +1395,7 @@ Avalonia、.NET MAUI」、「找到、點名、不稽核 Xamarin.Forms」，並�
     - `--baseline` 走 `LinkOnTheWayToFile(cwd, …)`（含檔案本身），排在 `File.Exists` 前面；讀檔改用 `ReadAllTextBounded`。
     - **F205 在 `action.yml` 的 Run audit**：CLI 啟動時目前目錄已經是解析過的路徑，看不出來，所以從 `$GITHUB_WORKSPACE` 往內對
       working-directory 的每一段問 `[ -L ]`（Git Bash 也認 junction，2026-12-26 實測），印 `::error`、`exit=2` 寫進 output、
-      不跑稽核、step 本身 `exit 0`（最後的 Enforce gate 才讓 job 紅，中間幾步走「CLI exit 2、沒有報告」那條路）。
+      不跑稽核、step 本身 `exit 0`（最後的 Enforce gate 才讓 job 紅，中間幾步走「CLI exit 2、沒有報告」那條路）。⚠ **那一步不准寫 `working-directory:`**（2.6.1）：寫了的話 runner 在腳本開始前就切進那個資料夾，檢查變成先用後查（2.6.0 發版後的自動安全審查抓到；連結指到網路分享時，Windows runner 在檢查前就連出去了）。現在從 workspace 開始跑、查完才 `cd`；進不去的資料夾同樣 `exit=2`。`TheAuditStepEntersTheWorkingDirectoryOnlyAfterTheLinkCheck` 釘住寫法（harness 不照 `working-directory:` 切資料夾，所以行為上測不出先後）。
       排在 `::stop-commands::` 之前，註記才會生效。路徑**逐段照字面走**：``、`.` 略過、`..` 退一層（退之前走過的每一段都已確認不是連結，所以照字面退就是實際那一層）；絕對路徑從它自己的根開始走（Windows 上 `/d/…` 先換成 `D:/…`）；只有落在 workspace 裡的那幾段才問 `-L`，外面是機器自己的。Windows、macOS（`RUNNER_OS`）比前綴不分大小寫。⚠ 提交後的安全審查抓了兩輪：第一版看到絕對路徑就整個不管（workflow 寫 github.workspace 加 /app 很常見），第二版照字面比前綴，`real/../app`、`a//app` 繞得過去。`AnAbsoluteWorkingDirectoryInsideTheWorkspaceIsCheckedToo` 守著（把 `..` 改回停下來會紅）。
     - 變異驗證是**逐處分開**做的（2.6.0 改成拒絕之後重做一次）：四個點（root、輸出、baseline、action 的 `-L`）各自拿掉，各紅一條。
 - **`Growth.Of` 在 macOS 退回牆鐘時也要在鎖與「不准整理」裡面量**：第一版只在讀得到執行緒 CPU 時才隔離，

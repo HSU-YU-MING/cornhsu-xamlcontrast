@@ -148,7 +148,9 @@ runs:
     - name: Run audit
       id: audit
       shell: bash
-      working-directory: ${{ inputs.working-directory }}
+      # ⚠ 刻意不寫 working-directory:（2.6.1）。寫了的話 runner 在跑這段腳本**之前**就切進那個資料夾 ——
+      #   下面那道連結檢查變成「先用、後查」：連結指到網路分享時，Windows runner 在檢查之前就已經連出去、交出憑證了
+      #   （2.6.0 發版後的自動安全審查）。所以這一步從 workspace 開始跑，查完才自己 cd 進去
       env:
         XC_ROOT: ${{ inputs.root }}
         XC_FAIL_ON: ${{ inputs.fail-on }}
@@ -204,6 +206,12 @@ runs:
               exit 0
             fi
           done
+        fi
+        # 查完才進去（見這一步開頭的註解）。進不去（資料夾不存在）跟連結一樣走 exit=2，交給最後的 Enforce gate
+        if [ -n "$XC_WORKDIR" ] && ! cd -- "$XC_WORKDIR"; then
+          echo "::error title=XamlContrast::working-directory does not exist or cannot be entered"
+          echo "exit=2" >> "$GITHUB_OUTPUT"
+          exit 0
         fi
         args=(--json "$RUNNER_TEMP/xamlcontrast-report.json")
         args+=(--md "$RUNNER_TEMP/xamlcontrast-report.md")

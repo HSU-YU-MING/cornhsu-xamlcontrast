@@ -319,6 +319,32 @@ public class ActionContractTests
         finally { Directory.Delete(Path.Combine(ws.Root, "app")); }
     }
 
+    [Fact] // 2.6.0 發版後的自動安全審查：step 寫了 working-directory: 的話，runner 在腳本開始之前就切進那個資料夾，
+           // 上面那道連結檢查變成「先用、後查」（連結指到網路分享時，Windows runner 在檢查之前就連出去了）。
+           // 這個測試的 harness 不照 working-directory: 切資料夾，所以先用、後查在這裡跑不出差別 —— 只能釘住寫法：
+           // Run audit 不准有那一行，資料夾由腳本在檢查之後自己 cd 進去
+    public void TheAuditStepEntersTheWorkingDirectoryOnlyAfterTheLinkCheck()
+    {
+        Assert.DoesNotMatch(new Regex(@"^      working-directory:", RegexOptions.Multiline), Step("Run audit"));
+        var script = RunScript("Run audit");
+        var check = script.IndexOf("if [ -L \"$p\" ]", StringComparison.Ordinal);
+        var enter = script.IndexOf("cd -- \"$XC_WORKDIR\"", StringComparison.Ordinal);
+        Assert.True(check > 0 && enter > check, "the cd into working-directory must come after the link walk");
+
+        string? pwd = null;
+        var real = RunStep("Run audit", new() { ["working-directory"] = "app/sub" },
+            prepareTemp: temp => Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(temp)!, "app", "sub")),
+            inspectTemp: temp => pwd = File.ReadAllText(Path.Combine(temp, "xc-pwd")).Trim());
+        Assert.Equal("exit=0\n", real.Output);
+        Assert.EndsWith("/app/sub", pwd, StringComparison.Ordinal);   // 稽核照舊在 working-directory 裡跑
+
+        var missing = RunStep("Run audit", new() { ["working-directory"] = "no/such/folder" });
+        Assert.True(missing.Exit == 0, missing.ToString());   // 同連結那一格：step 不失敗，exit=2 交給 Enforce gate
+        Assert.Contains("::error title=XamlContrast::working-directory does not exist or cannot be entered", missing.Stdout, StringComparison.Ordinal);
+        Assert.DoesNotContain("::stop-commands::", missing.Stdout, StringComparison.Ordinal);
+        Assert.Equal("exit=2\n", missing.Output);
+    }
+
     [Theory] // artifact-name（審查 1.0 B7，比照 Parity）：同一個 workflow run 用兩次時 artifact 名稱與 PR 留言標記會互撞。
              // 名稱會成為 artifact 名稱與留言標記的一部分（標記又拼進 jq 字串），所以只收 [A-Za-z0-9._-]、1～100 字、
              // 不能全是 .、不能以 - 開頭
@@ -787,6 +813,7 @@ public class ActionContractTests
             xamlcontrast() {
               printf '%s|' "$@" >> "$RUNNER_TEMP/calls"; printf '\n' >> "$RUNNER_TEMP/calls"
               printf 'XAMLCONTRAST_SHARE_STATS=%s DO_NOT_TRACK=%s\n' "${XAMLCONTRAST_SHARE_STATS-<unset>}" "${DO_NOT_TRACK-<unset>}" >> "$RUNNER_TEMP/xc-env"
+              pwd > "$RUNNER_TEMP/xc-pwd"
               return {{stubExit}}
             }
 
