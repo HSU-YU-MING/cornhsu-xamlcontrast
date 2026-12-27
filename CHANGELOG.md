@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
 
 ## Unreleased
 
+### Fixed
+- **A screen recording whose `fontWeight` is written `700.0` or `7e2` no longer crashes the run.** The
+  shared format's `integer` accepts any whole JSON number, and the schema check let those through, but the
+  reader then called `GetInt32`, which throws on them — an unhandled exception outside the exit-code
+  contract instead of a reading. They are now read as 700; a fractional weight is still an input error.
+
 ### Added
 - **The screen entry skips the contrast of a control measured as disabled** (shared screen format
   rule 1.12: a control may carry `"enabled": false`). WCAG 1.4.3 and 1.4.11 set no minimum for an
