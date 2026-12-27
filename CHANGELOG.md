@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## Unreleased
+## 2.7.0 — 2026-12-28
 
 ### Fixed
 - **A screen recording whose `fontWeight` is written `700.0` or `7e2` no longer crashes the run.** The
@@ -31,8 +31,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semve
   `--md` and both baseline modes are still a usage error with `--screen`: their shape is frozen and the
   measured result does not fit it.
 - **`combination.platform` accepts `"linux"`** (shared screen format rule 1.12).
-
-## 2.6.1 — 2026-12-26
 
 ### Security
 - **The Action checks `working-directory` for links before it enters it, not after.** In 2.6.0 the audit step
