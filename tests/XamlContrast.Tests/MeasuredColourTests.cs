@@ -692,4 +692,29 @@ public class MeasuredColourTests
             ["clipped"] = false,
         };
     }
+
+    /// <summary>
+    /// 格式的 <c>integer</c> 收 <c>700.0</c> 與 <c>7e2</c>（JSON 的整數值不限寫法），綱要也照收。
+    /// 之前 <c>fontWeight</c> 用 <c>GetInt32</c> 讀，那兩種寫法丟 <see cref="FormatException"/>，
+    /// 不在讀檔的 catch 裡 —— 整支程式當掉，不是 exit 2。現在照字面值讀成 700。
+    /// </summary>
+    [Theory]
+    [InlineData("700")]
+    [InlineData("700.0")]
+    [InlineData("7e2")]
+    public void AWholeFontWeightIsReadHoweverItIsWritten(string written)
+    {
+        var screen = Read("pass");
+        Control(screen, "save")["text"]!["fontWeight"] = JsonNode.Parse(written);
+        Assert.Equal(700, Assert.Single(Load(screen).Controls, c => c.Id == "save").FontWeight);
+    }
+
+    /// <summary>不是整數的字重照舊是輸入錯誤（綱要擋的），不會被截成整數。</summary>
+    [Fact]
+    public void AFractionalFontWeightIsStillAnInputError()
+    {
+        var screen = Read("pass");
+        Control(screen, "save")["text"]!["fontWeight"] = JsonNode.Parse("700.5");
+        Assert.Throws<InvalidDataException>(() => Load(screen));
+    }
 }

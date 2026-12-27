@@ -117,6 +117,20 @@ public sealed class ScreenRecording
         return ScreenFingerprint.From(document.RootElement);
     }
 
+    /// <summary>
+    /// 格式的 <c>integer</c>（綱要已經驗過是有限的整數值）讀成 <see cref="int"/>。
+    /// ⚠ 不能直接 <c>GetInt32</c>：JSON 的 <c>700.0</c>、<c>7e2</c> 都是合法的整數值，綱要照收，而 <c>GetInt32</c>
+    /// 對它們丟 <see cref="FormatException"/> —— 那不在讀檔的 catch 裡，整支程式當掉，不是 exit 2。
+    /// 超出 <see cref="int"/> 範圍（綱要只給了下限的欄位寫 <c>1e12</c>）是輸入錯誤，不是截斷。
+    /// </summary>
+    private static int WholeNumber(JsonElement value, string field)
+    {
+        if (value.TryGetInt32(out var exact)) return exact;
+        var number = value.GetDouble();
+        if (number >= int.MinValue && number <= int.MaxValue && number == Math.Truncate(number)) return (int)number;
+        throw new InvalidDataException($"invalid {field}");
+    }
+
     private static RecordedControl ReadControl(JsonElement control)
     {
         var colour = control.TryGetProperty("colourMeasurement", out var ink)
@@ -146,7 +160,7 @@ public sealed class ScreenRecording
             control.GetProperty("id").GetString()!,
             colour,
             text.ValueKind == JsonValueKind.Object ? text.GetProperty("fontSize").GetDouble() : null,
-            text.ValueKind == JsonValueKind.Object ? text.GetProperty("fontWeight").GetInt32() : null,
+            text.ValueKind == JsonValueKind.Object ? WholeNumber(text.GetProperty("fontWeight"), "fontWeight") : null,
             // 第 1.4 條那對舊欄位。⚠ 刻意**不評分**：它接受帶 alpha 的八位寫法，而且沒有任何欄位說得出
             // 「這個值合成過了沒有」。合成兩次跟不合成都會算出一個看起來正常、實際是錯的比值（開工指令 2.1）。
             control.TryGetProperty("foreground", out _) || control.TryGetProperty("background", out _))
