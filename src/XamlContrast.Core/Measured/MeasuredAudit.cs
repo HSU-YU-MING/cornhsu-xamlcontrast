@@ -96,8 +96,23 @@ public sealed class MeasuredResult
     /// <summary>評出比值的控制項數。單位是「一個畫面上的一個控制項」：同一個控制項在幾個主題下量到都合併成一組。</summary>
     public int Graded => Pairs.Count;
 
-    /// <summary>這次看到的控制項數（畫面不含主題 + id，同配對的合併條件；幾個主題都只算一個）。覆蓋率的分母。</summary>
+    /// <summary>這次看到的控制項數（畫面不含主題 + id，同配對的合併條件；幾個主題都只算一個）。覆蓋率的分母。
+    /// 不含 <see cref="Textless"/> 那幾個。</summary>
     public int Controls { get; init; }
+
+    /// <summary>
+    /// 沒有字、也沒有量顏色的控制項數（色塊、滑桿、只有圖的按鈕），不進覆蓋率的分母。<b>一律印出來</b>（大於 0 時）。
+    ///
+    /// <para>「沒有字」的認法：這份紀錄的產出端有量字（至少一個控制項帶 <c>text</c>），而這個控制項沒有 <c>text</c>，
+    /// 也沒有 <c>colourMeasurement</c> 與舊的前景／背景欄位。產出端整份都沒量字的話，缺 <c>text</c> 只代表沒量（格式第 1.9 條），
+    /// 不能讀成「沒有字」—— 那種照舊算進分母、記成缺口（嚴格那一邊）。</para>
+    ///
+    /// <para>⚠ 每一份紀錄都要這樣才算：只要有一個主題量到顏色、或帶了 <c>text</c>，它就是一般的控制項，
+    /// 這個主題缺的照舊記成 <see cref="MeasuredGap.NoColourMeasurement"/>。情境清單點名的必要控制項不排除。</para>
+    ///
+    /// <para>ZeroCel 接進打包時回報（2026-12-28）：只有圖的畫面覆蓋率掉到 50% 以下、整份 exit 3。</para>
+    /// </summary>
+    public int Textless { get; init; }
 
     /// <summary>
     /// **每一份**有它的紀錄裡都評出比值的控制項數。覆蓋率的分子，跟 <see cref="Controls"/> 同一個單位。
@@ -196,8 +211,9 @@ public static class MeasuredAudit
 
 
     public static MeasuredResult Run(IReadOnlyList<ScreenRecording> screens, ToolConfig config, bool gateWarn,
-        Func<string, TextContrast> policies)
+        Func<string, TextContrast> policies, IReadOnlyCollection<string>? requiredControls = null)
     {
+        var required = new HashSet<string>(requiredControls ?? [], StringComparer.Ordinal);
         var normal = config.Thresholds.NormalText;
         var large = config.Thresholds.LargeText;
         var factor = config.Thresholds.FailFactor;
@@ -225,12 +241,25 @@ public static class MeasuredAudit
         //   顏色讀不到的那個主題說的「它是啟用的」就被丟掉了。
         var allDisabled = new Dictionary<(ScreenKey Screen, string Id), bool>();
 
+        // 沒有字也沒有顏色的那幾份（見 MeasuredResult.Textless）。先記著：要看完每一份才知道它是不是每一份都這樣
+        var textlessSites = new List<(ScreenRecording Screen, string Id)>();
+        var notTextless = new HashSet<(ScreenKey Screen, string Id)>();
+
         foreach (var screen in screens)
+        {
+            var measuresText = screen.Controls.Any(c => c.FontSizeDip is not null);
             foreach (var control in screen.Controls)
             {
                 seen.Add((screen.Combination.WithoutTheme, control.Id));
                 var id = (screen.Combination.WithoutTheme, control.Id);
                 allDisabled[id] = (!allDisabled.TryGetValue(id, out var before) || before) && control.Enabled == false;
+                if (measuresText && control.Colour is null && !control.HasUncompositedColours && control.FontSizeDip is null
+                    && !required.Contains(control.Id))
+                {
+                    textlessSites.Add((screen, control.Id));
+                    continue;
+                }
+                notTextless.Add(id);
                 if (control.Colour is null)
                 {
                     Gap(control.HasUncompositedColours
@@ -257,6 +286,16 @@ public static class MeasuredAudit
                     new ContrastColors(Wcag.Opaque(control.Colour.Foreground!), Wcag.Opaque(control.Colour.Background!)),
                     control.FontSizeDip, control.FontWeight, screen, control.Colour.Sample));
             }
+        }
+
+        // 別的主題量到了的：這一份照舊是缺口（不是「沒有字」）
+        var textless = new HashSet<(ScreenKey Screen, string Id)>();
+        foreach (var (screen, id) in textlessSites)
+        {
+            var key = (screen.Combination.WithoutTheme, id);
+            if (notTextless.Contains(key)) Gap(MeasuredGap.NoColourMeasurement, screen, id, null);
+            else textless.Add(key);
+        }
 
         var pairs = new List<MeasuredPair>();
         var graded = new HashSet<(ScreenKey Screen, string Id)>();
@@ -340,7 +379,8 @@ public static class MeasuredAudit
             GateWarn = gateWarn,
             Screens = screens.Select(s => s.Path).ToList(),
             Pairs = pairs,
-            Controls = seen.Count,
+            Controls = seen.Count - textless.Count,
+            Textless = textless.Count,
             Covered = graded.Count(k => !incomplete.Contains(k)),
             GapsBy = gapControls.ToDictionary(e => e.Key, e => e.Value.Count),
             GapSites = gaps.OrderBy(g => g.ControlId, StringComparer.Ordinal).ThenBy(g => g.Screen, StringComparer.Ordinal).ToList(),

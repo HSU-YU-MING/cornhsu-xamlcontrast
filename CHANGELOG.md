@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- **The screen entry no longer counts a control with no text and no colour measurement against
+  coverage** (a colour swatch, a slider, an image-only button). There was nothing there to grade, yet
+  each one counted as a miss, so a screen of pictures fell under the coverage floor and the run was
+  exit 3 on its own. Such controls are now left out of coverage and counted out loud
+  (`left out of coverage: N control(s) …`, and a line in the HTML report's coverage card). "No text" is
+  believed only in a recording that measured text at all; a control the scenario list requires, or one
+  another theme of the same screen measured a colour for, stays in coverage as before.
+
 ## 2.7.0 — 2026-12-28
 
 ### Fixed

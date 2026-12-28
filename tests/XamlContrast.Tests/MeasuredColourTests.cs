@@ -664,6 +664,56 @@ public class MeasuredColourTests
         Assert.Null(Assert.Single(result.GapSites, g => g.ControlId == "legend" && g.Screen == "light.json").Sample);
     }
 
+    /// <summary>
+    /// 沒有字、也沒有量顏色的控制項（色塊、滑桿）不進覆蓋率的分母，另外數（ZeroCel 接進打包時回報，2026-12-28：
+    /// 只有圖的畫面覆蓋率掉到 50% 以下、整份 exit 3）。「沒有字」只在產出端有量字的時候才認得出來；
+    /// 必要控制項、別的主題量到顏色的，照舊算進分母（嚴格那一邊）。
+    /// </summary>
+    [Fact]
+    public void AControlWithNoTextAndNoColourIsLeftOutOfCoverageAndCounted()
+    {
+        JsonObject Screen()
+        {
+            var screen = Read("colours-measured");
+            Text(screen, "save", 14, 400);
+            screen["controls"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = "swatch",
+                ["accessibility"] = new JsonObject { ["state"] = "observed", ["name"] = "Red", ["role"] = "button" },
+            });
+            return screen;
+        }
+
+        var before = Audit(Read("colours-measured"));
+        var result = Audit(Screen());
+        Assert.Equal(1, result.Textless);
+        Assert.Equal(before.Controls, result.Controls);
+        Assert.Equal(before.Covered, result.Covered);
+        Assert.DoesNotContain(result.GapSites, g => g.ControlId == "swatch");
+
+        // 產出端整份都沒量字：缺 text 只代表沒量，不能讀成「沒有字」
+        var noText = Screen();
+        Control(noText, "save").Remove("text");
+        var strict = Audit(noText);
+        Assert.Equal(0, strict.Textless);
+        Assert.Equal(before.Controls + 1, strict.Controls);
+        Assert.Contains(strict.GapSites, g => g.ControlId == "swatch" && g.Reason == MeasuredGap.NoColourMeasurement);
+
+        // 情境清單點名的必要控制項不排除
+        var required = MeasuredAudit.Run([Load(Screen())], new ToolConfig(), true, NoPolicy, ["swatch"]);
+        Assert.Equal(0, required.Textless);
+        Assert.Contains(required.GapSites, g => g.ControlId == "swatch");
+
+        // 另一個主題量到顏色：它是一般的控制項，這個主題缺的照舊是缺口
+        var dark = Screen();
+        dark["combination"]!["theme"] = "dark";
+        var swatch = Control(dark, "swatch");
+        swatch["colourMeasurement"] = Control(dark, "save")["colourMeasurement"]!.DeepClone();
+        var both = MeasuredAudit.Run([Load(Screen(), "light.json"), Load(dark, "dark.json")], new ToolConfig(), true, NoPolicy);
+        Assert.Equal(0, both.Textless);
+        Assert.Contains(both.GapSites, g => g.ControlId == "swatch" && g.Screen == "light.json");
+    }
+
     private static JsonObject Control(JsonObject screen, string id) =>
         screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == id)!.AsObject();
 

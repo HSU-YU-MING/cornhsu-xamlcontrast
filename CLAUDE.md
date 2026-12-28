@@ -370,6 +370,14 @@ ratchet 判成「已還債」→ 綠燈，還印出「paid off N」恭喜你把�
     之前分子是合併後的配對、分母多加逐份紀錄的缺口，多量一個全量到的主題覆蓋率就變低（共用樣本錄兩個主題：50.0% → 33.3%、exit 1 → 3）。
     ⚠ **不要放寬成「任何一個主題評到就算」**：這一版的上一稿就是那樣，一份全量到 + 一份全 `readFailed` 的主題拿到 100%
     （資安審查抓到的假綠燈；2.4 是 50%、exit 1，現在 0%、exit 3）。讀到的主題照樣出配對、照樣過 gate，只是不算覆蓋。
+  - **沒有字、也沒有量顏色的控制項不進分母，另外數**（2026-12-28，ZeroCel 接進打包時回報：只有圖的畫面覆蓋率掉到 50% 以下、整份 exit 3）。
+    `MeasuredResult.Textless`，console 印 `left out of coverage: N control(s) …`、HTML 的覆蓋率卡片多一列。
+    ⚠ **「沒有字」只在那份紀錄有量字時才算數**（至少一個控制項帶 `text`）：格式 1.9 起每一段都是選填，
+    一份不量字的紀錄缺 `text` 只代表沒量 —— 照舊進分母、照舊是缺口。往「沒有字」猜的話，任何只匯出顏色的產出端
+    都能靠漏交 `text` 把讀不到顏色的控制項從分母拿掉（假綠燈）。
+    ⚠ **`requiredControls` 點名的不排除**（`Run` 的選填參數；CLI 要傳 `list.RequiredControls`，`ControlsLeftOutOfCoverageAreCountedOutLoud` 守著那一半）；
+    **同一個畫面別的主題量到顏色的也不排除**：它是一般的控制項，這個主題缺的照舊是 `no-colour-measurement` 缺口。
+    變異驗過四個（不看必要控制項、不看有沒有量字、跨主題不補缺口、CLI 不傳清單或不印），各紅 1 條。
   - **`controls[id].textContrast` 讀了（1.14）。** 上游（XamlAudit #19）定了情境清單自己的綱要
     （`schemas/scenario.schema.json`，`scenarioFormatVersion` 1）與這一格的五個值：
     `required`／`non-text`／`exempt-inactive`／`exempt-decorative`／`exempt-logotype`。

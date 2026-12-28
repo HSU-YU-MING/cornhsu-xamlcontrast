@@ -100,7 +100,7 @@ internal static class Measured
                 string.Join(", ", stale.Take(6).Select(Report.ConsoleSafe)) +
                 $"{(stale.Count > 6 ? ", …" : "")} -- those declarations did nothing here");
 
-        var result = MeasuredAudit.Run(screens, config, gateWarn, list.PolicyFor);
+        var result = MeasuredAudit.Run(screens, config, gateWarn, list.PolicyFor, list.RequiredControls);
         Print(result, list, showOk, L);
         var exit = Decide(result, minCoverage, gateWarn, L);
 
@@ -195,6 +195,9 @@ internal static class Measured
                 + $"{(pair.SizeMeasured || pair.MeasuredDisabled || pair.Policy != TextContrast.Required ? "" : "  font size not measured")}"));
         }
 
+        // 沒有字也沒有顏色的不進分母，但一定要說出來：看不見的排除等於沒人會問「這個真的沒有字嗎」
+        if (result.Textless > 0)
+            Console.WriteLine(L.Note($"left out of coverage: {result.Textless} control(s) with no text and no colour measurement (colour swatches, sliders, image-only)"));
         // ⚠ 看的是逐份紀錄的筆數，不是 Gaps：只有某個主題量不到的控制項算評出來了（Gaps 不數它），細目照樣要印
         if (result.GapSites.Count == 0) return;
         Console.WriteLine(L.Note("  not graded:"));

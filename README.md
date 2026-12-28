@@ -317,6 +317,16 @@ a second, fully readable theme lowered coverage (the sample above, recorded in t
 The read errors name which file could not be read -- the screen data, the expected fingerprint or the
 scenario list -- and the exit-3 reasons are translated under `--lang zh-Hant` like the static entry's.
 
+A control with **no text and no colour measurement** -- a colour swatch, a slider, an image-only
+button -- is left out of coverage and counted out loud instead
+(`left out of coverage: N control(s) with no text and no colour measurement …`, and a line in the HTML
+report's coverage card). There is no text there to grade, so counting it as a miss would push a
+screen of pictures under the floor by itself. "No text" is only believed when the recording measured
+text at all (at least one control carries a `text` section); in a recording that never measures text,
+a missing `text` only means it was not measured, so the control stays in coverage as before. A
+control the scenario list names in `requiredControls` always stays in, and so does one that another
+theme of the same screen did measure a colour for.
+
 The same list is where you declare **which contrast requirement a control's text is under**, with
 `controls.<id>.textContrast`:
 

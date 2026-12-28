@@ -166,6 +166,8 @@ public static class Zh
         ("policy: @ pair(s) graded under a declared policy from @ (@)", "政策：@ 組配對照 @ 宣告的政策評（@）"),
         ("  not graded:", "  沒有評分："),
         ("coverage: @% of the controls were graded (@ of @)", "覆蓋率：@% 的控制項評得出來（@／@）"),
+        ("left out of coverage: @ control(s) with no text and no colour measurement (colour swatches, sliders, image-only)",
+         "不算進覆蓋率：@ 個控制項沒有字、也沒有量顏色（色塊、滑桿、只有圖的）"),
         // --screen 的 exit 3 理由（2.5 起跟靜態入口一樣翻；路徑、控制項 id 在洞裡原樣保留）
         ("exit 3: @ does not match the expected fingerprint — the app, the exporter or one of the audited inputs is not the one this run expects",
          "exit 3：@ 跟期望的指紋對不上 —— App、匯出端或某一個被稽核的輸入檔不是這一跑預期的那一個"),
@@ -228,6 +230,7 @@ public static class Zh
         ("recordings", "紀錄"),
         ("controls seen", "看到的控制項"),
         ("graded in every recording", "每一份紀錄都評到"),
+        ("left out: no text, no colour measured", "不算：沒有字、也沒量顏色"),
         ("coverage of controls seen", "看到的控制項裡的覆蓋率"),
         ("Not graded", "沒有評分"),
         ("controls, not records: one control missing in two themes for the same reason counts once.",

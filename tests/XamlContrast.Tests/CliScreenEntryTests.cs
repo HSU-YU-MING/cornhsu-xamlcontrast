@@ -385,6 +385,53 @@ public class CliScreenEntryTests
         }
     }
 
+    [Fact] // 不進分母的控制項一律說出來（主控台兩種語言、HTML 的覆蓋率卡片）：沒說的話覆蓋率看起來就是把東西藏起來了
+    public void ControlsLeftOutOfCoverageAreCountedOutLoud()
+    {
+        var screen = JsonNode.Parse(File.ReadAllText(Screen))!;
+        var save = screen["controls"]!.AsArray().Single(c => (string?)c!["id"] == "save")!;
+        save["text"] = new JsonObject
+        {
+            ["text"] = "Save",
+            ["fontFamily"] = "Segoe UI",
+            ["fontSize"] = 14.0,
+            ["fontWeight"] = 400,
+            ["resolvedFontRuns"] = new JsonArray(new JsonObject { ["family"] = "Segoe UI", ["utf16Length"] = 4 }),
+            ["requiredWidth"] = 30.0,
+            ["actualWidth"] = 46.0,
+            ["actualHeight"] = 15.0,
+            ["lineCount"] = 1,
+            ["clipped"] = false,
+        };
+        screen["controls"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "swatch",
+            ["accessibility"] = new JsonObject { ["state"] = "observed", ["name"] = "Red", ["role"] = "button" },
+        });
+        using var fx = new Fixture().File("s.json", screen.ToJsonString());
+        var path = Path.Combine(fx.Root, "s.json");
+        var html = Path.Combine(fx.Root, "r.html");
+
+        var en = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint, "--expectations", Expect, "--html", html);
+        var zh = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint, "--expectations", Expect, "--lang", "zh-Hant");
+        Assert.Equal(RunScreen().Exit, en.Exit);
+        Assert.Contains("coverage: 50.0% of the controls were graded (2 of 4)", en.Out, StringComparison.Ordinal);
+        Assert.Contains("left out of coverage: 1 control(s) with no text and no colour measurement", en.Out, StringComparison.Ordinal);
+        Assert.Contains("不算進覆蓋率：1 個控制項沒有字、也沒有量顏色", zh.Out, StringComparison.Ordinal);
+        Assert.Contains("left out: no text, no colour measured", File.ReadAllText(html), StringComparison.Ordinal);
+
+        // 情境清單點名它是必要控制項：照舊進分母、照舊算缺口（CLI 要把清單傳下去，只測函式庫的話這一半沒人守）
+        var expect = JsonNode.Parse(File.ReadAllText(Expect))!;
+        expect["requiredControls"]!.AsArray().Add("swatch");
+        File.WriteAllText(Path.Combine(fx.Root, "e.json"), expect.ToJsonString());
+        var required = Cli.Run("--screen", path, "--expect-fingerprint", Fingerprint, "--expectations", Path.Combine(fx.Root, "e.json"));
+        Assert.Contains("coverage: 40.0% of the controls were graded (2 of 5)", required.Out, StringComparison.Ordinal);
+        Assert.DoesNotContain("left out of coverage", required.Out, StringComparison.Ordinal);
+
+        // 沒有這種控制項的時候不印（凍結的示範輸出靠這一條不動）
+        Assert.DoesNotContain("left out of coverage", RunScreen().Out, StringComparison.Ordinal);
+    }
+
     [Fact] // --lang zh-Hant：說明的句子翻成中文；判定列、原因代號、色碼不翻（識別字，CI 腳本 match 的就是它們）
     public void TheChineseOutputTranslatesTheNotesAndKeepsTheIdentifiers()
     {
