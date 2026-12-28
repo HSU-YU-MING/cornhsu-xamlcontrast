@@ -158,6 +158,7 @@ public static partial class Report
         Card(sb, L.Note("Coverage"), [
             (L.Note("recordings"), Num(r.Screens.Count)),
             (L.Note("controls seen"), Num(r.Controls)),
+            (L.Note("left out: no text, no colour measured"), Num(r.Textless)),
             (L.Note("graded in every recording"), Num(r.Covered)),
             (L.Note("coverage of controls seen"), string.Create(inv, $"{r.CoveragePercent:F1}%")),
             (L.Note("minimum coverage"), string.Create(inv, $"{minCoverage}%")),
