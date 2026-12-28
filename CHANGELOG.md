@@ -3,7 +3,12 @@
 All notable changes to this project will be documented in this file.
 Format: [Keep a Changelog](https://keepachangelog.com/) / [SemVer](https://semver.org/).
 
-## Unreleased
+## 2.8.0 — 2026-12-28
+
+### Upgrading
+- **`--screen` coverage can go up, and a run that was exit 3 can now be exit 0 or 1.** Controls with no
+  text and no colour measurement no longer count against coverage (below). The static entry is unchanged:
+  the same project gives the same pairs, findings and exit code as 2.7.0. Nothing to rewrite.
 
 ### Fixed
 - **The screen entry no longer counts a control with no text and no colour measurement against
