@@ -41,7 +41,7 @@ public class RegressionTests
         Assert.Equal(Symmetry.BothLow, f.Symmetry);      // 對稱是獨立維度，不是放行理由
     }
 
-    // 8.1 #2：單一主題深淺同值 → 差距恆為 0 → 曾全部被吃掉（CelFlow 96 組）
+    // 8.1 #2：單一主題深淺同值 → 差距恆為 0 → 曾全部被吃掉（一個未發行 App 96 組）
     [Fact]
     public void SingleThemeProjectStillReportsLowContrast()
     {
@@ -166,7 +166,7 @@ public class RegressionTests
         Assert.Equal(expected, f.Category);
     }
 
-    // 8.2 #6：「低於 AA」曾把裝飾算進去（CelFlow 報 80 = 破1+偏低1+裝飾78）
+    // 8.2 #6：「低於 AA」曾把裝飾算進去（一個未發行 App 報 80 = 破1+偏低1+裝飾78）
     [Fact]
     public void BelowAaCountExcludesDecorative()
     {

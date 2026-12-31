@@ -17,7 +17,7 @@ param([switch]$Update)
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-# 正斜線：這支跟 verify-baselines.ps1 不同，CI 會在 Linux 上跑（pwsh），
+# 正斜線：這支 CI 會在 Linux 上跑（pwsh），
 # 反斜線在那裡是檔名的一部分而不是分隔線
 $cli = Join-Path $repo 'src/XamlContrast.Cli'
 $demo = Join-Path $repo 'samples/demo'

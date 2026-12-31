@@ -6,7 +6,7 @@ public enum Category { Ok, Warn, Fail, Decorative }
 /// <summary>
 /// 對稱（跨主題）。⚠ 對稱不是意圖的證據 —— 兩邊一樣糟就只是兩邊都糟。
 /// 舊版把「兩主題都低」判成『刻意低對比』並藏起來，吃掉了 Kindling 52 組、
-/// CelFlow 96 組真實問題（規劃書 4.4／8.1）。
+/// 一個未發行 App 96 組真實問題（規劃書 4.4／8.1）。
 ///
 /// ⚠ 這個維度只在「沒過」的配對上有意義：BothLow 的語意是「色票本身不夠亮，
 /// 換主題救不了」，套在 21:1 的合格配對上是胡說。ok/decorative 一律 NotApplicable，
@@ -128,13 +128,13 @@ public enum UnresolvedReason
     ///
     /// ⚠ 元素有自己的 Style 就**完全不套**隱含樣式，所以「專案宣告了隱含 TextBlock 樣式」救不了這一格。
     /// 本工具不模擬繼承、也不模擬控制項預設值，所以這一組算不出來 —— 但 1.9 之前是**靜默消失**：
-    /// 連 unresolved 都沒有，覆蓋率照樣 100%。實例：ZeroCel 的圖層眼睛（ToggleButton 模板裡的 TextBlock
+    /// 連 unresolved 都沒有，覆蓋率照樣 100%。實例：外部試用回報的一顆切換鈕（ToggleButton 模板裡的 TextBlock
     /// 自帶一個只設 Text 的 Style），執行期是黑字疊近黑底 1.21:1，而工具回報「757 組全過」。</summary>
     InheritedForeground,
     /// <summary>字串內容畫出來的那顆 TextBlock，套得到的隱含樣式**自己的觸發器**也會換字色（1.11）——
     /// 哪一個狀態在執行期成立靜態不可知（條件多半是 Binding），所以這一組不評分。
     ///
-    /// ⚠ 這是「看懂正確的修法」的另一半：ZeroCel 照 1.10 的建議，在 ContentPresenter 的隱含樣式上
+    /// ⚠ 這是「看懂正確的修法」的另一半：外部試用者照 1.10 的建議，在 ContentPresenter 的隱含樣式上
     /// 用 DataTrigger 把字色翻成白色（畫出來是白字疊紫底 6.93:1），而 1.10 只看觸發前的那個 Setter，
     /// 對**已經修好**的程式碼照舊報 2.66:1 的 fail —— 守門員看不懂正確的修法，就是在逼人寫多餘的程式碼。</summary>
     ContentStyleTrigger,
@@ -144,7 +144,7 @@ public enum UnresolvedReason
     /// 還是「一整棵子樹」（隱含樣式不生效，字色照舊從宿主繼承），兩種的字色不一樣。
     ///
     /// ⚠ 1.10 這一格拿宿主宣告的字色評分 ＝ **謊報健康**：多語言專案的字全在 <c>{x:Static res:Strings.…}</c>
-    /// 裡，ZeroCel 11-19 之後整批漏判（真 App 量到 2.66:1，工具說 6.93:1 過關）。
+    /// 裡，外部試用的 App 11-19 之後整批漏判（真 App 量到 2.66:1，工具說 6.93:1 過關）。
     /// 猜「八成是字串」會往另一邊錯（把元素寫的字色蓋掉），所以兩邊都不猜、改成誠實地點名。</summary>
     BoundContent,
     /// <summary>

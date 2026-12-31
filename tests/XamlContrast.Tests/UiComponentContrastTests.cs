@@ -146,7 +146,7 @@ public class UiComponentContrastTests
         Assert.Contains(found, f => f.Element.EndsWith("/trigger") && f.Category == Category.Fail);
     }
 
-    [Fact] // CelFlow 的形狀：ComboBox 的 Style 裡，下拉項目（ItemContainerStyle）與內部 ToggleButton 模板的觸發器是別的元素的狀態
+    [Fact] // 一個未發行 App 的形狀：ComboBox 的 Style 裡，下拉項目（ItemContainerStyle）與內部 ToggleButton 模板的觸發器是別的元素的狀態
     public void TriggersOfNestedStylesAndTemplatesAreNotTheControlsStates()
     {
         using var fx = new Fixture();

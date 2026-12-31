@@ -2,7 +2,7 @@ using XamlContrast.Core;
 
 namespace XamlContrast.Tests;
 
-/// <summary>四種偵測形狀（QuillNest／Kindling／CelFlow／Cornea）＋路徑提示的回歸。</summary>
+/// <summary>四種偵測形狀（QuillNest／Kindling／一個未發行 App／Cornea）＋路徑提示的回歸。</summary>
 public class PaletteDetectorTests
 {
     private const string DarkDict = """
@@ -69,7 +69,7 @@ public class PaletteDetectorTests
         Assert.Contains(d.ExcludedFiles, f => f.EndsWith("DarkTheme.xaml"));
     }
 
-    [Fact] // CelFlow 形狀：單一 Dark XAML，無配對無 C# → 單一主題
+    [Fact] // 一個未發行 App 的形狀：單一 Dark XAML，無配對無 C# → 單一主題
     public void SingleThemeShape()
     {
         using var fx = new Fixture();
@@ -562,7 +562,7 @@ public class PaletteDetectorTests
         Assert.Equal(16.28, Math.Round(f.RatioDark, 2));       // 透明層疊完就是 #111111，所以等於 #EEEEEE 直接疊 #111111
     }
 
-    [Fact] // 1.11（ZeroCel 回報 2 的第三件）：<Style.Resources> 裡的 brush 是區域資源，不是主題色票 ——
+    [Fact] // 1.11（外部試用回報 2 的第三件）：<Style.Resources> 裡的 brush 是區域資源，不是主題色票 ——
            //   收了的話只放樣式的檔案會被當成色盤來源（檔數與鍵數虛胖，而那正是挑色盤的判準），
            //   值讀不懂時還會印一句「色票讀壞了」，對著一個根本不是色票的東西喊
     public void BrushesInsideAStyleAreNotPartOfThePalette()

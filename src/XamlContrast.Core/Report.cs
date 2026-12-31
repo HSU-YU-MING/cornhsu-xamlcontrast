@@ -689,7 +689,7 @@ public static partial class Report
         sb.AppendLine();
 
         // ⚠「低於 AA」只算 fail + warn。裝飾不適用 AA，算進來是虛胖的數字
-        //   （v0.1 曾把 CelFlow 報成 80 = 破1+偏低1+裝飾78，規劃書 8.2 #6）。
+        //   （v0.1 曾把一個未發行 App 報成 80 = 破1+偏低1+裝飾78，規劃書 8.2 #6）。
         var bad = r.Findings.Where(f => f.Category is Category.Fail or Category.Warn).ToList();
         if (bad.Count > 0)
         {

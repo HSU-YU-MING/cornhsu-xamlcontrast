@@ -110,7 +110,7 @@ public sealed class MeasuredResult
     /// <para>⚠ 每一份紀錄都要這樣才算：只要有一個主題量到顏色、或帶了 <c>text</c>，它就是一般的控制項，
     /// 這個主題缺的照舊記成 <see cref="MeasuredGap.NoColourMeasurement"/>。情境清單點名的必要控制項不排除。</para>
     ///
-    /// <para>ZeroCel 接進打包時回報（2026-12-28）：只有圖的畫面覆蓋率掉到 50% 以下、整份 exit 3。</para>
+    /// <para>外部試用者接進打包時回報（2026-12-28）：只有圖的畫面覆蓋率掉到 50% 以下、整份 exit 3。</para>
     /// </summary>
     public int Textless { get; init; }
 
@@ -168,7 +168,7 @@ public sealed class MeasuredResult
 
 /// <summary>
 /// 讀畫面資料評對比（續）。這裡量的是**螢幕上實際畫出來的顏色**，而靜態入口讀的是樣式宣告的顏色 ——
-/// 兩者的落差就是這個入口存在的理由：ZeroCel 2026-11-25 回報過一個畫面，這支工具說 757 組全過，
+/// 兩者的落差就是這個入口存在的理由：外部試用的 App 2026-11-25 回報過一個畫面，這支工具說 757 組全過，
 /// 真 App 裡是黑字疊紫底 2.66。工具沒算錯，它是拿一個**畫不上去的顏色**在評分。
 /// </summary>
 public static class MeasuredAudit

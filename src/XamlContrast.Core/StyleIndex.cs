@@ -1185,8 +1185,8 @@ internal sealed partial class StyleIndex
     /// <summary>
     /// 索引所有檔案的具名 Style —— 含色盤／主題字典（全域樣式就住在那裡；
     /// 「排除出 UI 掃描」不等於「排除出索引」）。查找時同檔優先於全域，
-    /// 模擬 WPF 的資源查找順序（CelFlow 的對話框有自己的 DarkBtn，
-    /// 與 DarkTheme.xaml 的全域 DarkBtn 同名不同值）。
+    /// 模擬 WPF 的資源查找順序（實例：一個未發行 App 的對話框有自己的按鈕 Style，
+    /// 與主題檔裡的全域 Style 同名不同值）。
     ///
     /// <paramref name="sideOf"/>：檔案只屬於哪一個主題（<see cref="PaletteDetection.SideOf"/>）。給了的話，
     /// 全域查找另外依主題各建一張表 —— Dark.xaml 與 Light.xaml 各定義一個 Chip 時，深色主題下只看得到
