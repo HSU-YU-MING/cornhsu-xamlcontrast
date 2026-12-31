@@ -878,8 +878,6 @@ Avalonia 內建的 Fluent 與 Simple 色票**刻意不收**，這是量出來的
 
 ## 已知限制
 
-完整盲區表與逐案證據見[規畫書](XamlContrast專案規畫書.md)。
-
 Style 的 `Template` setter 裡自己帶 `Foreground` 的文字元素**還沒有評分**（樹走訪不進 Style）——
 計入 unresolved（`in-style-template`，點名 `file:line` 與那個字色），覆蓋率照實反映；模板經 `{TemplateBinding Foreground}`
 或 `ContentPresenter` 顯示的宿主字色照舊由 Style 鏈評分。

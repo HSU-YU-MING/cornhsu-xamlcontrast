@@ -1078,8 +1078,7 @@ dotnet/maui source, not carried over from WPF:
 
 ## Known limitations
 
-Honest list — full blind-spot table with per-case evidence in the
-[planning doc](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/XamlContrast專案規畫書.md) (zh-Hant):
+Honest list:
 
 - Cross-element correlated triggers (same condition flips fg on one element, bg on another) — false alarms
 - Trigger states are graded one at a time, never combined: a style whose `IsMouseOver` trigger sets
