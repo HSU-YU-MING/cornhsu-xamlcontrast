@@ -707,7 +707,7 @@ public class JsonReportContractTests
         Assert.False(b.GetProperty("configLoaded").GetBoolean());
         Assert.Equal(4.5, b.GetProperty("thresholds").GetProperty("normalText").GetDouble());
 
-        // 第三組：只有深色一套的專案色盤（CelFlow 形狀）—— 色盤來自專案，但對稱欄不適用
+        // 第三組：只有深色一套的專案色盤（一個未發行 App 的形狀）—— 色盤來自專案，但對稱欄不適用
         using var single = new Fixture().File("Themes/DarkTheme.xaml", """
             <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <SolidColorBrush x:Key="Bg" Color="#111111"/>

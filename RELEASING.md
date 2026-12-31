@@ -4,7 +4,7 @@
 
 1. 確認 `CHANGELOG.md` 最上面的版本段落完整（標題寫 `## 2.5.0` 或 `## 2.5.0 — 2026-12-24` 都可以，別加方括號）。
    `release.yml` 會核對 tag 與 CHANGELOG 頂端的版號，不一致就不發。
-   - `scripts/verify-baselines.ps1` 綠燈。**不一致時不要為了變綠就跑 `-Update`**：快照不一致 = 行為變了，
+   - 維護者本機的閉源 App 快照回歸綠燈（`verify-baselines.ps1`，不在 repo 裡）。**不一致時不要為了變綠就跑 `-Update`**：快照不一致 = 行為變了，
      先逐項說明每一個差異是哪個 commit 造成的，給維護者看過、同意之後才重新凍結
    - 改過 console 輸出的話，`scripts/verify-readme-sample.ps1` 與 `scripts/verify-screen-sample.ps1` 也要綠（CI 會擋，但發版前先看一眼比較快；
      確認新輸出是對的之後才跑 `-Update` 重貼）

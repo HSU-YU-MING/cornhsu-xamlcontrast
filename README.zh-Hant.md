@@ -809,11 +809,11 @@ CI 上每次在 stderr 印一行。**這個 action** 另外在 job summary 寫�
 ZeroCel（原 CelFlow）破 1／偏低 6、Kindling 破 1／偏低 1、QuillNest 破 2／偏低 1 ——
 新出現的 fail 是先前的工具看不到的真問題，消失的那一筆原本是拿錯的底色來比（詳見 CHANGELOG）。
 
-信任是怎麼掙來的（完整故事見[開發歷程回顧](docs/開發歷程回顧.md)）：
+信任是怎麼掙來的：
 
 - **兩套獨立實作互證**：v0.1.0 時 PowerShell 原型（規格）與 .NET 版在四個驗證專案上
   數字完全一致 —— 精確到每筆 fail 的 `file:line` 與退出碼。之後原型凍結，
-  .NET 版改以自己凍結的快照做回歸（其中三個專案；`scripts/verify-baselines.ps1`，
+  .NET 版改以自己凍結的快照做回歸（其中三個專案；
   受測的 App 未公開，只有維護者能跑）。
 - **十七條解析規則沒有一條是在白板上設計的** —— 每條都來自真實的假警報或漏報實查
   (前十三條來自四個上線產品,後四條來自八個公開 WPF 專案、1909 個 XAML 檔的批次掃描),
@@ -877,8 +877,6 @@ Avalonia 內建的 Fluent 與 Simple 色票**刻意不收**，這是量出來的
   沒有人設的底記 `no-ancestor-background`。
 
 ## 已知限制
-
-完整盲區表與逐案證據見[規畫書](XamlContrast專案規畫書.md)。
 
 Style 的 `Template` setter 裡自己帶 `Foreground` 的文字元素**還沒有評分**（樹走訪不進 Style）——
 計入 unresolved（`in-style-template`，點名 `file:line` 與那個字色），覆蓋率照實反映；模板經 `{TemplateBinding Foreground}`

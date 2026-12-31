@@ -35,7 +35,7 @@ public class StyleChainTests
     }
 
     [Fact] // 具名 Style 的查找：同檔優先，其次全域字典（ResourceDictionary／Application 裡的 Style）——
-           // CelFlow 的對話框有自己的 DarkBtn，與主題檔的全域 DarkBtn 同名不同值
+           // 實例：一個未發行 App 的對話框有自己的按鈕 Style，與主題檔裡的全域 Style 同名不同值
     public void NamedStyleIsFoundInDictionariesButSameFileWins()
     {
         using var fx = new Fixture();
@@ -134,7 +134,7 @@ public class StyleChainTests
         Assert.Equal("#80FFFFFF over #000000", f.Bg);
     }
 
-    [Fact] // Opacity 在鏈路徑一樣要把字色疊到底上（CelFlow 提示文字 Opacity=0.3 的盲區）
+    [Fact] // Opacity 在鏈路徑一樣要把字色疊到底上（一個未發行 App 的提示文字 Opacity=0.3 的盲區）
     public void ChainAppliesAccumulatedOpacity()
     {
         var r = RunMain("""
@@ -537,7 +537,7 @@ public class StyleChainTests
 
     [Fact] // 主題字典（色盤檔，不進 UI 掃描）裡字與底兩個 Setter 都有的 Style：鏈路徑看到「字與底出自同一個
            // Style 節點」就略過，假設 WalkStyles 會在定義處檢查 —— 但色盤檔從來沒被 WalkStyles 走到，
-           // 這組 1.2:1 的按鈕不在 findings、也不在任何計數器裡（CelFlow 主題檔裡放按鈕 Style 是實際寫法）
+           // 這組 1.2:1 的按鈕不在 findings、也不在任何計數器裡（一個未發行 App 的主題檔裡放按鈕 Style 是實際寫法）
     public void StyleDefinedInAThemeDictionaryIsAuditedAtItsDefinition()
     {
         using var fx = new Fixture();
@@ -888,10 +888,10 @@ public class StyleChainTests
         Assert.Equal("OnlyDark", light.Value);
     }
 
-    // ── 同一條路的第三種形狀（2026-11-18，ZeroCel 1.1.0 → 1.8.0 的比對）：行內 Style BasedOn 只在深色定義的 K，
+    // ── 同一條路的第三種形狀（2026-11-18，外部試用的 App 上 1.1.0 → 1.8.0 的比對）：行內 Style BasedOn 只在深色定義的 K，
     //    自己一個顏色都不設（只加 Margin、或只放一個管 Visibility 的 DataTrigger）。深色那一側字與底都來自 K、在定義處評，
     //    使用處沒有配對；淺色那一側 1.1 什麼都不記 —— 沒評分、也不在任何計數器裡，跟 92520b2 那次一樣是靜默消失 ——
-    //    1.2 起跟有設顏色的行內 Style 一樣記 unknown-style-key。ZeroCel 多出來的 204 筆 unresolved（配對數不動）就是它：
+    //    1.2 起跟有設顏色的行內 Style 一樣記 unknown-style-key。那個 App 多出來的 204 筆 unresolved（配對數不動）就是它：
     //    刻意的收緊、不是回歸。這條測試釘住「不設顏色也要算」，免得哪天被當成雜訊「修」回去
     [Theory]
     [InlineData("""<Setter Property="Margin" Value="4"/>""")]

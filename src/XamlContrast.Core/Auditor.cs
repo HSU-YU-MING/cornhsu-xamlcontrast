@@ -548,9 +548,9 @@ public sealed partial class Auditor
     //
     // op = 累積的 Opacity。WPF 的 Opacity 會往下乘到所有子元素，所以要一路帶著走。
     //
-    // ⚠ 2026-07-30 開 App 實測才發現的盲區：CelFlow 畫布的提示文字沒指定 Foreground
-    //   （繼承 Fg0 #EEEEEE），但有 Opacity="0.3"，螢幕上取樣到的是 #535353（2.45:1）。
-    //   工具當時只看 Foreground 的色票值，回報「Fg0 = 16.28 ✓」—— 完全漏掉。
+    // ⚠ 2026-07-30 開 App 實測才發現的盲區：一個未發行 App 的提示文字沒指定 Foreground
+    //   （繼承 #EEEEEE），但有 Opacity="0.3"，螢幕上取樣到的是 #535353（2.45:1）。
+    //   工具當時只看 Foreground 的色票值，回報「16.28 ✓」—— 完全漏掉。
     //   Opacity 是繼「Foreground 色票」「背景 alpha」之後第三種讓文字變暗的方式。
     private readonly Dictionary<UnresolvedReason, int> _unresolvedBy = new();
     private readonly List<UnresolvedSite> _unresolvedSites = new();
@@ -613,7 +613,7 @@ public sealed partial class Auditor
         if (near is null) return default;
         // 那條鏈自己的觸發器也會換字色（1.11）→ 哪個狀態成立靜態不可知（條件多半是 Binding），不評分。
         // ⚠ 停用態不算：那是 WCAG 1.4.3 豁免的狀態，基礎狀態的字色照舊是「正常狀態」的答案。
-        // ⚠ 這一格是回報 2 的第一件：ZeroCel 照 1.10 的建議用 DataTrigger 把字色翻成白色（畫出來 6.93:1），
+        // ⚠ 這一格是回報 2 的第一件：外部試用者照 1.10 的建議用 DataTrigger 把字色翻成白色（畫出來 6.93:1），
         //   而只看觸發前那個 Setter 的話，工具對**已經修好**的程式碼照舊報 2.66:1 的 fail
         if (near.States.Any(st => !st.Disabled && st.Set.ContainsKey("Foreground")))
             return new ContentText(null, UnresolvedReason.ContentStyleTrigger, near.Label);
@@ -798,9 +798,9 @@ public sealed partial class Auditor
                          NextBackground(bgValLight, SideView(_pal, ThemeSide.Light), OnSide(bd, ThemeSide.Light), op));
 
         // ── 元素 × Style 鏈的逐狀態檢查（具名 Style 底色盲區）──
-        // CelFlow 實證：刪除鈕 Foreground=RedL 配 BasedOn=DarkBtn，DarkBtn 的底是
-        // Bg3、hover Bg4 —— 樹走訪看不到 Style 的底色會誤落到祖先卡片的 Bg2，
-        // 低估實況；「忽略」鈕（Fg1 疊 Border0/Border1）則整組漏掉。
+        // 一個未發行 App 的實證：刪除鈕自己寫 Foreground、Style 以 BasedOn 接一個按鈕 Style，那個 Style 的底是
+        // 一個色、hover 換另一個 —— 樹走訪看不到 Style 的底色會誤落到祖先卡片的底色，
+        // 低估實況；另一顆按鈕（字色疊框線色）則整組漏掉。
         // Foreground 一律由這裡接手，避免與下面的舊路徑重複輸出。perSide 時某一個主題下沒有這個 Style
         // （StaticResource 在那個主題下根本解析不到）＝那個主題下這組不存在，不評
         var handledFg = chain is not null || chainLight is not null;
@@ -841,7 +841,7 @@ public sealed partial class Auditor
         // 文字元素有自己的 Style，而那條鏈一個 Foreground 都沒設、自己也沒寫：WPF 往祖先找繼承值，
         // 最後落到控制項的系統預設（<ToggleButton> 沒套樣式時是 ControlText 近黑）。本工具不模擬繼承、
         // 也不模擬控制項預設值 —— 但 1.9 之前這一組是**靜默消失**的：沒有 finding、沒有 unresolved、
-        // 覆蓋率照樣 100%。ZeroCel 的圖層眼睛（深色主題下 1.21:1）就是這樣被漏掉的。
+        // 覆蓋率照樣 100%。外部試用回報的一顆切換鈕（深色主題下 1.21:1）就是這樣被漏掉的。
         // ⚠ 有自己的 Style 才算：元素沒有 Style 時隱含樣式還有機會給字色，而「連隱含樣式也沒有」
         //   是另一個量級的形狀（語料 7351 處），那要有繼承模型才評得出來，見 ROADMAP
         if (IsLeafText(el.Name.LocalName) && XamlBrush.Read(el, "Foreground") is null &&

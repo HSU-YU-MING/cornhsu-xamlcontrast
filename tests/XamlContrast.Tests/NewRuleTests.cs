@@ -25,7 +25,7 @@ public class NewRuleTests
         Assert.Equal(21.0, f.RatioDark);
     }
 
-    [Fact] // BasedOn 鏈＋hover 觸發態：基礎與觸發各檢一次（CelFlow 刪除鈕實證形狀）
+    [Fact] // BasedOn 鏈＋hover 觸發態：基礎與觸發各檢一次（一個未發行 App 的刪除鈕實證形狀）
     public void BasedOnChainAndHoverTriggerAreCheckedPerState()
     {
         using var fx = new Fixture();
@@ -139,17 +139,17 @@ public class NewRuleTests
     public void TranslucentPaletteKeyCompositesOverBackground()
     {
         using var fx = new Fixture();
-        // BlueOverlay 形狀：16% 藍疊在深底上，實際接近深底而不是純藍
+        // 半透明疊層：16% 藍疊在深底上，實際接近深底而不是純藍
         fx.File("Styles/DarkTheme.xaml", """
             <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
               <SolidColorBrush x:Key="Bg" Color="#111111"/>
               <SolidColorBrush x:Key="Fg" Color="#EEEEEE"/>
-              <SolidColorBrush x:Key="BlueOverlay" Color="#29378ADD"/>
+              <SolidColorBrush x:Key="Overlay" Color="#29378ADD"/>
             </ResourceDictionary>
             """);
         fx.File("Main.xaml", """
             <Grid Background="{DynamicResource Bg}">
-              <Grid Background="{DynamicResource BlueOverlay}">
+              <Grid Background="{DynamicResource Overlay}">
                 <TextBlock Foreground="{DynamicResource Fg}" Text="x"/>
               </Grid>
             </Grid>

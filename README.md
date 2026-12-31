@@ -993,14 +993,13 @@ The "after" column is a record of that moment, not a live figure. Audited by the
 QuillNest 2 fail / 1 warn — the new failures are real ones the earlier tool couldn't see, and the
 one that disappeared had been graded against the wrong background (details in the CHANGELOG).
 
-How that trust was earned — the highlights, with the full story in the
-[development retrospective](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/docs/開發歷程回顧.md) (zh-Hant):
+How that trust was earned — the highlights:
 
 - **Two independent implementations cross-verified.** At v0.1.0 the PowerShell prototype (the spec)
   and this .NET port agreed on every number across all four validation projects —
   down to each failing pair's `file:line` and the exit code. The prototype has been frozen
   since; the .NET port is regression-checked against its own frozen snapshots of three of those
-  projects (`scripts/verify-baselines.ps1` — maintainer-only, the apps' source isn't public).
+  projects (a maintainer-only check — the apps' source isn't public).
 - **Every parsing rule came from a real false alarm or a real miss** — none were designed
   at a whiteboard. The 12th (template-root backgrounds) was found while verifying the
   fixes the tool itself had driven.
@@ -1079,8 +1078,7 @@ dotnet/maui source, not carried over from WPF:
 
 ## Known limitations
 
-Honest list — full blind-spot table with per-case evidence in the
-[planning doc](https://github.com/HSU-YU-MING/cornhsu-xamlcontrast/blob/main/XamlContrast專案規畫書.md) (zh-Hant):
+Honest list:
 
 - Cross-element correlated triggers (same condition flips fg on one element, bg on another) — false alarms
 - Trigger states are graded one at a time, never combined: a style whose `IsMouseOver` trigger sets

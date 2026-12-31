@@ -87,7 +87,7 @@
 自動偵測順序（與 README「Zero-config palette detection」同一份；最初四種形狀是
 2026-07-30 用四個真實專案定下來的，兩條合併字典路徑是外部專案實查後加的）。
 括號裡的專案名是該路徑**最初的出處**，不代表那個專案現在走這條路——兩條合併字典路徑加入後，
-目前的凍結快照裡 QuillNest 走 (1)（CelFlow 那份快照 2026-11-15 已移除，移除前走 (4)）：
+目前的凍結快照裡 QuillNest 走 (1)（另一個未發行 App 的快照 2026-11-15 已移除，移除前走 (4)）：
 
 1. **合併字典・深淺俱全**：專案裡所有定義了具 `x:Key` 的 `Color`／`SolidColorBrush` 的 XAML 併成一份色盤，每個鍵深淺兩套值都有（`pair`）。
    通常就是各個 `ResourceDictionary`；視窗在 `Window.Resources` 之類放的區域 brush 也會併進色盤，
@@ -97,7 +97,7 @@
    它的 `Themes\DarkTheme.xaml` 有 33 個 brush 但只有深色值，真相源是 C# 陣列；
    選錯來源淺色值就全是錯的；`csharp`）
 4. **合併字典・單一主題**：同 1 的聯集，但每個鍵只有一套值（`single`）
-5. **單一主題**：唯一的色盤檔，深淺同值（CelFlow 形狀；`single`）
+5. **單一主題**：唯一的色盤檔，深淺同值（一個未發行 App 的形狀；`single`）
 6. **無色盤**：退回只算寫死色碼，**大聲喊**（Cornea 形狀；`none`）
 
 被認定為色盤來源（或其靜態複本）、**而且根元素是 `ResourceDictionary`** 的 XAML 檔不算進 `summary.files`

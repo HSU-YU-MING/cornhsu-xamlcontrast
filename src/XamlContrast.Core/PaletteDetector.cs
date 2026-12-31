@@ -105,7 +105,7 @@ public sealed class PaletteDetection
 /// 2026-07-30 用四個真實專案探測出來的四種形狀，決定了偵測順序：
 ///   QuillNest：Dark+Light 兩檔配對（鍵集重疊）           → 配對模式
 ///   Kindling ：單一 Dark XAML（只有深色值）＋ C# 三元組   → C# 勝出
-///   CelFlow  ：單一 Dark XAML，無配對無 C#               → 單一主題模式
+///   未發行 App：單一 Dark XAML，無配對無 C#              → 單一主題模式
 ///   Cornea   ：什麼都沒有                                → 退回只算寫死色碼，喊出來
 ///
 /// ⚠ Kindling 那格是關鍵教訓：它的 Themes\DarkTheme.xaml 有 33 個 brush 但只有深色值
@@ -825,8 +825,8 @@ public static partial class PaletteDetector
     /// ⚠ 不遮的話，只放樣式的檔案會因為裡面一個 brush 就被當成色盤來源 —— 鍵數與檔數虛胖
     ///   （而那正是「挑哪個檔當色盤」的判準），而且那個值讀不懂時偵測描述會印
     ///   「!! 1 key(s) dropped —— 色票讀壞了」，對著一個根本不是色票的東西喊。
-    ///   實例（ZeroCel 回報 2）：<c>&lt;Style TargetType="ScrollViewer"&gt;</c> 的 Style.Resources 裡
-    ///   一個 <c>{x:Static SystemColors.ControlBrushKey}</c> 的透明 brush，就讓 Styles/Controls.xaml
+    ///   實例（外部試用回報 2）：<c>&lt;Style TargetType="ScrollViewer"&gt;</c> 的 Style.Resources 裡
+    ///   一個 <c>{x:Static SystemColors.ControlBrushKey}</c> 的透明 brush，就讓一個只放樣式的檔
     ///   從畫面檔變成色盤檔（2 個檔 → 3 個檔 ＋ 一句假警報）。
     ///
     /// ⚠ 不成對的開始標籤（XAML 本身壞了）一律遮到檔尾：寧可少收色票（色盤退化會喊 exit 3），

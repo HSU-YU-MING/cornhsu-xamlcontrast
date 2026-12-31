@@ -88,7 +88,7 @@ public static partial class ColorResolver
 
     /// <summary>
     /// 字面色碼正規化成 #RRGGBB／#AARRGGBB（大寫）。WPF 也吃 #RGB 與 #ARGB（每一位各自重複一次）——
-    /// 舊版不認，<c>Foreground="#AAA"</c> 被歸成 bound-or-gradient（CelFlow 快照 39 筆裡有 13 筆是這個）。
+    /// 舊版不認，<c>Foreground="#AAA"</c> 被歸成 bound-or-gradient（一個未發行 App 的快照 39 筆裡有 13 筆是這個）。
     /// 長度或字元不對回傳 null（#FF0000A 這種七位數打字錯誤不能被默默猜前半段）。
     /// </summary>
     internal static string? NormalizeHex(string value)
@@ -245,9 +245,9 @@ public static partial class ColorResolver
             var l = light.Length == 9 ? "#" + light[3..] : light;
             return new Resolved(ColorKind.Soft, d, l, Key: key);
         }
-        // #AARRGGBB 的「半透明色票」（如 CelFlow 的 BlueOverlay/Scrim）：
+        // #AARRGGBB 的「半透明色票」（如疊在深底上的半透明藍、遮罩）：
         // 之前只有字面 8 碼會走合成，色票鍵的 8 碼值被 Luminance 剝掉 alpha
-        // 當『不透明色』用 —— InfoL 疊 16% 藍被算成疊純藍的假「破 2.68」。
+        // 當『不透明色』用 —— 字色疊 16% 藍被算成疊純藍的假「破 2.68」。
         // 深淺各帶自己的 alpha。
         // ⚠ 任一側半透明就整個走 alpha，兩側各自拆（7 碼那側 alpha = 1）。舊版只看深色那側的長度：
         //   深色半透明、淺色 7 碼 → 把 "#E0E0E0" 切成 "#E0E0"，算對比時 ArgumentOutOfRangeException、

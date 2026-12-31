@@ -92,9 +92,8 @@ The first script re-runs `samples/demo`, the second the `--screen` sample in `sa
 each diffs the result against the sample output in both READMEs. If you changed console output, run the
 matching one with `-Update` to re-paste, and include that in your PR.
 
-There is one more script, `scripts/verify-baselines.ps1`. **You cannot run it** — it audits
-three closed-source applications on the maintainer's machine and compares against frozen
-snapshots. It runs before every release. If your change moves those numbers I will see it
+There is one more check, and it is not in this repo: the maintainer audits three closed-source
+applications on their own machine and compares against frozen snapshots before every release. If your change moves those numbers I will see it
 there, so don't be surprised if I come back with questions about a project you can't see.
 
 `scripts/verify-corpus.ps1` you *can* run, if you have the network and about 85 MB of disk:

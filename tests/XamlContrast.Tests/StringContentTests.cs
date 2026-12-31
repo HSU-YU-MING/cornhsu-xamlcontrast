@@ -16,8 +16,8 @@ internal static class ScreenFixture
 /// <summary>
 /// 宿主的「字串內容」真正的字色（1.10）與「字色是繼承來的」的計數器。
 ///
-/// 兩個都是 2026-11-25 的外部回報（ZeroCel 前端，1.8.3）—— 工具說 757 組全過，真 App 裡
-/// 淺色主題的紫色主要鈕是黑字疊紫底 2.66:1、深色主題的圖層眼睛是黑疊近黑 1.21:1。
+/// 兩個都是 2026-11-25 的外部回報（外部試用的 App，1.8.3）—— 工具說 757 組全過，真 App 裡
+/// 淺色主題的紫色主要鈕是黑字疊紫底 2.66:1、深色主題的一顆切換鈕是黑疊近黑 1.21:1。
 /// 兩筆都不是「算錯」，是**漏判**：
 ///
 /// <list type="number">
@@ -94,7 +94,7 @@ public class StringContentTests
         Assert.Equal("#1B1B1B", Assert.Single(fx.Run().Findings).Fg);
     }
 
-    [Fact] // ⚠ ZeroCel 的修法：ContentPresenter 自己的 Resources 離那顆 TextBlock 更近 ——
+    [Fact] // ⚠ 外部試用者的修法：ContentPresenter 自己的 Resources 離那顆 TextBlock 更近 ——
            // 看不懂它的話工具會對著**已經修好**的程式碼報 fail，等於逼人寫多餘的程式碼
     public void AnImplicitStyleInTheContentPresentersResourcesWins()
     {
@@ -381,7 +381,7 @@ public class StringContentTests
            // 1.9 之前整組靜默消失：0 配對、0 unresolved、覆蓋率 100%
     public void TextWithItsOwnColourlessStyleIsCountedInsteadOfDropped()
     {
-        using var fx = new Fixture().File("Views/CanvasView.xaml", """
+        using var fx = new Fixture().File("Views/Panel.xaml", """
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="#1A1A1A">
               <ToggleButton>
@@ -389,7 +389,7 @@ public class StringContentTests
                   <ControlTemplate TargetType="ToggleButton">
                     <TextBlock FontSize="13">
                       <TextBlock.Style>
-                        <Style TargetType="TextBlock"><Setter Property="Text" Value="(眼睛)"/></Style>
+                        <Style TargetType="TextBlock"><Setter Property="Text" Value="(切換)"/></Style>
                       </TextBlock.Style>
                     </TextBlock>
                   </ControlTemplate>
